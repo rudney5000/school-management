@@ -2200,7 +2200,9 @@
     "cancel": "Annuler"
   },
   "grading": {
-    "levels": { "passed": "Réussite sans mention" },
+    "levels": {
+      "passed": "Réussite sans mention"
+    },
     "title": "Notation",
     "futureOnly": "Un changement s’applique aux prochains documents ; ceux déjà émis ne changent pas.",
     "source": {
@@ -2256,6 +2258,48 @@
       "title": "Derniers changements",
       "changed": "modifié par {{name}}",
       "reset": "retiré par {{name}}"
+    }
+  },
+  "documentRequests": {
+    "sent": "Demande envoyée",
+    "failed": "L’opération a échoué.",
+    "mine": "Mes demandes",
+    "cancel": "Annuler la demande",
+    "reason": "Motif : {{reason}}",
+    "refused": "Demande refusée",
+    "answering": "Message de la demande : {{note}}",
+    "status": {
+      "pending": "En attente",
+      "issued": "Document prêt",
+      "rejected": "Refusée",
+      "cancelled": "Annulée",
+      "revoked": "Document annulé"
+    },
+    "ask": {
+      "title": "Demander un document",
+      "subtitle": "L’école reçoit la demande ; le document apparaît ici une fois émis.",
+      "child": "Pour quel enfant",
+      "document": "Document",
+      "period": "Période",
+      "note": "Message à l’école (facultatif)",
+      "submit": "Envoyer la demande",
+      "none": "L’école ne propose encore aucun document à la demande."
+    },
+    "pending": {
+      "title": "Demandes à traiter ({{total}})",
+      "empty": "Aucune demande en attente.",
+      "issue": "Émettre",
+      "reject": "Refuser",
+      "noClass": "Élève sans classe pour cette période."
+    },
+    "rejectDialog": {
+      "title": "Refuser la demande",
+      "reason": "Motif, visible par la famille"
+    },
+    "requestable": {
+      "title": "Documents que les familles peuvent demander ({{total}})",
+      "hint": "Cochez les modèles publiés que les élèves et leurs parents peuvent demander.",
+      "none": "Publiez d’abord un modèle."
     }
   }
 }

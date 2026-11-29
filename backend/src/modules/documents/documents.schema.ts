@@ -57,6 +57,8 @@ export const issueSchema = z.object({
   /** Values of the template's fields, by key. */
   fields: z.record(z.union([z.string(), z.number()])).optional(),
   locale: z.enum(['fr', 'en']).optional(),
+  /** The family's request this document answers. */
+  requestId: z.string().uuid().optional(),
   replaces: z
     .object({ id: z.string().uuid(), reason: z.string().trim().min(1).max(500) })
     .optional(),

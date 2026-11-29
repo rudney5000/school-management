@@ -39,6 +39,7 @@ import { documentPdfRouter } from '@/modules/document-pdf/document-pdf.router';
 import { reportsRouter } from '@/modules/reports/reports.router';
 import { documentsRouter } from '@/modules/documents/documents.router';
 import { gradingRouter } from '@/modules/grading/grading.router';
+import { documentRequestsRouter } from '@/modules/document-requests/document-requests.router';
 import { curriculaRouter } from '@/modules/curricula/curricula.router';
 import { storageRouter } from '@/modules/storage/storage.router';
 import { capabilitiesRouter } from '@/modules/capabilities/capabilities.router';
@@ -96,6 +97,7 @@ export function createApp(): express.Application {
   app.use('/api/document-pdf', documentPdfRouter);
   app.use('/api/documents', documentsRouter);
   app.use('/api/grading', gradingRouter);
+  app.use('/api/document-requests', documentRequestsRouter);
   app.use('/api/curricula', curriculaRouter);
   app.use('/api/school-servers', schoolServersRouter);
   app.use('/api/sync', syncRouter);

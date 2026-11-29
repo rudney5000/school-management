@@ -267,6 +267,8 @@ const documentTemplateEditorRoute = createRoute({
 const issueDocumentRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'documents/new/$templateId',
+  validateSearch: (search: Record<string, unknown>): { requestId?: string } =>
+    typeof search.requestId === 'string' ? { requestId: search.requestId } : {},
   component: lazyRouteComponent(() => import('@/pages/documents/IssueDocumentPage')),
 });
 

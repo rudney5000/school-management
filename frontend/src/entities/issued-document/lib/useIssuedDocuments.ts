@@ -50,6 +50,8 @@ export const useIssueBulletin = () => {
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+    // An issue may answer a family's request, and a refusal may mean it was answered.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['document-request'] }),
   });
 };
 
@@ -59,18 +61,26 @@ export const useIssueFreeDocument = () => {
   return useMutation<
     IssuedDocument,
     Error,
-    { subSchoolId: string; templateId: string; fields: Record<string, string>; studentId?: string }
+    {
+      subSchoolId: string;
+      templateId: string;
+      fields: Record<string, string>;
+      studentId?: string;
+      requestId?: string;
+    }
   >({
-    mutationFn: async ({ subSchoolId, templateId, fields, studentId }) => {
+    mutationFn: async ({ subSchoolId, templateId, fields, studentId, requestId }) => {
       const response = await issuedDocumentApi.issueFree(
         subSchoolId,
         templateId,
         fields,
         studentId,
+        requestId,
       );
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['document-request'] }),
   });
 };
 

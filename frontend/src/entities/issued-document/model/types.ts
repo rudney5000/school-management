@@ -74,6 +74,8 @@ export interface IssueContext {
 }
 
 export interface IssueBulletinDto {
+  /** The family's request this report card answers. */
+  requestId?: string;
   subSchoolId: string;
   studentId: string;
   classId: string;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/react';
 import { toast } from 'sonner';
 import { ArrowRight, FileText, Loader2 } from 'lucide-react';
@@ -15,6 +15,7 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { useStudents } from '@entities/student';
+import { usePendingDocumentRequests } from '@entities/document-request';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import {
@@ -113,7 +114,13 @@ export default function IssueDocumentPage() {
   const issue = useIssueFreeDocument();
   const { data: students = [] } = useStudents(subSchoolId);
   /** Empty until chosen: forgetting it would hide the document from the family. */
-  const [studentId, setStudentId] = useState('');
+  const [chosenStudent, setStudentId] = useState('');
+  /** Answering a family's request: the student is the one who asked. */
+  const { requestId } = useSearch({ strict: false }) as { requestId?: string };
+  const { data: requests = [] } = usePendingDocumentRequests(requestId ? subSchoolId : undefined);
+  const answered = requests.find((r) => r.id === requestId);
+  // Nothing is chosen until the request is found, so no other student slips in.
+  const studentId = requestId ? (answered?.studentId ?? '') : chosenStudent;
   const { data: prefill } = useStudentPrefill(
     subSchoolId,
     studentId && studentId !== NO_STUDENT ? studentId : undefined,
@@ -169,6 +176,7 @@ export default function IssueDocumentPage() {
         templateId: template.id,
         fields: typed,
         studentId: studentId === NO_STUDENT ? undefined : studentId,
+        requestId,
       },
       {
         onSuccess: async (doc) => {
@@ -366,7 +374,7 @@ export default function IssueDocumentPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 sm:px-6">
           <span className="text-sm font-medium">{t('issuePage.student.label')}</span>
-          <Select value={studentId} onValueChange={setStudentId}>
+          <Select value={studentId} onValueChange={setStudentId} disabled={!!requestId}>
             <SelectTrigger className="w-full max-w-xs">
               <SelectValue placeholder={t('documentsPage.issue.choose')} />
             </SelectTrigger>
@@ -383,7 +391,11 @@ export default function IssueDocumentPage() {
                 ))}
             </SelectContent>
           </Select>
-          <span className="text-sm text-muted-foreground">{t('issuePage.student.hint')}</span>
+          <span className="text-sm text-muted-foreground">
+            {answered?.note
+              ? t('documentRequests.answering', { note: answered.note })
+              : t('issuePage.student.hint')}
+          </span>
         </div>
         {order.length > 0 && (
           <div className="flex flex-wrap items-center gap-4 border-t px-4 py-3 sm:px-6">

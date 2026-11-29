@@ -2179,7 +2179,9 @@
     "cancel": "Cancel"
   },
   "grading": {
-    "levels": { "passed": "Pass without mention" },
+    "levels": {
+      "passed": "Pass without mention"
+    },
     "title": "Grading",
     "futureOnly": "A change applies to the next documents; those already issued do not move.",
     "source": {
@@ -2235,6 +2237,48 @@
       "title": "Latest changes",
       "changed": "changed by {{name}}",
       "reset": "removed by {{name}}"
+    }
+  },
+  "documentRequests": {
+    "sent": "Request sent",
+    "failed": "That did not work.",
+    "mine": "My requests",
+    "cancel": "Cancel request",
+    "reason": "Reason: {{reason}}",
+    "refused": "Request refused",
+    "answering": "Message of the request: {{note}}",
+    "status": {
+      "pending": "Waiting",
+      "issued": "Document ready",
+      "rejected": "Refused",
+      "cancelled": "Cancelled",
+      "revoked": "Document withdrawn"
+    },
+    "ask": {
+      "title": "Ask for a document",
+      "subtitle": "The school receives the request; the document shows here once issued.",
+      "child": "For which child",
+      "document": "Document",
+      "period": "Period",
+      "note": "Message to the school (optional)",
+      "submit": "Send request",
+      "none": "The school offers no document on request yet."
+    },
+    "pending": {
+      "title": "Requests to answer ({{total}})",
+      "empty": "No request waiting.",
+      "issue": "Issue",
+      "reject": "Refuse",
+      "noClass": "The student has no class for this period."
+    },
+    "rejectDialog": {
+      "title": "Refuse the request",
+      "reason": "Reason, shown to the family"
+    },
+    "requestable": {
+      "title": "Documents families may ask for ({{total}})",
+      "hint": "Tick the published templates students and parents may ask for.",
+      "none": "Publish a template first."
     }
   }
 }
