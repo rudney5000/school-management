@@ -5,11 +5,17 @@ import { documentFolders } from '@/db/schema';
 
 export class DrizzleFolderStore implements FolderStore {
   async listForSchool(schoolId: string) {
+    // `position` only orders siblings: folders of different parents share
+    // positions, so break ties by creation for a stable order.
     return db
       .select()
       .from(documentFolders)
       .where(eq(documentFolders.schoolId, schoolId))
-      .orderBy(asc(documentFolders.position));
+      .orderBy(
+        asc(documentFolders.position),
+        asc(documentFolders.createdAt),
+        asc(documentFolders.id),
+      );
   }
 
   async findById(id: string) {
