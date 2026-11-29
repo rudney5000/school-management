@@ -15,7 +15,7 @@ import {
   teacherContractSignSchema,
 } from '@/modules/signature/document-signature.schema';
 import { DocumentSignaturesController } from '@/modules/signature/document-signature.controller';
-import { restrictToOwnChild } from '@/middleware/restrict-to-own-child';
+import { restrictToDocument } from '@/modules/document-pdf/document-access';
 
 const router = Router();
 const controller = new DocumentSignaturesController();
@@ -47,7 +47,7 @@ router.get(
   validate({
     query: bulletinStatusQuerySchema,
   }),
-  restrictToOwnChild,
+  restrictToDocument('bulletin'),
   controller.getBulletinStatus,
 );
 
@@ -58,7 +58,7 @@ router.get(
   validate({
     query: certificateSignSchema,
   }),
-  restrictToOwnChild,
+  restrictToDocument('certificate'),
   controller.getCertificateStatus,
 );
 
@@ -78,7 +78,7 @@ router.get(
   validate({
     query: enrollmentStatusQuerySchema,
   }),
-  restrictToOwnChild,
+  restrictToDocument('enrollment'),
   controller.getEnrollmentStatus,
 );
 
@@ -120,6 +120,7 @@ router.get(
   validate({
     query: teacherContractSignSchema,
   }),
+  restrictToDocument('teacher_contract'),
   controller.getTeacherContractStatus,
 );
 
@@ -140,7 +141,7 @@ router.get(
   validate({
     query: paymentReceiptSignSchema,
   }),
-  restrictToOwnChild,
+  restrictToDocument('payment_receipt'),
   controller.getPaymentReceiptStatus,
 );
 
