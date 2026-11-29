@@ -5,7 +5,7 @@ import { AppError } from '@/shared/errors/app-error';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { academicPeriods } from '@/db/schema/academicPeriod';
 import { ClassesService } from '@/modules/classes/classes.service';
-import { enrollments } from '@/db/schema';
+import { enrollments, isActiveEnrollment } from '@/db/schema';
 import { createHash } from 'crypto';
 
 export type GradeRecord = typeof grades.$inferSelect;
@@ -48,7 +48,13 @@ export class GradesService {
     const [enrollment] = await db
       .select()
       .from(enrollments)
-      .where(and(eq(enrollments.studentId, studentId), eq(enrollments.classId, classId)));
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          eq(enrollments.classId, classId),
+          isActiveEnrollment(),
+        ),
+      );
 
     if (!enrollment) {
       throw new AppError('NOT_FOUND', "L'élève n'est pas inscrit dans cette classe", 404);

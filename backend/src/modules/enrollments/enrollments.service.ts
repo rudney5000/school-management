@@ -1,6 +1,6 @@
 import { eq, and, getTableColumns, SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import { attachments, classes, enrollments, students } from '@/db/schema';
+import { attachments, classes, enrollments, isActiveEnrollment, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateEnrollmentDto } from './enrollments.schema';
 
@@ -18,7 +18,7 @@ export class EnrollmentsService {
     subSchoolId: string,
     filters: { classId?: string; studentId?: string },
   ): Promise<EnrollmentRecord[]> {
-    const conditions: SQL[] = [eq(students.subSchoolId, subSchoolId)];
+    const conditions: SQL[] = [eq(students.subSchoolId, subSchoolId), isActiveEnrollment()];
     if (filters.classId) conditions.push(eq(enrollments.classId, filters.classId));
     if (filters.studentId) conditions.push(eq(enrollments.studentId, filters.studentId));
 
@@ -34,7 +34,9 @@ export class EnrollmentsService {
       .select(getTableColumns(enrollments))
       .from(enrollments)
       .innerJoin(students, eq(enrollments.studentId, students.id))
-      .where(and(eq(enrollments.id, id), eq(students.subSchoolId, subSchoolId)));
+      .where(
+        and(eq(enrollments.id, id), eq(students.subSchoolId, subSchoolId), isActiveEnrollment()),
+      );
 
     if (!enrollment) {
       throw new AppError('NOT_FOUND', 'Inscription introuvable', 404);
@@ -48,7 +50,10 @@ export class EnrollmentsService {
    * own scope. Never reachable straight from an HTTP handler.
    */
   async findByIdUnscoped(id: string): Promise<EnrollmentRecord> {
-    const [enrollment] = await db.select().from(enrollments).where(eq(enrollments.id, id));
+    const [enrollment] = await db
+      .select()
+      .from(enrollments)
+      .where(and(eq(enrollments.id, id), isActiveEnrollment()));
 
     if (!enrollment) {
       throw new AppError('NOT_FOUND', 'Inscription introuvable', 404);
@@ -89,9 +94,13 @@ export class EnrollmentsService {
     return enrollment;
   }
 
+  /** Archives the enrollment rather than deleting it (ADR-011): the student keeps their history. */
   async remove(id: string, subSchoolId: string): Promise<void> {
     await this.findById(id, subSchoolId);
-    await db.delete(enrollments).where(eq(enrollments.id, id));
+    await db
+      .update(enrollments)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(enrollments.id, id), isActiveEnrollment()));
   }
 
   async ensureEnrollmentCanBeSigned(enrollmentId: string): Promise<EnrollmentRecord> {

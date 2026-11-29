@@ -1,6 +1,13 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
-import { classes, enrollments, parents, parentStudents, students } from '@/db/schema';
+import {
+  classes,
+  enrollments,
+  isActiveEnrollment,
+  parents,
+  parentStudents,
+  students,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateParentDto, UpdateParentDto } from './parents.schema';
 import { StudentRecord } from '@/modules/students/students.service';
@@ -163,7 +170,7 @@ export class ParentsService {
       })
       .from(enrollments)
       .innerJoin(classes, eq(classes.id, enrollments.classId))
-      .where(inArray(enrollments.studentId, studentIds));
+      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
 
     for (const link of classLinks) {
       await this.chatProvisioning.onParentLinked(

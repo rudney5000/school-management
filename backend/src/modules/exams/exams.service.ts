@@ -9,7 +9,7 @@ import {
 } from '@/modules/exams/exams.schema';
 import { mapExamTypeToGradeType } from '@/modules/exams/exam-type-to-grade-type.mapper';
 import { GradesService } from '@/modules/grades/grades.service';
-import { courses, enrollments, parentStudents, users } from '@/db/schema';
+import { courses, enrollments, isActiveEnrollment, parentStudents, users } from '@/db/schema';
 
 export type ExamRecord = typeof exams.$inferSelect;
 export type ExamResultRecord = typeof examResults.$inferSelect;
@@ -132,7 +132,7 @@ export class ExamsService {
     const childEnrollments = await db
       .select({ classId: enrollments.classId })
       .from(enrollments)
-      .where(inArray(enrollments.studentId, studentIds));
+      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
 
     const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
     if (classIds.length === 0) return [];
@@ -303,7 +303,7 @@ export class ExamResultsService {
     const [{ studentCount }] = await db
       .select({ studentCount: sql<number>`count(*)::int` })
       .from(enrollments)
-      .where(eq(enrollments.classId, classId));
+      .where(and(eq(enrollments.classId, classId), isActiveEnrollment()));
 
     const [{ gradedCount }] = await db
       .select({ gradedCount: sql<number>`count(*)::int` })

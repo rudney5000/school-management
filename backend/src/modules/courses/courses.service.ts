@@ -5,6 +5,7 @@ import {
   courseResources,
   courses,
   enrollments,
+  isActiveEnrollment,
   parentStudents,
   users,
 } from '@/db/schema';
@@ -131,7 +132,7 @@ export class CoursesService {
     const childEnrollments = await db
       .select({ classId: enrollments.classId })
       .from(enrollments)
-      .where(inArray(enrollments.studentId, studentIds));
+      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
 
     const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
     if (classIds.length === 0) return [];

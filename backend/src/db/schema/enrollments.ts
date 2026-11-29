@@ -1,5 +1,5 @@
 import { pgTable, uuid, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { isNull, relations, sql } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { classes } from '@/db/schema/classes';
 import { enrollmentStatusEnum } from '@/db/schema/enums';
@@ -16,11 +16,24 @@ export const enrollments = pgTable(
       .references(() => classes.id, { onDelete: 'cascade' }),
     enrollmentDate: timestamp('enrollment_date').notNull().defaultNow(),
     status: enrollmentStatusEnum('status').notNull().default('draft'),
+    // Set when the enrollment is removed: the row stays, so the student keeps
+    // their history and the removal syncs like any other change (ADR-011).
+    archivedAt: timestamp('archived_at'),
   },
   (table) => ({
-    idx_enrollment_unique: uniqueIndex('idx_enrollment_unique').on(table.studentId, table.classId),
+    // One active enrollment per student and class: an archived one must not
+    // stop the student from being enrolled in the same class again.
+    idx_enrollment_unique: uniqueIndex('idx_enrollment_unique')
+      .on(table.studentId, table.classId)
+      .where(sql`${table.archivedAt} IS NULL`),
   }),
 );
+
+/**
+ * Enrollments still in effect. Every read of enrollments filters with it: an
+ * archived enrollment is gone for the app, and only kept for history and sync.
+ */
+export const isActiveEnrollment = () => isNull(enrollments.archivedAt);
 
 export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   student: one(students, {
