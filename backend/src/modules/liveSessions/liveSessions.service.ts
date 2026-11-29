@@ -3,12 +3,9 @@ import { randomUUID } from 'crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
+import { requireLivekit } from '@/lib/livekit';
 import type { CreateLiveSessionDto } from './liveSessions.schema';
 import { liveSessions, liveSessionViewers } from '@/db/schema/liveSessions';
-
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY!;
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET!;
-const LIVEKIT_URL = process.env.LIVEKIT_URL!;
 
 export type LiveSessionRecord = typeof liveSessions.$inferSelect;
 
@@ -43,6 +40,7 @@ export class LiveSessionsService {
     subSchoolId: string,
     teacherId: string,
   ): Promise<LiveSessionRecord> {
+    requireLivekit();
     const roomName = `live_${randomUUID()}`;
 
     const [session] = await db
@@ -66,6 +64,7 @@ export class LiveSessionsService {
   }
 
   async start(id: string, subSchoolId: string, requesterId: string): Promise<LiveSessionRecord> {
+    requireLivekit();
     const session = await this.findById(id, subSchoolId);
 
     if (session.teacherId !== requesterId) {
@@ -112,6 +111,7 @@ export class LiveSessionsService {
     userId: string,
     userName: string,
   ): Promise<LiveSessionAccess> {
+    const video = requireLivekit();
     const session = await this.findById(id, subSchoolId);
 
     if (session.status !== 'live') {
@@ -137,7 +137,7 @@ export class LiveSessionsService {
       }
     }
 
-    const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+    const token = new AccessToken(video.apiKey, video.apiSecret, {
       identity: userId,
       name: userName,
     });
@@ -151,7 +151,7 @@ export class LiveSessionsService {
 
     return {
       token: await token.toJwt(),
-      serverUrl: LIVEKIT_URL,
+      serverUrl: video.url,
       roomName: session.roomName,
       sessionId: session.id,
       canPublish: isTeacher,

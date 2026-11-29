@@ -3,12 +3,9 @@ import { randomUUID } from 'crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
+import { requireLivekit } from '@/lib/livekit';
 import type { CreateSessionDto } from './videoCalls.schema';
 import { videoCallParticipants, videoCallSessions } from '@/db/schema/videoCallSessions';
-
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY!;
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET!;
-const LIVEKIT_URL = process.env.LIVEKIT_URL!;
 
 export type VideoCallSessionRecord = typeof videoCallSessions.$inferSelect;
 
@@ -51,6 +48,8 @@ export class VideoCallsService {
     subSchoolId: string,
     initiatedBy: string,
   ): Promise<VideoCallSessionRecord> {
+    requireLivekit();
+
     if (input.conversationId) {
       const existing = await this.findActiveByConversation(input.conversationId);
       if (existing) return existing;
@@ -78,6 +77,7 @@ export class VideoCallsService {
     userId: string,
     userName: string,
   ): Promise<JoinSessionResult> {
+    const video = requireLivekit();
     const session = await this.findById(sessionId, subSchoolId);
 
     if (session.status !== 'active') {
@@ -99,7 +99,7 @@ export class VideoCallsService {
       await db.insert(videoCallParticipants).values({ sessionId, userId });
     }
 
-    const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+    const token = new AccessToken(video.apiKey, video.apiSecret, {
       identity: userId,
       name: userName,
     });
@@ -113,7 +113,7 @@ export class VideoCallsService {
 
     return {
       token: await token.toJwt(),
-      serverUrl: LIVEKIT_URL,
+      serverUrl: video.url,
       roomName: session.roomName,
       sessionId: session.id,
     };

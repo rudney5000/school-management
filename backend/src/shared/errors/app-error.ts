@@ -20,7 +20,8 @@ export type ErrorCode =
   | 'OTP_INVALID'
   | 'OTP_EXPIRED'
   | 'TOO_MANY_ATTEMPTS'
-  | 'NOT_CONFIGURED';
+  | 'NOT_CONFIGURED'
+  | 'VIDEO_UNAVAILABLE';
 
 export class AppError extends Error {
   readonly code: ErrorCode;
