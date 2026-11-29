@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
 import { examResults, exams } from '@/db/schema/exam';
@@ -9,7 +9,15 @@ import {
 } from '@/modules/exams/exams.schema';
 import { mapExamTypeToGradeType } from '@/modules/exams/exam-type-to-grade-type.mapper';
 import { GradesService } from '@/modules/grades/grades.service';
-import { courses, enrollments, isActiveEnrollment, parentStudents, users } from '@/db/schema';
+import {
+  courses,
+  enrollments,
+  isActiveEnrollment,
+  parentStudents,
+  teachers,
+  users,
+  workers,
+} from '@/db/schema';
 import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
 
 /** Who may enter the results of a regular exam, on top of the course's teacher (ADR-010 D4). */
@@ -189,7 +197,10 @@ type ExamStatusValue = 'scheduled' | 'ongoing' | 'completed' | 'cancelled';
 export class ExamResultsService {
   constructor(private readonly gradesService: GradesService = new GradesService()) {}
 
-  async findByExam(examId: string, subSchoolId: string): Promise<ExamResultRecord[]> {
+  async findByExam(
+    examId: string,
+    subSchoolId: string,
+  ): Promise<(ExamResultRecord & { gradedByName: string | null })[]> {
     const [exam] = await db
       .select()
       .from(exams)
@@ -199,7 +210,22 @@ export class ExamResultsService {
       throw new AppError('NOT_FOUND', 'Examen introuvable', 404);
     }
 
-    return db.select().from(examResults).where(eq(examResults.examId, examId));
+    // Who entered each result, by name, so a teacher sees what someone else
+    // entered for them (ADR-010 D4). The email is never shown in its place.
+    return db
+      .select({
+        ...getTableColumns(examResults),
+        gradedByName: sql<string | null>`coalesce(
+          nullif(concat_ws(' ', ${workers.firstName}, ${workers.lastName}), ''),
+          nullif(concat_ws(' ', ${teachers.firstName}, ${teachers.lastName}), ''),
+          ${users.username}
+        )`,
+      })
+      .from(examResults)
+      .leftJoin(users, eq(users.id, examResults.gradedBy))
+      .leftJoin(workers, eq(workers.id, users.workerId))
+      .leftJoin(teachers, eq(teachers.id, users.teacherId))
+      .where(eq(examResults.examId, examId));
   }
 
   async findByStudent(studentId: string, subSchoolId: string): Promise<ExamResultRecord[]> {

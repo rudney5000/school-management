@@ -44,6 +44,8 @@ export interface ExamResult {
   score: string | null;
   comment: string | null;
   gradedBy: string | null;
+  /** Name of who entered it, sent with an exam's results; null if unknown. */
+  gradedByName?: string | null;
   gradedAt: string | null;
   createdAt: string;
   updatedAt: string;
