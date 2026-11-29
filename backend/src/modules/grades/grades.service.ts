@@ -6,6 +6,7 @@ import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from '
 import { academicPeriods } from '@/db/schema/academicPeriod';
 import { ClassesService } from '@/modules/classes/classes.service';
 import { enrollments, isActiveEnrollment } from '@/db/schema';
+import { chosenScaleOf } from '@/modules/grading/grading.service';
 import { createHash } from 'crypto';
 
 export type GradeRecord = typeof grades.$inferSelect;
@@ -107,6 +108,9 @@ export class GradesService {
         courseId: grades.courseId,
         gradeType: grades.gradeType,
         score: grades.score,
+        maxScore: grades.maxScore,
+        coefficient: grades.coefficient,
+        subSchoolId: grades.subSchoolId,
       })
       .from(grades)
       .where(
@@ -117,12 +121,22 @@ export class GradesService {
         ),
       );
 
+    // A chosen scale prints a result and a mention, so the signature covers what
+    // they come from. Without one the hash is the one already signed.
+    const subSchoolId = studentGrades[0]?.subSchoolId;
+    const scale = subSchoolId ? await chosenScaleOf(subSchoolId) : null;
+
     const normalized = studentGrades
-      .map((g) => `${g.id}:${g.courseId}:${g.gradeType}:${g.score ?? 'null'}`)
+      .map((g) => {
+        const line = `${g.id}:${g.courseId}:${g.gradeType}:${g.score ?? 'null'}`;
+        return scale ? `${line}:${g.maxScore}:${g.coefficient}` : line;
+      })
       .sort()
       .join('|');
 
-    return createHash('sha256').update(normalized).digest('hex');
+    return createHash('sha256')
+      .update(scale ? `${normalized}|scale:${JSON.stringify(scale)}` : normalized)
+      .digest('hex');
   }
 
   async findById(id: string, subSchoolId: string): Promise<GradeRecord> {

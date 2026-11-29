@@ -48,6 +48,12 @@ export async function gradingScaleOf(subSchoolId: string): Promise<GradingScale>
   return resolve((await changesFor(subSchoolId)).rows).effective;
 }
 
+/** The scale a school or its group chose; null while it keeps the default. */
+export async function chosenScaleOf(subSchoolId: string): Promise<GradingScale | null> {
+  const { source, effective } = resolve((await changesFor(subSchoolId)).rows);
+  return source === 'default' ? null : effective;
+}
+
 export class GradingService {
   async overview(subSchoolId: string) {
     const { rows } = await changesFor(subSchoolId);
