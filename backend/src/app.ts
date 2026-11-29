@@ -41,6 +41,7 @@ import { documentsRouter } from '@/modules/documents/documents.router';
 import { curriculaRouter } from '@/modules/curricula/curricula.router';
 import { storageRouter } from '@/modules/storage/storage.router';
 import { capabilitiesRouter } from '@/modules/capabilities/capabilities.router';
+import { schoolServersRouter } from '@/modules/school-servers/school-servers.router';
 
 export function createApp(): express.Application {
   const app = express();
@@ -90,6 +91,7 @@ export function createApp(): express.Application {
   app.use('/api/document-pdf', documentPdfRouter);
   app.use('/api/documents', documentsRouter);
   app.use('/api/curricula', curriculaRouter);
+  app.use('/api/school-servers', schoolServersRouter);
   // Files on a school's local server go through the API (ADR-010 D8).
   if (env.STORAGE_DRIVER === 'disk') app.use('/api/storage', storageRouter);
 

@@ -10,8 +10,15 @@ declare global {
       subSchoolId?: string;
     };
 
+    /** A campus's own server, signed in with its server token (ADR-013). */
+    type SchoolServer = {
+      id: string;
+      subSchoolId: string;
+    };
+
     interface Request {
       user?: User;
+      schoolServer?: SchoolServer;
     }
   }
 }
