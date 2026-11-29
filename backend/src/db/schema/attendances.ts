@@ -1,4 +1,13 @@
-import { pgTable, uuid, varchar, date, timestamp, uniqueIndex, text } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  varchar,
+  date,
+  timestamp,
+  uniqueIndex,
+  text,
+  integer,
+} from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { students } from './students';
 import { teachers } from './teacher';
@@ -56,6 +65,9 @@ export const studentAttendances = pgTable(
     recordedBy: uuid('recorded_by').references(() => users.id, { onDelete: 'set null' }),
 
     notedAt: timestamp('noted_at').defaultNow().notNull(),
+
+    // Raised by a trigger on every change, for sync (ADR-012).
+    version: integer('version').notNull().default(1),
   },
   (table) => ({
     idx_student_attendance_course: uniqueIndex('idx_student_attendance_course')

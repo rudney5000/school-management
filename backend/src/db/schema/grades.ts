@@ -1,4 +1,4 @@
-import { pgTable, uuid, numeric, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, numeric, text, timestamp, uniqueIndex, integer } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { courses } from '@/db/schema/courses';
@@ -42,6 +42,9 @@ export const grades = pgTable(
     gradedAt: timestamp('graded_at', { withTimezone: true }).defaultNow(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    // Raised by a trigger on every change: how sync tells changes apart,
+    // rather than a school PC's clock (ADR-012).
+    version: integer('version').notNull().default(1),
   },
   (t) => ({
     uniqueGrade: uniqueIndex('unique_grade_idx').on(

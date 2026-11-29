@@ -2,7 +2,7 @@ import { getTableColumns, is, sql } from 'drizzle-orm';
 import { getTableConfig, PgTable, type PgColumn } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
-import { subSchools } from '@/db/schema';
+import { subSchools, syncSettings } from '@/db/schema';
 import type { CampusSnapshot } from '@/modules/school-servers/campus-snapshot';
 
 type Row = Record<string, unknown>;
@@ -161,6 +161,13 @@ export async function importCampusSnapshot(snapshot: CampusSnapshot): Promise<Im
       }
       report.imported[name] = rows.length;
     }
+
+    // From now on, every change of this campus is recorded for the cloud
+    // (ADR-012). The imported rows are not: triggers did not fire above.
+    await tx
+      .insert(syncSettings)
+      .values({ key: 'outbox', value: 'on' })
+      .onConflictDoUpdate({ target: syncSettings.key, set: { value: 'on' } });
   });
 
   return report;
