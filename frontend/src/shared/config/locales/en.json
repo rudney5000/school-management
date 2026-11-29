@@ -910,6 +910,8 @@
         "pass": "Pass",
         "fail": "Fail",
         "gradedOn": "Graded on",
+        "enteredBy": "Entered by {{name}} on {{date}}",
+        "enteredByOther": "Entered by another account on {{date}}",
         "addComment": "Add a comment...",
         "studentsGraded": "students graded",
         "average": "Average",

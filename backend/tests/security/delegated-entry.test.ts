@@ -29,7 +29,7 @@ async function directorOf(tenant: Tenant) {
     schoolId: tenant.schoolId,
     subSchoolId: tenant.subSchoolId,
   });
-  return { user, auth };
+  return { user, worker, auth };
 }
 
 function teacherSession(tenant: Tenant, userId: string) {
@@ -174,6 +174,30 @@ describe('delegated entry (ADR-010 D4)', () => {
       const [row] = await db.select().from(grades).where(eq(grades.examId, exam.id));
       expect(row.gradedBy).toBe(director.user.id);
       expect(row.teacherId).toBe(teacher.id);
+    });
+
+    it('shows the teacher who entered their results, by name', async () => {
+      const director = await directorOf(tenant);
+      const { teacher, user } = await createTeacherIn(tenant.subSchoolId);
+      const { exam, results } = await examSetting(tenant, teacher.id);
+
+      await request(app)
+        .post('/api/exams/results/bulk')
+        .set('Authorization', director.auth)
+        .send({ examId: exam.id, results })
+        .expect(200);
+
+      const response = await request(app)
+        .get(`/api/exams/${exam.id}/results`)
+        .query({ subSchoolId: tenant.subSchoolId })
+        .set('Authorization', teacherSession(tenant, user.id))
+        .expect(200);
+
+      expect(response.body.data[0]).toMatchObject({
+        gradedBy: director.user.id,
+        gradedByName: `${director.worker.firstName} ${director.worker.lastName}`,
+      });
+      expect(response.body.data[0].gradedByName).not.toContain('@');
     });
 
     it("refuses a teacher entering the results of a colleague's course", async () => {

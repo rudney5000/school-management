@@ -847,6 +847,8 @@
         "pass": "Admis",
         "fail": "Échoué",
         "gradedOn": "Noté le",
+        "enteredBy": "Saisi par {{name}} le {{date}}",
+        "enteredByOther": "Saisi par un autre compte le {{date}}",
         "addComment": "Ajouter un commentaire...",
         "studentsGraded": "élèves notés",
         "average": "Moyenne",

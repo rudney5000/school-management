@@ -815,6 +815,8 @@
         "pass": "Сдал",
         "fail": "Не сдал",
         "gradedOn": "Оценено",
+        "enteredBy": "Внесено: {{name}}, {{date}}",
+        "enteredByOther": "Внесено другим пользователем, {{date}}",
         "addComment": "Добавить комментарий...",
         "studentsGraded": "учеников оценено",
         "average": "Среднее",

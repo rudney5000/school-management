@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Save, Check, X, AlertCircle, RefreshCw } from 'lucide-react';
+import { Save, Check, X, AlertCircle, RefreshCw, PenLine } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { useTranslation } from '@shared/lib';
+import { useAppSelector } from '@shared/store/hooks';
+import { selectUserId } from '@features/auth/model/selectors';
 import {
   Button,
   Badge,
@@ -23,6 +25,41 @@ import {
 import { useStudents } from '@entities/student';
 import { useCourses } from '@entities/courses';
 import { useClasses } from '@entities/class';
+
+/**
+ * When a result was entered, and by whom when it was not the current user: a
+ * teacher sees what the director entered for them (ADR-010 D4).
+ */
+function EnteredBy({
+  result,
+  currentUserId,
+}: {
+  result: ExamResult;
+  currentUserId: string | null;
+}) {
+  const { t } = useTranslation();
+  const date = new Date(result.gradedAt!).toLocaleDateString();
+  const bySomeoneElse = !!result.gradedBy && result.gradedBy !== currentUserId;
+
+  if (!bySomeoneElse) {
+    return (
+      <div className="text-xs text-muted-foreground">
+        {t('dashboard.exams.gradeEntry.gradedOn')} {date}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+      <PenLine className="h-3 w-3 shrink-0" aria-hidden />
+      <span>
+        {result.gradedByName
+          ? t('dashboard.exams.gradeEntry.enteredBy', { name: result.gradedByName, date })
+          : t('dashboard.exams.gradeEntry.enteredByOther', { date })}
+      </span>
+    </div>
+  );
+}
 
 interface GradeEntryGridProps {
   examId: string;
@@ -48,6 +85,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
   const { data: courses } = useCourses(subSchoolId);
   const { data: classes } = useClasses(subSchoolId);
   const bulkUpsert = useBulkUpsertExamResults();
+  const currentUserId = useAppSelector(selectUserId);
 
   const [rows, setRows] = useState<StudentResultRow[]>([]);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -244,10 +282,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
                   <div className="min-w-0">
                     <div className="font-medium text-sm truncate">{row.studentName}</div>
                     {row.result?.gradedAt && (
-                      <div className="text-xs text-muted-foreground">
-                        {t('dashboard.exams.gradeEntry.gradedOn')}{' '}
-                        {new Date(row.result.gradedAt).toLocaleDateString()}
-                      </div>
+                      <EnteredBy result={row.result} currentUserId={currentUserId} />
                     )}
                   </div>
                   <div className="md:hidden">{getScoreBadge(row.score, exam.maxScore)}</div>
