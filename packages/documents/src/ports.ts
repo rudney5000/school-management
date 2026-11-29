@@ -27,6 +27,8 @@ export interface DocumentTemplate {
   position: number;
   draftLayout: LayoutInput | null;
   activeVersion: number | null;
+  /** Whether someone may issue it by delegation of the head of the school. */
+  delegable: boolean;
   archivedAt: Date | null;
   createdBy: string;
   createdAt: Date;
@@ -70,10 +72,10 @@ export interface TemplateStore {
   appendVersion(version: TemplateVersion): Promise<void>;
   setActive(id: string, version: number): Promise<void>;
   archive(id: string, at: Date): Promise<void>;
-  /** Name, folder and order: how the template is filed, never its content. */
+  /** How the template is filed and who may issue it, never its content. */
   update(
     id: string,
-    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position'>>,
+    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position' | 'delegable'>>,
   ): Promise<void>;
   /** Only for a template never published: published versions are kept forever. */
   delete(id: string): Promise<void>;

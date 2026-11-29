@@ -1,5 +1,12 @@
-import { STARTERS, type DocumentTypeKey, type LayoutInput } from '@school-hub/documents';
+import {
+  STARTERS,
+  type DocumentTemplate,
+  type DocumentTypeKey,
+  type LayoutInput,
+  type TemplateVersion,
+} from '@school-hub/documents';
 import { and, eq, ne } from 'drizzle-orm';
+import { isDeepStrictEqual } from 'node:util';
 import { db } from '@/db';
 import { subSchools, users, workers } from '@/db/schema';
 import { getDocuments } from '../documents.module';
@@ -10,12 +17,17 @@ interface BaseTemplate {
   name: string;
   documentType: DocumentTypeKey;
   folder: string | null;
+  /** Whether the secretary and the admin may issue it. */
+  delegable: boolean;
+  /** Raised when the layout changes, so untouched copies follow. */
+  revision: number;
   layout: LayoutInput;
 }
 
 /** The engine's own starters (the bulletin), then the free documents of the JSON file. */
 const BASE_TEMPLATES: BaseTemplate[] = [
-  ...STARTERS.map((starter) => ({ ...starter, folder: null })),
+  // A report card is signed by the head of the school.
+  ...STARTERS.map((starter) => ({ ...starter, folder: null, delegable: false, revision: 2 })),
   ...baseTemplates.map((template) => ({
     ...template,
     documentType: 'free' as const,
@@ -23,8 +35,15 @@ const BASE_TEMPLATES: BaseTemplate[] = [
   })),
 ];
 
-/** Written on version 1, so a renamed or archived template is still recognised. */
-const noteOf = (key: string): string => `Modèle de base : ${key}`;
+/** The note of the bulletin published by `db:seed`. */
+const SEED_NOTE = 'Modèle de départ';
+
+/** Written on a version, so a renamed or archived template is still recognised. */
+const noteOf = (key: string, revision = 1): string =>
+  `Modèle de base : ${key}${revision > 1 ? `, révision ${revision}` : ''}`;
+
+const comesFrom = (note: string | null, key: string): boolean =>
+  note === noteOf(key) || !!note?.startsWith(`${noteOf(key)}, `);
 
 /** Templates need an author: a director of the school, else a platform administrator. */
 async function authorsBySchool(): Promise<Map<string, string>> {
@@ -50,21 +69,57 @@ async function authorsBySchool(): Promise<Map<string, string>> {
   return authors;
 }
 
-async function installForSchool(schoolId: string, userId: string): Promise<number> {
+/**
+ * The newer base template an installed one should follow: only a template still
+ * exactly as it was installed, with one version and no pending change.
+ */
+function upgradeOf(
+  template: DocumentTemplate,
+  versions: TemplateVersion[],
+): BaseTemplate | undefined {
+  const [first, ...later] = versions;
+  if (!first || later.length > 0 || template.archivedAt) return undefined;
+  if (template.draftLayout && !isDeepStrictEqual(template.draftLayout, first.layout)) {
+    return undefined;
+  }
+
+  return BASE_TEMPLATES.find(
+    (base) =>
+      base.revision > 1 &&
+      base.documentType === template.documentType &&
+      (first.note === noteOf(base.key) ||
+        (base.documentType === 'bulletin' && first.note === SEED_NOTE)) &&
+      !isDeepStrictEqual(first.layout, base.layout),
+  );
+}
+
+async function installForSchool(schoolId: string, userId: string) {
   const service = getDocuments().templates;
   const actor = { userId, schoolId };
 
   // Archived templates are included: what a school removed must not come back.
   const existing = await service.list(actor, schoolId);
-  const notes = new Set(
-    (await Promise.all(existing.map((t) => service.versions(actor, t.id))))
-      .flat()
-      .map((version) => version.note),
+  const history = await Promise.all(
+    existing.map(async (template) => ({
+      template,
+      versions: await service.versions(actor, template.id),
+    })),
   );
 
+  let upgraded = 0;
+  for (const { template, versions } of history) {
+    const base = upgradeOf(template, versions);
+    if (!base) continue;
+    await service.saveDraft(actor, template.id, base.layout);
+    await service.publish(actor, template.id, noteOf(base.key, base.revision));
+    await service.setDelegable(actor, template.id, base.delegable);
+    upgraded += 1;
+  }
+
+  const notes = history.flatMap(({ versions }) => versions.map((version) => version.note));
   const missing = BASE_TEMPLATES.filter(
     (base) =>
-      !notes.has(noteOf(base.key)) &&
+      !notes.some((note) => comesFrom(note, base.key)) &&
       !existing.some(
         (t) =>
           t.documentType === base.documentType &&
@@ -72,7 +127,7 @@ async function installForSchool(schoolId: string, userId: string): Promise<numbe
           (base.documentType === 'bulletin' || t.name === base.name),
       ),
   );
-  if (missing.length === 0) return 0;
+  if (missing.length === 0) return { installed: 0, upgraded };
 
   const folders = new Map(
     (await service.library(actor, schoolId)).folders
@@ -96,20 +151,24 @@ async function installForSchool(schoolId: string, userId: string): Promise<numbe
       layout: base.layout,
       folderId,
     });
-    await service.publish(actor, template.id, noteOf(base.key));
+    await service.publish(actor, template.id, noteOf(base.key, base.revision));
+    if (base.delegable) await service.setDelegable(actor, template.id, true);
   }
 
-  return missing.length;
+  return { installed: missing.length, upgraded };
 }
 
 /**
  * Gives every school the base templates it does not have yet, published and
- * ready to issue. Safe to run at every start.
+ * ready to issue, and brings untouched ones to their latest revision. Safe to
+ * run at every start.
  */
-export async function installBaseTemplates(): Promise<{ installed: number }> {
-  let installed = 0;
+export async function installBaseTemplates(): Promise<{ installed: number; upgraded: number }> {
+  const total = { installed: 0, upgraded: 0 };
   for (const [schoolId, userId] of await authorsBySchool()) {
-    installed += await installForSchool(schoolId, userId);
+    const { installed, upgraded } = await installForSchool(schoolId, userId);
+    total.installed += installed;
+    total.upgraded += upgraded;
   }
-  return { installed };
+  return total;
 }

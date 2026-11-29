@@ -15,6 +15,8 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { useStudents } from '@entities/student';
+import { useAppSelector } from '@shared/store/hooks';
+import { selectRole } from '@features/auth/model/selectors';
 import {
   downloadIssuedDocument,
   IssuedDocumentError,
@@ -73,6 +75,8 @@ export default function IssueDocumentPage() {
   };
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const role = useAppSelector(selectRole);
+  const isHead = role === 'director' || role === 'super_admin';
 
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const { data: typeInfo } = useDocumentTypeInfo('free');
@@ -275,6 +279,18 @@ export default function IssueDocumentPage() {
     return (
       <div className="mx-auto max-w-lg space-y-4 py-24 text-center">
         <p className="text-sm text-muted-foreground">{t('issuePage.notPublished')}</p>
+        <Button variant="outline" onClick={backToDocuments}>
+          {t('documentsPage.title')}
+        </Button>
+      </div>
+    );
+  }
+
+  // Reserved to the head of the school: say so before anything is typed.
+  if (!isHead && !template.delegable) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4 py-24 text-center">
+        <p className="text-sm text-muted-foreground">{t('documentsPage.errors.NOT_DELEGABLE')}</p>
         <Button variant="outline" onClick={backToDocuments}>
           {t('documentsPage.title')}
         </Button>

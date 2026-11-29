@@ -19,6 +19,7 @@ import {
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { getDocuments } from './documents.module';
 import { withAccounts } from './document-accounts';
+import { signerOf, signsByDelegation } from './document-signer';
 import { FamilyDocumentsService } from './family-documents.service';
 import type { z } from 'zod';
 import type {
@@ -31,6 +32,7 @@ import type {
   moveTemplateSchema,
   renameSchema,
   createTemplateSchema,
+  delegationSchema,
   issueSchema,
   listIssuedQuerySchema,
   previewSchema,
@@ -251,6 +253,12 @@ export class DocumentsController {
     respond(res, await getDocuments().templates.find(actorOf(req), req.params.id!));
   });
 
+  setDelegation = asyncHandler(async (req, res) => {
+    const { delegable } = req.body as z.infer<typeof delegationSchema>;
+    await getDocuments().templates.setDelegable(actorOf(req), req.params.id!, delegable);
+    respond(res, await getDocuments().templates.find(actorOf(req), req.params.id!));
+  });
+
   archive = asyncHandler(async (req, res) => {
     await getDocuments().templates.archive(actorOf(req), req.params.id!);
     respond(res, await getDocuments().templates.find(actorOf(req), req.params.id!));
@@ -272,6 +280,8 @@ export class DocumentsController {
       replaces: body.replaces,
       templateId: body.templateId,
       fields: body.fields,
+      signer: await signerOf(req.user!),
+      byDelegation: signsByDelegation(req.user!.role),
     });
     respond(res, await withAccount(doc), 201);
   });

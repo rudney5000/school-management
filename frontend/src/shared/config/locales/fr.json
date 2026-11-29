@@ -1684,7 +1684,8 @@
       "CONFLICT": "Ce document a déjà été révoqué.",
       "NOT_FOUND": "L'élève, la classe ou la période est introuvable, ou l'élève n'est pas inscrit dans cette classe.",
       "FORBIDDEN": "Vous n'avez pas accès à cette école.",
-      "unknown": "Une erreur est survenue."
+      "unknown": "Une erreur est survenue.",
+      "NOT_DELEGABLE": "Ce document est réservé au directeur."
     }
   },
   "templatesPage": {
@@ -1807,6 +1808,10 @@
       "json": "Le JSON n'est pas valide.",
       "preview": "L'aperçu n'a pas pu être généré.",
       "unknown": "Une erreur est survenue."
+    },
+    "delegation": {
+      "label": "La secrétaire et l’admin peuvent émettre ce document",
+      "hint": "Ils le signent alors « Pour le Directeur et par délégation ». Seul le directeur change ce réglage."
     }
   },
   "templateEditor": {
@@ -1948,7 +1953,9 @@
       "mention": "Mention",
       "decision": "Décision",
       "document_number": "Numéro du document",
-      "document_issuedAt": "Date d'émission"
+      "document_issuedAt": "Date d'émission",
+      "document_signerName": "Nom du signataire",
+      "document_signerTitle": "Titre du signataire"
     },
     "header": {
       "published": "Publié en v{{version}}",

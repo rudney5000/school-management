@@ -115,6 +115,12 @@ export class DocumentTemplateApi extends ApiWrapper {
     );
   }
 
+  setDelegation(id: string, delegable: boolean) {
+    return this.handleRequest<DocumentTemplate>(
+      this._baseApi.post(path(id, '/delegation'), { delegable }),
+    );
+  }
+
   archive(id: string) {
     return this.handleRequest<DocumentTemplate>(this._baseApi.post(path(id, '/archive')));
   }

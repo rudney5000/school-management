@@ -64,7 +64,7 @@ export const bulletinOfficielRdc: Starter = {
       {
         type: 'signatures',
         place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
-        slots: [{ role: "Chef d'établissement", name: '{{school.headName|default:}}' }],
+        slots: [{ role: '{{document.signerTitle}}', name: '{{document.signerName}}' }],
       },
       { type: 'qrVerify', position: 'bottom-left', size: 22 },
     ],

@@ -41,6 +41,8 @@ export const previewSchema = z.object({
 
 export const typeParamsSchema = z.object({ type: documentType });
 
+export const delegationSchema = z.object({ delegable: z.boolean() });
+
 export const publishSchema = z.object({ note: z.string().trim().max(500).nullable().optional() });
 
 export const activateSchema = z.object({ version: z.number().int().positive() });

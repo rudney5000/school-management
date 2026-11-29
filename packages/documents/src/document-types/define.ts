@@ -93,4 +93,7 @@ export interface DocumentMeta {
   /** YYYY-MM-DD. */
   issuedAt: string;
   verifyUrl: string;
+  /** Who signs, as printed: "Le Directeur", or the title of a delegate. */
+  signerTitle?: string;
+  signerName?: string;
 }

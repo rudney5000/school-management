@@ -39,7 +39,10 @@ describe('installBaseTemplates', () => {
     const first = await schoolWithDirector();
     const second = await schoolWithDirector();
 
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: EXPECTED * 2 });
+    await expect(installBaseTemplates()).resolves.toEqual({
+      installed: EXPECTED * 2,
+      upgraded: 0,
+    });
 
     for (const { tenant, actor } of [first, second]) {
       const templates = await templatesOf(tenant, actor.userId);
@@ -82,14 +85,55 @@ describe('installBaseTemplates', () => {
     await getDocuments().templates.renameTemplate(actor, renamed!.id, 'Notre version');
     await getDocuments().templates.archive(actor, archived!.id);
 
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0 });
+    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
     expect(await templatesOf(tenant, actor.userId)).toHaveLength(EXPECTED);
+  });
+
+  it('reserves the report card, the diploma and the contract to the head of the school', async () => {
+    const { tenant, actor } = await schoolWithDirector();
+    await installBaseTemplates();
+
+    const reserved = (await templatesOf(tenant, actor.userId))
+      .filter((t) => !t.delegable)
+      .map((t) => t.name)
+      .sort();
+
+    expect(reserved).toEqual(["Contrat d'enseignant", "Diplôme de fin d'études", 'Officiel RDC']);
+  });
+
+  it('updates a template still as installed, never one the school changed', async () => {
+    const { tenant, actor } = await schoolWithDirector();
+    const service = getDocuments().templates;
+    const scope = { schoolId: tenant.schoolId, subSchoolId: null };
+    // As installed by the previous version of the application.
+    const asBefore = async (key: string) => {
+      const base = baseTemplates.find((t) => t.key === key)!;
+      const layout = { ...base.layout, blocks: base.layout.blocks.slice(0, -2) };
+      const created = await service.create(actor, {
+        scope,
+        documentType: 'free',
+        name: base.name,
+        layout: layout as never,
+      });
+      await service.publish(actor, created.id, `Modèle de base : ${key}`);
+      return { id: created.id, layout };
+    };
+    const untouched = await asBefore('attestation-scolarite');
+    const changed = await asBefore('certificat-transfert');
+    await service.publish(actor, changed.id, 'Notre texte');
+
+    await expect(installBaseTemplates()).resolves.toMatchObject({ upgraded: 1 });
+
+    const after = async (id: string) => service.find(actor, id);
+    expect(await after(untouched.id)).toMatchObject({ activeVersion: 2, delegable: true });
+    expect(await after(changed.id)).toMatchObject({ activeVersion: 2, delegable: false });
+    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
   });
 
   it('skips a school that has nobody to sign the templates', async () => {
     const orphan = await createTenant();
 
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0 });
+    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
     expect(await db.select().from(users).where(eq(users.role, 'director'))).toEqual([]);
     expect(await templatesOf(orphan, '00000000-0000-4000-8000-000000000000')).toEqual([]);
   });

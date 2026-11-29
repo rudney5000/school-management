@@ -40,6 +40,8 @@ import {
 } from '@entities/issued-document';
 
 const MANAGERS = ['director', 'secretary', 'super_admin'];
+/** Who decides which templates others may sign for the head of the school. */
+const DECIDERS = ['director', 'super_admin'];
 
 /** The PDF of the draft (or of a version), kept as an object URL while shown. */
 function usePreviewUrl(template: DocumentTemplate | undefined, version: number | undefined) {
@@ -79,6 +81,7 @@ export default function TemplateDetailPage() {
   const { t, locale } = useTranslation();
   const role = useAppSelector(selectRole);
   const canManage = !!role && MANAGERS.includes(role);
+  const canDecide = !!role && DECIDERS.includes(role);
 
   const {
     data: templates = [],
@@ -103,6 +106,7 @@ export default function TemplateDetailPage() {
   const publish = useTemplateAction(templateActions.publish);
   const activate = useTemplateAction(templateActions.activate);
   const archive = useTemplateAction(templateActions.archive);
+  const delegation = useTemplateAction(templateActions.setDelegation);
 
   useEffect(() => {
     setPreviewVersion(undefined);
@@ -261,6 +265,27 @@ export default function TemplateDetailPage() {
                 </div>
               )}
             </div>
+
+            <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4"
+                checked={selected.delegable}
+                disabled={!canDecide || !!selected.archivedAt || delegation.isPending}
+                onChange={(e) =>
+                  delegation.mutate(
+                    { id: selected.id, delegable: e.target.checked },
+                    { onError: fail },
+                  )
+                }
+              />
+              <span>
+                <span className="font-medium">{t('templatesPage.delegation.label')}</span>
+                <span className="block text-muted-foreground">
+                  {t('templatesPage.delegation.hint')}
+                </span>
+              </span>
+            </label>
 
             <Tabs defaultValue="preview" className="flex flex-col">
               <TabsList>

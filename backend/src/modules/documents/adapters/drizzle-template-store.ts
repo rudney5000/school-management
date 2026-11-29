@@ -131,7 +131,7 @@ export class DrizzleTemplateStore implements TemplateStore {
 
   async update(
     id: string,
-    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position'>>,
+    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position' | 'delegable'>>,
   ) {
     await db
       .update(documentTemplates)

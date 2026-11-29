@@ -23,6 +23,8 @@ export type DocumentErrorCode =
   | 'NO_TEMPLATE'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  // The template is reserved to the head of the school.
+  | 'NOT_DELEGABLE'
   // Publication of a policy: INVALID_POLICY carries one issue per faulty step.
   | 'INVALID_POLICY'
   | 'UNKNOWN_FUNCTION'
