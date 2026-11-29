@@ -1,30 +1,44 @@
 import { randomUUID } from 'crypto';
 import { env } from './env';
 import { S3Client } from '@aws-sdk/client-s3';
+import { DiskObjectStorage } from '@/lib/storage/disk-object-storage';
 import type { ObjectStorage } from '@/lib/storage/object-storage';
 import { S3ObjectStorage } from '@/lib/storage/s3-object-storage';
+import { StorageTokenSigner } from '@/lib/storage/signed-token';
 
-export const s3Client = new S3Client({
-  region: 'us-east-005',
-  endpoint: env.MINIO_ENDPOINT,
-  forcePathStyle: true,
-  // By default the SDK adds a checksum to every upload. In a presigned URL it
-  // is the checksum of an empty body, which SeaweedFS compares with the file
-  // the browser sends, and rejects (400 BadDigest).
-  requestChecksumCalculation: 'WHEN_REQUIRED',
-  credentials: {
-    accessKeyId: env.MINIO_ROOT_USER,
-    secretAccessKey: env.MINIO_ROOT_PASSWORD,
-  },
-});
+/** The S3 client, or null when files are kept on disk (STORAGE_DRIVER=disk). */
+export const s3Client: S3Client | null =
+  env.STORAGE_DRIVER === 's3'
+    ? new S3Client({
+        region: 'us-east-005',
+        endpoint: env.MINIO_ENDPOINT,
+        forcePathStyle: true,
+        // By default the SDK adds a checksum to every upload. In a presigned URL it
+        // is the checksum of an empty body, which SeaweedFS compares with the file
+        // the browser sends, and rejects (400 BadDigest).
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        // Present in s3 mode: env.ts requires them there.
+        credentials: {
+          accessKeyId: env.MINIO_ROOT_USER!,
+          secretAccessKey: env.MINIO_ROOT_PASSWORD!,
+        },
+      })
+    : null;
 
-export const BUCKET_NAME = env.MINIO_BUCKET_NAME;
+export const BUCKET_NAME = env.MINIO_BUCKET_NAME ?? '';
+
+/** Signs the URLs of the disk storage, which the routes of `modules/storage` check. */
+export const storageTokens = new StorageTokenSigner(env.JWT_ACCESS_SECRET);
 
 /**
- * Where every module stores and serves files. Only the bucket setup script
- * (scripts/init-storage.ts) still talks to S3 directly.
+ * Where every module stores and serves files: the S3 bucket in the cloud, or
+ * a folder on a school's local server (ADR-010 D8). Only the bucket setup
+ * script (scripts/init-storage.ts) still talks to S3 directly.
  */
-export const storage: ObjectStorage = new S3ObjectStorage(s3Client, BUCKET_NAME);
+export const storage: ObjectStorage = s3Client
+  ? new S3ObjectStorage(s3Client, BUCKET_NAME)
+  : // Present in disk mode: env.ts requires them there.
+    new DiskObjectStorage(env.STORAGE_DIR!, env.API_PUBLIC_URL!, storageTokens);
 
 export function buildObjectKey(subSchoolId: string, ...pathParts: string[]): string {
   return `schools/${subSchoolId}/${pathParts.join('/')}`;

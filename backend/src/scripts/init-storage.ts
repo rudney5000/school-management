@@ -7,11 +7,17 @@ const ATTEMPTS = 30;
 const DELAY_MS = 1_000;
 
 async function main(): Promise<void> {
+  if (!s3Client) {
+    // STORAGE_DRIVER=disk: files go in a folder, created on the first write.
+    console.log(`✓ Files kept on disk in ${env.STORAGE_DIR}: no bucket to set up`);
+    return;
+  }
+
   for (let attempt = 1; ; attempt += 1) {
     try {
       const { created } = await initStorage({
         client: s3Client,
-        endpoint: env.MINIO_ENDPOINT,
+        endpoint: env.MINIO_ENDPOINT!,
         bucket: BUCKET_NAME,
       });
       console.log(`✓ Bucket "${BUCKET_NAME}" ${created ? 'created' : 'already there'}`);
