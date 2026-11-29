@@ -41,6 +41,10 @@ export interface IssueInput {
   templateId?: string;
   /** Values of the template's fields, by key. */
   fields?: Record<string, unknown>;
+  /** Printed where the template asks for the signer, and kept in the stored PDF. */
+  signer?: { title: string; name: string };
+  /** True when the issuer signs for the head of the school: the template must allow it. */
+  byDelegation?: boolean;
 }
 
 /** What anyone holding the QR code may see. No grades, no amounts. */
@@ -132,6 +136,12 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
       resolved = await this.deps.templates.resolveChosen(scope, input.type, input.templateId);
     }
     const { template, version } = resolved;
+    if (input.byDelegation && !template.delegable) {
+      throw new DocumentError(
+        'NOT_DELEGABLE',
+        `Only the head of the school can issue ${template.name}`,
+      );
+    }
     const fields = checkFieldValues(version.layout, input.fields ?? {});
 
     const collected = await collector.collect(params.data, {
@@ -223,13 +233,21 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         payloadVersion: type.payloadVersion,
         payload: payload.data,
         issuedAt,
+        ...(input.signer ? { signer: input.signer } : {}),
       });
 
       const pdf = await this.deps.renderer({
         type,
         layout: version.layout,
         payload: payload.data,
-        document: { number, issuedAt, verifyUrl },
+        document: {
+          number,
+          issuedAt,
+          verifyUrl,
+          ...(input.signer
+            ? { signerTitle: input.signer.title, signerName: input.signer.name }
+            : {}),
+        },
         assets,
       });
       const pdfKey = `documents/${scope.schoolId}/${scope.subSchoolId}/${input.type}/${id}.pdf`;

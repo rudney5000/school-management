@@ -69,6 +69,7 @@ export class MemoryTemplateStore implements TemplateStore {
       ...clone(input),
       id: randomUUID(),
       activeVersion: null,
+      delegable: false,
       archivedAt: null,
       createdAt: now,
       updatedAt: now,
@@ -130,7 +131,7 @@ export class MemoryTemplateStore implements TemplateStore {
 
   async update(
     id: string,
-    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position'>>,
+    patch: Partial<Pick<DocumentTemplate, 'name' | 'folderId' | 'position' | 'delegable'>>,
   ) {
     Object.assign(this.mustGet(id), clone(patch), { updatedAt: new Date() });
   }

@@ -10,6 +10,7 @@ import {
   listOutboxQuerySchema,
   savePolicyDraftSchema,
   createTemplateSchema,
+  delegationSchema,
   moveFolderSchema,
   moveTemplateSchema,
   renameSchema,
@@ -125,6 +126,14 @@ router.post(
   controller.activate,
 );
 router.post('/templates/:id/archive', manage, byId, controller.archive);
+// The head of the school alone decides what others may sign for them.
+router.post(
+  '/templates/:id/delegation',
+  authorize('super_admin', 'director'),
+  byId,
+  validate({ body: delegationSchema }),
+  controller.setDelegation,
+);
 
 router.post('/issued', staff, validate({ body: issueSchema }), controller.issue);
 router.get('/issued', staff, validate({ query: listIssuedQuerySchema }), controller.listIssued);

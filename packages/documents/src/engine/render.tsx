@@ -132,7 +132,10 @@ export const renderDocument: PdfRenderer = async (input) => {
 
   const ctx = createContext({
     layout,
-    variables: { ...(payload.data as Record<string, unknown>), document: input.document },
+    variables: {
+      ...(payload.data as Record<string, unknown>),
+      document: { signerTitle: '', signerName: '', ...input.document },
+    },
     assets: input.assets ?? new Map(),
     qrDataUrl,
     draft: input.draft ?? false,

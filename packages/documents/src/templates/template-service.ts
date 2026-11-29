@@ -374,6 +374,8 @@ export class TemplateService {
         number: 'APERÇU',
         issuedAt: this.deps.now().toISOString().slice(0, 10),
         verifyUrl: 'https://example.org/verify/apercu',
+        signerTitle: 'Le Directeur',
+        signerName: 'Nom du signataire',
       },
       assets: await loadLayoutAssets(this.deps.assets, template.schoolId, layout),
       draft: true,
@@ -409,6 +411,13 @@ export class TemplateService {
       throw new DocumentError('NOT_FOUND', `Version ${version} not found`);
     }
     await this.deps.templates.setActive(id, version);
+  }
+
+  /** Allows, or stops allowing, a delegate of the head of the school to issue it. */
+  async setDelegable(actor: Actor, id: string, delegable: boolean): Promise<void> {
+    const template = await this.get(actor, id);
+    if (template.archivedAt) throw new DocumentError('CONFLICT', 'The template is archived');
+    await this.deps.templates.update(id, { delegable });
   }
 
   /** The template stops being used; documents already issued with it stay valid. */

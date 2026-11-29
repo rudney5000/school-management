@@ -22,8 +22,9 @@ async function bootstrap(): Promise<void> {
 
   // A failure here must not stop the server: the rest of the app works without templates.
   try {
-    const { installed } = await installBaseTemplates();
+    const { installed, upgraded } = await installBaseTemplates();
     if (installed) console.log(`✓ ${installed} base document template(s) installed`);
+    if (upgraded) console.log(`✓ ${upgraded} base document template(s) updated`);
   } catch (error) {
     console.warn(
       'Base document templates not installed:',

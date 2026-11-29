@@ -52,6 +52,11 @@ describe('the secretary', () => {
       .send({ documentType: 'bulletin', name: 'Bulletin', starter: 'bulletin-officiel-rdc' })
       .expect(201);
     await me.post(`/api/documents/templates/${template.body.data.id}/publish`).send({}).expect(201);
+    // Only the head of the school opens a template to delegation.
+    await as(await signIn(tenant, 'director'))
+      .post(`/api/documents/templates/${template.body.data.id}/delegation`)
+      .send({ delegable: true })
+      .expect(200);
 
     const issued = await me.post('/api/documents/issued').send(issueBody(data)).expect(201);
     await me.get(`/api/documents/issued/${issued.body.data.id}/pdf`).expect(200);

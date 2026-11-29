@@ -3,6 +3,7 @@ import {
   foreignKey,
   index,
   integer,
+  boolean,
   jsonb,
   pgEnum,
   pgTable,
@@ -105,6 +106,8 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       position: integer('position').notNull().default(0),
       draftLayout: jsonb('draft_layout'),
       activeVersion: integer('active_version'),
+      // Whether someone may issue it by delegation of the head of the school.
+      delegable: boolean('delegable').notNull().default(false),
       archivedAt: timestamp('archived_at', { withTimezone: true }),
       createdBy: uuid('created_by')
         .notNull()

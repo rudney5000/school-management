@@ -17,6 +17,8 @@ const documentMetaSchema = z.object({
   number: z.string(),
   issuedAt: z.string(),
   verifyUrl: z.string(),
+  signerTitle: z.string(),
+  signerName: z.string(),
 });
 
 function unwrap(schema: z.ZodTypeAny): z.ZodTypeAny {

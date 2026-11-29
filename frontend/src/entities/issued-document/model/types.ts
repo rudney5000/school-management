@@ -86,6 +86,8 @@ export interface DocumentTemplate {
   position: number;
   draftLayout: Record<string, unknown> | null;
   activeVersion: number | null;
+  /** Whether the secretary and the admin may issue it. */
+  delegable: boolean;
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;

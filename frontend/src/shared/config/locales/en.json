@@ -1663,7 +1663,8 @@
       "CONFLICT": "This document was already revoked.",
       "NOT_FOUND": "The student, class or period was not found, or the student is not enrolled in this class.",
       "FORBIDDEN": "You have no access to this school.",
-      "unknown": "Something went wrong."
+      "unknown": "Something went wrong.",
+      "NOT_DELEGABLE": "Only the director can issue this document."
     }
   },
   "templatesPage": {
@@ -1786,6 +1787,10 @@
       "json": "The JSON is not valid.",
       "preview": "The preview could not be generated.",
       "unknown": "Something went wrong."
+    },
+    "delegation": {
+      "label": "The secretary and the admin may issue this document",
+      "hint": "They then sign it for the Director, by delegation. Only the director changes this setting."
     }
   },
   "templateEditor": {
@@ -1927,7 +1932,9 @@
       "mention": "Distinction",
       "decision": "Decision",
       "document_number": "Document number",
-      "document_issuedAt": "Issue date"
+      "document_issuedAt": "Issue date",
+      "document_signerName": "Signer name",
+      "document_signerTitle": "Signer title"
     },
     "header": {
       "published": "Published as v{{version}}",

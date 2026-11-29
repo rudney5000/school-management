@@ -83,6 +83,8 @@ export const templateActions = {
     unwrap<TemplateVersion>(await documentTemplateApi.publish(id, note)),
   activate: async ({ id, version }: { id: string; version: number }) =>
     unwrap<DocumentTemplate>(await documentTemplateApi.activate(id, version)),
+  setDelegation: async ({ id, delegable }: { id: string; delegable: boolean }) =>
+    unwrap<DocumentTemplate>(await documentTemplateApi.setDelegation(id, delegable)),
   archive: async ({ id }: { id: string }) =>
     unwrap<DocumentTemplate>(await documentTemplateApi.archive(id)),
   rename: async ({ id, name }: { id: string; name: string }) =>

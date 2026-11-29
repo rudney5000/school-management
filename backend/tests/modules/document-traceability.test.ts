@@ -31,7 +31,12 @@ describe('documents: who issued and who revoked', () => {
     const tenant = await createTenant();
     director = await staff(tenant, 'director');
     secretary = await staff(tenant, 'secretary');
-    await publishedStarter(director.token);
+    const template = await publishedStarter(director.token);
+    await request(app)
+      .post(`/api/documents/templates/${template.id}/delegation`)
+      .set('Authorization', director.token)
+      .send({ delegable: true })
+      .expect(200);
     data = await classWithGrades(tenant);
   });
 

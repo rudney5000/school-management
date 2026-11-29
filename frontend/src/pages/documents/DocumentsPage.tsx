@@ -47,6 +47,8 @@ import {
 
 const ISSUERS = ['director', 'secretary', 'admin', 'super_admin'];
 const REVOKERS = ['director', 'secretary', 'super_admin'];
+/** Who issues any template; the others only those open to delegation. */
+const HEADS = ['director', 'super_admin'];
 const KNOWN_ERRORS = [
   'NO_TEMPLATE',
   'NOT_CONFIGURED',
@@ -55,6 +57,7 @@ const KNOWN_ERRORS = [
   'CONFLICT',
   'NOT_FOUND',
   'FORBIDDEN',
+  'NOT_DELEGABLE',
 ];
 
 /** Students enrolled in the class, so the list only offers those who can have a bulletin. */
@@ -85,13 +88,15 @@ export default function DocumentsPage() {
   };
   const navigate = useNavigate();
   const { data: templates = [] } = useDocumentTemplates(subSchoolId);
+  const role = useAppSelector(selectRole);
+  const isHead = !!role && HEADS.includes(role);
   const freeTemplates = templates
     .filter((tpl) => tpl.documentType === 'free' && tpl.activeVersion !== null && !tpl.archivedAt)
+    .filter((tpl) => isHead || tpl.delegable)
     .sort((a, b) => a.name.localeCompare(b.name));
   const templateName = (id: string) => templates.find((tpl) => tpl.id === id)?.name;
   const [freeTemplateId, setFreeTemplateId] = useState('');
   const { t, locale } = useTranslation();
-  const role = useAppSelector(selectRole);
   const canIssue = !!role && ISSUERS.includes(role);
   const canRevoke = !!role && REVOKERS.includes(role);
 

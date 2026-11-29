@@ -1,0 +1,1 @@
+ALTER TABLE "document_templates" ADD COLUMN "delegable" boolean DEFAULT false NOT NULL;

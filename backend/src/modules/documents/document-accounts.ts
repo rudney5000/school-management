@@ -8,9 +8,11 @@ export interface DocumentAccount {
   name: string;
   /** The role the account holds today. */
   role: string;
+  /** The name on the staff record, empty for an account that has none. */
+  staffName: string;
 }
 
-async function accountsOf(ids: string[]): Promise<Map<string, DocumentAccount>> {
+export async function accountsOf(ids: string[]): Promise<Map<string, DocumentAccount>> {
   if (ids.length === 0) return new Map();
 
   const rows = await db
@@ -35,7 +37,8 @@ async function accountsOf(ids: string[]): Promise<Map<string, DocumentAccount>> 
       const lastName = row.workerLastName ?? row.teacherLastName;
       // A platform account has no staff record to take a name from.
       const name = firstName ? `${firstName} ${lastName}` : (row.email ?? row.username ?? '');
-      return [row.id, { name, role: row.role }];
+      const staffName = firstName ? name : '';
+      return [row.id, { name, role: row.role, staffName }];
     }),
   );
 }
@@ -45,9 +48,14 @@ export async function withAccounts(documents: IssuedDocument[]) {
   const ids = documents.flatMap((d) => [d.issuedBy, ...(d.revokedBy ? [d.revokedBy] : [])]);
   const accounts = await accountsOf([...new Set(ids)]);
 
+  const shown = (id: string | null) => {
+    const account = id ? accounts.get(id) : undefined;
+    return account ? { name: account.name, role: account.role } : null;
+  };
+
   return documents.map((document) => ({
     ...document,
-    issuedByAccount: accounts.get(document.issuedBy) ?? null,
-    revokedByAccount: (document.revokedBy && accounts.get(document.revokedBy)) || null,
+    issuedByAccount: shown(document.issuedBy),
+    revokedByAccount: shown(document.revokedBy),
   }));
 }

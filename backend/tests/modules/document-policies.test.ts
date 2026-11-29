@@ -82,7 +82,13 @@ describe('document policies', () => {
   beforeEach(async () => {
     tenant = await createTenant();
     director = await directorOf(tenant);
-    await publishedStarter(director);
+    const template = await publishedStarter(director);
+    // Open to delegation, so a policy is what decides who issues.
+    await request(app)
+      .post(`/api/documents/templates/${template.id}/delegation`)
+      .set('Authorization', director)
+      .send({ delegable: true })
+      .expect(200);
     data = await classWithGrades(tenant);
   });
 
