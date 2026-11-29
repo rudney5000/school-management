@@ -1,0 +1,193 @@
+import request from 'supertest';
+import { asc, eq, isNull } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '@/app';
+import { db } from '@/db';
+import { studentAttendances, syncOutbox, syncSettings } from '@/db/schema';
+import { startSchoolSync } from '@/lib/school-server/start-sync';
+import { nextDelay, SyncSender } from '@/lib/school-server/sync-sender';
+import { bearer } from '../setup/auth';
+import { createStudent, createTenant } from '../setup/factories';
+
+type Mode = 'up' | 'down' | 'lose-answer' | 'refuse' | 'revoked';
+
+/** The cloud's two sync routes, behaving as the real ones do. */
+function fakeCloud() {
+  const cloud = {
+    mode: 'up' as Mode,
+    lastReceived: 0,
+    received: [] as number[],
+    posts: 0,
+  };
+  const fetchImpl = (async (url: string, init?: RequestInit) => {
+    if (cloud.mode === 'down') throw new TypeError('fetch failed');
+    if (cloud.mode === 'revoked') {
+      return Response.json(
+        { error: { message: 'Invalid or revoked server token' } },
+        { status: 401 },
+      );
+    }
+    if (url.endsWith('/sync/cursor')) {
+      return Response.json({ data: { acknowledgedSeq: cloud.lastReceived } });
+    }
+    cloud.posts += 1;
+    if (cloud.mode === 'refuse') {
+      return Response.json(
+        { error: { message: 'Changement refusé : grades appartient à un autre campus' } },
+        { status: 403 },
+      );
+    }
+    const { entries } = JSON.parse(String(init?.body)) as { entries: { seq: number }[] };
+    for (const entry of entries) {
+      if (entry.seq > cloud.lastReceived) {
+        cloud.received.push(entry.seq);
+        cloud.lastReceived = entry.seq;
+      }
+    }
+    // Applied, but the answer never comes back: the connection dropped.
+    if (cloud.mode === 'lose-answer') throw new TypeError('socket hang up');
+    return Response.json({ data: { acknowledgedSeq: cloud.lastReceived } });
+  }) as typeof fetch;
+  return { cloud, fetchImpl };
+}
+
+const identity = {
+  cloudUrl: 'https://cloud.test',
+  serverId: '00000000-0000-0000-0000-000000000001',
+  subSchoolId: '00000000-0000-0000-0000-000000000002',
+  token: 'tok',
+  activatedAt: '2026-11-30T00:00:00.000Z',
+};
+
+/** `count` roll-call entries made on the school's server, into its outbox. */
+async function changes(count: number) {
+  await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
+  const tenant = await createTenant();
+  const student = await createStudent(tenant.subSchoolId);
+  const start = new Date('2026-01-01');
+  await db.insert(studentAttendances).values(
+    Array.from({ length: count }, (_, i) => ({
+      subSchoolId: tenant.subSchoolId,
+      studentId: student.id,
+      date: new Date(start.getTime() + i * 86_400_000).toISOString().slice(0, 10),
+      status: 'PRESENT' as const,
+    })),
+  );
+  return (await db.select().from(syncOutbox).orderBy(asc(syncOutbox.seq))).map((e) => e.seq);
+}
+
+const unsent = () => db.select().from(syncOutbox).where(isNull(syncOutbox.sentAt));
+
+describe("sending a school server's changes (ADR-012)", () => {
+  let cloud: ReturnType<typeof fakeCloud>['cloud'];
+  let sender: SyncSender;
+
+  beforeEach(() => {
+    const fake = fakeCloud();
+    cloud = fake.cloud;
+    sender = new SyncSender(identity, fake.fetchImpl);
+  });
+
+  it('sends every change, in order, in batches of 500, and marks them sent', async () => {
+    const seqs = await changes(501);
+
+    expect(await sender.runOnce()).toBe('empty');
+
+    expect(cloud.posts).toBe(2);
+    expect(cloud.received).toEqual(seqs);
+    expect(await unsent()).toEqual([]);
+    const status = await sender.status();
+    expect(status).toMatchObject({ state: 'idle', pending: 0, lastError: null });
+    expect(status.lastSuccessAt).not.toBeNull();
+  });
+
+  it('sends nothing twice when an answer was lost: it asks the cloud first', async () => {
+    const seqs = await changes(3);
+    cloud.mode = 'lose-answer';
+    expect(await sender.runOnce()).toBe('offline');
+    // The cloud has them, the school does not know yet.
+    expect(cloud.received).toEqual(seqs);
+    expect(await unsent()).toHaveLength(3);
+
+    cloud.mode = 'up';
+    expect(await sender.runOnce()).toBe('empty');
+
+    expect(cloud.received).toEqual(seqs);
+    expect(await unsent()).toEqual([]);
+  });
+
+  it('waits offline, slower and slower, then sends once the cloud is back', async () => {
+    await changes(2);
+    cloud.mode = 'down';
+
+    expect(await sender.runOnce()).toBe('offline');
+    expect(await sender.status()).toMatchObject({ state: 'offline', pending: 2 });
+
+    cloud.mode = 'up';
+    expect(await sender.runOnce()).toBe('empty');
+    expect(await sender.status()).toMatchObject({ state: 'idle', pending: 0 });
+  });
+
+  it('stops on a refused batch, saying why, and on a revoked server', async () => {
+    await changes(1);
+    cloud.mode = 'refuse';
+
+    expect(await sender.runOnce()).toBe('blocked');
+    expect(await sender.status()).toMatchObject({
+      state: 'blocked',
+      pending: 1,
+      lastError: 'Changement refusé : grades appartient à un autre campus',
+    });
+
+    const revoked = fakeCloud();
+    revoked.cloud.mode = 'revoked';
+    expect(await new SyncSender(identity, revoked.fetchImpl).runOnce()).toBe('revoked');
+  });
+
+  it('forgets changes the cloud confirmed more than 30 days ago', async () => {
+    const [old, recent] = await changes(2);
+    await sender.runOnce();
+    await db
+      .update(syncOutbox)
+      .set({ sentAt: new Date(Date.now() - 31 * 86_400_000) })
+      .where(eq(syncOutbox.seq, old));
+
+    await sender.runOnce();
+
+    expect((await db.select().from(syncOutbox)).map((e) => e.seq)).toEqual([recent]);
+  });
+});
+
+describe('when to try again', () => {
+  it('soon when all went well, later and later offline, never once refused', () => {
+    expect(nextDelay('empty', 0)).toBe(30_000);
+    expect(nextDelay('offline', 0)).toBe(30_000);
+    expect(nextDelay('offline', 30_000)).toBe(60_000);
+    expect(nextDelay('offline', 240_000)).toBe(300_000);
+    expect(nextDelay('offline', 300_000)).toBe(300_000);
+    expect(nextDelay('empty', 300_000)).toBe(30_000);
+    expect(nextDelay('blocked', 30_000)).toBeNull();
+    expect(nextDelay('revoked', 30_000)).toBeNull();
+  });
+});
+
+describe('in the cloud', () => {
+  it('starts no sync, and says so to the interface', async () => {
+    expect(await startSchoolSync()).toBeNull();
+
+    const tenant = await createTenant();
+    const response = await request(createApp())
+      .get('/api/sync/status')
+      .set(
+        'Authorization',
+        bearer({
+          id: crypto.randomUUID(),
+          role: 'teacher',
+          schoolId: tenant.schoolId,
+          subSchoolId: tenant.subSchoolId,
+        }),
+      )
+      .expect(200);
+    expect(response.body.data).toEqual({ enabled: false });
+  });
+});
