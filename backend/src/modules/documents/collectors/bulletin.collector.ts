@@ -14,6 +14,7 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { GradesService } from '@/modules/grades/grades.service';
+import { mentionOf } from '../mention';
 
 interface BulletinParams {
   studentId: string;
@@ -158,8 +159,8 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
           max: Number(t.max),
         })),
       ),
+      mention: maxTotal > 0 ? mentionOf((obtained / maxTotal) * 100) : null,
       // Set by the school's rules (deliberation), not computed here.
-      mention: null,
       decision: null,
     };
   }

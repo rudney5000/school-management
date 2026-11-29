@@ -54,6 +54,7 @@ export class StudentsService {
           address: input.address,
           gender: input.gender,
           dateOfBirth: input.dateOfBirth,
+          birthPlace: input.birthPlace,
           enrollmentDate: input.enrollmentDate,
           isActive: input.isActive,
         })
@@ -116,6 +117,7 @@ export class StudentsService {
         gender: students.gender,
         image: students.image,
         dateOfBirth: students.dateOfBirth,
+        birthPlace: students.birthPlace,
         enrollmentDate: students.enrollmentDate,
         subSchoolId: students.subSchoolId,
         parentId: students.parentId,

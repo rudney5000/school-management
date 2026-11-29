@@ -15,6 +15,7 @@ export const createStudentSchema = z.object({
   gender: z.enum(['male', 'female']),
   image: z.string().optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
+  birthPlace: z.string().trim().max(120).optional(),
   enrollmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   isActive: z.boolean().optional().default(true),
 });

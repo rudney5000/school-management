@@ -3,6 +3,7 @@ import { baseApi } from '@shared/api/instance';
 import type {
   DocumentVerification,
   FamilyDocument,
+  IssueContext,
   IssueBulletinDto,
   IssuedDocument,
   IssuedDocumentType,
@@ -46,6 +47,20 @@ export class IssuedDocumentApi extends ApiWrapper {
         fields,
         params: studentId ? { studentId } : {},
       }),
+    );
+  }
+
+  /** The school and the signer a document issued now would print. */
+  issueContext(subSchoolId: string) {
+    return this.handleRequest<IssueContext>(
+      this._baseApi.get('/documents/context', { subSchoolId }),
+    );
+  }
+
+  /** What the student record can fill, by field key. */
+  prefill(studentId: string, subSchoolId: string) {
+    return this.handleRequest<{ fields: Record<string, string> }>(
+      this._baseApi.get(`/documents/prefill/${encodeURIComponent(studentId)}`, { subSchoolId }),
     );
   }
 

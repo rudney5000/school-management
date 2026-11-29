@@ -16,13 +16,15 @@ import {
 } from '@/shared/ui';
 import { useStudents } from '@entities/student';
 import { useAppSelector } from '@shared/store/hooks';
-import { selectRole } from '@features/auth/model/selectors';
+import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import {
   downloadIssuedDocument,
   IssuedDocumentError,
   useDocumentTemplates,
   useDocumentTypeInfo,
+  useIssueContext,
   useIssueFreeDocument,
+  useStudentPrefill,
   useTemplateVersions,
 } from '@entities/issued-document';
 import {
@@ -77,9 +79,11 @@ export default function IssueDocumentPage() {
   const { t } = useTranslation();
   const role = useAppSelector(selectRole);
   const isHead = role === 'director' || role === 'super_admin';
+  const userId = useAppSelector(selectUserId);
 
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const { data: typeInfo } = useDocumentTypeInfo('free');
+  const { data: context } = useIssueContext(subSchoolId, userId);
   const template = templates.find((tpl) => tpl.id === templateId);
   const { data: versions = [], isLoading: versionsLoading } = useTemplateVersions(template?.id);
   const version = versions.find((v) => v.version === template?.activeVersion);
@@ -110,6 +114,22 @@ export default function IssueDocumentPage() {
   const { data: students = [] } = useStudents(subSchoolId);
   /** Empty until chosen: forgetting it would hide the document from the family. */
   const [studentId, setStudentId] = useState('');
+  const { data: prefill } = useStudentPrefill(
+    subSchoolId,
+    studentId && studentId !== NO_STUDENT ? studentId : undefined,
+  );
+  /** The fields filled from the record, so another student replaces them, not what was typed. */
+  const filledFromRecord = useRef<string[]>([]);
+
+  useEffect(() => {
+    const previous = filledFromRecord.current;
+    const next = Object.entries(prefill ?? {}).filter(([key]) => fields.has(key));
+    filledFromRecord.current = next.map(([key]) => key);
+    setValues((current) => {
+      const kept = Object.entries(current).filter(([key]) => !previous.includes(key));
+      return Object.fromEntries([...kept, ...next]);
+    });
+  }, [prefill, fields]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -177,8 +197,8 @@ export default function IssueDocumentPage() {
   };
 
   /**
-   * The data the server adds when the document is issued (the school, the
-   * number, the date) is not known yet: each one shows its label.
+   * The school and the signer are already known and shown as they will print.
+   * The number and the date are set at issue: each one shows its label.
    */
   const placeholders = useMemo(() => {
     const data: Record<string, Record<string, string>> = {};
@@ -190,14 +210,25 @@ export default function IssueDocumentPage() {
         [key]: `‹${t(variableLabelKey(path), { defaultValue: path })}›`,
       };
     }
-    return data;
-  }, [typeInfo, t]);
+    return {
+      ...data,
+      school: { ...data.school, ...context?.school },
+      document: { ...data.document, ...context?.document },
+    };
+  }, [typeInfo, context, t]);
 
-  const renderVariable = (path: string, style: CSSProperties) => (
-    <span style={style} className="rounded bg-sky-50 px-1 font-sans text-[0.9em] text-sky-800">
-      {t(variableLabelKey(path), { defaultValue: path })}
-    </span>
-  );
+  /** A value already known reads like the PDF; the others keep a blue label. */
+  const renderVariable = (path: string, style: CSSProperties) => {
+    const [group = '', key = ''] = path.split('.');
+    const known = (context as Record<string, Record<string, string>> | undefined)?.[group]?.[key];
+    return known ? (
+      <span style={style}>{known}</span>
+    ) : (
+      <span style={style} className="rounded bg-sky-50 px-1 font-sans text-[0.9em] text-sky-800">
+        {t(variableLabelKey(path), { defaultValue: path })}
+      </span>
+    );
+  };
 
   const renderField = (key: string, style: CSSProperties) => {
     const field = fields.get(key) as TemplateField | undefined;

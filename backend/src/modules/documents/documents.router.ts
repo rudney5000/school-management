@@ -44,6 +44,10 @@ router.get('/mine', family, controller.listMine);
 router.get('/mine/:id/pdf', family, byId, controller.downloadMine);
 
 router.get('/starters', staff, controller.listStarters);
+// The school and the signer, shown while the document is being filled.
+router.get('/context', staff, controller.context);
+// What the student record can fill in a document's fields.
+router.get('/prefill/:id', staff, byId, controller.prefill);
 router.get('/types/:type', staff, validate({ params: typeParamsSchema }), controller.describeType);
 
 router.get('/templates', staff, controller.listTemplates);
