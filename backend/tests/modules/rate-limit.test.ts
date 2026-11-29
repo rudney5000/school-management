@@ -1,9 +1,12 @@
 import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { redisClient } from '@/lib/redis';
+import { requireRedis } from '@/lib/redis';
 import { rateLimit } from '@/middleware/rate-limit';
 import { errorHandler } from '@/middleware/error-handler';
+
+// These tests run against a real Redis (REDIS_HOST is set in vitest.config.ts).
+const redisClient = requireRedis('tests');
 
 function appWithLimit(options: Parameters<typeof rateLimit>[0]) {
   const app = express();

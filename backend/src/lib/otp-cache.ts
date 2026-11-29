@@ -1,5 +1,5 @@
 import { createHash, randomInt } from 'node:crypto';
-import { redisClient } from '@/lib/redis';
+import { requireRedis } from '@/lib/redis';
 
 export type OtpVerifyResult = 'ok' | 'invalid' | 'expired' | 'too_many_attempts';
 
@@ -43,7 +43,7 @@ export async function generateAndStore(
 
   // The attempts budget lives exactly as long as the code, so it cannot reset
   // while the code is still valid.
-  await redisClient
+  await requireRedis('One-time codes')
     .multi()
     .set(codeKey(key), hash(code), 'EX', ttlSeconds)
     .set(attemptsKey(key), 0, 'EX', ttlSeconds)
@@ -57,7 +57,7 @@ export async function verify(
   candidate: string,
   maxAttempts = 5,
 ): Promise<OtpVerifyResult> {
-  const result = await redisClient.eval(
+  const result = await requireRedis('One-time codes').eval(
     VERIFY_SCRIPT,
     2,
     codeKey(key),

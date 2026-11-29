@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import { redisClient } from '@/lib/redis';
+import { requireRedis } from '@/lib/redis';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 
@@ -25,7 +25,12 @@ export function rateLimit({ windowSeconds, max, keyFn }: RateLimitOptions): Requ
   // otherwise leave the request hanging on the rejected promise.
   return asyncHandler(async (req, _res, next) => {
     const count = Number(
-      await redisClient.eval(INCREMENT_SCRIPT, 1, `ratelimit:${keyFn(req)}`, windowSeconds),
+      await requireRedis('Rate limiting').eval(
+        INCREMENT_SCRIPT,
+        1,
+        `ratelimit:${keyFn(req)}`,
+        windowSeconds,
+      ),
     );
 
     if (count > max) {

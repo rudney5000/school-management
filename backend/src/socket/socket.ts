@@ -16,13 +16,17 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
     },
   });
 
+  // With Redis, the adapter relays events between API instances. Without it
+  // (a school's local server), Socket.IO keeps its in-memory adapter, which is
+  // enough for a single process.
   const pubClient = redisClient;
-  // duplicate() copies the options but not the listeners: without its own
-  // error handler, this client's errors are unhandled.
-  const subClient = redisClient.duplicate();
-  logRedisErrors(subClient, 'subscriber');
-
-  io.adapter(createAdapter(pubClient, subClient));
+  if (pubClient) {
+    // duplicate() copies the options but not the listeners: without its own
+    // error handler, this client's errors are unhandled.
+    const subClient = pubClient.duplicate();
+    logRedisErrors(subClient, 'subscriber');
+    io.adapter(createAdapter(pubClient, subClient));
+  }
 
   io.use(socketAuthMiddleware);
 
@@ -30,7 +34,7 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
     console.log(`✓ Socket connected: ${socket.id} (user: ${socket.data.userId})`);
 
     // Presence is best effort: a Redis outage must not break the connection.
-    pubClient.set(`online:${socket.data.userId}`, '1', 'EX', 300).catch(() => {});
+    pubClient?.set(`online:${socket.data.userId}`, '1', 'EX', 300).catch(() => {});
 
     socket.broadcast.emit('user:online', { userId: socket.data.userId });
 
@@ -43,7 +47,7 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
     registerChatHandlers(io, socket, pubClient);
 
     socket.on('disconnect', () => {
-      pubClient.del(`online:${socket.data.userId}`).catch(() => {});
+      pubClient?.del(`online:${socket.data.userId}`).catch(() => {});
       socket.broadcast.emit('user:offline', { userId: socket.data.userId });
       console.log(`✗ Socket disconnected: ${socket.id}`);
     });
