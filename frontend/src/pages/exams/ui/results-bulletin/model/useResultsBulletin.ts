@@ -5,6 +5,7 @@ import { useClasses } from '@entities/class';
 import { useStudents } from '@entities/student';
 import { useAcademicPeriods } from '@entities/academic-period';
 import { useTranslation } from '@shared/lib';
+import { courseLines, passes, percentOf, useGradingScale } from '@entities/grading';
 import { useSignBulletin } from '@entities/document-signature/lib/useSignBulletin';
 import { useBulletinSignatureStatuses } from '@entities/document-signature/lib/useBulletinSignatureStatuses';
 import type { SignatureStatusResult } from '@entities/document-signature/model/types';
@@ -32,7 +33,12 @@ export function useResultsBulletin() {
 
   const [selectedClassId, setSelectedClassId] = useState<string>('');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<SortBy>('weighted');
+  const [chosenSort, setSortBy] = useState<SortBy>();
+
+  const { data: scale, isLoading: scaleLoading } = useGradingScale(subSchoolId);
+  /** The average the school counts: it ranks, passes and prints that one. */
+  const official = scale?.weighted ? 'weightedAverage' : 'average';
+  const sortBy: SortBy = chosenSort ?? (scale?.weighted ? 'weighted' : 'average');
 
   const { data: classes = [] } = useClasses(subSchoolId);
   const { data: students = [] } = useStudents(subSchoolId);
@@ -83,40 +89,30 @@ export function useResultsBulletin() {
       }
     });
 
+    // Averages are percentages here; the screen writes them in the school's unit.
     const results = Array.from(studentMap.values()).map((result) => {
-      let totalScore = 0;
-      let totalMaxScore = 0;
-      let weightedSum = 0;
-      let totalCoefficient = 0;
+      const lines = courseLines(result.grades);
 
-      result.grades.forEach((grade) => {
-        const score = parseFloat(grade.score);
-        const maxScore = parseFloat(grade.maxScore);
-        const coeff = parseFloat(grade.coefficient);
-
-        totalScore += score;
-        totalMaxScore += maxScore;
-        weightedSum += (score / maxScore) * coeff;
-        totalCoefficient += coeff;
-      });
-
-      const average = totalMaxScore > 0 ? (totalScore / totalMaxScore) * 20 : 0;
-      const weightedAverage = totalCoefficient > 0 ? (weightedSum / totalCoefficient) * 20 : 0;
-
-      return { ...result, average, weightedAverage, totalCoefficient };
+      return {
+        ...result,
+        average: percentOf(lines, false),
+        weightedAverage: percentOf(lines, true),
+        totalCoefficient: lines.reduce((sum, line) => sum + line.coefficient, 0),
+      };
     });
 
-    const sorted = [...results].sort((a, b) => b.weightedAverage - a.weightedAverage);
+    const sorted = [...results].sort((a, b) => b[official] - a[official]);
     const classAvg =
-      sorted.length > 0 ? sorted.reduce((sum, r) => sum + r.weightedAverage, 0) / sorted.length : 0;
+      sorted.length > 0 ? sorted.reduce((sum, r) => sum + r[official], 0) / sorted.length : 0;
 
-    sorted.forEach((result, index) => {
-      result.rank = index + 1;
+    sorted.forEach((result) => {
+      // Equal results share a position, as on the report card.
+      result.rank = sorted.findIndex((other) => other[official] === result[official]) + 1;
       result.classAverage = classAvg;
     });
 
     return sorted;
-  }, [grades, studentLookup]);
+  }, [grades, studentLookup, official]);
 
   const sortedResults = useMemo(() => {
     const sorted = [...studentResults];
@@ -133,13 +129,13 @@ export function useResultsBulletin() {
   }, [studentResults, sortBy]);
 
   const classStats = useMemo(() => {
-    if (studentResults.length === 0) return null;
+    if (!scale || studentResults.length === 0) return null;
 
-    const averages = studentResults.map((s) => s.weightedAverage);
+    const averages = studentResults.map((s) => s[official]);
     const classAverage = averages.reduce((sum, avg) => sum + avg, 0) / averages.length;
     const maxAverage = Math.max(...averages);
     const minAverage = Math.min(...averages);
-    const passCount = studentResults.filter((s) => s.weightedAverage >= 10).length;
+    const passCount = averages.filter((average) => passes(average, scale)).length;
     const passRate = (passCount / studentResults.length) * 100;
 
     return {
@@ -150,7 +146,7 @@ export function useResultsBulletin() {
       passRate,
       totalStudents: studentResults.length,
     };
-  }, [studentResults]);
+  }, [studentResults, scale, official]);
 
   const bulletinStatusParams = useMemo(() => {
     if (!subSchoolId || !selectedClassId || !isPeriodSelected) return [];
@@ -238,7 +234,8 @@ export function useResultsBulletin() {
     sortedResults: resultsWithSignature,
     classStats,
     canGeneratePdf,
-    gradesLoading,
+    gradesLoading: gradesLoading || scaleLoading,
+    scale,
     handleOpenPdf,
     handleDownloadPdf,
     isOpeningPdfForStudent,

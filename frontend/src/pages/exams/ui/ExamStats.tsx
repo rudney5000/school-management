@@ -38,7 +38,7 @@ export function ExamStats({ exams, showAverage = true }: ExamStatsProps) {
       {showAverage && (
         <StatCard
           label={t('dashboard.exams.stats.average')}
-          value={`${avg}/20`}
+          value={avg}
           icon={BarChart3}
           accent="blue"
           hint={t('dashboard.exams.stats.averageHint')}

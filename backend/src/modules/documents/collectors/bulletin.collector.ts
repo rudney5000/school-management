@@ -14,7 +14,8 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { GradesService } from '@/modules/grades/grades.service';
-import { mentionOf } from '../mention';
+import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
+import { gradingScaleOf } from '@/modules/grading/grading.service';
 
 interface BulletinParams {
   studentId: string;
@@ -30,8 +31,6 @@ export function schoolYearOf(start: Date): string {
   const first = start.getUTCMonth() >= 7 ? year : year - 1;
   return `${first}-${first + 1}`;
 }
-
-const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
  * Ranks by percentage, equal results share a position (1, 2, 2, 4).
@@ -116,15 +115,17 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       .groupBy(courses.id, courses.name)
       .orderBy(asc(courses.name));
 
-    const classTotals = await db
+    // Every student of the class, course by course: the rank follows the same rule as the result.
+    const classRows = await db
       .select({
         studentId: grades.studentId,
-        obtained: sql<string>`coalesce(sum(${grades.score}), 0)`,
-        max: sql<string>`sum(${grades.maxScore})`,
+        score: sum(grades.score),
+        max: sum(grades.maxScore),
+        coefficient: max(grades.coefficient),
       })
       .from(grades)
       .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, academicPeriodId)))
-      .groupBy(grades.studentId);
+      .groupBy(grades.studentId, grades.courseId);
 
     const lines = rows.map((row) => ({
       course: row.course,
@@ -132,8 +133,18 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       max: Number(row.max),
       coefficient: Number(row.coefficient ?? 1),
     }));
-    const obtained = lines.reduce((total, line) => total + (line.score ?? 0), 0);
-    const maxTotal = lines.reduce((total, line) => total + line.max, 0);
+    const scale = await gradingScaleOf(subSchoolId);
+    const classLines = new Map<string, typeof lines>();
+    for (const row of classRows) {
+      const own = classLines.get(row.studentId) ?? [];
+      own.push({
+        course: '',
+        score: row.score === null ? null : Number(row.score),
+        max: Number(row.max),
+        coefficient: Number(row.coefficient ?? 1),
+      });
+      classLines.set(row.studentId, own);
+    }
 
     return {
       school: { name: school.name, code: school.code, city: school.city, headName: null },
@@ -146,20 +157,16 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       class: { name: classRow.name, level: classRow.gradeLevel ?? classRow.name },
       period: { name: period.name, schoolYear: schoolYearOf(period.startDate) },
       rows: lines,
-      totals: {
-        obtained: round1(obtained),
-        max: maxTotal,
-        percent: maxTotal > 0 ? round1((obtained / maxTotal) * 100) : 0,
-      },
+      totals: totalsOf(lines, scale),
       rank: rankOf(
         studentId,
-        classTotals.map((t) => ({
-          studentId: t.studentId,
-          obtained: Number(t.obtained),
-          max: Number(t.max),
+        [...classLines].map(([id, own]) => ({
+          studentId: id,
+          obtained: percentOf(own, scale.weighted),
+          max: 100,
         })),
       ),
-      mention: maxTotal > 0 ? mentionOf((obtained / maxTotal) * 100) : null,
+      mention: mentionOf(percentOf(lines, scale.weighted), scale),
       // Set by the school's rules (deliberation), not computed here.
       decision: null,
     };

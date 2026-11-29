@@ -38,6 +38,7 @@ import { documentSignaturesRouter } from '@/modules/signature/document-signature
 import { documentPdfRouter } from '@/modules/document-pdf/document-pdf.router';
 import { reportsRouter } from '@/modules/reports/reports.router';
 import { documentsRouter } from '@/modules/documents/documents.router';
+import { gradingRouter } from '@/modules/grading/grading.router';
 import { curriculaRouter } from '@/modules/curricula/curricula.router';
 import { storageRouter } from '@/modules/storage/storage.router';
 import { capabilitiesRouter } from '@/modules/capabilities/capabilities.router';
@@ -93,6 +94,7 @@ export function createApp(): express.Application {
   app.use('/api/document-signatures', documentSignaturesRouter);
   app.use('/api/document-pdf', documentPdfRouter);
   app.use('/api/documents', documentsRouter);
+  app.use('/api/grading', gradingRouter);
   app.use('/api/curricula', curriculaRouter);
   app.use('/api/school-servers', schoolServersRouter);
   // Files on a school's local server go through the API (ADR-010 D8).

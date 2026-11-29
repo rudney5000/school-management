@@ -3,16 +3,20 @@ import { Settings } from 'lucide-react';
 import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole } from '@features/auth/model/selectors';
+import { GradingCard } from '@features/grading-settings';
 import { SchoolServerCard } from '@features/school-server-manage';
 
 /** Setting up a campus's server is the school's administration's call (ADR-013). */
 const SERVER_MANAGERS = ['admin', 'super_admin'];
+/** Who reads the grading scale; the server says who may change it. */
+const GRADING_READERS = ['super_admin', 'admin', 'director', 'secretary', 'teacher'];
 
 export default function SettingsPage() {
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   const { t } = useTranslation();
   const role = useAppSelector(selectRole);
   const managesServer = !!role && SERVER_MANAGERS.includes(role);
+  const readsGrading = !!role && GRADING_READERS.includes(role);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -21,9 +25,9 @@ export default function SettingsPage() {
         <h1 className="text-lg font-bold tracking-tight sm:text-xl">{t('settingsPage.title')}</h1>
       </div>
 
-      {managesServer ? (
-        <SchoolServerCard subSchoolId={subSchoolId} />
-      ) : (
+      {readsGrading && <GradingCard subSchoolId={subSchoolId} />}
+      {managesServer && <SchoolServerCard subSchoolId={subSchoolId} />}
+      {!readsGrading && !managesServer && (
         <p className="text-sm text-muted-foreground">{t('settingsPage.nothingYet')}</p>
       )}
     </div>

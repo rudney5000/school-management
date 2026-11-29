@@ -1,7 +1,9 @@
 import { useTranslation } from '@shared/lib';
 import { Card, CardHeader, CardDescription, CardTitle } from '@/shared/ui';
+import { formatResult, type GradingScale } from '@entities/grading';
 
 type ResultsStatsCardsProps = {
+  scale: GradingScale;
   classAverage: number;
   maxAverage: number;
   passRate: number;
@@ -9,6 +11,7 @@ type ResultsStatsCardsProps = {
 };
 
 export function ResultsStatsCards({
+  scale,
   classAverage,
   maxAverage,
   passRate,
@@ -23,7 +26,7 @@ export function ResultsStatsCards({
           <CardDescription className="text-xs">
             {t('dashboard.exams.results.classAverage')}
           </CardDescription>
-          <CardTitle className="text-2xl">{classAverage.toFixed(2)}/20</CardTitle>
+          <CardTitle className="text-2xl">{formatResult(classAverage, scale)}</CardTitle>
         </CardHeader>
       </Card>
       <Card>
@@ -31,7 +34,9 @@ export function ResultsStatsCards({
           <CardDescription className="text-xs">
             {t('dashboard.exams.results.bestAverage')}
           </CardDescription>
-          <CardTitle className="text-2xl text-green-600">{maxAverage.toFixed(2)}/20</CardTitle>
+          <CardTitle className="text-2xl text-green-600">
+            {formatResult(maxAverage, scale)}
+          </CardTitle>
         </CardHeader>
       </Card>
       <Card>

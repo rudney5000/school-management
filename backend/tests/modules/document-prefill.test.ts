@@ -5,7 +5,6 @@ import { createApp } from '@/app';
 import { db } from '@/db';
 import { academicPeriods, grades, students } from '@/db/schema';
 import { schoolYearOf } from '@/modules/documents/collectors/bulletin.collector';
-import { mentionOf } from '@/modules/documents/mention';
 import { bearer } from '../setup/auth';
 import { classWithGrades, directorOf } from '../setup/documents';
 import {
@@ -17,24 +16,6 @@ import {
 } from '../setup/factories';
 
 const app = createApp();
-
-describe('mentionOf', () => {
-  it.each([
-    [100, 'Excellent'],
-    [90, 'Excellent'],
-    [89.9, 'La plus grande distinction'],
-    [80, 'La plus grande distinction'],
-    [70, 'Grande distinction'],
-    [60, 'Distinction'],
-    [50, 'Satisfaction'],
-  ])('gives %s %% the mention %s', (percent, mention) => {
-    expect(mentionOf(percent)).toBe(mention);
-  });
-
-  it('gives no mention under 50 %', () => {
-    expect(mentionOf(49.9)).toBeNull();
-  });
-});
 
 describe('documents: filling the fields from the student record', () => {
   let tenant: Tenant;

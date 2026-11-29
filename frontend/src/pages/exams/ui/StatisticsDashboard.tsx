@@ -27,26 +27,53 @@ import {
 } from 'lucide-react';
 import { useGrades } from '@entities/grades';
 import { useExams } from '@entities/exams';
+import {
+  formatResult,
+  inUnit,
+  passes,
+  resultColor,
+  useGradingScale,
+  type GradingScale,
+} from '@entities/grading';
 import { useParams } from '@tanstack/react-router';
 import { StatCard } from '@/pages/exams/ui/StatCard';
 
-const distributionColors: Record<string, string> = {
-  '0-5': 'bg-red-500',
-  '5-10': 'bg-orange-500',
-  '10-12': 'bg-amber-500',
-  '12-14': 'bg-blue-400',
-  '14-16': 'bg-blue-600',
-  '16-20': 'bg-emerald-500',
-};
+/** Bands in percent: 0-5, 5-10, 10-12… for a school that reads results out of 20. */
+const BANDS = [
+  { from: 0, to: 25, color: 'bg-red-500' },
+  { from: 25, to: 50, color: 'bg-orange-500' },
+  { from: 50, to: 60, color: 'bg-amber-500' },
+  { from: 60, to: 70, color: 'bg-blue-400' },
+  { from: 70, to: 80, color: 'bg-blue-600' },
+  { from: 80, to: 100, color: 'bg-emerald-500' },
+];
 
-function gradeLevel(score: number) {
-  if (score >= 16)
-    return { label: 'Excellent', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-  if (score >= 14) return { label: 'Très bien', color: 'bg-blue-50 text-blue-700 border-blue-200' };
-  if (score >= 12) return { label: 'Bien', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' };
-  if (score >= 10)
-    return { label: 'Assez bien', color: 'bg-amber-50 text-amber-700 border-amber-200' };
-  return { label: 'Insuffisant', color: 'bg-red-50 text-red-700 border-red-200' };
+/** Within [from, to), the top band keeping a perfect result. */
+const countIn = (percents: number[], from: number, to: number) =>
+  percents.filter((p) => p >= from && (p < to || to === 100)).length;
+
+const rangeText = (from: number, to: number, scale: GradingScale) =>
+  `${inUnit(from, scale)}-${inUnit(to, scale)}${scale.display === 'out_of_20' ? '/20' : '%'}`;
+
+/**
+ * The levels of the school, best first: its mentions, then passing without
+ * one, then failing.
+ */
+function levelsOf(scale: GradingScale, labels: { passed: string; failed: string }) {
+  const mentions = [...scale.mentions].sort((a, b) => b.from - a.from);
+  const levels = mentions.map((mention, index) => ({
+    label: mention.label,
+    from: mention.from,
+    to: index === 0 ? 100 : mentions[index - 1]!.from,
+  }));
+  const lowest = mentions.at(-1)?.from ?? 100;
+  if (scale.passPercent < lowest) {
+    levels.push({ label: labels.passed, from: scale.passPercent, to: lowest });
+  }
+  if (scale.passPercent > 0) {
+    levels.push({ label: labels.failed, from: 0, to: scale.passPercent });
+  }
+  return levels;
 }
 
 export function StatisticsDashboard() {
@@ -58,31 +85,26 @@ export function StatisticsDashboard() {
     subSchoolId,
   });
   const { data: exams = [], isLoading: examsLoading } = useExams(subSchoolId);
+  const { data: scale, isLoading: scaleLoading } = useGradingScale(subSchoolId);
 
   const [comparisonMode, setComparisonMode] = useState<'none' | 'class' | 'period'>('none');
 
   const overallStats = useMemo(() => {
-    if (grades.length === 0) return null;
+    if (!scale || grades.length === 0) return null;
 
-    const scores = grades.map((g) => (parseFloat(g.score) / parseFloat(g.maxScore)) * 20);
+    // Every grade as a percentage.
+    const scores = grades.map((g) => (parseFloat(g.score) / parseFloat(g.maxScore)) * 100);
     const average = scores.reduce((sum, s) => sum + s, 0) / scores.length;
     const median = [...scores].sort((a, b) => a - b)[Math.floor(scores.length / 2)];
     const min = Math.min(...scores);
     const max = Math.max(...scores);
-    const passCount = scores.filter((s) => s >= 10).length;
+    const passCount = scores.filter((s) => passes(s, scale)).length;
     const passRate = (passCount / scores.length) * 100;
 
-    const distribution = [
-      { range: '0-5', count: scores.filter((s) => s < 5).length },
-      { range: '5-10', count: scores.filter((s) => s >= 5 && s < 10).length },
-      { range: '10-12', count: scores.filter((s) => s >= 10 && s < 12).length },
-      { range: '12-14', count: scores.filter((s) => s >= 12 && s < 14).length },
-      { range: '14-16', count: scores.filter((s) => s >= 14 && s < 16).length },
-      { range: '16-20', count: scores.filter((s) => s >= 16).length },
-    ].map((d) => ({
-      ...d,
-      percentage: (d.count / scores.length) * 100,
-    }));
+    const distribution = BANDS.map((band) => {
+      const count = countIn(scores, band.from, band.to);
+      return { ...band, count, percentage: (count / scores.length) * 100 };
+    });
 
     return {
       average,
@@ -93,23 +115,25 @@ export function StatisticsDashboard() {
       distribution,
       totalGrades: scores.length,
       passCount,
+      scores,
     };
-  }, [grades]);
+  }, [grades, scale]);
 
   const examComparison = useMemo(() => {
+    if (!scale) return [];
     return exams
       .map((exam) => {
         const examGrades = grades.filter(
           (g) => g.courseId === exam.courseId && g.classId === exam.classId,
         );
         if (examGrades.length === 0) return null;
-        const scores = examGrades.map((g) => (parseFloat(g.score) / parseFloat(g.maxScore)) * 20);
+        const scores = examGrades.map((g) => (parseFloat(g.score) / parseFloat(g.maxScore)) * 100);
         return {
           examId: exam.id,
           examTitle: exam.title,
           courseName: exam.courseName,
           average: scores.reduce((s, v) => s + v, 0) / scores.length,
-          passRate: (scores.filter((s) => s >= 10).length / scores.length) * 100,
+          passRate: (scores.filter((s) => passes(s, scale)).length / scores.length) * 100,
           studentCount: examGrades.length,
         };
       })
@@ -121,9 +145,9 @@ export function StatisticsDashboard() {
       passRate: number;
       studentCount: number;
     }[];
-  }, [exams, grades]);
+  }, [exams, grades, scale]);
 
-  if (gradesLoading || examsLoading) {
+  if (gradesLoading || examsLoading || scaleLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-muted-foreground">{t('dashboard.exams.gradeEntry.loading')}</div>
@@ -131,7 +155,13 @@ export function StatisticsDashboard() {
     );
   }
 
+  if (!scale) {
+    return <p className="text-sm text-destructive">{t('grading.loadFailed')}</p>;
+  }
+
   const currentStats = overallStats;
+  const show = (percent: number | undefined) =>
+    percent === undefined ? '—' : formatResult(percent, scale);
 
   return (
     <div className="space-y-5">
@@ -162,25 +192,25 @@ export function StatisticsDashboard() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <StatCard
           label={t('dashboard.exams.statistics.average')}
-          value={`${currentStats?.average.toFixed(2)}/20`}
+          value={show(currentStats?.average)}
           icon={BarChart3}
           accent="primary"
         />
         <StatCard
           label={t('dashboard.exams.statistics.median')}
-          value={`${currentStats?.median.toFixed(2)}/20`}
+          value={show(currentStats?.median)}
           icon={Target}
           accent="blue"
         />
         <StatCard
           label={t('dashboard.exams.statistics.passRate')}
-          value={`${currentStats?.passRate.toFixed(1)}%`}
+          value={currentStats ? `${currentStats.passRate.toFixed(1)}%` : '—'}
           icon={TrendingUp}
           accent="emerald"
         />
         <StatCard
           label={t('dashboard.exams.statistics.bestGrade')}
-          value={`${currentStats?.max.toFixed(2)}/20`}
+          value={show(currentStats?.max)}
           icon={Award}
           accent="emerald"
         />
@@ -202,9 +232,11 @@ export function StatisticsDashboard() {
           </CardHeader>
           <CardContent className="space-y-4">
             {currentStats?.distribution.map((item) => (
-              <div key={item.range} className="space-y-1.5">
+              <div key={item.from} className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-foreground">{item.range}/20</span>
+                  <span className="font-medium text-foreground">
+                    {rangeText(item.from, item.to, scale)}
+                  </span>
                   <span className="text-muted-foreground">
                     {item.count}
                     {t('dashboard.exams.statistics.student')}·{item.percentage.toFixed(1)}%
@@ -212,7 +244,7 @@ export function StatisticsDashboard() {
                 </div>
                 <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className={`h-full rounded-full transition-all duration-700 ease-out ${distributionColors[item.range]}`}
+                    className={`h-full rounded-full transition-all duration-700 ease-out ${item.color}`}
                     style={{ width: `${item.percentage}%` }}
                   />
                 </div>
@@ -229,56 +261,23 @@ export function StatisticsDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {[
-              {
-                label: t('dashboard.exams.statistics.excellent'),
-                range: '16-20',
-                min: 16,
-                max: 20,
-              },
-              {
-                label: t('dashboard.exams.statistics.veryGood'),
-                range: '14-16',
-                min: 14,
-                max: 16,
-              },
-              {
-                label: t('dashboard.exams.statistics.good'),
-                range: '12-14',
-                min: 12,
-                max: 14,
-              },
-              {
-                label: t('dashboard.exams.statistics.fair'),
-                range: '10-12',
-                min: 10,
-                max: 12,
-              },
-              {
-                label: t('dashboard.exams.statistics.insufficient'),
-                range: '0-10',
-                min: 0,
-                max: 10,
-              },
-            ].map((level) => {
-              const count =
-                currentStats?.distribution
-                  .filter((d) => {
-                    const [min, max] = d.range.split('-').map(Number);
-                    return min >= level.min && max <= level.max;
-                  })
-                  .reduce((sum, d) => sum + d.count, 0) || 0;
+            {levelsOf(scale, {
+              passed: t('grading.levels.passed'),
+              failed: t('dashboard.exams.statistics.insufficient'),
+            }).map((level) => {
+              const count = countIn(currentStats?.scores ?? [], level.from, level.to);
               const pct = (count / (currentStats?.totalGrades || 1)) * 100;
-              const gl = gradeLevel((level.min + level.max) / 2);
               return (
                 <div
-                  key={level.label}
+                  key={level.from}
                   className="flex items-center justify-between rounded-xl border border-border/60 px-4 py-2.5 transition-colors hover:bg-muted/40"
                 >
                   <div className="flex items-center gap-3">
-                    <Badge className={gl.color}>{count}</Badge>
+                    <Badge className={resultColor(level.from, scale)}>{count}</Badge>
                     <span className="text-sm font-medium">{level.label}</span>
-                    <span className="text-xs text-muted-foreground">{level.range}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {rangeText(level.from, level.to, scale)}
+                    </span>
                   </div>
                   <span className="text-sm font-medium text-muted-foreground">
                     {pct.toFixed(1)}%
@@ -300,7 +299,6 @@ export function StatisticsDashboard() {
           </CardHeader>
           <CardContent className="space-y-3">
             {examComparison.map((exam) => {
-              const gl = gradeLevel(exam.average);
               return (
                 <div
                   key={exam.examId}
@@ -315,7 +313,9 @@ export function StatisticsDashboard() {
                       <div className="text-xs text-muted-foreground">
                         {t('dashboard.exams.statistics.average')}
                       </div>
-                      <Badge className={gl.color}>{exam.average.toFixed(2)}/20</Badge>
+                      <Badge className={resultColor(exam.average, scale)}>
+                        {formatResult(exam.average, scale)}
+                      </Badge>
                     </div>
                     <div className="text-center">
                       <div className="text-xs text-muted-foreground">
@@ -379,7 +379,7 @@ export function StatisticsDashboard() {
               </div>
             </div>
           )}
-          {currentStats && currentStats.average >= 12 && currentStats.passRate >= 60 && (
+          {currentStats && currentStats.average >= 60 && currentStats.passRate >= 60 && (
             <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
               <Lightbulb className="mt-0.5 size-5 shrink-0 text-blue-600" />
               <div>
@@ -388,7 +388,7 @@ export function StatisticsDashboard() {
                 </div>
                 <div className="text-sm text-blue-700">
                   {t('dashboard.exams.statistics.goodProgressDesc', {
-                    rate: (Number(currentStats.passRate) / 20).toFixed(2),
+                    rate: currentStats.average.toFixed(1),
                   })}
                   .
                 </div>
