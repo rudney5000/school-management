@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, max, sum } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   academicPeriods,
@@ -13,7 +13,8 @@ import { isActiveEnrollment } from '@/db/schema/enrollments';
 import { GradesService } from '@/modules/grades/grades.service';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from './collectors/bulletin.collector';
-import { mentionOf } from './mention';
+import { mentionOf, percentOf } from '@/modules/grading/grading';
+import { gradingScaleOf } from '@/modules/grading/grading.service';
 
 const gradesService = new GradesService();
 
@@ -26,6 +27,7 @@ async function yearPercentage(
   studentId: string,
   classId: string,
   schoolYear: string,
+  weighted: boolean,
 ): Promise<number | null> {
   const periods = (
     await db.select().from(academicPeriods).where(eq(academicPeriods.subSchoolId, subSchoolId))
@@ -42,7 +44,11 @@ async function yearPercentage(
   }
 
   const rows = await db
-    .select({ score: grades.score, max: grades.maxScore })
+    .select({
+      score: sum(grades.score),
+      max: sum(grades.maxScore),
+      coefficient: max(grades.coefficient),
+    })
     .from(grades)
     .where(
       and(
@@ -53,11 +59,17 @@ async function yearPercentage(
           periods.map((period) => period.id),
         ),
       ),
-    );
-  const max = rows.reduce((total, row) => total + Number(row.max), 0);
-  if (max === 0) return null;
-  const obtained = rows.reduce((total, row) => total + Number(row.score ?? 0), 0);
-  return (obtained / max) * 100;
+    )
+    .groupBy(grades.courseId);
+  if (rows.length === 0) return null;
+  return percentOf(
+    rows.map((row) => ({
+      score: row.score === null ? null : Number(row.score),
+      max: Number(row.max),
+      coefficient: Number(row.coefficient ?? 1),
+    })),
+    weighted,
+  );
 }
 
 /**
@@ -104,7 +116,10 @@ export async function studentPrefill(
     .limit(1);
 
   const schoolYear = schoolYearOf(today);
-  const percent = klass ? await yearPercentage(subSchoolId, studentId, klass.id, schoolYear) : null;
+  const scale = await gradingScaleOf(subSchoolId);
+  const percent = klass
+    ? await yearPercentage(subSchoolId, studentId, klass.id, schoolYear, scale.weighted)
+    : null;
 
   const values: Record<string, string | null | undefined> = {
     studentName: `${student.firstName} ${student.lastName}`,
@@ -119,7 +134,7 @@ export async function studentPrefill(
     parentPhone: parent?.phone,
     percentage: percent === null ? null : String(Math.round(percent * 10) / 10),
     // Read from the exact result: rounding must not raise a mention.
-    mention: percent === null ? null : mentionOf(percent),
+    mention: percent === null ? null : mentionOf(percent, scale),
   };
 
   return Object.fromEntries(

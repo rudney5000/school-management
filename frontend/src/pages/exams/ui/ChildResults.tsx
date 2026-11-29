@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react';
 import type { Student } from '@entities/student';
 import { cn, getInitials, useTranslation } from '@shared/lib';
 import { useExamResultsByStudent } from '@entities/exams';
+import { formatResult, passes, useGradingScale } from '@entities/grading';
 import { Spinner, Avatar, AvatarFallback, AvatarImage } from '@/shared/ui';
 
 interface ChildResultsProps {
@@ -13,6 +14,7 @@ interface ChildResultsProps {
 export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
   const { t } = useTranslation();
   const { data: results, isLoading } = useExamResultsByStudent(student.id, subSchoolId);
+  const { data: scale } = useGradingScale(subSchoolId);
   const fullName = `${student.firstName} ${student.lastName}`;
   const image = student.image ?? `https://i.pravatar.cc/150?u=${student.id}`;
 
@@ -20,7 +22,7 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
     if (!results || results.length === 0) return 0;
     const graded = results.filter((r) => r.score !== null);
     if (graded.length === 0) return 0;
-    const sum = graded.reduce((acc, r) => acc + Number(r.score) / Number(r.maxScore), 0);
+    const sum = graded.reduce((acc, r) => acc + (Number(r.score) / Number(r.maxScore)) * 100, 0);
     return sum / graded.length;
   }, [results]);
 
@@ -41,7 +43,7 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
             </p>
           </div>
         </div>
-        {results && results.length > 0 && (
+        {scale && results && results.length > 0 && (
           <div className="text-right">
             <p className="text-xs text-zinc-500 mb-0.5">
               {t('dashboard.exams.reportCard.average')}
@@ -49,10 +51,10 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
             <p
               className={cn(
                 'text-base font-medium',
-                average >= 0.5 ? 'text-emerald-600' : 'text-rose-600',
+                passes(average, scale) ? 'text-emerald-600' : 'text-rose-600',
               )}
             >
-              {Math.round(average * 100)}%
+              {formatResult(average, scale)}
             </p>
           </div>
         )}
@@ -86,9 +88,11 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
                 <span
                   className={cn(
                     'shrink-0 text-[13px] font-medium px-2.5 py-1 rounded-full',
-                    Number(r.score) / Number(r.maxScore) >= 0.5
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-rose-50 text-rose-700',
+                    !scale
+                      ? 'bg-zinc-100 text-zinc-700'
+                      : passes((Number(r.score) / Number(r.maxScore)) * 100, scale)
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-rose-50 text-rose-700',
                   )}
                 >
                   {r.score} / {r.maxScore}

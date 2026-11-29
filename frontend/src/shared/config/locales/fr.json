@@ -2198,5 +2198,64 @@
     "revokeBody": "Ce PC ne pourra plus se synchroniser avec le cloud. Les changements qu'il n'a pas encore envoyés y resteront. Faites-le si le PC est perdu, volé ou remplacé.",
     "revoked": "Serveur révoqué",
     "cancel": "Annuler"
+  },
+  "grading": {
+    "levels": { "passed": "Réussite sans mention" },
+    "title": "Notation",
+    "futureOnly": "Un changement s’applique aux prochains documents ; ceux déjà émis ne changent pas.",
+    "source": {
+      "default": "Barème par défaut de l’application.",
+      "group": "Barème commun au groupe scolaire.",
+      "sub_school": "Barème propre à cette école."
+    },
+    "scope": {
+      "label": "Barème à modifier",
+      "sub_school": "Cette école",
+      "group": "Groupe scolaire"
+    },
+    "startFrom": "Partir de",
+    "presets": {
+      "percent": "Pourcentage",
+      "french": "Français, sur 20"
+    },
+    "display": {
+      "label": "Affichage des résultats",
+      "percent": "En pourcentage",
+      "out_of_20": "Sur 20"
+    },
+    "pass": "Seuil de réussite (sur {{max}})",
+    "weighted": {
+      "label": "Tenir compte des coefficients",
+      "hint": "La moyenne pondère chaque cours par son coefficient."
+    },
+    "mentions": {
+      "from": "À partir de (sur {{max}})",
+      "label": "Mention",
+      "add": "Ajouter une mention",
+      "remove": "Retirer"
+    },
+    "trial": {
+      "label": "Essayer un résultat (sur {{max}})",
+      "none": "Aucune mention"
+    },
+    "save": "Enregistrer",
+    "saved": "Barème enregistré",
+    "saveFailed": "Le barème n’a pas pu être enregistré.",
+    "loadFailed": "Le barème n’a pas pu être chargé.",
+    "reset": {
+      "sub_school": "Revenir au barème hérité",
+      "group": "Retirer le barème du groupe"
+    },
+    "problems": {
+      "incomplete": "Remplissez chaque seuil et chaque mention.",
+      "range": "Un seuil sort de l’échelle.",
+      "duplicate": "Deux mentions ont le même seuil.",
+      "underPass": "Une mention ne peut pas commencer sous le seuil de réussite."
+    },
+    "history": {
+      "title": "Derniers changements",
+      "changed": "modifié par {{name}}",
+      "reset": "retiré par {{name}}"
+    }
   }
 }

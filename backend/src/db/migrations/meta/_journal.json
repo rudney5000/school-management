@@ -141,6 +141,13 @@
       "when": 1795988573873,
       "tag": "0019_sync_apply_version",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795989795039,
+      "tag": "0020_grading_scales",
+      "breakpoints": true
     }
   ]
 }

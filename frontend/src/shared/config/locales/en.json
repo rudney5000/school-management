@@ -2177,5 +2177,64 @@
     "revokeBody": "This PC will no longer sync with the cloud. Changes it has not sent yet stay on it. Do it if the PC is lost, stolen or replaced.",
     "revoked": "Server revoked",
     "cancel": "Cancel"
+  },
+  "grading": {
+    "levels": { "passed": "Pass without mention" },
+    "title": "Grading",
+    "futureOnly": "A change applies to the next documents; those already issued do not move.",
+    "source": {
+      "default": "The application’s default scale.",
+      "group": "The school group’s scale.",
+      "sub_school": "This school’s own scale."
+    },
+    "scope": {
+      "label": "Scale to change",
+      "sub_school": "This school",
+      "group": "School group"
+    },
+    "startFrom": "Start from",
+    "presets": {
+      "percent": "Percentage",
+      "french": "French, out of 20"
+    },
+    "display": {
+      "label": "Results shown",
+      "percent": "As a percentage",
+      "out_of_20": "Out of 20"
+    },
+    "pass": "Pass mark (out of {{max}})",
+    "weighted": {
+      "label": "Use coefficients",
+      "hint": "The average weighs each course by its coefficient."
+    },
+    "mentions": {
+      "from": "From (out of {{max}})",
+      "label": "Mention",
+      "add": "Add a mention",
+      "remove": "Remove"
+    },
+    "trial": {
+      "label": "Try a result (out of {{max}})",
+      "none": "No mention"
+    },
+    "save": "Save",
+    "saved": "Scale saved",
+    "saveFailed": "The scale could not be saved.",
+    "loadFailed": "The scale could not be loaded.",
+    "reset": {
+      "sub_school": "Go back to the inherited scale",
+      "group": "Remove the group’s scale"
+    },
+    "problems": {
+      "incomplete": "Fill in every threshold and mention.",
+      "range": "A threshold is out of range.",
+      "duplicate": "Two mentions share a threshold.",
+      "underPass": "A mention cannot start under the pass mark."
+    },
+    "history": {
+      "title": "Latest changes",
+      "changed": "changed by {{name}}",
+      "reset": "removed by {{name}}"
+    }
   }
 }

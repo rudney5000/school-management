@@ -21,8 +21,8 @@ import {
 } from '@/shared/ui';
 import { Download, Eye, PenLine } from 'lucide-react';
 import type { StudentBulletin } from '@entities/grades';
+import { formatResult, mentionOf, resultColor, type GradingScale } from '@entities/grading';
 import {
-  getAverageColor,
   getRankIcon,
   getTrendIcon,
 } from '@/pages/exams/ui/results-bulletin/model/resultsBulletin.utils';
@@ -41,6 +41,7 @@ type ResultsTableLabels = {
 };
 
 type ResultsTableProps = {
+  scale: GradingScale;
   sortedResults: BulletinRow[];
   classAverage?: number;
   sortBy: SortBy;
@@ -56,7 +57,14 @@ type ResultsTableProps = {
   isDownloadingPdfForStudent: (studentId: string) => boolean;
 };
 
+/** Shown under the average the school counts. */
+function Mention({ percent, scale }: { percent: number; scale: GradingScale }) {
+  const mention = mentionOf(percent, scale);
+  return mention ? <div className="mt-1 text-xs text-muted-foreground">{mention}</div> : null;
+}
+
 export function ResultsTable({
+  scale,
   sortedResults,
   classAverage,
   sortBy,
@@ -160,17 +168,23 @@ export function ResultsTable({
                     {result.totalCoefficient.toFixed(1)}
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge className={getAverageColor(result.average)}>
-                      {result.average.toFixed(2)}
+                    <Badge className={resultColor(result.average, scale)}>
+                      {formatResult(result.average, scale)}
                     </Badge>
+                    {!scale.weighted && <Mention percent={result.average} scale={scale} />}
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge className={getAverageColor(result.weightedAverage)}>
-                      {result.weightedAverage.toFixed(2)}
+                    <Badge className={resultColor(result.weightedAverage, scale)}>
+                      {formatResult(result.weightedAverage, scale)}
                     </Badge>
+                    {scale.weighted && <Mention percent={result.weightedAverage} scale={scale} />}
                   </TableCell>
                   <TableCell className="text-center">
-                    {classAverage != null && getTrendIcon(result.weightedAverage, classAverage)}
+                    {classAverage != null &&
+                      getTrendIcon(
+                        scale.weighted ? result.weightedAverage : result.average,
+                        classAverage,
+                      )}
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-col items-center gap-1">

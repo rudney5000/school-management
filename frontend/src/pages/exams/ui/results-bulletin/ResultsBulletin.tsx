@@ -33,6 +33,7 @@ export function ResultsBulletin() {
     classStats,
     canGeneratePdf,
     gradesLoading,
+    scale,
     handleOpenPdf,
     handleDownloadPdf,
     isOpeningPdfForStudent,
@@ -69,6 +70,11 @@ export function ResultsBulletin() {
     );
   }
 
+  // Results mean nothing without the scale that reads them.
+  if (!scale) {
+    return <p className="text-sm text-destructive">{t('grading.loadFailed')}</p>;
+  }
+
   return (
     <div className="relative space-y-6">
       <div className="relative z-10 space-y-6">
@@ -102,6 +108,7 @@ export function ResultsBulletin() {
 
       {classStats && (
         <ResultsStatsCards
+          scale={scale}
           classAverage={classStats.classAverage}
           maxAverage={classStats.maxAverage}
           passRate={classStats.passRate}
@@ -110,6 +117,7 @@ export function ResultsBulletin() {
       )}
 
       <ResultsTable
+        scale={scale}
         sortedResults={sortedResults}
         classAverage={classStats?.classAverage}
         sortBy={sortBy}

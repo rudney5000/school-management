@@ -8,14 +8,6 @@ export function getRankIcon(rank?: number) {
   return null;
 }
 
-export function getAverageColor(average: number) {
-  if (average >= 16) return 'text-green-600 bg-green-50';
-  if (average >= 14) return 'text-blue-600 bg-blue-50';
-  if (average >= 12) return 'text-cyan-600 bg-cyan-50';
-  if (average >= 10) return 'text-yellow-600 bg-yellow-50';
-  return 'text-red-600 bg-red-50';
-}
-
 export function getTrendIcon(average: number, classAverage: number) {
   if (average > classAverage) return <TrendingUp className="w-4 h-4 text-green-600" />;
   if (average < classAverage) return <TrendingDown className="w-4 h-4 text-red-600" />;

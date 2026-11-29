@@ -32,3 +32,4 @@ export * from './documents';
 export * from './curricula';
 export * from './schoolServers';
 export * from './sync';
+export * from './grading';
