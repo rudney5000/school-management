@@ -358,3 +358,47 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - Plusieurs clés étrangères sont en `onDelete: 'cascade'` (par exemple `grades.student_id`, `enrollments.student_id`) : avec l'archivage, ces cascades ne doivent plus se déclencher dans l'usage normal. Toute suppression physique restante sur une donnée du campus est à recenser.
 - La version desktop hors ligne masque le chat et la visio, et l'indique à l'utilisateur.
 - Restent à définir avant de coder : le format de la file de synchronisation (journal des changements, ordre, reprise après coupure) et le modèle des demandes en attente.
+
+---
+
+## ADR-012 — File de synchronisation et demandes en attente
+
+**Date** : 2026-11-29  
+**Statut** : 📝 Brouillon — complète ADR-010 et ADR-011 ; rien n'est construit.
+
+**Contexte** : ADR-011 dit quelles données circulent et dans quel sens. Il reste à dire comment : comment un changement fait à l'école arrive au cloud sans se perdre ni être appliqué deux fois, comment l'envoi reprend après une coupure de plusieurs jours, et comment une modification faite à distance (ADR-010 D3) est appliquée à l'école.
+
+**Décision** :
+
+1. **De l'école vers le cloud : une file d'envoi transactionnelle.**
+   - Une table `sync_outbox` sur le serveur de l'école. Chaque modification d'une donnée du campus y écrit une ligne **dans la même transaction** que la modification : si l'une est enregistrée, l'autre aussi, même si le PC s'éteint brutalement.
+   - Chaque entrée porte l'**état complet de la ligne** (pas une différence). Le cloud fait un « créer ou remplacer » par UUID : recevoir deux fois la même entrée ne change rien, ce qui rend les renvois sans danger.
+   - Chaque entrée a un numéro croissant. L'envoi se fait par lots (ordre de grandeur : 500 entrées) ; le cloud retient, pour chaque école, le dernier numéro reçu et appliqué, et l'école reprend après une coupure à partir de ce numéro.
+   - Un fichier est envoyé **avant** la ligne `attachments` qui le décrit ; la copie locale reste sur le disque jusqu'à la confirmation du cloud (ADR-010 D8).
+   - L'archivage (ADR-011) est une modification comme une autre : aucune suppression ne circule.
+2. **Du cloud vers l'école : un journal par école.** Les données de référence, les demandes en attente et les mots de passe descendent par le même mécanisme en sens inverse : un journal tenu par le cloud pour chaque école, lu par l'école à partir du dernier numéro qu'elle a appliqué.
+3. **C'est toujours le serveur de l'école qui appelle le cloud**, pour envoyer comme pour récupérer. Le cloud ne se connecte jamais à l'école : aucun port à ouvrir, aucune box à configurer.
+4. **Identité du serveur d'école** : chaque serveur reçoit à l'installation un jeton qui lui est propre, révocable depuis le cloud, et limité à sa sous-école. Il ne réutilise jamais le compte d'un utilisateur.
+5. **Versions plutôt qu'horloges.** On ne se fie pas à l'heure des PC d'école (pile du BIOS morte, mauvais fuseau). Chaque table synchronisée reçoit un compteur `version`, incrémenté à chaque modification ; c'est lui, et jamais `updated_at`, qui sert à détecter un conflit. Pour les mots de passe (ADR-010 D4), « le plus récent » se mesure à l'**heure de réception par le cloud**.
+6. **Les demandes en attente (ADR-010 D3).**
+   - Une table `change_requests` dans le cloud : entité et identifiant visés, champs modifiés (valeur avant, valeur demandée), **version de la ligne au moment de la demande**, auteur, motif, statut (`pending`, `applied`, `conflict`, `rejected`), et qui l'a tranchée et quand.
+   - Quand l'école la reçoit :
+     - la ligne n'a pas changé depuis (même version) : la demande est **appliquée automatiquement** et passe en `applied` ;
+     - la ligne a changé entre-temps : la demande passe en `conflict`, et le directeur voit les trois valeurs (d'origine, actuelle à l'école, demandée) pour choisir ;
+     - la donnée appartient à une période clôturée (ADR-010 D5) : jamais d'application automatique, le directeur tranche et le motif est exigé.
+   - Une demande non tranchée **reste en attente** sans expiration : rien n'est perdu sans qu'on le sache.
+   - Le résultat remonte au cloud par la file normale : la ligne modifiée, et le nouveau statut de la demande.
+
+**Raisons** :
+- La file transactionnelle garantit qu'aucun changement accepté à l'école n'est perdu, sans dépendre d'un service de messagerie.
+- Envoyer l'état complet rend chaque envoi rejouable : une connexion qui coupe au milieu d'un lot n'a aucune conséquence.
+- Une seule direction d'appel (l'école vers le cloud) marche derrière n'importe quelle connexion, y compris un partage de connexion depuis un téléphone.
+- Les compteurs de version détectent les conflits sans dépendre d'horloges que personne ne règle.
+
+**Conséquences** :
+- Nouvelles tables : `sync_outbox` (serveur d'école), journal descendant par école, curseurs de synchronisation et `change_requests` (cloud).
+- Colonne `version` à ajouter aux tables du campus synchronisées (ADR-011), et à incrémenter dans chaque écriture : à centraliser dans un seul point du code plutôt qu'à répéter dans chaque service.
+- Chaque écriture sur une donnée du campus doit passer par un chemin qui écrit aussi dans `sync_outbox` : une écriture qui l'oublierait ne serait jamais synchronisée. C'est la discipline principale à tenir, et elle mérite un test qui la vérifie.
+- La taille d'un lot et le rythme des envois sont à régler sur une vraie connexion d'école.
+- Écran du directeur : liste des demandes en conflit, avec les trois valeurs et le choix.
+- **Non couvert ici** : la première installation d'une école qui a déjà des données dans le cloud (chargement initial du serveur local), et la réinstallation sur un nouveau PC à partir du cloud. À traiter avec l'installateur (ADR-010 D10).
