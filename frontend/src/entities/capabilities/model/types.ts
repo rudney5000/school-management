@@ -1,0 +1,20 @@
+/** What the API this app talks to offers (backend: GET /api/capabilities). */
+export interface Capabilities {
+  service: 'ecolinga';
+  mode: 'cloud' | 'school';
+  /** The chat is cloud-only (ADR-011). */
+  chat: boolean;
+  /** Video calls and live classes need LiveKit and the internet (ADR-010 D7). */
+  video: boolean;
+}
+
+/**
+ * Assumed until the API answers, or if it cannot: everything on, as before
+ * capabilities existed, so the cloud never loses a feature over a slow request.
+ */
+export const CLOUD_CAPABILITIES: Capabilities = {
+  service: 'ecolinga',
+  mode: 'cloud',
+  chat: true,
+  video: true,
+};
