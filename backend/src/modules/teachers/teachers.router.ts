@@ -18,7 +18,7 @@ const controller = new TeachersController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin', 'student'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'secretary'),
   validate({
     query: subSchoolQuerySchema,
   }),
@@ -28,7 +28,7 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin', 'student'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'secretary'),
   validate({
     params: teacherParamsSchema,
     query: subSchoolQuerySchema,
@@ -39,7 +39,7 @@ router.get(
 router.get(
   '/:id/dossier-status',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: teacherParamsSchema,
     query: subSchoolQuerySchema,
@@ -50,7 +50,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: createTeacherWithAssignmentSchema,
   }),
@@ -60,7 +60,7 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: teacherParamsSchema,
     query: subSchoolQuerySchema,
@@ -83,7 +83,7 @@ router.delete(
 router.post(
   '/:id/assign',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: teacherParamsSchema,
     body: assignTeacherSchema,
@@ -94,7 +94,7 @@ router.post(
 router.patch(
   '/:id/assignment',
   authenticate,
-  authorize('admin', 'super_admin', 'director'),
+  authorize('admin', 'super_admin', 'director', 'secretary'),
   validate({
     params: teacherParamsSchema,
     query: subSchoolQuerySchema,

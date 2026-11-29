@@ -16,7 +16,7 @@ const controller = new WorkersController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin', 'teacher'),
+  authorize('admin', 'director', 'super_admin', 'teacher', 'secretary'),
   validate({
     query: subSchoolQuerySchema,
   }),
@@ -25,7 +25,7 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
   validate({
     params: workerParamsSchema,
     query: subSchoolQuerySchema,
@@ -35,7 +35,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: createWorkerSchema,
   }),
@@ -44,7 +44,7 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: workerParamsSchema,
     query: subSchoolQuerySchema,
@@ -55,7 +55,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: workerParamsSchema,
     query: subSchoolQuerySchema,

@@ -13,7 +13,7 @@ const controller = new AuthController();
 router.post(
   '/register',
   authenticate,
-  authorize('super_admin', 'admin', 'director'),
+  authorize('super_admin', 'admin', 'director', 'secretary'),
   validate({ body: registerSchema }),
   controller.register,
 );

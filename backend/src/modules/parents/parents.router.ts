@@ -16,7 +16,7 @@ const controller = new ParentsController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin', 'teacher', 'student'),
+  authorize('admin', 'director', 'super_admin', 'teacher', 'student', 'secretary'),
   validate({
     query: subSchoolQuerySchema,
   }),
@@ -25,7 +25,7 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'parent', 'super_admin', 'teacher', 'student'),
+  authorize('admin', 'director', 'parent', 'super_admin', 'teacher', 'student', 'secretary'),
   validate({
     params: parentParamsSchema,
     query: subSchoolQuerySchema,
@@ -35,7 +35,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: createParentSchema,
   }),
@@ -44,7 +44,7 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: parentParamsSchema,
     query: subSchoolQuerySchema,
@@ -55,7 +55,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: parentParamsSchema,
     query: subSchoolQuerySchema,

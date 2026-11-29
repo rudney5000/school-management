@@ -403,6 +403,19 @@ export const secretaryNav: NavGroup[] = [
     ],
   },
   {
+    groupKey: 'nav.group.people',
+    items: [
+      { labelKey: 'nav.teachers', icon: Users, path: '/sub-schools/$subSchoolId/teachers' },
+      { labelKey: 'nav.parents', icon: UserCheck, path: '/sub-schools/$subSchoolId/parents' },
+      { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        labelKey: 'nav.attendances',
+        icon: ClipboardList,
+        path: '/sub-schools/$subSchoolId/attendances',
+      },
+    ],
+  },
+  {
     groupKey: 'nav.group.system',
     items: [
       { labelKey: 'nav.messages', icon: MessageSquare, path: '/sub-schools/$subSchoolId/messages' },

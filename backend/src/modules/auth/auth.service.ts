@@ -69,6 +69,11 @@ export class AuthService {
   }
 
   private async assertProfileInActorScope(input: RegisterDto, actor: Express.User): Promise<void> {
+    // A secretary never creates an account holding as many rights as hers, or more.
+    if (actor.role === 'secretary' && ['admin', 'director', 'secretary'].includes(input.role)) {
+      throw new AppError('FORBIDDEN', 'Ce rôle doit être attribué par la direction', 403);
+    }
+
     // A secretary holds rights on documents that an admin does not have.
     if (input.role === 'secretary' && !['super_admin', 'director'].includes(actor.role)) {
       throw new AppError('FORBIDDEN', 'Seul un directeur peut créer un compte secrétaire', 403);

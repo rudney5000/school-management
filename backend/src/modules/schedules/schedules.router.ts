@@ -15,7 +15,7 @@ const controller = new SchedulesController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin', 'secretary'),
   controller.getAll,
 );
 
@@ -24,7 +24,7 @@ router.get('/me/children', authenticate, authorize('parent'), controller.getMyCh
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'parent'),
+  authorize('admin', 'director', 'teacher', 'parent', 'secretary'),
   validate({
     params: scheduleParamsSchema,
   }),
