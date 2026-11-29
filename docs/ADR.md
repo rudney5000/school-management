@@ -312,3 +312,49 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Point de vigilance (état du code, novembre 2026)** : `FileStore` n'existe aujourd'hui que dans le module documents (`backend/src/modules/documents/adapters/s3-file-store.ts`). Les pièces jointes, le chat et les programmes appellent S3 directement (`backend/src/config/storage.ts`, `attachments.service.ts`, `curricula.files.service.ts`) et reposent sur des URL présignées : le navigateur envoie le fichier directement au stockage. D8 demande donc de faire passer ces modules par `FileStore`, et de prévoir une route d'upload sur le serveur local (ou un adaptateur disque qui imite les URL présignées).
 - Saisie déléguée (D4) : les routes d'écriture des présences n'autorisent aujourd'hui que `admin`, `teacher` et `super_admin` (`backend/src/modules/attendances/attendances.router.ts`) ; le directeur doit y être ajouté, et notes comme présences doivent enregistrer l'auteur réel et le professeur concerné.
 - Gros chantier côté desktop : l'application Tauri actuelle (v0.1.x) est un client léger qui parle à l'API hébergée. Embarquer le backend Node et PostgreSQL dans le paquet est un travail distinct, à valider sur la machine de 4 Go de RAM.
+
+---
+
+## ADR-011 — Modèle de synchronisation : données, sens et règles de conflit
+
+**Date** : 2026-11-29  
+**Statut** : 📝 Brouillon — étape 1 de l'ordre de construction d'ADR-010 ; rien n'est construit.
+
+**Contexte** : ADR-010 fixe l'architecture (un serveur local par école qui fait autorité, un cloud qui reçoit). Il reste à dire, pour chaque donnée, si elle existe sur le serveur local, dans quel sens elle circule et ce qui se passe en cas de conflit.
+
+**Décision** — trois familles de données :
+
+1. **Données du campus : l'école écrit, le cloud reçoit.**
+   - Tables : `attendances`, `grades`, `exam`, `academicPeriod` (avec sa clôture), `enrollments`, `students`, `parents` (liens avec les élèves), `classes`, `courses`, `schedule`, `documents` émis, `attachments` et leurs fichiers, `curricula`.
+   - L'école fait autorité (ADR-010 D1). Une modification faite depuis le cloud devient une demande en attente arbitrée par le directeur (D3), jamais une écriture directe.
+2. **Données de référence : le cloud écrit, l'école reçoit en lecture seule.**
+   - Tables : `school`, `subSchool`, `country`, `city`, `district`, `department`, modèles de documents.
+   - Le cloud fait autorité. Elles changent rarement et descendent vers l'école au retour de la connexion.
+3. **Cloud uniquement : absentes du serveur local.**
+   - **Chat** (`chat`), pour tout le monde, y compris entre professeurs et direction à l'intérieur de l'école : il ne fonctionne pas hors ligne. Le serveur local n'a donc ni chat ni Socket.IO.
+   - Visio et cours en direct (`liveSessions`, `videoCallSessions`, LiveKit, ADR-010 D7), envois de SMS (ADR-005, ADR-007), `workers`.
+
+**Règles de conflit** :
+
+| Donnée | Règle |
+|---|---|
+| Notes, présences | L'école gagne. Une modification à distance devient une demande en attente arbitrée par le directeur. Après clôture d'une période, une correction exige un motif écrit (ADR-010 D5). |
+| Élèves, inscriptions, liens parents | L'école gagne. Un parent ne modifie rien directement (ADR-010 D3). |
+| Mot de passe | Le changement le plus récent gagne, et les autres sessions du compte sont fermées (ADR-010 D4). |
+| Données de référence | Le cloud gagne. |
+
+**Archiver, jamais supprimer** : un élève ou une inscription retiré est archivé, pas supprimé. Il garde ainsi ses notes, ses bulletins et son historique (certificats, attestations, réinscription), et l'archivage circule comme n'importe quelle modification : aucune suppression à transmettre au cloud.
+
+**Hors périmètre** : les paiements. La fonctionnalité n'est pas en service ; leur synchronisation sera décidée quand elle le sera.
+
+**Raisons** :
+- Une seule source d'écriture par famille : les conflits ne peuvent naître que des demandes à distance, qui passent par le directeur.
+- Retirer le chat du serveur local supprime Socket.IO et Redis côté école (ADR-010 D7) au lieu de les remplacer.
+- L'archivage évite de concevoir un mécanisme de suppressions synchronisées, et répond à un besoin métier réel (historique des anciens élèves).
+
+**Conséquences** :
+- Les identifiants sont déjà des UUID (`defaultRandom()`) : l'école et le cloud créent des lignes sans collision.
+- Les élèves sont déjà archivés (`students.deleted_at`, `students.service.ts`), mais les inscriptions sont supprimées physiquement (`enrollments.service.ts`) : il faut un archivage des inscriptions.
+- Plusieurs clés étrangères sont en `onDelete: 'cascade'` (par exemple `grades.student_id`, `enrollments.student_id`) : avec l'archivage, ces cascades ne doivent plus se déclencher dans l'usage normal. Toute suppression physique restante sur une donnée du campus est à recenser.
+- La version desktop hors ligne masque le chat et la visio, et l'indique à l'utilisateur.
+- Restent à définir avant de coder : le format de la file de synchronisation (journal des changements, ordre, reprise après coupure) et le modèle des demandes en attente.
