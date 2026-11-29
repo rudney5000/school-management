@@ -31,3 +31,4 @@ export * from './reports';
 export * from './documents';
 export * from './curricula';
 export * from './schoolServers';
+export * from './sync';

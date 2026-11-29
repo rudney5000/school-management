@@ -4,7 +4,7 @@ import path from 'path';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
-import { grades, students, users } from '@/db/schema';
+import { grades, students, syncOutbox, syncSettings, users } from '@/db/schema';
 import { importCampusSnapshot, SnapshotImportError } from '@/lib/school-server/import-snapshot';
 import { readIdentity } from '@/lib/school-server/identity';
 import { activate, importFromCloud, ServerSetupError } from '@/lib/school-server/setup';
@@ -121,6 +121,18 @@ describe("importing a campus into its server's database (ADR-013 D4)", () => {
     expect(imported.find((g) => g.gradeType === 'homework')?.gradedBy).not.toBeNull();
     expect(report.emptied['grades.graded_by']).toBe(1);
     expect(report.dropped).toEqual({});
+  });
+
+  it('turns the outbox on, without the imported rows in it (ADR-012)', async () => {
+    const { snapshot } = await exportedCampus();
+
+    await importCampusSnapshot(snapshot);
+
+    expect(await db.select().from(syncSettings)).toEqual([{ key: 'outbox', value: 'on' }]);
+    expect(await db.select().from(syncOutbox)).toEqual([]);
+    // A change made on the school's server from now on is recorded.
+    await db.update(grades).set({ score: '19' }).where(eq(grades.gradeType, 'homework'));
+    expect(await db.select().from(syncOutbox)).toHaveLength(1);
   });
 
   it('refuses a database that already holds a campus, and changes nothing', async () => {
