@@ -6,6 +6,8 @@ export interface Capabilities {
   chat: boolean;
   /** Video calls and live classes need LiveKit and the internet (ADR-010 D7). */
   video: boolean;
+  /** On a school's server, where the other workstations reach it (ADR-013 D5). */
+  addresses?: string[];
 }
 
 /**
@@ -17,4 +19,5 @@ export const CLOUD_CAPABILITIES: Capabilities = {
   mode: 'cloud',
   chat: true,
   video: true,
+  addresses: [],
 };

@@ -25,6 +25,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       mode: 'cloud',
       chat: true,
       video: true,
+      addresses: [],
     });
   });
 
@@ -34,6 +35,10 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
     const response = await request(app).get('/api/capabilities').expect(200);
 
     expect(response.body.data).toMatchObject({ mode: 'school', chat: false, video: false });
+    // Its local-network addresses, for the other workstations.
+    for (const address of response.body.data.addresses) {
+      expect(address).toMatch(/^http:\/\/\d+\.\d+\.\d+\.\d+:\d+$/);
+    }
   });
 
   it('offers no video in the cloud when LiveKit is not set up', async () => {
@@ -42,5 +47,31 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
     const response = await request(app).get('/api/capabilities').expect(200);
 
     expect(response.body.data).toMatchObject({ mode: 'cloud', chat: true, video: false });
+  });
+});
+
+describe('local network addresses', () => {
+  it("keeps the PC's real networks, not those of containers or virtual machines", async () => {
+    const { localNetworkAddresses } = await import('@/modules/capabilities/capabilities.router');
+    const nic = (address: string, internal = false) =>
+      ({ address, family: 'IPv4', internal }) as never;
+
+    const addresses = localNetworkAddresses(3000, {
+      lo: [nic('127.0.0.1', true)],
+      wlan0: [
+        nic('192.168.1.10'),
+        { address: 'fe80::1', family: 'IPv6', internal: false } as never,
+      ],
+      Ethernet: [nic('10.0.0.5')],
+      docker0: [nic('172.17.0.1')],
+      'br-3f2a': [nic('172.20.0.1')],
+      'vEthernet (WSL)': [nic('172.28.0.1')],
+      vboxnet0: [nic('192.168.56.1')],
+      tun0: [nic('10.8.0.2')],
+      wg0: [nic('10.66.0.2')],
+      'outline-tun1': [nic('10.0.85.5')],
+    });
+
+    expect(addresses).toEqual(['http://192.168.1.10:3000', 'http://10.0.0.5:3000']);
   });
 });

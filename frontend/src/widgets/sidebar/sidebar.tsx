@@ -54,7 +54,8 @@ export function Sidebar({
   const { localeRoute } = useLocaleRoute();
 
   const handleLogout = () => {
-    localStorage.clear();
+    // logout() removes the session's keys; the rest (language, chosen server)
+    // belongs to this workstation and stays.
     dispatch(logout());
     const loginRoute = localeRoute('/login');
     window.location.href = loginRoute.to;
