@@ -1,4 +1,4 @@
-import { and, asc, isNull, isNotNull, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, inArray, isNull, isNotNull, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { syncOutbox } from '@/db/schema';
 import type { ServerIdentity } from './identity';
@@ -46,14 +46,16 @@ class CloudRefused extends Error {
 
 /**
  * Sends a school server's outbox to the cloud (ADR-012), in order, in batches,
- * and marks what the cloud confirmed. After an outage it first asks the cloud
- * where it stands, so a batch applied whose answer was lost is not sent again.
+ * and marks as sent exactly the entries of each batch the cloud confirmed.
+ * Not "everything up to the last number": a change can get its number before
+ * another and be saved after it, and would then never leave. A batch whose
+ * answer was lost is simply sent again, which the cloud applies to the same
+ * rows.
  */
 export class SyncSender {
   private state: SyncState = 'idle';
   private lastSuccessAt: Date | null = null;
   private lastError: string | null = null;
-  private cursorChecked = false;
   private timer: NodeJS.Timeout | null = null;
   private delayMs = 0;
 
@@ -90,25 +92,14 @@ export class SyncSender {
     return body.data;
   }
 
-  /** Marks as sent everything up to what the cloud has applied. */
-  private async markSent(acknowledgedSeq: number): Promise<void> {
-    await db
-      .update(syncOutbox)
-      .set({ sentAt: new Date() })
-      .where(and(lte(syncOutbox.seq, acknowledgedSeq), isNull(syncOutbox.sentAt)));
+  /** Marks as sent the entries of a batch the cloud confirmed, and only those. */
+  private async markSent(seqs: number[]): Promise<void> {
+    await db.update(syncOutbox).set({ sentAt: new Date() }).where(inArray(syncOutbox.seq, seqs));
   }
 
   /** One round: send batches until the outbox is empty, or the cloud stops us. */
   async runOnce(): Promise<RoundResult> {
     try {
-      if (!this.cursorChecked) {
-        const { acknowledgedSeq } = await this.call<{ acknowledgedSeq: number }>(
-          '/api/school-servers/sync/cursor',
-        );
-        await this.markSent(acknowledgedSeq);
-        this.cursorChecked = true;
-      }
-
       for (;;) {
         const batch = await db
           .select()
@@ -119,23 +110,20 @@ export class SyncSender {
         if (batch.length === 0) break;
 
         this.state = 'sending';
-        const { acknowledgedSeq } = await this.call<{ acknowledgedSeq: number }>(
-          '/api/school-servers/sync',
-          {
-            method: 'POST',
-            body: JSON.stringify({
-              entries: batch.map((entry) => ({
-                seq: entry.seq,
-                table: entry.tableName,
-                rowId: entry.rowId,
-                op: entry.op,
-                row: entry.row,
-                version: entry.version,
-              })),
-            }),
-          },
-        );
-        await this.markSent(acknowledgedSeq);
+        await this.call<{ acknowledgedSeq: number }>('/api/school-servers/sync', {
+          method: 'POST',
+          body: JSON.stringify({
+            entries: batch.map((entry) => ({
+              seq: entry.seq,
+              table: entry.tableName,
+              rowId: entry.rowId,
+              op: entry.op,
+              row: entry.row,
+              version: entry.version,
+            })),
+          }),
+        });
+        await this.markSent(batch.map((entry) => entry.seq));
         this.lastSuccessAt = new Date();
       }
 
@@ -153,8 +141,6 @@ export class SyncSender {
     } catch (error) {
       this.lastError = (error as Error).message;
       if (error instanceof CloudUnreachable) {
-        // The cloud may have applied a batch whose answer never came back.
-        this.cursorChecked = false;
         this.state = 'offline';
         return 'offline';
       }
