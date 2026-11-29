@@ -49,7 +49,7 @@
 ## ADR-003 — Offline-first avec IndexedDB + Sync Queue
 
 **Date** : 2025-01  
-**Statut** : ✅ Accepté
+**Statut** : ✅ Accepté — précisé par ADR-010 (serveur local par école, hors ligne en desktop uniquement)
 
 **Contexte** : Les écoles en RDC ont des coupures internet fréquentes. L'appli doit fonctionner sans réseau.
 
@@ -227,3 +227,85 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - `backend/src/modules/auth` appelle `packages/notifications` pour déclencher l'OTP ou le provisioning, mais garde la logique JWT/session propre à `backend`
 - Le package expose une interface (`NotificationStore`, `IdentifierStore`) plutôt que d'importer directement `backend/src/db` — discipline à maintenir à l'implémentation
 - **Aucun scaffolding fait à ce stade** — décision d'architecture seule ; la structure de fichiers, le `package.json` et le code restent à créer
+
+---
+
+## ADR-010 — Serveur local par école, avec synchronisation vers le cloud
+
+**Date** : 2026-11 (décisions prises avec le fondateur le 23 novembre)  
+**Statut** : 📝 Brouillon — D1 à D8 et D10 décidés, D9 proposé ; rien n'est construit. Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
+
+**Contexte** :
+- Les écoles visées ont une connexion instable. On ignore encore si les coupures durent quelques minutes ou plusieurs jours (question ouverte).
+- Chaque école dispose d'un ordinateur, sans forcément quelqu'un pour le maintenir.
+- 3 à 5 postes utilisent EcoLinga en même temps dans une école, sur le réseau de l'école.
+- À la maison, une seule personne l'utilise dans le cas typique.
+
+**Décisions** :
+
+- **D1 — Un serveur local par école, qui fait autorité pour son campus** (décidé). L'ordinateur de l'école héberge EcoLinga et les autres postes s'y connectent par le réseau local. Pour les données de son campus, le serveur de l'école est le seul à écrire, ce qui évite qu'une même note soit modifiée des deux côtés.
+- **D2 — Le cloud reçoit et ne modifie pas le campus** (décidé). Le serveur de l'école envoie ses changements au cloud quand la connexion revient. Le cloud sert de sauvegarde, de consultation (direction du groupe, parents) et de point d'entrée pour les rares modifications à distance (D3). Il ne réécrit jamais une donnée de campus de son propre chef.
+- **D3 — Modifier depuis l'extérieur : super-admin, admin ou directeur, par demande en attente** (décidé).
+  - Hors de l'école, seuls ces trois rôles peuvent modifier ; un enseignant ne modifie jamais depuis chez lui.
+  - La modification est enregistrée comme demande en attente et n'écrase rien.
+  - Quand la connexion revient, le serveur de l'école l'applique. Si la donnée a changé entre-temps à l'école, le directeur voit le conflit et choisit : aucune modification n'est perdue sans qu'on le sache.
+  - Chaque changement garde qui, quoi et quand.
+- **D4 — Quand le professeur ne peut pas saisir, le directeur utilise son compte** (décidé). Cas couverts : éloignement, panne, difficulté avec l'outil, absence ; le professeur remet un document et le directeur saisit à sa place.
+  - Le directeur se connecte avec le compte du professeur. C'est le choix de l'utilisateur, avec un coût : le journal indique le professeur comme auteur, alors que c'est le directeur qui a saisi.
+  - Le professeur peut réinitialiser son mot de passe à tout moment, y compris hors ligne, depuis le serveur de l'école, sans dépendre d'un courriel (beaucoup d'enseignants n'en ont pas).
+  - Le mot de passe se synchronise entre l'école et le cloud, pour qu'un changement fait à l'école soit valable partout.
+  - Traçabilité minimale : on enregistre l'heure et le poste de chaque connexion, et on affiche au professeur sa dernière connexion pour qu'il repère un usage qu'il ne reconnaît pas.
+  - **À confirmer** : un « se connecter en tant que » comme alternative. Le directeur l'utilise depuis son propre compte, sans connaître le mot de passe ; la session est marquée et le journal garde les deux noms. Cette option lève la limite de D4 sans coût pour l'utilisateur, mais elle n'est pas retenue à ce stade.
+- **D5 — Périodes et notes** (décidé).
+  - Une période de notes se clôt. Après clôture, une correction demande un motif écrit et reste dans l'historique : c'est la base des bulletins officiels.
+  - Une feuille de notes imprimable est générée par classe, puis importée par l'administration : le professeur n'a besoin ni de réseau ni d'écran.
+- **D6 — Le mode hors ligne sert à saisir et à imprimer** (décidé).
+  - Il n'existe que dans la version desktop ; la version web n'a pas de mode hors ligne.
+  - L'application prévient quand la connexion tombe et quand elle revient, et affiche l'état réel : serveur de l'école joignable ou non, cloud joignable ou non, nombre de changements en attente.
+  - Les documents imprimés sont générés à la demande depuis les modèles et les données PostgreSQL (ADR-008) ; rien n'est stocké en PDF.
+  - **À confirmer** : pour les documents signés ou officiels, conserver une copie figée du PDF signé, sinon une nouvelle génération pourrait donner un résultat différent.
+- **D7 — Redis, MinIO et LiveKit sont exclus du serveur local** (décidé).
+  - En local, Redis ne sert qu'aux indicateurs « en train d'écrire » du chat et au relais Socket.IO entre processus. Un serveur local unique n'a besoin ni de l'un ni de l'autre ; les indicateurs restent en mémoire.
+  - Les modules de codes à usage unique et de limitation des tentatives existent mais ne sont importés nulle part : ils ne justifient pas de garder Redis. La méthode de connexion hors ligne reste à vérifier avant de la figer (OTP et anti-abus d'ADR-006, file SMS d'ADR-007).
+  - LiveKit (visio, cours en direct) ne peut pas fonctionner hors ligne.
+- **D8 — Les fichiers envoyés sont enregistrés sur le SSD du serveur** (décidé).
+  - Pièces d'inscription, reçus, documents d'enseignant, pièces jointes du chat et programmes scolaires sont stockés sur le disque du serveur de l'école, consultables depuis les autres postes.
+  - Le cloud en reçoit une copie par la file de synchronisation ; la copie locale reste tant que le cloud n'a pas confirmé la réception.
+  - Le code passe par l'interface de stockage `FileStore`, avec un adaptateur « disque » en local ; aucun service de stockage objet en local.
+- **D9 — Stockage objet au cloud : SeaweedFS plutôt que MinIO** (proposé, à valider).
+  - MinIO : dépôt GitHub archivé par son propriétaire le 25 avril 2026 (lecture seule), image absente de Docker Hub, dernière version publiée en octobre 2025 (mise à jour de sécurité).
+  - SeaweedFS : licence Apache 2.0, image Docker officielle active, API compatible S3.
+  - À vérifier avant de décider : que le client S3 actuel (`@aws-sdk/client-s3`, URL présignées comprises) fonctionne avec SeaweedFS sans modification.
+  - Le serveur local n'embarque pas SeaweedFS : un dossier sur le disque suffit (D8).
+- **D10 — Installateur : une application de bureau, sans Docker ni Kubernetes** (décidé par la direction).
+  - Le personnel d'école n'installe pas de serveur : `.msi` pour Windows, `.deb` pour Linux.
+  - Le paquet contient l'application, le serveur local et la base de données. Le dossier de données est séparé de celui de l'application, pour qu'une réinstallation ne supprime pas les données.
+  - Enveloppe : Tauri. Base : PostgreSQL embarqué, en service local.
+  - Encore ouverts : la signature du code (coût annuel, sans quoi Windows affiche un avertissement) et l'installation par utilisateur, sans droits administrateur.
+  - Conditions de sortie : mise à jour possible par clé USB sans internet ; sauvegarde accessible à l'utilisateur, y compris sur clé USB ; test réel avec une personne non technique sur une machine modeste (4 Go de RAM).
+
+**Questions ouvertes** :
+
+| Question | Pourquoi ça compte |
+|---|---|
+| Quel installateur pour des non-techniciens ? | Direction, enveloppe (Tauri) et base (PostgreSQL) décidées (D10) ; reste à choisir la signature. |
+| Que se passe-t-il à la maison ? | Une seule personne dans le cas typique ; à traiter après l'école. |
+| Combien de temps durent les coupures ? | Dimensionne la file de synchronisation et la gestion des conflits. |
+
+**Ordre de construction proposé** :
+1. Définir les données synchronisées (présences et notes d'abord), la règle de conflit par type et le modèle de demande en attente.
+2. Faire tourner EcoLinga sur un serveur local réduit, sans synchronisation, sur un ordinateur d'école.
+3. Ajouter la synchronisation avec le cloud (ADR-003).
+4. Installateur simple, puis mises à jour et sauvegardes.
+5. Plus tard : la maison et les usages hors école.
+
+**Hors périmètre** :
+- Le code serveur d'un autre projet de l'entreprise n'est pas réutilisé ; seul le concept est repris.
+- Pas de serveur partagé entre plusieurs écoles : un serveur par école.
+
+**Conséquences** :
+- ADR-003 reste valable pour la file de synchronisation, mais elle part du serveur de l'école vers le cloud, et non plus seulement du navigateur (IndexedDB) ; la règle « last-write-wins par défaut » est remplacée, pour les modifications à distance, par les demandes en attente de D3.
+- Le backend doit pouvoir démarrer sans Redis : adapter Socket.IO et indicateurs de frappe en mémoire quand Redis n'est pas configuré (D7).
+- **Point de vigilance (état du code, novembre 2026)** : `FileStore` n'existe aujourd'hui que dans le module documents (`backend/src/modules/documents/adapters/s3-file-store.ts`). Les pièces jointes, le chat et les programmes appellent S3 directement (`backend/src/config/storage.ts`, `attachments.service.ts`, `curricula.files.service.ts`) et reposent sur des URL présignées : le navigateur envoie le fichier directement au stockage. D8 demande donc de faire passer ces modules par `FileStore`, et de prévoir une route d'upload sur le serveur local (ou un adaptateur disque qui imite les URL présignées).
+- **Point de vigilance** : D4 affaiblit la traçabilité dont D5 a besoin pour les bulletins officiels (une correction après clôture serait attribuée au professeur). Le « se connecter en tant que » est à trancher avant l'implémentation de la clôture des périodes.
+- Gros chantier côté desktop : l'application Tauri actuelle (v0.1.x) est un client léger qui parle à l'API hébergée. Embarquer le backend Node et PostgreSQL dans le paquet est un travail distinct, à valider sur la machine de 4 Go de RAM.
