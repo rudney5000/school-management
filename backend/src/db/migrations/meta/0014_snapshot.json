@@ -1,5 +1,5 @@
 {
-  "id": "72b0e2c4-3766-41aa-a219-abeac7424c7f",
+  "id": "4bbfc794-5565-4ed1-a5bf-dac61326af60",
   "prevId": "4a27357a-cd43-44aa-8559-023508724136",
   "version": "7",
   "dialect": "postgresql",
@@ -4075,12 +4075,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "birth_place": {
-          "name": "birth_place",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "enrollment_date": {
           "name": "enrollment_date",
           "type": "date",
@@ -7797,6 +7791,94 @@
           "tableTo": "classes",
           "columnsFrom": [
             "class_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.school_server_exports": {
+      "name": "school_server_exports",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "server_id": {
+          "name": "server_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_school_id": {
+          "name": "sub_school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exported_at": {
+          "name": "exported_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_counts": {
+          "name": "row_counts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_school_server_exports_server": {
+          "name": "idx_school_server_exports_server",
+          "columns": [
+            {
+              "expression": "server_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "school_server_exports_server_id_school_servers_id_fk": {
+          "name": "school_server_exports_server_id_school_servers_id_fk",
+          "tableFrom": "school_server_exports",
+          "tableTo": "school_servers",
+          "columnsFrom": [
+            "server_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "school_server_exports_sub_school_id_sub_schools_id_fk": {
+          "name": "school_server_exports_sub_school_id_sub_schools_id_fk",
+          "tableFrom": "school_server_exports",
+          "tableTo": "sub_schools",
+          "columnsFrom": [
+            "sub_school_id"
           ],
           "columnsTo": [
             "id"
