@@ -404,3 +404,46 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - La taille d'un lot et le rythme des envois sont à régler sur une vraie connexion d'école.
 - Écran du directeur : liste des demandes en conflit, avec les trois valeurs et le choix.
 - **Non couvert ici** : la première installation d'une école qui a déjà des données dans le cloud (chargement initial du serveur local), et la réinstallation sur un nouveau PC à partir du cloud. À traiter avec l'installateur (ADR-010 D10).
+
+---
+
+## ADR-013 — Serveur d'école : mise en service, adresse et capacités
+
+**Date** : 2026-11-29  
+**Statut** : 📝 Brouillon — D1 à D6 décidés le 2026-11-29 ; rien n'est construit. Complète ADR-010 et traite le chargement initial laissé ouvert par ADR-012.
+
+**Contexte** : l'API sait désormais tourner sans Redis, sans stockage objet et sans LiveKit (ADR-010 D7, D8), donc sur un simple PC d'école. Il reste à dire quelles écoles ont un serveur, comment un PC devient le serveur d'un campus précis, comment les autres postes le trouvent, et ce que l'interface montre quand elle parle à un serveur d'école plutôt qu'au cloud.
+
+**Décisions** :
+
+- **D1 — Le serveur d'école est optionnel** (décidé). Créer une école ne l'oblige pas à avoir un serveur : une école bien connectée reste en « mode cloud », comme aujourd'hui. On active un serveur là où les coupures le justifient.
+- **D2 — Un serveur par campus** (décidé). Un serveur sert une sous-école (`sub_school_id`), l'unité déjà utilisée pour isoler les données (ADR-004). Un seul serveur actif par campus à la fois.
+- **D3 — L'école utilise son propre PC** (décidé). EcoLinga ne fournit pas de matériel : l'école installe le logiciel sur un ordinateur qu'elle possède. Conséquence : des machines très variées, d'où l'exigence d'ADR-010 D10 de tester sur une machine modeste (4 Go de RAM), et une configuration minimale à publier.
+- **D4 — Mise en service par code d'activation, avec internet une seule fois** (décidé).
+  1. Dans le cloud, la fiche du campus a une section « Serveur de l'école » (état : non installé, actif, révoqué). Le super-admin ou l'admin génère un **code d'activation** à usage unique, valable quelques jours, à côté du lien de téléchargement de l'installateur.
+  2. À l'installation, on choisit « Ce PC est le serveur de l'école » et on saisit le code.
+  3. Le cloud vérifie le code et le marque utilisé, puis renvoie au serveur son **jeton de serveur** (révocable, limité au campus : ADR-012 point 4) et les **données de départ** du campus (école, comptes, classes, données de référence). C'est le chargement initial qu'ADR-012 laissait ouvert.
+  4. Le cloud suit chaque serveur : dernière connexion, version, dernière synchronisation, changements en attente.
+  5. **Remplacer un PC** (panne, vol) : révoquer l'ancien jeton, générer un nouveau code ; le nouveau PC récupère tout depuis le cloud. Ce qui n'était pas encore synchronisé ni sauvegardé sur l'ancien PC est perdu (d'où les sauvegardes d'ADR-010 D10).
+- **D5 — L'adresse du serveur est saisie au premier lancement** (décidé). Aujourd'hui l'adresse de l'API est figée à la compilation (`VITE_API_URL`) ; l'application desktop doit pouvoir la changer.
+  - Sur le PC serveur, l'application utilise `localhost` et affiche l'adresse que les autres postes doivent saisir (par exemple `http://192.168.1.10:3000`), avec un QR code.
+  - Sur les autres postes, un écran « Adresse du serveur de l'école » avec « Tester la connexion » ; l'adresse est mémorisée.
+  - À l'installation, l'adresse IP du PC serveur est réservée dans la box (bail DHCP statique), pour qu'elle ne change pas au redémarrage.
+  - Plus tard : découverte automatique sur le réseau local (mDNS), souvent bloquée par les pare-feux Windows, donc pas dans la première version.
+- **D6 — L'API annonce ses capacités, l'interface s'y adapte** (décidé). Une route publique `GET /api/capabilities` répond par exemple `{ mode: 'school', video: false, chat: false }`. Le frontend cache le chat, la visio et les cours en direct quand ils ne sont pas disponibles (ADR-011, ADR-010 D7), et affiche le bandeau d'état de connexion d'ADR-010 D6.
+
+**Modèle de données (cloud)** :
+- `school_servers` : campus, état, empreinte du jeton, date d'activation, dernière connexion, version, nom de la machine. Un seul serveur actif par campus.
+- `server_activation_codes` : campus, empreinte du code (jamais le code en clair), expiration, date d'utilisation, auteur.
+
+**Raisons** :
+- Optionnel : les écoles bien connectées n'ont rien à installer ni à maintenir.
+- Par campus : réutilise l'isolation existante par `sub_school_id`, sans nouveau découpage.
+- Le PC de l'école : aucun coût de matériel ni de logistique pour EcoLinga.
+- Le code d'activation lie un PC à un campus sans jamais transmettre de mot de passe, et une seule connexion suffit pour amorcer le serveur.
+
+**Conséquences** :
+- Le frontend desktop doit lire l'adresse de l'API à l'exécution, et non plus seulement à la compilation.
+- Un mode « serveur d'école » de l'API : `STORAGE_DRIVER=disk`, sans `REDIS_HOST` ni LiveKit, plus son jeton de serveur.
+- Une configuration minimale du PC est à définir et à publier (mémoire, disque, système).
+- **Ordre de construction** : D6 (capacités et masquage, petit), puis D5 (adresse configurable), puis D4 (activation, qui touche déjà à la synchronisation).
