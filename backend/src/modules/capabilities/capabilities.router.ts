@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'os';
 import { Router } from 'express';
 import { env } from '@/config/env';
 import { livekit } from '@/lib/livekit';
@@ -11,7 +12,32 @@ export type Capabilities = {
   chat: boolean;
   /** Video calls and live classes need LiveKit and the internet (ADR-010 D7). */
   video: boolean;
+  /**
+   * On a school's server, the addresses the other workstations reach it at,
+   * shown on the server's own screen (ADR-013 D5). Empty in the cloud.
+   */
+  addresses: string[];
 };
+
+/**
+ * Network interfaces of virtual machines, containers and VPNs (Docker,
+ * VirtualBox, VMware, Hyper-V, WireGuard…): other PCs of the school cannot
+ * reach their addresses.
+ */
+const VIRTUAL_INTERFACE =
+  /^(docker|br-|veth|virbr|vboxnet|vmnet|vEthernet|lxc|cni|flannel|tailscale|zt|tun|tap|wg|utun|ppp|outline)/i;
+
+/** This machine's addresses on its local networks, as API origins. */
+export function localNetworkAddresses(
+  port: number,
+  interfaces: ReturnType<typeof networkInterfaces> = networkInterfaces(),
+): string[] {
+  return Object.entries(interfaces)
+    .filter(([name]) => !VIRTUAL_INTERFACE.test(name))
+    .flatMap(([, nics]) => nics ?? [])
+    .filter((nic) => nic.family === 'IPv4' && !nic.internal)
+    .map((nic) => `http://${nic.address}:${port}`);
+}
 
 export function currentCapabilities(): Capabilities {
   const inCloud = env.DEPLOYMENT_MODE === 'cloud';
@@ -20,6 +46,7 @@ export function currentCapabilities(): Capabilities {
     mode: env.DEPLOYMENT_MODE,
     chat: inCloud,
     video: inCloud && livekit !== null,
+    addresses: inCloud ? [] : localNetworkAddresses(env.PORT_BACKEND),
   };
 }
 

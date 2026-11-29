@@ -2148,6 +2148,20 @@
   },
   "serverMode": {
     "chatUnavailableTitle": "Messagerie indisponible sur ce serveur",
-    "chatUnavailableBody": "Ce poste est relié au serveur de l'école, qui fonctionne sans internet. La messagerie, la visio et les cours en direct passent par le cloud : utilisez la version en ligne d'EcoLinga quand vous avez une connexion."
+    "chatUnavailableBody": "Ce poste est relié au serveur de l'école, qui fonctionne sans internet. La messagerie, la visio et les cours en direct passent par le cloud : utilisez la version en ligne d'EcoLinga quand vous avez une connexion.",
+    "current": "Serveur",
+    "cloud": "EcoLinga en ligne",
+    "school": "Serveur de l'école",
+    "change": "Changer",
+    "addressLabel": "Adresse du serveur de l'école",
+    "test": "Tester",
+    "invalidAddress": "Cette adresse n'est pas valide (exemple : 192.168.1.10:3000)",
+    "found": "Serveur EcoLinga trouvé",
+    "unreachable": "Aucune réponse à cette adresse : vérifiez qu'elle est juste et que le serveur est allumé",
+    "notEcolinga": "Cette adresse répond, mais ce n'est pas un serveur EcoLinga",
+    "othersConnectTo": "Les autres postes de l'école se connectent à :",
+    "signsOut": "Changer de serveur vous déconnecte.",
+    "cancel": "Annuler",
+    "use": "Utiliser ce serveur"
   }
 }
