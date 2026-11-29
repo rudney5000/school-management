@@ -25,21 +25,27 @@ export const createGradeSchema = z.object({
     .transform((v) => String(v)),
   comment: z.string().max(500).optional().nullable(),
   gradedAt: z.coerce.date().optional(),
+  // For whom the grade is entered. Ignored for a teacher, who always enters for
+  // themselves; a director names the teacher they enter for (ADR-010 D4).
+  teacherId: z.string().uuid('Invalid teacher ID').optional(),
 });
 
 export const gradesParamsSchema = z.object({
   id: z.string().uuid('Invalid student ID'),
 });
 
+// The sub-school comes from the session, never from the body: a grade cannot be
+// moved to another school.
 export const updateGradeSchema = createGradeSchema
   .partial()
-  .omit({ studentId: true, courseId: true, academicPeriodId: true });
+  .omit({ subSchoolId: true, studentId: true, courseId: true, academicPeriodId: true });
 
 export const bulkCreateGradesSchema = z.object({
   courseId: z.string().uuid(),
   classId: z.string().uuid(),
   academicPeriodId: z.string().uuid(),
   examId: z.string().uuid().optional(),
+  teacherId: z.string().uuid('Invalid teacher ID').optional(),
   gradeType: gradeTypeSchema,
   maxScore: z.coerce.number().positive().default(20),
   coefficient: z.coerce.number().positive().default(1),

@@ -6,6 +6,7 @@ import { attendanceStatusEnum, attendanceTargetEnum } from './enums';
 import { classes } from '@/db/schema/classes';
 import { courses } from '@/db/schema/courses';
 import { subSchools } from '@/db/schema/subSchool';
+import { users } from '@/db/schema/users';
 
 export const attendances = pgTable('attendances', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -49,6 +50,10 @@ export const studentAttendances = pgTable(
     reason: text('reason'),
 
     note: varchar('note', { length: 255 }),
+
+    // Who actually typed it, set by the server from the session. `teacherId`
+    // says for whom: a director may record attendance for a teacher (ADR-010 D4).
+    recordedBy: uuid('recorded_by').references(() => users.id, { onDelete: 'set null' }),
 
     notedAt: timestamp('noted_at').defaultNow().notNull(),
   },

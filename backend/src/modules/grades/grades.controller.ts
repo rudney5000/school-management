@@ -4,6 +4,7 @@ import { respond } from '@/shared/utils/respond';
 import { GradesService } from './grades.service';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.resolver';
 
 export class GradesController {
   private readonly service = new GradesService();
@@ -28,33 +29,37 @@ export class GradesController {
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const gradedBy = req.user!.id;
+    const body = req.body as CreateGradeInput;
+    const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
     const data = await this.service.create({
-      ...(req.body as CreateGradeInput),
+      ...body,
       subSchoolId,
-      gradedBy,
+      teacherId,
+      gradedBy: req.user!.id,
     });
     respond(res, data, 201);
   });
 
   bulkCreate = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const gradedBy = req.user!.id;
-    const data = await this.service.bulkCreate(
-      req.body as BulkCreateGradesInput,
-      subSchoolId,
-      gradedBy,
-    );
+    const body = req.body as BulkCreateGradesInput;
+    const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
+    const data = await this.service.bulkCreate(body, subSchoolId, req.user!.id, teacherId);
     respond(res, data, 201);
   });
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(
-      req.params.id,
-      subSchoolId,
-      req.body as UpdateGradeInput,
-    );
+    const { teacherId: requested, ...changes } = req.body as UpdateGradeInput;
+    // Only a teacher, or a delegate naming one, changes whom the grade is for.
+    const teacherId =
+      req.user!.role === 'teacher' || requested
+        ? await resolveEntryTeacher(req, subSchoolId, requested)
+        : undefined;
+    const data = await this.service.update(req.params.id, subSchoolId, changes, {
+      gradedBy: req.user!.id,
+      teacherId,
+    });
     respond(res, data);
   });
 

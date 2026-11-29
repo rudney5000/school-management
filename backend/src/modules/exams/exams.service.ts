@@ -10,6 +10,46 @@ import {
 import { mapExamTypeToGradeType } from '@/modules/exams/exam-type-to-grade-type.mapper';
 import { GradesService } from '@/modules/grades/grades.service';
 import { courses, enrollments, isActiveEnrollment, parentStudents, users } from '@/db/schema';
+import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
+
+/** Who may enter the results of a regular exam, on top of the course's teacher (ADR-010 D4). */
+const DELEGATE_ROLES = ['admin', 'director', 'super_admin'];
+
+/**
+ * The results of a regular exam are entered by the course's teacher, or by the
+ * school's management for them (delegated entry). A course with no teacher
+ * assigned stays open to any teacher of the sub-school, so nobody is blocked.
+ */
+async function assertMayEnterResults(
+  courseId: string,
+  subSchoolId: string,
+  userId: string,
+  userRole: string,
+): Promise<void> {
+  if (DELEGATE_ROLES.includes(userRole)) return;
+
+  if (userRole !== 'teacher') {
+    throw new AppError(
+      'FORBIDDEN',
+      'Seul le professeur du cours ou la direction peut saisir les notes de cet examen',
+      403,
+    );
+  }
+
+  const own = await teacherOfAccount(userId, subSchoolId);
+  const [course] = await db
+    .select({ teacherId: courses.teacherId })
+    .from(courses)
+    .where(eq(courses.id, courseId));
+
+  if (course?.teacherId && course.teacherId !== own) {
+    throw new AppError(
+      'FORBIDDEN',
+      'Seul le professeur de ce cours peut saisir les notes de cet examen',
+      403,
+    );
+  }
+}
 
 export type ExamRecord = typeof exams.$inferSelect;
 export type ExamResultRecord = typeof examResults.$inferSelect;
@@ -212,12 +252,8 @@ export class ExamResultsService {
       );
     }
 
-    if (!isRetake && userRole !== 'teacher') {
-      throw new AppError(
-        'FORBIDDEN',
-        'Seul le professeur peut saisir les notes de cet examen',
-        403,
-      );
+    if (!isRetake) {
+      await assertMayEnterResults(exam.courseId, subSchoolId, gradedBy, userRole);
     }
 
     const max = Number(exam.maxScore);
@@ -271,6 +307,13 @@ export class ExamResultsService {
       return;
     }
 
+    // The grades are for the course's teacher, whoever typed the results: a
+    // director entering them is a delegated entry (ADR-010 D4).
+    const [course] = await db
+      .select({ teacherId: courses.teacherId })
+      .from(courses)
+      .where(eq(courses.id, exam.courseId));
+
     await this.gradesService.bulkCreate(
       {
         courseId: exam.courseId,
@@ -288,6 +331,7 @@ export class ExamResultsService {
       },
       subSchoolId,
       gradedBy,
+      course?.teacherId ?? null,
     );
   }
 

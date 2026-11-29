@@ -15,7 +15,14 @@ import {
   TeacherAttendanceService,
 } from '@/modules/attendances/attendances.service';
 import { AppError } from '@/shared/errors/app-error';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  resolveEntryTeacher,
+  resolveEntryTeachers,
+} from '@/shared/utils/resolvers/entry-teacher.resolver';
 
 export class StudentAttendanceController {
   private readonly service = new StudentAttendanceService();
@@ -50,22 +57,41 @@ export class StudentAttendanceController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateStudentAttendanceDto);
+    const body = req.body as CreateStudentAttendanceDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const teacherId = await resolveEntryTeacher(req, body.subSchoolId, body.teacherId);
+    const data = await this.service.create(
+      { ...body, teacherId: teacherId ?? undefined },
+      req.user!.id,
+    );
     respond(res, data, 201);
   });
 
   bulkUpsert = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.bulkUpsert(req.body as BulkUpsertStudentAttendanceDto);
+    const body = req.body as BulkUpsertStudentAttendanceDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const teacherIds = await resolveEntryTeachers(
+      req,
+      body.subSchoolId,
+      body.records.map((r) => r.teacherId),
+    );
+    const records = body.records.map((r, i) => ({ ...r, teacherId: teacherIds[i] ?? undefined }));
+    const data = await this.service.bulkUpsert({ ...body, records }, req.user!.id);
     respond(res, data, 201);
   });
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(
-      req.params.id,
-      subSchoolId,
-      req.body as UpdateStudentAttendanceDto,
-    );
+    const { teacherId: requested, ...changes } = req.body as UpdateStudentAttendanceDto;
+    // Only a teacher, or a delegate naming one, changes whom it is recorded for.
+    const teacherId =
+      req.user!.role === 'teacher' || requested
+        ? await resolveEntryTeacher(req, subSchoolId, requested)
+        : undefined;
+    const data = await this.service.update(req.params.id, subSchoolId, changes, {
+      recordedBy: req.user!.id,
+      teacherId,
+    });
     respond(res, data);
   });
 
@@ -111,12 +137,22 @@ export class TeacherAttendanceController {
   );
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateTeacherAttendanceDto);
+    const body = req.body as CreateTeacherAttendanceDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    await resolveEntryTeachers(req, body.subSchoolId, [body.teacherId]);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 
   bulkUpsert = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.bulkUpsert(req.body as BulkUpsertTeacherAttendanceDto);
+    const body = req.body as BulkUpsertTeacherAttendanceDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    await resolveEntryTeachers(
+      req,
+      body.subSchoolId,
+      body.records.map((r) => r.teacherId),
+    );
+    const data = await this.service.bulkUpsert(body);
     respond(res, data, 201);
   });
 

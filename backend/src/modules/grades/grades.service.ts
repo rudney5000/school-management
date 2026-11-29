@@ -139,7 +139,9 @@ export class GradesService {
     return row.grades;
   }
 
-  async create(input: CreateGradeInput & { gradedBy: string }): Promise<GradeRecord> {
+  async create(
+    input: Omit<CreateGradeInput, 'teacherId'> & { gradedBy: string; teacherId: string | null },
+  ): Promise<GradeRecord> {
     const [period] = await db
       .select()
       .from(academicPeriods)
@@ -168,6 +170,7 @@ export class GradesService {
         coefficient: String(input.coefficient ?? 1),
         comment: input.comment ?? null,
         gradedBy: input.gradedBy,
+        teacherId: input.teacherId,
         gradedAt: input.gradedAt ?? new Date(),
       })
       .returning();
@@ -179,6 +182,7 @@ export class GradesService {
     input: BulkCreateGradesInput,
     subSchoolId: string,
     gradedBy: string,
+    teacherId: string | null,
   ): Promise<GradeRecord[]> {
     const [period] = await db
       .select()
@@ -207,6 +211,7 @@ export class GradesService {
       coefficient: String(input.coefficient ?? 1),
       comment: r.comment ?? null,
       gradedBy,
+      teacherId,
       gradedAt: new Date(),
     }));
 
@@ -225,6 +230,8 @@ export class GradesService {
           score: sql`excluded.score`,
           comment: sql`excluded."comment"`,
           gradedBy: sql`excluded.graded_by`,
+          // Exam results sync without a teacher: keep the one already recorded.
+          teacherId: sql`coalesce(excluded.teacher_id, ${grades.teacherId})`,
           gradedAt: sql`excluded.graded_at`,
           updatedAt: new Date(),
         },
@@ -232,16 +239,27 @@ export class GradesService {
       .returning();
   }
 
-  async update(id: string, subSchoolId: string, input: UpdateGradeInput): Promise<GradeRecord> {
+  /**
+   * `gradedBy` follows whoever last changed the grade. `teacherId` only changes
+   * when the caller resolved one (undefined leaves it as it is).
+   */
+  async update(
+    id: string,
+    subSchoolId: string,
+    changes: Omit<UpdateGradeInput, 'teacherId'>,
+    author: { gradedBy: string; teacherId: string | null | undefined },
+  ): Promise<GradeRecord> {
     await this.findById(id, subSchoolId);
 
     const [grade] = await db
       .update(grades)
       .set({
-        ...input,
+        ...changes,
+        gradedBy: author.gradedBy,
+        ...(author.teacherId !== undefined ? { teacherId: author.teacherId } : {}),
         updatedAt: new Date(),
       })
-      .where(eq(grades.id, id))
+      .where(and(eq(grades.id, id), eq(grades.subSchoolId, subSchoolId)))
       .returning();
 
     return grade;

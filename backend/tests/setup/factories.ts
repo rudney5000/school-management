@@ -1,8 +1,10 @@
 import bcrypt from 'bcryptjs';
 import { db } from '@/db';
 import {
+  academicPeriods,
   cities,
   classes,
+  courses,
   countries,
   departments,
   districts,
@@ -13,6 +15,8 @@ import {
   schools,
   students,
   subSchools,
+  teacherSchools,
+  teachers,
   userIdentifiers,
   users,
   workers,
@@ -199,4 +203,56 @@ export async function createPayment(studentId: string, amount = '100.00') {
     .returning();
 
   return payment;
+}
+
+/** A teacher working in the sub-school, with the account that signs in as them. */
+export async function createTeacherIn(subSchoolId: string) {
+  const id = next();
+
+  const [teacher] = await db
+    .insert(teachers)
+    .values({
+      firstName: `Teacher${id}`,
+      lastName: `Last${id}`,
+      email: `teacher-${id}@test.local`,
+      gender: 'female',
+      dateOfBirth: '1985-01-01',
+      enrollmentDate: '2020-09-01',
+    })
+    .returning();
+
+  await db
+    .insert(teacherSchools)
+    .values({ teacherId: teacher.id, subSchoolId, hireDate: '2020-09-01' });
+  const user = await createUser('teacher', { teacherId: teacher.id });
+
+  return { teacher, user };
+}
+
+export async function createCourse(subSchoolId: string) {
+  const id = next();
+
+  const [course] = await db
+    .insert(courses)
+    .values({ name: `Course ${id}`, code: `C${id}`, subSchoolId })
+    .returning();
+
+  return course;
+}
+
+export async function createAcademicPeriod(subSchoolId: string) {
+  const id = next();
+
+  const [period] = await db
+    .insert(academicPeriods)
+    .values({
+      subSchoolId,
+      name: `Term ${id}`,
+      type: 'trimester',
+      startDate: new Date('2026-09-01'),
+      endDate: new Date('2026-12-20'),
+    })
+    .returning();
+
+  return period;
 }
