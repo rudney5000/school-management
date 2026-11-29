@@ -34,6 +34,12 @@ export interface DocumentTypeDefinition<
   /** What the document is about; null for a free document, written by hand. */
   subject: SubjectType | null;
   /**
+   * For a type without a subject: what the person issuing may attach it to,
+   * through the params (`studentId`). Policies still see the type as having
+   * no subject, since a document may be issued without one.
+   */
+  optionalSubject?: SubjectType;
+  /**
    * True when a scope has at most one live template of this type and issuing
    * picks it alone (the bulletin). False when the school keeps several and
    * the person issuing chooses one (certificates, attestations…).

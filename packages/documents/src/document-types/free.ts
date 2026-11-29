@@ -23,7 +23,9 @@ export const freeDocument = defineDocumentType({
   subject: null,
   oneTemplatePerScope: false,
   manualFields: true,
-  params: z.object({}).strict(),
+  // A certificate is about a student, a teacher's contract is not.
+  optionalSubject: 'student',
+  params: z.object({ studentId: z.string().uuid().optional() }).strict(),
   payload: freePayload,
   payloadVersion: 1,
   blocks: [

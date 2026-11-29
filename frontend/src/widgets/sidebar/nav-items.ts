@@ -179,6 +179,7 @@ export const studentNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/my-documents' },
     ],
   },
   {
@@ -308,6 +309,11 @@ export const parentNav: NavGroup[] = [
         labelKey: 'nav.reports',
         icon: BarChart3,
         path: '/sub-schools/$subSchoolId/reports',
+      },
+      {
+        labelKey: 'nav.documents',
+        icon: FileText,
+        path: '/sub-schools/$subSchoolId/my-documents',
       },
     ],
   },

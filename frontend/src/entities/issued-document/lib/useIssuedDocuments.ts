@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CommonError } from '@shared/helperClass/CommonError';
 import { issuedDocumentApi } from '@entities/issued-document/api/issued-document.api';
-import type { IssueBulletinDto, IssuedDocument } from '@entities/issued-document/model/types';
+import type {
+  FamilyDocument,
+  IssueBulletinDto,
+  IssuedDocument,
+} from '@entities/issued-document/model/types';
 
 export const issuedDocumentKeys = {
   all: ['issued-document'] as const,
@@ -54,10 +58,15 @@ export const useIssueFreeDocument = () => {
   return useMutation<
     IssuedDocument,
     Error,
-    { subSchoolId: string; templateId: string; fields: Record<string, string> }
+    { subSchoolId: string; templateId: string; fields: Record<string, string>; studentId?: string }
   >({
-    mutationFn: async ({ subSchoolId, templateId, fields }) => {
-      const response = await issuedDocumentApi.issueFree(subSchoolId, templateId, fields);
+    mutationFn: async ({ subSchoolId, templateId, fields, studentId }) => {
+      const response = await issuedDocumentApi.issueFree(
+        subSchoolId,
+        templateId,
+        fields,
+        studentId,
+      );
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
@@ -75,17 +84,32 @@ export const useRevokeIssuedDocument = () => {
   });
 };
 
-/** Saves the stored PDF under its number, e.g. GSJ-BUL-2025-2026-000001.pdf. */
-export async function downloadIssuedDocument(doc: Pick<IssuedDocument, 'id' | 'number'>) {
+/** The key holds the account: one family never sees another's cached list. */
+export const useMyDocuments = (account: string | null) =>
+  useQuery<FamilyDocument[], Error>({
+    queryKey: [...issuedDocumentKeys.all, 'mine', account],
+    queryFn: async () => {
+      const response = await issuedDocumentApi.listMine();
+      return response.IsSuccess ? (response.result as FamilyDocument[]) : fail(response.result);
+    },
+  });
+
+async function savePdf(fetchPdf: () => Promise<Blob>, number: string) {
   try {
-    const blob = await issuedDocumentApi.downloadPdf(doc.id);
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(await fetchPdf());
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${doc.number}.pdf`;
+    anchor.download = `${number}.pdf`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
     throw new IssuedDocumentError(new CommonError(error).Code, new CommonError(error).Message);
   }
 }
+
+/** Saves the stored PDF under its number, e.g. GSJ-BUL-2025-2026-000001.pdf. */
+export const downloadIssuedDocument = (doc: Pick<IssuedDocument, 'id' | 'number'>) =>
+  savePdf(() => issuedDocumentApi.downloadPdf(doc.id), doc.number);
+
+export const downloadMyDocument = (doc: Pick<FamilyDocument, 'id' | 'number'>) =>
+  savePdf(() => issuedDocumentApi.downloadMine(doc.id), doc.number);

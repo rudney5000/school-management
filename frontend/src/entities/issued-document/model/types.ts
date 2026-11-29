@@ -47,6 +47,17 @@ export interface IssuedDocument {
   issuedAt: string;
 }
 
+/** A document as a student or a parent sees it, in GET /documents/mine. */
+export interface FamilyDocument {
+  id: string;
+  number: string;
+  documentType: IssuedDocumentType;
+  /** The name of the template it was made from. */
+  title: string;
+  studentName: string;
+  issuedAt: string;
+}
+
 export interface IssueBulletinDto {
   subSchoolId: string;
   studentId: string;

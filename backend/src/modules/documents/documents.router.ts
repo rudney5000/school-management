@@ -37,6 +37,11 @@ router.get('/verify/:id', byId, controller.verify);
 
 router.use(authenticate);
 
+/** Students and parents only ever reach their own documents, through these two routes. */
+const family = authorize('student', 'parent');
+router.get('/mine', family, controller.listMine);
+router.get('/mine/:id/pdf', family, byId, controller.downloadMine);
+
 router.get('/starters', staff, controller.listStarters);
 router.get('/types/:type', staff, validate({ params: typeParamsSchema }), controller.describeType);
 

@@ -234,6 +234,12 @@ const documentsRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/documents/DocumentsPage')),
 });
 
+const myDocumentsRoute = createRoute({
+  getParentRoute: () => subSchoolRoute,
+  path: 'my-documents',
+  component: lazyRouteComponent(() => import('@/pages/documents/MyDocumentsPage')),
+});
+
 const documentTemplatesRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'documents/templates',
@@ -283,6 +289,7 @@ const routeTree = rootRoute.addChildren([
         chatRoute,
         reportsRoute,
         documentsRoute,
+        myDocumentsRoute,
         documentTemplatesRoute,
         documentTemplateRoute,
         documentTemplateEditorRoute,
