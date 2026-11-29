@@ -1,0 +1,1 @@
+ALTER TABLE "sync_outbox" ALTER COLUMN "row_id" DROP NOT NULL;

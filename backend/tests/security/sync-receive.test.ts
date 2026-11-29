@@ -104,15 +104,26 @@ describe('the cloud receiving a school server’s changes (ADR-012)', () => {
     expect(await gradeById(c.grade.id)).toBeUndefined();
   });
 
-  it('skips what it already received, so a batch sent again changes nothing', async () => {
+  it('applies a batch sent again to the same rows', async () => {
     const batch = [entry(1, { ...(await rowOf('grades', c.grade.id)), score: 17 })];
     await push(c.token, batch).expect(200);
-    await db.update(grades).set({ score: '10' }).where(eq(grades.id, c.grade.id));
 
     const again = await push(c.token, batch).expect(200);
 
     expect(again.body.data).toEqual({ acknowledgedSeq: 1 });
-    expect((await gradeById(c.grade.id)).score).toBe('10.00');
+    expect((await gradeById(c.grade.id)).score).toBe('17.00');
+    expect(await db.select().from(grades)).toHaveLength(1);
+  });
+
+  it('applies a change numbered below one already received', async () => {
+    const row = await rowOf('grades', c.grade.id);
+    await push(c.token, [entry(5, { ...row, score: 15 })]).expect(200);
+
+    // Numbered 3 at the school, but its transaction ended after number 5's.
+    const response = await push(c.token, [entry(3, { ...row, comment: 'rattrapage' })]).expect(200);
+
+    expect(response.body.data).toEqual({ acknowledgedSeq: 5 });
+    expect((await gradeById(c.grade.id)).comment).toBe('rattrapage');
   });
 
   it('takes a full batch, beyond the usual 100 kB limit', async () => {
@@ -174,7 +185,7 @@ describe('the cloud receiving a school server’s changes (ADR-012)', () => {
       const row = await rowOf('grades', c.grade.id);
 
       await push(c.token, [entry(2, row), entry(1, row)]).expect(400);
-      await push(c.token, [entry(1, row, 'upsert', 'users')]).expect(400);
+      await push(c.token, [entry(1, row, 'upsert', 'payments')]).expect(400);
       await push(c.token, [{ ...entry(1, row), rowId: c.student.id }]).expect(403);
 
       await servers.revoke(c.subSchoolId, c.user.id);

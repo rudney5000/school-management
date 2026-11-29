@@ -143,7 +143,7 @@ describe('sync outbox (ADR-012)', () => {
       'admin',
     );
 
-    const [entry] = await outbox();
+    const entry = (await outbox()).find((e) => e.tableName === 'grades')!;
     expect(entry).toMatchObject({ tableName: 'grades', op: 'upsert', version: 1 });
     expect(entry.row).toMatchObject({ exam_id: exam.id, score: 15 });
   });

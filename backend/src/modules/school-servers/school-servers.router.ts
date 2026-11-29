@@ -96,7 +96,7 @@ const syncBody = z
           .object({
             seq: z.number().int().positive(),
             table: z.enum(Object.keys(SYNCED_TABLES) as [string, ...string[]]),
-            rowId: z.string().uuid(),
+            rowId: z.string().uuid().nullable(),
             op: z.enum(['upsert', 'delete']),
             row: z.record(z.unknown()),
             version: z.number().int().positive(),

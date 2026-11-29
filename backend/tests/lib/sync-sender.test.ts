@@ -16,7 +16,7 @@ function fakeCloud() {
   const cloud = {
     mode: 'up' as Mode,
     lastReceived: 0,
-    received: [] as number[],
+    applied: [] as number[],
     posts: 0,
   };
   const fetchImpl = (async (url: string, init?: RequestInit) => {
@@ -38,11 +38,10 @@ function fakeCloud() {
       );
     }
     const { entries } = JSON.parse(String(init?.body)) as { entries: { seq: number }[] };
+    // As the real cloud does: every entry is applied, none skipped by number.
     for (const entry of entries) {
-      if (entry.seq > cloud.lastReceived) {
-        cloud.received.push(entry.seq);
-        cloud.lastReceived = entry.seq;
-      }
+      cloud.applied.push(entry.seq);
+      cloud.lastReceived = Math.max(cloud.lastReceived, entry.seq);
     }
     // Applied, but the answer never comes back: the connection dropped.
     if (cloud.mode === 'lose-answer') throw new TypeError('socket hang up');
@@ -61,9 +60,9 @@ const identity = {
 
 /** `count` roll-call entries made on the school's server, into its outbox. */
 async function changes(count: number) {
-  await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
   const tenant = await createTenant();
   const student = await createStudent(tenant.subSchoolId);
+  await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
   const start = new Date('2026-01-01');
   await db.insert(studentAttendances).values(
     Array.from({ length: count }, (_, i) => ({
@@ -94,25 +93,48 @@ describe("sending a school server's changes (ADR-012)", () => {
     expect(await sender.runOnce()).toBe('empty');
 
     expect(cloud.posts).toBe(2);
-    expect(cloud.received).toEqual(seqs);
+    expect(cloud.applied).toEqual(seqs);
     expect(await unsent()).toEqual([]);
     const status = await sender.status();
     expect(status).toMatchObject({ state: 'idle', pending: 0, lastError: null });
     expect(status.lastSuccessAt).not.toBeNull();
   });
 
-  it('sends nothing twice when an answer was lost: it asks the cloud first', async () => {
+  it('sends a batch again when its answer was lost', async () => {
     const seqs = await changes(3);
     cloud.mode = 'lose-answer';
     expect(await sender.runOnce()).toBe('offline');
     // The cloud has them, the school does not know yet.
-    expect(cloud.received).toEqual(seqs);
+    expect(cloud.applied).toEqual(seqs);
     expect(await unsent()).toHaveLength(3);
 
     cloud.mode = 'up';
     expect(await sender.runOnce()).toBe('empty');
 
-    expect(cloud.received).toEqual(seqs);
+    // Sent again, and applied again to the same rows: nothing is lost.
+    expect(cloud.applied).toEqual([...seqs, ...seqs]);
+    expect(await unsent()).toEqual([]);
+  });
+
+  it('sends a change numbered below others already sent', async () => {
+    const [first] = await changes(2);
+    await sender.runOnce();
+    // Numbered before, but saved after: its transaction ended last.
+    const [late] = await db
+      .insert(syncOutbox)
+      .values({
+        seq: first - 1,
+        tableName: 'student_attendances',
+        rowId: crypto.randomUUID(),
+        op: 'upsert',
+        row: {},
+        version: 1,
+      })
+      .returning();
+
+    expect(await sender.runOnce()).toBe('empty');
+
+    expect(cloud.applied.at(-1)).toBe(late.seq);
     expect(await unsent()).toEqual([]);
   });
 

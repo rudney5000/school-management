@@ -10,7 +10,8 @@ import { bigserial, integer, jsonb, pgTable, timestamp, uuid, varchar } from 'dr
 export const syncOutbox = pgTable('sync_outbox', {
   seq: bigserial('seq', { mode: 'number' }).primaryKey(),
   tableName: varchar('table_name', { length: 64 }).notNull(),
-  rowId: uuid('row_id').notNull(),
+  /** The row's id; null for a table keyed by several columns (parent_students). */
+  rowId: uuid('row_id'),
   /** `upsert`, or `delete` for a removed row, which carries its last state. */
   op: varchar('op', { length: 10 }).notNull(),
   /** The row as the database stores it (column names, not property names). */
