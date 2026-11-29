@@ -1,8 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { db } from './index';
 import { attachments, classes, courses, curricula, curriculumClasses, users } from './schema';
-import { BUCKET_NAME, newUploadKey, s3Client, uploadKeyPrefix } from '@/config/storage';
+import { newUploadKey, storage, uploadKeyPrefix } from '@/config/storage';
 
 type DemoCurriculum = {
   title: string;
@@ -206,14 +205,7 @@ export async function seedCurricula(subSchoolId: string): Promise<void> {
         'application/pdf',
       );
 
-      await s3Client.send(
-        new PutObjectCommand({
-          Bucket: BUCKET_NAME,
-          Key: key,
-          Body: body,
-          ContentType: 'application/pdf',
-        }),
-      );
+      await storage.put(key, body, 'application/pdf');
 
       await db.insert(attachments).values({
         attachableType: 'curriculum',

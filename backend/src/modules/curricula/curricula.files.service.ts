@@ -1,15 +1,7 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { attachments } from '@/db/schema';
-import {
-  BUCKET_NAME,
-  isUploadKeyIn,
-  newUploadKey,
-  s3Client,
-  uploadKeyPrefix,
-} from '@/config/storage';
+import { isUploadKeyIn, newUploadKey, storage, uploadKeyPrefix } from '@/config/storage';
 import { AppError } from '@/shared/errors/app-error';
 import { isUniqueViolation } from '@/shared/utils/pg-errors';
 import { filesOf, findAccessibleCurriculum } from './curricula.access';
@@ -73,15 +65,10 @@ export class CurriculumFilesService {
     await findAccessibleCurriculum(id, { kind: 'manager', subSchoolId });
 
     const key = newUploadKey(fileKeyPrefix(subSchoolId, id), input.mimeType);
-    const uploadUrl = await getSignedUrl(
-      s3Client,
-      new PutObjectCommand({
-        Bucket: BUCKET_NAME,
-        Key: key,
-        ContentType: input.mimeType,
-        ContentLength: input.size,
-      }),
-      { expiresIn: SIGNED_URL_TTL_SECONDS },
+    const uploadUrl = await storage.uploadUrl(
+      key,
+      { mimeType: input.mimeType, size: input.size },
+      SIGNED_URL_TTL_SECONDS,
     );
 
     return { uploadUrl, key };
@@ -158,15 +145,9 @@ export class CurriculumFilesService {
 
     if (!file) throw fileNotFound();
 
-    const url = await getSignedUrl(
-      s3Client,
-      new GetObjectCommand({
-        Bucket: BUCKET_NAME,
-        Key: file.key,
-        ResponseContentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
-      }),
-      { expiresIn: SIGNED_URL_TTL_SECONDS },
-    );
+    const url = await storage.downloadUrl(file.key, SIGNED_URL_TTL_SECONDS, {
+      filename: file.filename,
+    });
 
     return { url, filename: file.filename, expiresIn: SIGNED_URL_TTL_SECONDS };
   }
@@ -176,9 +157,9 @@ export class CurriculumFilesService {
     await Promise.all(
       keys.map(async (key) => {
         try {
-          await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET_NAME, Key: key }));
+          await storage.delete(key);
         } catch (error) {
-          console.error(`[curricula] Failed to delete S3 object ${key}`, error);
+          console.error(`[curricula] Failed to delete stored file ${key}`, error);
         }
       }),
     );

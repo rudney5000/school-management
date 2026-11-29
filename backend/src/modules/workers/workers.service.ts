@@ -8,10 +8,8 @@ import type {
   PresignSignatureImageDto,
   UpdateWorkerDto,
 } from './workers.schema';
-import { BUCKET_NAME, buildObjectKey, s3Client } from '@/config/storage';
+import { buildObjectKey, storage } from '@/config/storage';
 import { randomUUID } from 'crypto';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 export type WorkerRecord = typeof workers.$inferSelect;
 
@@ -79,14 +77,11 @@ export class WorkersService {
     const extension = input.filename.split('.').pop();
     const key = buildObjectKey(worker.subSchoolId, 'signatures', `${randomUUID()}.${extension}`);
 
-    const command = new PutObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-      ContentType: input.mimeType,
-      ContentLength: input.size,
-    });
-
-    const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
+    const uploadUrl = await storage.uploadUrl(
+      key,
+      { mimeType: input.mimeType, size: input.size },
+      300,
+    );
     return { uploadUrl, key };
   }
 
