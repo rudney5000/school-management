@@ -12,7 +12,9 @@ const envSchema = z.object({
     .string()
     .min(1)
     .transform((value) => value.split(',').map((origin) => origin.trim())),
-  REDIS_HOST: z.string().default('localhost'),
+  // Optional: without it the API runs without Redis, as a school's local
+  // server does (ADR-010 D7). The cloud sets it for the chat across instances.
+  REDIS_HOST: z.string().min(1).optional(),
   REDIS_PORT: z.coerce.number().default(6379),
   REDIS_PASSWORD: z.string().optional(),
   REDIS_TLS: z.coerce.boolean().default(false),

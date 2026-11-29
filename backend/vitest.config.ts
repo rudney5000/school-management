@@ -23,6 +23,8 @@ export default defineConfig({
       JWT_ACCESS_SECRET: 'test-access-secret-not-a-real-secret-0000',
       JWT_REFRESH_SECRET: 'test-refresh-secret-not-a-real-secret-000',
       ALLOWED_ORIGINS: 'http://localhost:5173',
+      // Redis is optional for the API, but the OTP and rate-limit tests need one.
+      REDIS_HOST: 'localhost',
       MINIO_ENDPOINT: 'http://localhost:9000',
       MINIO_ROOT_USER: 'test',
       MINIO_ROOT_PASSWORD: 'test',

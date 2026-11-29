@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { generateAndStore, verify } from '@/lib/otp-cache';
-import { redisClient } from '@/lib/redis';
+import { requireRedis } from '@/lib/redis';
+
+// These tests run against a real Redis (REDIS_HOST is set in vitest.config.ts).
+const redisClient = requireRedis('tests');
 
 describe('otp-cache', () => {
   it('verifies the correct code once, then rejects it as expired', async () => {

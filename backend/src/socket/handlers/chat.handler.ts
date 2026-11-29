@@ -10,7 +10,7 @@ import type {
 
 const chatService = new ChatService();
 
-export function registerChatHandlers(io: Server, socket: Socket, redis: Redis) {
+export function registerChatHandlers(io: Server, socket: Socket, redis: Redis | null) {
   const userId = socket.data.userId;
   const userRole = socket.data.role;
 
@@ -130,14 +130,15 @@ export function registerChatHandlers(io: Server, socket: Socket, redis: Redis) {
     },
   );
 
-  // The typing flag in Redis is best effort: the event is relayed either way.
+  // The typing flag in Redis is best effort, and skipped without Redis: the
+  // event is relayed either way.
   socket.on('typing:start', (conversationId: string) => {
-    redis.set(`typing:${conversationId}:${userId}`, '1', 'EX', 5).catch(() => {});
+    redis?.set(`typing:${conversationId}:${userId}`, '1', 'EX', 5).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: true });
   });
 
   socket.on('typing:stop', (conversationId: string) => {
-    redis.del(`typing:${conversationId}:${userId}`).catch(() => {});
+    redis?.del(`typing:${conversationId}:${userId}`).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: false });
   });
 
