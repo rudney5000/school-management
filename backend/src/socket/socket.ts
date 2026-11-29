@@ -4,7 +4,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { allowedOrigins } from '@/config/cors';
 import { registerChatHandlers } from './handlers/chat.handler';
 import { socketAuthMiddleware } from './middleware/socket-auth';
-import { redisClient } from '@/lib/redis';
+import { logRedisErrors, redisClient } from '@/lib/redis';
 
 let io: SocketServer;
 
@@ -17,7 +17,10 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
   });
 
   const pubClient = redisClient;
+  // duplicate() copies the options but not the listeners: without its own
+  // error handler, this client's errors are unhandled.
   const subClient = redisClient.duplicate();
+  logRedisErrors(subClient, 'subscriber');
 
   io.adapter(createAdapter(pubClient, subClient));
 
@@ -26,7 +29,8 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
   io.on('connection', (socket) => {
     console.log(`✓ Socket connected: ${socket.id} (user: ${socket.data.userId})`);
 
-    pubClient.set(`online:${socket.data.userId}`, '1', 'EX', 300);
+    // Presence is best effort: a Redis outage must not break the connection.
+    pubClient.set(`online:${socket.data.userId}`, '1', 'EX', 300).catch(() => {});
 
     socket.broadcast.emit('user:online', { userId: socket.data.userId });
 
@@ -39,7 +43,7 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
     registerChatHandlers(io, socket, pubClient);
 
     socket.on('disconnect', () => {
-      pubClient.del(`online:${socket.data.userId}`);
+      pubClient.del(`online:${socket.data.userId}`).catch(() => {});
       socket.broadcast.emit('user:offline', { userId: socket.data.userId });
       console.log(`✗ Socket disconnected: ${socket.id}`);
     });
