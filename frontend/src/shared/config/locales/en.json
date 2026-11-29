@@ -1601,7 +1601,12 @@
     "downloadFailed": "The download failed. Try again."
   },
   "documentsPage": {
-    "roles": {"super_admin":"Super admin","admin":"Admin","director":"Director","secretary":"Secretary"},
+    "roles": {
+      "super_admin": "Super admin",
+      "admin": "Admin",
+      "director": "Director",
+      "secretary": "Secretary"
+    },
     "free": {
       "title": "New document",
       "subtitle": "Certificate, attestation…: choose a published template, then fill its yellow zones.",
