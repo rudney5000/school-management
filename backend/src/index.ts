@@ -9,6 +9,7 @@ import { initSocketServer } from '@/socket/socket';
 import path from 'node:path';
 import { startDocumentWorker } from '@/modules/documents/documents.module';
 import { installBaseTemplates } from '@/modules/documents/starters/install-base-templates';
+import { startSchoolSync } from '@/lib/school-server/start-sync';
 
 async function bootstrap(): Promise<void> {
   if (env.NODE_ENV === 'production') {
@@ -38,6 +39,8 @@ async function bootstrap(): Promise<void> {
   initSocketServer(httpServer);
   // A process killed mid-action rolls back its row, which stays pending: no shutdown hook needed.
   startDocumentWorker();
+  // On a school's server: send its changes to the cloud (ADR-012).
+  await startSchoolSync();
   const port = process.env.PORT || env.PORT_BACKEND;
 
   httpServer.listen(port, () => {
