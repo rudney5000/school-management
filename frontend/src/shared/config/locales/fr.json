@@ -1811,7 +1811,7 @@
     },
     "delegation": {
       "label": "La secrétaire et l’admin peuvent émettre ce document",
-      "hint": "Ils le signent alors « Pour le Directeur et par délégation ». Seul le directeur change ce réglage."
+      "hint": "Ils le signent alors « Pour le Directeur et par délégation ». Seul le directeur change ce réglage. Il est retir? si la secr?taire publie ou r?active une version."
     }
   },
   "templateEditor": {

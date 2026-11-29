@@ -67,6 +67,49 @@ describe('documents: signing by delegation', () => {
     await issue(admin.token).expect(403);
   });
 
+  const publish = (token: string) =>
+    request(app)
+      .post(`/api/documents/templates/${templateId}/publish`)
+      .set('Authorization', token)
+      .send({ note: 'Texte modifié' })
+      .expect(201);
+  const activate = (token: string, version: number) =>
+    request(app)
+      .post(`/api/documents/templates/${templateId}/activate`)
+      .set('Authorization', token)
+      .send({ version })
+      .expect(200);
+
+  it('withdraws the permission when the secretary publishes a change', async () => {
+    await allow(director.token, true).expect(200);
+
+    await publish(secretary.token);
+
+    // Otherwise she could rewrite an open template into any document and sign it.
+    await issue(secretary.token).expect(403);
+    await issue(director.token).expect(201);
+  });
+
+  it('withdraws it when the secretary switches to another version', async () => {
+    await publish(director.token);
+    await allow(director.token, true).expect(200);
+
+    const res = await activate(secretary.token, 1);
+
+    expect(res.body.data.delegable).toBe(false);
+    await issue(secretary.token).expect(403);
+  });
+
+  it('keeps the permission when the director publishes or switches version', async () => {
+    await allow(director.token, true).expect(200);
+
+    await publish(director.token);
+    const res = await activate(director.token, 1);
+
+    expect(res.body.data.delegable).toBe(true);
+    await issue(secretary.token).expect(201);
+  });
+
   it('only lets the director decide', async () => {
     await allow(secretary.token, true).expect(403);
     await allow(admin.token, true).expect(403);
