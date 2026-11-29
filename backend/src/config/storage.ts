@@ -1,7 +1,8 @@
 import { randomUUID } from 'crypto';
 import { env } from './env';
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { S3Client } from '@aws-sdk/client-s3';
+import type { ObjectStorage } from '@/lib/storage/object-storage';
+import { S3ObjectStorage } from '@/lib/storage/s3-object-storage';
 
 export const s3Client = new S3Client({
   region: 'us-east-005',
@@ -18,6 +19,12 @@ export const s3Client = new S3Client({
 });
 
 export const BUCKET_NAME = env.MINIO_BUCKET_NAME;
+
+/**
+ * Where every module stores and serves files. Only the bucket setup script
+ * (scripts/init-storage.ts) still talks to S3 directly.
+ */
+export const storage: ObjectStorage = new S3ObjectStorage(s3Client, BUCKET_NAME);
 
 export function buildObjectKey(subSchoolId: string, ...pathParts: string[]): string {
   return `schools/${subSchoolId}/${pathParts.join('/')}`;
@@ -66,9 +73,8 @@ export function isUploadKeyIn(key: string, prefix: string, mimeType: string): bo
   return !!match && !!expected && match[1] === expected;
 }
 
-export async function getAttachmentUrl(key: string): Promise<string> {
-  const command = new GetObjectCommand({ Bucket: BUCKET_NAME, Key: key });
-  return getSignedUrl(s3Client, command, { expiresIn: 3600 }); // 1h
+export function getAttachmentUrl(key: string): Promise<string> {
+  return storage.downloadUrl(key, 3600); // 1h
 }
 // export function getBucketName(subSchoolId: string): string {
 //     return `school-${subSchoolId}`

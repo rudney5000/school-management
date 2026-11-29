@@ -1,14 +1,6 @@
-import { DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import {
-  BUCKET_NAME,
-  isUploadKeyIn,
-  newUploadKey,
-  s3Client,
-  uploadKeyPrefix,
-} from '@/config/storage';
+import { isUploadKeyIn, newUploadKey, storage, uploadKeyPrefix } from '@/config/storage';
 import {
   AttachmentStatus,
   ConfirmUploadInput,
@@ -29,14 +21,11 @@ export class AttachmentsService {
     const prefix = uploadKeyPrefix(subSchoolId, input.attachableType, input.attachableId);
     const key = newUploadKey(prefix, input.mimeType);
 
-    const command = new PutObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-      ContentType: input.mimeType,
-      ContentLength: input.size,
-    });
-
-    const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
+    const uploadUrl = await storage.uploadUrl(
+      key,
+      { mimeType: input.mimeType, size: input.size },
+      300,
+    );
 
     return {
       uploadUrl,
@@ -151,12 +140,7 @@ export class AttachmentsService {
       }
     }
 
-    await s3Client.send(
-      new DeleteObjectCommand({
-        Bucket: BUCKET_NAME,
-        Key: record.key,
-      }),
-    );
+    await storage.delete(record.key);
 
     await db.delete(attachments).where(eq(attachments.id, id));
 

@@ -45,8 +45,7 @@ import { seedCurricula } from './seed-curricula';
 import { and, eq, inArray } from 'drizzle-orm';
 import { examResults, exams } from '@/db/schema/exam';
 import { DocumentSignaturesService } from '@/modules/signature/document-signature.service';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
-import { s3Client, BUCKET_NAME, buildObjectKey } from '@/config/storage';
+import { buildObjectKey, storage } from '@/config/storage';
 import fs from 'fs';
 import path from 'path';
 
@@ -516,14 +515,7 @@ async function seed() {
     if (fs.existsSync(signatureImagePath)) {
       const signatureKey = buildObjectKey(subSchool.id, 'signatures', 'admin-sample.png');
 
-      await s3Client.send(
-        new PutObjectCommand({
-          Bucket: BUCKET_NAME,
-          Key: signatureKey,
-          Body: fs.readFileSync(signatureImagePath),
-          ContentType: 'image/png',
-        }),
-      );
+      await storage.put(signatureKey, fs.readFileSync(signatureImagePath), 'image/png');
 
       await db
         .update(workers)
