@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, timestamp, index, jsonb, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { users } from './users';
@@ -54,5 +54,28 @@ export const serverActivationCodes = pgTable(
   (table) => ({
     codeHash: uniqueIndex('idx_server_activation_codes_hash').on(table.codeHash),
     bySubSchool: index('idx_server_activation_codes_sub_school').on(table.subSchoolId),
+  }),
+);
+
+/**
+ * Every time the cloud handed a campus's data to its server (ADR-013 D4): the
+ * export carries password hashes, so each one is recorded.
+ */
+export const schoolServerExports = pgTable(
+  'school_server_exports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    serverId: uuid('server_id')
+      .notNull()
+      .references(() => schoolServers.id, { onDelete: 'cascade' }),
+    subSchoolId: uuid('sub_school_id')
+      .notNull()
+      .references(() => subSchools.id, { onDelete: 'cascade' }),
+    exportedAt: timestamp('exported_at').notNull().defaultNow(),
+    /** Rows per table, to see what left without keeping a copy of it. */
+    rowCounts: jsonb('row_counts').$type<Record<string, number>>().notNull(),
+  },
+  (table) => ({
+    byServer: index('idx_school_server_exports_server').on(table.serverId),
   }),
 );
