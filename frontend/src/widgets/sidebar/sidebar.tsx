@@ -16,6 +16,7 @@ import {
 import { useAppDispatch } from '@/shared/store/hooks';
 import { logout } from '@features/auth/store/auth-slice';
 import { useLocaleRoute } from '@shared/lib';
+import { useCapabilities } from '@entities/capabilities';
 
 type SidebarProps = {
   role?: UserRole;
@@ -59,7 +60,14 @@ export function Sidebar({
     window.location.href = loginRoute.to;
   };
 
-  const groups: NavGroup[] = navByRole[role];
+  const capabilities = useCapabilities();
+  // Entries for what this API does not offer are left out, then empty groups.
+  const groups: NavGroup[] = navByRole[role]
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.requires || capabilities[item.requires]),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <TooltipProvider delayDuration={0}>

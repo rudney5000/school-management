@@ -2138,5 +2138,9 @@
     "platforms_one": "Plateforme",
     "platforms_other": "Plateformes",
     "rights": "Tous droits réservés."
+  },
+  "serverMode": {
+    "chatUnavailableTitle": "Messagerie indisponible sur ce serveur",
+    "chatUnavailableBody": "Ce poste est relié au serveur de l'école, qui fonctionne sans internet. La messagerie, la visio et les cours en direct passent par le cloud : utilisez la version en ligne d'EcoLinga quand vous avez une connexion."
   }
 }

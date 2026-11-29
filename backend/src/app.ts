@@ -40,6 +40,7 @@ import { reportsRouter } from '@/modules/reports/reports.router';
 import { documentsRouter } from '@/modules/documents/documents.router';
 import { curriculaRouter } from '@/modules/curricula/curricula.router';
 import { storageRouter } from '@/modules/storage/storage.router';
+import { capabilitiesRouter } from '@/modules/capabilities/capabilities.router';
 
 export function createApp(): express.Application {
   const app = express();
@@ -57,6 +58,7 @@ export function createApp(): express.Application {
     res.json({ status: 'ok', env: env.NODE_ENV });
   });
 
+  app.use('/api/capabilities', capabilitiesRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/students', studentsRouter);
   app.use('/api/countries', countriesRouter);

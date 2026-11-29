@@ -210,7 +210,7 @@ const chatRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'messages',
   component: lazyRouteComponent(() =>
-    import('@/pages/chat/ChatPage').then((m) => ({ default: m.ChatPage })),
+    import('@/pages/chat/ChatRoutePage').then((m) => ({ default: m.ChatRoutePage })),
   ),
 });
 
