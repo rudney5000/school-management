@@ -127,6 +127,20 @@
       "when": 1795987712862,
       "tag": "0017_sync_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795988568638,
+      "tag": "0018_sync_cursor",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795988573873,
+      "tag": "0019_sync_apply_version",
+      "breakpoints": true
     }
   ]
 }

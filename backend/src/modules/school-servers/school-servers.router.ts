@@ -9,6 +9,7 @@ import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subScho
 import { validate } from '@/shared/utils/validate';
 import { SchoolServersService } from './school-servers.service';
 import { exportCampusSnapshot } from './campus-snapshot';
+import { receiveSync, syncCursor, SYNCED_TABLES, type SyncEntry } from './sync-receive';
 
 const service = new SchoolServersService();
 const router = Router();
@@ -84,6 +85,49 @@ router.get(
     // Never cached on the way: it holds password hashes.
     res.set('Cache-Control', 'no-store');
     respond(res, await exportCampusSnapshot(req.schoolServer!));
+  }),
+);
+
+const syncBody = z
+  .object({
+    entries: z
+      .array(
+        z
+          .object({
+            seq: z.number().int().positive(),
+            table: z.enum(Object.keys(SYNCED_TABLES) as [string, ...string[]]),
+            rowId: z.string().uuid(),
+            op: z.enum(['upsert', 'delete']),
+            row: z.record(z.unknown()),
+            version: z.number().int().positive(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(500),
+  })
+  .strict();
+
+/**
+ * A batch of a server's changes (ADR-012), applied all or nothing. Its body
+ * parser is mounted in app.ts with a larger limit than the default 100 kB.
+ */
+router.post(
+  '/sync',
+  authenticateServer,
+  validate({ body: syncBody }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { entries } = req.body as z.infer<typeof syncBody>;
+    respond(res, await receiveSync(req.schoolServer!, entries as SyncEntry[]));
+  }),
+);
+
+/** Where the server's sending resumes after an outage. */
+router.get(
+  '/sync/cursor',
+  authenticateServer,
+  asyncHandler(async (req: Request, res: Response) => {
+    respond(res, await syncCursor(req.schoolServer!.id));
   }),
 );
 

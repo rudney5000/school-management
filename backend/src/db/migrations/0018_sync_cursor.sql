@@ -1,0 +1,1 @@
+ALTER TABLE "school_servers" ADD COLUMN "last_received_seq" bigint DEFAULT 0 NOT NULL;

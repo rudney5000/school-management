@@ -1,4 +1,13 @@
-import { pgTable, uuid, varchar, timestamp, index, jsonb, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  pgTable,
+  uuid,
+  varchar,
+  timestamp,
+  index,
+  jsonb,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { users } from './users';
@@ -20,6 +29,11 @@ export const schoolServers = pgTable(
     version: varchar('version', { length: 40 }),
     activatedAt: timestamp('activated_at').notNull().defaultNow(),
     lastSeenAt: timestamp('last_seen_at'),
+    /**
+     * The last outbox entry applied from this server (ADR-012): anything at or
+     * below it was received already, so a batch sent twice changes nothing.
+     */
+    lastReceivedSeq: bigint('last_received_seq', { mode: 'number' }).notNull().default(0),
     revokedAt: timestamp('revoked_at'),
     revokedBy: uuid('revoked_by').references(() => users.id, { onDelete: 'set null' }),
   },
