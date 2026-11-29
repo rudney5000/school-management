@@ -1,0 +1,2930 @@
+[
+  {
+    "key": "attestation-scolarite",
+    "name": "Attestation de scolarité",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "ATTESTATION DE SCOLARITÉ",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Je soussigné(e), "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement de "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", atteste que l'élève "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", est régulièrement inscrit(e) en classe de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " pour l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "En foi de quoi la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "attestation-reussite",
+    "name": "Attestation de réussite",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "percentage",
+          "label": "Pourcentage obtenu",
+          "type": "number",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "mention",
+          "label": "Mention",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "ATTESTATION DE RÉUSSITE",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Je soussigné(e), "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement de "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", atteste que l'élève "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", a réussi la classe de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " au cours de l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", avec "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "percentage"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " %",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mention : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "mention"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "En foi de quoi la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "certificat-transfert",
+    "name": "Certificat de transfert",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "departureDate",
+          "label": "Date de départ",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "destination",
+          "label": "École d'accueil",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        },
+        {
+          "key": "reason",
+          "label": "Motif du transfert",
+          "type": "longText",
+          "required": true,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "CERTIFICAT DE TRANSFERT",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Je soussigné(e), "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement de "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", certifie que l'élève "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", a fréquenté notre établissement en classe de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " pendant l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", et le quitte le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "departureDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "École d'accueil : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "destination"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Motif : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "reason"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "En foi de quoi le présent certificat est délivré pour servir et valoir ce que de droit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "certificat-bonne-conduite",
+    "name": "Certificat de bonne conduite",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "remarks",
+          "label": "Observations",
+          "type": "longText",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "CERTIFICAT DE BONNE CONDUITE",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Je soussigné(e), "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement de "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", certifie que l'élève "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", inscrit(e) en classe de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " pendant l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", s'est distingué(e) par une bonne conduite."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "remarks"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "En foi de quoi le présent certificat est délivré pour servir et valoir ce que de droit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "attestation-fin-cycle",
+    "name": "Attestation de fin de cycle",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "cycle",
+          "label": "Cycle terminé",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "option",
+          "label": "Option ou section",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "ATTESTATION DE FIN DE CYCLE",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Je soussigné(e), "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement de "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", atteste que l'élève "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", a terminé le cycle "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "cycle"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " en classe de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " à l'issue de l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option ou section : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "option"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "En foi de quoi la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "diplome",
+    "name": "Diplôme de fin d'études",
+    "folder": "Certificats et attestations",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "landscape",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSerif",
+        "fontSize": 12
+      },
+      "fields": [
+        {
+          "key": "studentName",
+          "label": "Nom complet du lauréat",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "program",
+          "label": "Cycle ou section",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "mention",
+          "label": "Mention",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 4
+        },
+        {
+          "type": "title",
+          "text": "DIPLÔME DE FIN D'ÉTUDES",
+          "subtitle": "N° {{document.number}}",
+          "size": 24,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 3
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ce diplôme est décerné à"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "pour avoir terminé avec succès "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "program"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " au cours de l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mention : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "mention"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 4
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            },
+            {
+              "role": "Le Préfet des études"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "recu-paiement",
+    "name": "Reçu de paiement",
+    "folder": "Finances",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "payerName",
+          "label": "Payé par",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "paymentType",
+          "label": "Motif (scolarité, cantine, uniforme…)",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "amount",
+          "label": "Montant",
+          "type": "number",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "currency",
+          "label": "Devise (CDF, USD, XAF)",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "paymentDate",
+          "label": "Date du paiement",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "method",
+          "label": "Mode (espèces, Mobile Money, virement)",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "reference",
+          "label": "Référence de la transaction",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        },
+        {
+          "key": "balance",
+          "label": "Solde restant",
+          "type": "text",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "REÇU DE PAIEMENT",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Reçu de : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "payerName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Élève : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " — Classe : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Montant payé : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "amount"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " ",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "currency"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Motif : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "paymentType"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Date du paiement : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "paymentDate"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mode de paiement : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "method"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Référence : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "reference"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Solde restant : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "balance"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Le caissier"
+            },
+            {
+              "role": "Le payeur"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "fiche-inscription",
+    "name": "Fiche d'inscription",
+    "folder": "Inscriptions",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthPlace",
+          "label": "Lieu de naissance",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "gender",
+          "label": "Sexe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "parentName",
+          "label": "Parent ou tuteur",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "parentPhone",
+          "label": "Téléphone du parent",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "address",
+          "label": "Adresse",
+          "type": "longText",
+          "required": false,
+          "source": "manual"
+        },
+        {
+          "key": "enrollmentDate",
+          "label": "Date d'inscription",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "FICHE D'INSCRIPTION",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Informations de l'élève"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nom complet : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sexe : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "gender"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " à "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthPlace"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Adresse : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "address"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Parent ou tuteur"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nom : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "parentName"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Téléphone : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "parentPhone"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Inscription"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Classe : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Année scolaire : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Date d'inscription : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "enrollmentDate"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            },
+            {
+              "role": "Parent ou tuteur"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "liste-fournitures",
+    "name": "Liste des fournitures scolaires",
+    "folder": "Inscriptions",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "className",
+          "label": "Classe",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "supplies",
+          "label": "Fournitures demandées",
+          "type": "longText",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "notes",
+          "label": "Remarques aux parents",
+          "type": "longText",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "LISTE DES FOURNITURES SCOLAIRES",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Classe : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "className"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " — Année scolaire : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Fournitures demandées"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "supplies"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "notes"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Chef d'établissement"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  },
+  {
+    "key": "contrat-enseignant",
+    "name": "Contrat d'enseignant",
+    "folder": "Personnel",
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "portrait",
+        "margins": {
+          "top": 12,
+          "right": 16,
+          "bottom": 14,
+          "left": 16
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "font": "NotoSans",
+        "fontSize": 10
+      },
+      "fields": [
+        {
+          "key": "headName",
+          "label": "Nom du chef d'établissement",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "teacherName",
+          "label": "Nom complet de l'enseignant",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "birthDate",
+          "label": "Date de naissance",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "qualification",
+          "label": "Qualification",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "subjects",
+          "label": "Cours enseignés",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "contractType",
+          "label": "Type de contrat (indéterminé, déterminé, temps partiel)",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "startDate",
+          "label": "Date de début",
+          "type": "date",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "endDate",
+          "label": "Date de fin",
+          "type": "date",
+          "required": false,
+          "source": "manual"
+        },
+        {
+          "key": "weeklyHours",
+          "label": "Heures par semaine",
+          "type": "number",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "salary",
+          "label": "Salaire mensuel avec devise",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "clauses",
+          "label": "Clauses particulières",
+          "type": "longText",
+          "required": false,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "band": true,
+          "align": "center",
+          "lines": [
+            {
+              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "size": 8
+            },
+            {
+              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "size": 7.5
+            },
+            {
+              "text": "{{school.name|upper}}",
+              "size": 15,
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "title",
+          "text": "CONTRAT D'ENGAGEMENT D'ENSEIGNANT",
+          "subtitle": "N° {{document.number}}",
+          "size": 16,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 6
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Entre "
+                },
+                {
+                  "type": "variable",
+                  "attrs": {
+                    "path": "school.name"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", représenté(e) par "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "headName"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", chef d'établissement, ci-après « l'employeur »,"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "et "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "teacherName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", né(e) le "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "birthDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", qualification : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "qualification"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ", ci-après « l'enseignant(e) », il est convenu ce qui suit."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "1. Fonction"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "L'enseignant(e) est engagé(e) pour enseigner : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "subjects"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "2. Durée"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Type de contrat : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "contractType"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ". Début : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "startDate"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ". Fin : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "endDate"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "3. Horaire et rémunération"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Horaire : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "weeklyHours"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " heures par semaine. Salaire mensuel : "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "salary"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "4. Clauses particulières"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "justify"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "clauses"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Pour l'employeur"
+            },
+            {
+              "role": "L'enseignant(e)"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 22
+        }
+      ]
+    }
+  }
+]

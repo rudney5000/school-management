@@ -98,7 +98,7 @@ The desktop app and the web app share the same server: same accounts, same schoo
 | **Frontend**  | React 19, TypeScript, Vite, TanStack Router and Query, Redux Toolkit, Tailwind CSS 4, shadcn/ui, i18next — structured with [Feature-Sliced Design](https://feature-sliced.design/) |
 | **Desktop**   | Tauri 2 (Windows, macOS, Linux; Android planned)                                                                                                                                   |
 | **Backend**   | Node.js 22, Express, TypeScript, Zod, Drizzle ORM, Socket.IO                                                                                                                       |
-| **Data**      | PostgreSQL 16, Redis 7, S3-compatible object storage (MinIO)                                                                                                                       |
+| **Data**      | PostgreSQL 16, Redis 7, S3-compatible object storage (SeaweedFS)                                                                                                                   |
 | **Documents** | React-PDF, inside the `@school-hub/documents` engine                                                                                                                               |
 | **Video**     | LiveKit                                                                                                                                                                            |
 | **Quality**   | Vitest, ESLint, Prettier, Husky, GitHub Actions                                                                                                                                    |
@@ -143,8 +143,9 @@ A ready-to-use [dev container](.devcontainer/README.md) is also available for VS
 git clone https://github.com/rudney5000/school-management.git
 cd school-management
 
-# Starts PostgreSQL, Redis, MinIO and LiveKit, creates .env, installs
-# dependencies, builds the shared packages and applies the migrations.
+# Starts PostgreSQL, Redis, SeaweedFS and LiveKit, creates .env, installs
+# dependencies, builds the shared packages, creates the storage bucket and
+# applies the migrations.
 pnpm dev:up
 
 # Fills the database with a demo school.

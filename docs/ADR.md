@@ -233,7 +233,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-010 — Serveur local par école, avec synchronisation vers le cloud
 
 **Date** : 2026-11 (décisions prises avec le fondateur le 23 novembre)  
-**Statut** : 📝 Brouillon — D1 à D8 et D10 décidés, D9 proposé ; rien n'est construit. Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
+**Statut** : 📝 Brouillon — D1 à D10 décidés ; le serveur local n'est pas construit. Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
 
 **Contexte** :
 - Les écoles visées ont une connexion instable. On ignore encore si les coupures durent quelques minutes ou plusieurs jours (question ouverte).
@@ -275,11 +275,13 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
   - Pièces d'inscription, reçus, documents d'enseignant, pièces jointes du chat et programmes scolaires sont stockés sur le disque du serveur de l'école, consultables depuis les autres postes.
   - Le cloud en reçoit une copie par la file de synchronisation ; la copie locale reste tant que le cloud n'a pas confirmé la réception.
   - Le code passe par l'interface de stockage `FileStore`, avec un adaptateur « disque » en local ; aucun service de stockage objet en local.
-- **D9 — Stockage objet au cloud : SeaweedFS plutôt que MinIO** (proposé, à valider).
+- **D9 — Stockage objet au cloud : SeaweedFS plutôt que MinIO** (décidé ; en place dans l'environnement de développement, pas encore au cloud).
   - MinIO : dépôt GitHub archivé par son propriétaire le 25 avril 2026 (lecture seule), image absente de Docker Hub, dernière version publiée en octobre 2025 (mise à jour de sécurité).
   - SeaweedFS : licence Apache 2.0, image Docker officielle active, API compatible S3.
-  - À vérifier avant de décider : que le client S3 actuel (`@aws-sdk/client-s3`, URL présignées comprises) fonctionne avec SeaweedFS sans modification.
+  - Compatibilité vérifiée (SeaweedFS 4.55, `@aws-sdk/client-s3` 3.1077.0) : elle demande une modification. Sans `requestChecksumCalculation: 'WHEN_REQUIRED'`, les envois par URL présignée sont refusés (`400 BadDigest`).
+  - Les identifiants passent par `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`. Avec un fichier `-s3.config`, des démarrages ont accepté des accès anonymes (cause non identifiée). `pnpm --filter @school/backend storage:init` crée le bucket et vérifie qu'un accès anonyme est refusé.
   - Le serveur local n'embarque pas SeaweedFS : un dossier sur le disque suffit (D8).
+  - Reste à faire : déploiement cloud, transfert des fichiers existants, dev container (encore sur S3Mock). Les variables d'environnement gardent le préfixe `MINIO_`.
 - **D10 — Installateur : une application de bureau, sans Docker ni Kubernetes** (décidé par la direction).
   - Le personnel d'école n'installe pas de serveur : `.msi` pour Windows, `.deb` pour Linux.
   - Le paquet contient l'application, le serveur local et la base de données. Le dossier de données est séparé de celui de l'application, pour qu'une réinstallation ne supprime pas les données.

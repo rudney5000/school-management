@@ -74,7 +74,7 @@ fi
 # ── Containers ──────────────────────────────────────────────────────────────
 step "Starting containers"
 docker compose up -d
-ok "postgres · redis · minio · livekit"
+ok "postgres · redis · seaweedfs · livekit"
 
 printf '  waiting for postgres'
 for _ in $(seq 1 60); do
@@ -124,6 +124,10 @@ ok "@school-hub/pdf-templates built"
 pnpm --filter @school-hub/documents build
 ok "@school-hub/documents built"
 
+step "Preparing the file storage"
+pnpm --filter @school/backend storage:init
+ok "storage ready"
+
 step "Applying migrations to the development database"
 pnpm --filter backend db:migrate
 ok "development schema up to date"
@@ -139,6 +143,6 @@ Ready.
   pnpm dev:down       stop the containers
 
   postgres  localhost:5432   school / schoolpass / school_dev
-  minio     localhost:9001   console
+  storage   localhost:9000   S3 API (SeaweedFS)
   livekit   localhost:7880
 EOF

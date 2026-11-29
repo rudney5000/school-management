@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { initSocketServer } from '@/socket/socket';
 import path from 'node:path';
 import { startDocumentWorker } from '@/modules/documents/documents.module';
+import { installBaseTemplates } from '@/modules/documents/starters/install-base-templates';
 
 async function bootstrap(): Promise<void> {
   if (env.NODE_ENV === 'production') {
@@ -18,6 +19,17 @@ async function bootstrap(): Promise<void> {
 
   await db.execute(sql`SELECT 1`);
   console.log('✓ Database connected');
+
+  // A failure here must not stop the server: the rest of the app works without templates.
+  try {
+    const { installed } = await installBaseTemplates();
+    if (installed) console.log(`✓ ${installed} base document template(s) installed`);
+  } catch (error) {
+    console.warn(
+      'Base document templates not installed:',
+      error instanceof Error ? error.message : error,
+    );
+  }
 
   const app = createApp();
   const httpServer = createServer(app);

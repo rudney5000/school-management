@@ -8,7 +8,7 @@ Multi-école, offline-first, mobile-first, multi-devises (CDF/USD/XAF).
 
 ## Stack
 - **Frontend** : React 19 + TypeScript + Vite · TanStack Router + Query · RTK · Tailwind v4 + shadcn/ui
-- **Backend** : Node.js + Express + TypeScript · Drizzle ORM · PostgreSQL · Redis · Socket.IO · LiveKit (visio) · MinIO (stockage)
+- **Backend** : Node.js + Express + TypeScript · Drizzle ORM · PostgreSQL · Redis · Socket.IO · LiveKit (visio) · SeaweedFS (stockage S3)
 - **Infra** : Docker Compose · pnpm · Devcontainer (`.devcontainer/`)
 
 ## État réel du projet (au 2026-09-12)

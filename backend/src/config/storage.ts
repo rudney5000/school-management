@@ -7,6 +7,10 @@ export const s3Client = new S3Client({
   region: 'us-east-005',
   endpoint: env.MINIO_ENDPOINT,
   forcePathStyle: true,
+  // By default the SDK adds a checksum to every upload. In a presigned URL it
+  // is the checksum of an empty body, which SeaweedFS compares with the file
+  // the browser sends, and rejects (400 BadDigest).
+  requestChecksumCalculation: 'WHEN_REQUIRED',
   credentials: {
     accessKeyId: env.MINIO_ROOT_USER,
     secretAccessKey: env.MINIO_ROOT_PASSWORD,
