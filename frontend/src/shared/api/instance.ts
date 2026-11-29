@@ -1,5 +1,7 @@
 import { BaseApi } from './BaseApi';
+import { apiBaseUrl } from '@shared/config/server';
 
-export const baseApi = new BaseApi(import.meta.env.VITE_API_URL || '/api');
+// The cloud, or the school's server chosen on this workstation (ADR-013 D5).
+export const baseApi = new BaseApi(apiBaseUrl());
 
 export { BaseApi };

@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '@shared/store/hooks';
 import { io, type Socket } from 'socket.io-client';
 import { baseApi } from '@shared/api/instance';
+import { chatServerUrl } from '@shared/config/server';
 import { chatActions } from '@entities/chat';
 import { selectAccessToken } from '@features/auth/model/selectors';
 import type { AppDispatch } from '@shared/store';
@@ -23,7 +24,7 @@ export function closeChatSocket(): void {
  * others' listeners.
  */
 function createSocket(dispatch: AppDispatch): Socket {
-  const socket = io(import.meta.env.VITE_WS_URL ?? 'http://localhost:3000', {
+  const socket = io(chatServerUrl(), {
     // Read on every (re)connection: the access token is renewed every few
     // minutes, and a reconnect with the first one would be refused.
     auth: (cb) => cb({ token: localStorage.getItem('accessToken') }),

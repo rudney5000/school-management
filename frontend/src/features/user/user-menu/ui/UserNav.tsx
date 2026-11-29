@@ -25,7 +25,8 @@ export function UserNav() {
 
   const userName = user.email?.split('@')[0] || 'Admin';
   const handleLogout = () => {
-    localStorage.clear();
+    // logout() removes the session's keys; the rest (language, chosen server)
+    // belongs to this workstation and stays.
     dispatch(logout());
     const loginRoute = localeRoute('/login');
     router.navigate({

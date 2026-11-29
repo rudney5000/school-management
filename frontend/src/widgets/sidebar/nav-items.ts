@@ -25,6 +25,8 @@ export type NavItem = {
   icon: LucideIcon;
   path: string;
   badge?: number;
+  /** Shown only when the API offers it: no chat on a school's server (ADR-013 D6). */
+  requires?: 'chat' | 'video';
 };
 
 export type NavGroup = {
@@ -88,6 +90,7 @@ export const adminNav: NavGroup[] = [
     items: [
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
         badge: 3,
@@ -137,6 +140,7 @@ export const teacherNav: NavGroup[] = [
       { labelKey: 'nav.students', icon: GraduationCap, path: '/sub-schools/$subSchoolId/students' },
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
         badge: 3,
@@ -187,6 +191,7 @@ export const studentNav: NavGroup[] = [
     items: [
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
         badge: 1,
@@ -252,6 +257,7 @@ export const directorNav: NavGroup[] = [
     items: [
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
         badge: 3,
@@ -322,6 +328,7 @@ export const parentNav: NavGroup[] = [
     items: [
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
         badge: 2,
@@ -376,6 +383,7 @@ export const workerNav: NavGroup[] = [
     items: [
       {
         labelKey: 'nav.messages',
+        requires: 'chat',
         icon: MessageSquare,
         path: '/sub-schools/$subSchoolId/messages',
       },
@@ -418,7 +426,12 @@ export const secretaryNav: NavGroup[] = [
   {
     groupKey: 'nav.group.system',
     items: [
-      { labelKey: 'nav.messages', icon: MessageSquare, path: '/sub-schools/$subSchoolId/messages' },
+      {
+        labelKey: 'nav.messages',
+        requires: 'chat',
+        icon: MessageSquare,
+        path: '/sub-schools/$subSchoolId/messages',
+      },
       { labelKey: 'nav.settings', icon: Settings, path: '/sub-schools/$subSchoolId/settings' },
     ],
   },

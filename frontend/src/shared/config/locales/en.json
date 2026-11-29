@@ -2124,5 +2124,23 @@
     "platforms_one": "Platform",
     "platforms_other": "Platforms",
     "rights": "All rights reserved."
+  },
+  "serverMode": {
+    "chatUnavailableTitle": "Messaging is not available on this server",
+    "chatUnavailableBody": "This workstation is connected to the school's server, which works without the internet. Messaging, video calls and live classes go through the cloud: use the online version of EcoLinga when you have a connection.",
+    "current": "Server",
+    "cloud": "EcoLinga online",
+    "school": "School's server",
+    "change": "Change",
+    "addressLabel": "Address of the school's server",
+    "test": "Test",
+    "invalidAddress": "This address is not valid (for example: 192.168.1.10:3000)",
+    "found": "EcoLinga server found",
+    "unreachable": "No answer at this address: check that it is right and that the server is on",
+    "notEcolinga": "This address answers, but it is not an EcoLinga server",
+    "othersConnectTo": "The school's other workstations connect to:",
+    "signsOut": "Changing server signs you out.",
+    "cancel": "Cancel",
+    "use": "Use this server"
   }
 }
