@@ -102,6 +102,17 @@ const familyDocuments = new FamilyDocumentsService();
 
 const withAccount = async (document: IssuedDocument) => (await withAccounts([document]))[0]!;
 
+/**
+ * A delegate who changes what a template prints loses the right to sign it,
+ * until the head of the school allows the new content.
+ */
+async function withdrawDelegationAfterChange(req: Request, templateId: string): Promise<void> {
+  if (!signsByDelegation(req.user!.role)) return;
+  const { templates } = getDocuments();
+  const template = await templates.find(actorOf(req), templateId);
+  if (template.delegable) await templates.setDelegable(actorOf(req), templateId, false);
+}
+
 export class DocumentsController {
   /** The documents of the signed-in student, or of the parent's children. */
   listMine = asyncHandler(async (req, res) => {
@@ -244,12 +255,14 @@ export class DocumentsController {
       req.params.id!,
       note ?? null,
     );
+    await withdrawDelegationAfterChange(req, req.params.id!);
     respond(res, version, 201);
   });
 
   activate = asyncHandler(async (req, res) => {
     const { version } = req.body as z.infer<typeof activateSchema>;
     await getDocuments().templates.activate(actorOf(req), req.params.id!, version);
+    await withdrawDelegationAfterChange(req, req.params.id!);
     respond(res, await getDocuments().templates.find(actorOf(req), req.params.id!));
   });
 

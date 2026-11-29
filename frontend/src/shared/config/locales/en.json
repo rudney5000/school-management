@@ -1790,7 +1790,7 @@
     },
     "delegation": {
       "label": "The secretary and the admin may issue this document",
-      "hint": "They then sign it for the Director, by delegation. Only the director changes this setting."
+      "hint": "They then sign it for the Director, by delegation. Only the director changes this setting. It is withdrawn when the secretary publishes or reactivates a version."
     }
   },
   "templateEditor": {
