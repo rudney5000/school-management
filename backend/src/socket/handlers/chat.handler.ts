@@ -130,13 +130,14 @@ export function registerChatHandlers(io: Server, socket: Socket, redis: Redis) {
     },
   );
 
-  socket.on('typing:start', async (conversationId: string) => {
-    await redis.set(`typing:${conversationId}:${userId}`, '1', 'EX', 5);
+  // The typing flag in Redis is best effort: the event is relayed either way.
+  socket.on('typing:start', (conversationId: string) => {
+    redis.set(`typing:${conversationId}:${userId}`, '1', 'EX', 5).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: true });
   });
 
-  socket.on('typing:stop', async (conversationId: string) => {
-    await redis.del(`typing:${conversationId}:${userId}`);
+  socket.on('typing:stop', (conversationId: string) => {
+    redis.del(`typing:${conversationId}:${userId}`).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: false });
   });
 
