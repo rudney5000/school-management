@@ -46,6 +46,7 @@ export const roleEnum = pgEnum('role', [
   'worker',
   'parent',
   'student',
+  'secretary',
 ]);
 
 export const identifierTypeEnum = pgEnum('identifier_type', ['email', 'phone', 'username']);

@@ -388,6 +388,29 @@ export const workerNav: NavGroup[] = [
   },
 ];
 
+export const secretaryNav: NavGroup[] = [
+  {
+    groupKey: 'nav.group.main',
+    items: [
+      { labelKey: 'nav.dashboard', icon: LayoutDashboard, path: '/sub-schools/$subSchoolId' },
+      { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
+      { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
+      {
+        labelKey: 'nav.documentTemplates',
+        icon: FileStack,
+        path: '/sub-schools/$subSchoolId/documents/templates',
+      },
+    ],
+  },
+  {
+    groupKey: 'nav.group.system',
+    items: [
+      { labelKey: 'nav.messages', icon: MessageSquare, path: '/sub-schools/$subSchoolId/messages' },
+      { labelKey: 'nav.settings', icon: Settings, path: '/sub-schools/$subSchoolId/settings' },
+    ],
+  },
+];
+
 export const navByRole: Record<UserRole, NavGroup[]> = {
   admin: adminNav,
   super_admin: adminNav,
@@ -396,4 +419,5 @@ export const navByRole: Record<UserRole, NavGroup[]> = {
   director: directorNav,
   parent: parentNav,
   worker: workerNav,
+  secretary: secretaryNav,
 } as const;

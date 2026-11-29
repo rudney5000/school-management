@@ -158,14 +158,14 @@ pnpm dev
 
 Sign in with one of the demo accounts. They all use the password `password123`:
 
-| Role     | Login                                           |
-| -------- | ----------------------------------------------- |
-| Admin    | `admin@saintjoseph.cd`                          |
-| Director | `directeur@saintjoseph.cd`                      |
-| Staff    | `secretaire@saintjoseph.cd`                     |
-| Teacher  | `jean.muamba@saintjoseph.cd` or `+243812345678` |
-| Student  | `marie.kabila@saintjoseph.cd`                   |
-| Parent   | `sophie.kabila@saintjoseph.cd`                  |
+| Role      | Login                                           |
+| --------- | ----------------------------------------------- |
+| Admin     | `admin@saintjoseph.cd`                          |
+| Director  | `directeur@saintjoseph.cd`                      |
+| Secretary | `secretaire@saintjoseph.cd`                     |
+| Teacher   | `jean.muamba@saintjoseph.cd` or `+243812345678` |
+| Student   | `marie.kabila@saintjoseph.cd`                   |
+| Parent    | `sophie.kabila@saintjoseph.cd`                  |
 
 `pnpm dev:down` stops the containers and keeps the data.
 

@@ -96,7 +96,7 @@ import { LayoutBlockNode } from '@features/template-editor/ui/LayoutBlockNode';
 import { VariableMenu } from '@features/template-editor/ui/VariableMenu';
 import { VariableNode } from '@features/template-editor/ui/VariableNode';
 
-const MANAGERS = ['director', 'super_admin'];
+const MANAGERS = ['director', 'secretary', 'super_admin'];
 type BlockStyle = 'paragraph' | 'h1' | 'h2' | 'h3';
 type PageFormat = `${PageSize}-${Orientation}`;
 const PAGE_FORMATS: PageFormat[] = ['A4-portrait', 'A4-landscape', 'A5-portrait', 'A5-landscape'];

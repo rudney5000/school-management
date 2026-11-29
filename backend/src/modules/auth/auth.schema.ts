@@ -40,7 +40,7 @@ export const registerSchema = z
     phone: phoneSchema.optional(),
     username: usernameSchema.optional(),
     password: z.string().min(8, 'Password must be at least 8 characters'),
-    role: z.enum(['admin', 'director', 'teacher', 'worker', 'parent', 'student']),
+    role: z.enum(['admin', 'director', 'teacher', 'worker', 'secretary', 'parent', 'student']),
     workerId: z.string().uuid().optional(),
     teacherId: z.string().uuid().optional(),
     studentId: z.string().uuid().optional(),

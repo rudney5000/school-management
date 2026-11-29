@@ -41,7 +41,7 @@ export async function assertStudentScopeAccess(params: AssertParams): Promise<vo
     }
   }
 
-  if (['admin', 'director', 'worker'].includes(userRole)) {
+  if (['admin', 'director', 'worker', 'secretary'].includes(userRole)) {
     const [row] = await db
       .select({ subSchoolId: workers.subSchoolId })
       .from(users)

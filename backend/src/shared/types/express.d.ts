@@ -23,6 +23,7 @@ export type UserRole =
   | 'teacher'
   | 'parent'
   | 'student'
-  | 'worker';
+  | 'worker'
+  | 'secretary';
 
 export {};

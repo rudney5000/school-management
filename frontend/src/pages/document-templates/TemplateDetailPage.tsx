@@ -39,7 +39,7 @@ import {
   type DocumentTemplate,
 } from '@entities/issued-document';
 
-const MANAGERS = ['director', 'super_admin'];
+const MANAGERS = ['director', 'secretary', 'super_admin'];
 
 /** The PDF of the draft (or of a version), kept as an object URL while shown. */
 function usePreviewUrl(template: DocumentTemplate | undefined, version: number | undefined) {

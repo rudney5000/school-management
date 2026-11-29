@@ -268,7 +268,7 @@ export class ExamResultsService {
     }
 
     const isRetake = exam.retakeOfExamId !== null;
-    const staffRoles = ['admin', 'director', 'worker', 'super_admin'];
+    const staffRoles = ['admin', 'director', 'worker', 'secretary', 'super_admin'];
 
     if (isRetake && !staffRoles.includes(userRole)) {
       throw new AppError(

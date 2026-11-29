@@ -49,7 +49,7 @@ router.get(
 router.get(
   '/payment-receipt/pdf',
   authenticate,
-  authorize('admin', 'director', 'worker', 'parent'),
+  authorize('admin', 'director', 'worker', 'secretary', 'parent'),
   validate({ query: paymentReceiptPdfQuerySchema }),
   controller.getPaymentReceiptPdf,
 );

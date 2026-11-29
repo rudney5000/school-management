@@ -17,7 +17,7 @@ const router = Router();
 router.post(
   '/presign',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'worker', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'worker', 'secretary', 'super_admin'),
   validate({
     body: presignUploadSchema,
   }),
@@ -26,7 +26,7 @@ router.post(
 router.post(
   '/confirm',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'worker', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'worker', 'secretary', 'super_admin'),
   validate({
     body: confirmUploadSchema,
   }),
@@ -35,7 +35,7 @@ router.post(
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'worker', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'worker', 'secretary', 'super_admin'),
   validate({
     query: listAttachmentsQuerySchema,
   }),
@@ -66,7 +66,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'worker', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'worker', 'secretary', 'super_admin'),
   validate({
     params: attachmentParamsSchema,
   }),

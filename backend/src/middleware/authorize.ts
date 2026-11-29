@@ -11,9 +11,16 @@ export function authorize(...roles: UserRole[]) {
 
     if (
       !roles.includes(
-        <'super_admin' | 'admin' | 'director' | 'teacher' | 'parent' | 'student' | 'worker'>(
-          req.user.role
-        ),
+        <
+          | 'super_admin'
+          | 'admin'
+          | 'director'
+          | 'teacher'
+          | 'parent'
+          | 'student'
+          | 'worker'
+          | 'secretary'
+        >req.user.role,
       )
     ) {
       next(new AppError('FORBIDDEN', 'Access denied', 403));

@@ -126,7 +126,7 @@ router.get(
 router.post(
   '/payment-receipt',
   authenticate,
-  authorize('admin', 'director', 'worker'),
+  authorize('admin', 'director', 'worker', 'secretary'),
   validate({
     body: paymentReceiptSignSchema,
   }),
@@ -136,7 +136,7 @@ router.post(
 router.get(
   '/payment-receipt/status',
   authenticate,
-  authorize('admin', 'director', 'worker', 'parent'),
+  authorize('admin', 'director', 'worker', 'secretary', 'parent'),
   validate({
     query: paymentReceiptSignSchema,
   }),

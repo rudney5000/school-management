@@ -69,6 +69,11 @@ export class AuthService {
   }
 
   private async assertProfileInActorScope(input: RegisterDto, actor: Express.User): Promise<void> {
+    // A secretary holds rights on documents that an admin does not have.
+    if (input.role === 'secretary' && !['super_admin', 'director'].includes(actor.role)) {
+      throw new AppError('FORBIDDEN', 'Seul un directeur peut créer un compte secrétaire', 403);
+    }
+
     if (actor.role === 'super_admin') {
       return;
     }
@@ -202,7 +207,8 @@ export class AuthService {
     switch (user.role) {
       case 'admin':
       case 'director':
-      case 'worker': {
+      case 'worker':
+      case 'secretary': {
         if (!user.workerId) return { schoolId: '' };
 
         const [worker] = await db

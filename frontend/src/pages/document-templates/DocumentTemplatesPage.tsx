@@ -49,7 +49,7 @@ import {
   type DocumentTemplate,
 } from '@entities/issued-document';
 
-const MANAGERS = ['director', 'super_admin'];
+const MANAGERS = ['director', 'secretary', 'super_admin'];
 const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_5rem_7rem_5rem_8rem] items-center gap-3';
 
 type Filter = 'all' | 'published' | 'drafts';
