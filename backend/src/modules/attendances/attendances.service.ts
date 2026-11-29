@@ -3,6 +3,7 @@ import { db } from '@/db';
 import {
   parentStudents,
   studentAttendances,
+  students,
   teacherAttendances,
   teachers,
   users,
@@ -32,6 +33,18 @@ export type TeacherAttendanceWithName = TeacherAttendanceRecord & {
   firstName: string;
   lastName: string;
 };
+
+/** Refuses a write about a student of another sub-school. */
+async function assertStudentsIn(subSchoolId: string, studentIds: string[]): Promise<void> {
+  const ids = [...new Set(studentIds)];
+  const found = await db
+    .select({ id: students.id })
+    .from(students)
+    .where(and(inArray(students.id, ids), eq(students.subSchoolId, subSchoolId)));
+  if (found.length !== ids.length) {
+    throw new AppError('NOT_FOUND', 'Élève introuvable dans cette sous-école', 404);
+  }
+}
 
 export class StudentAttendanceService {
   async findAll(query: AttendanceQueryDto): Promise<PaginatedResult<StudentAttendanceRecord>> {
@@ -125,7 +138,16 @@ export class StudentAttendanceService {
     return row;
   }
 
-  async create(input: CreateStudentAttendanceDto): Promise<StudentAttendanceRecord> {
+  /**
+   * `input.teacherId` must already be resolved by the caller (see
+   * `resolveEntryTeachers`); `recordedBy` is the account that typed it.
+   */
+  async create(
+    input: CreateStudentAttendanceDto,
+    recordedBy: string,
+  ): Promise<StudentAttendanceRecord> {
+    await assertStudentsIn(input.subSchoolId, [input.studentId]);
+
     const [row] = await db
       .insert(studentAttendances)
       .values({
@@ -138,32 +160,45 @@ export class StudentAttendanceService {
         status: input.status,
         reason: input.reason,
         note: input.note,
+        recordedBy,
       })
       .returning();
 
     return row;
   }
 
-  async bulkUpsert(input: BulkUpsertStudentAttendanceDto): Promise<StudentAttendanceRecord[]> {
+  async bulkUpsert(
+    input: BulkUpsertStudentAttendanceDto,
+    recordedBy: string,
+  ): Promise<StudentAttendanceRecord[]> {
     const { subSchoolId, date, records } = input;
+    await assertStudentsIn(
+      subSchoolId,
+      records.map((r) => r.studentId),
+    );
 
     const globalRecords = records.filter((r) => !r.courseId);
     const courseRecords = records.filter((r) => !!r.courseId);
+
+    // A correction replaces who recorded it and for whom, with the status.
+    const onCorrection = {
+      status: sql`excluded.status`,
+      reason: sql`excluded.reason`,
+      teacherId: sql`excluded.teacher_id`,
+      recordedBy: sql`excluded.recorded_by`,
+      notedAt: new Date(),
+    };
 
     const results: StudentAttendanceRecord[] = [];
 
     if (globalRecords.length > 0) {
       const rows = await db
         .insert(studentAttendances)
-        .values(globalRecords.map((r) => ({ subSchoolId, date, ...r, courseId: null })))
+        .values(globalRecords.map((r) => ({ subSchoolId, date, ...r, courseId: null, recordedBy })))
         .onConflictDoUpdate({
           target: [studentAttendances.studentId, studentAttendances.date],
           targetWhere: sql`${studentAttendances.courseId} IS NULL`,
-          set: {
-            status: sql`excluded.status`,
-            reason: sql`excluded.reason`,
-            notedAt: new Date(),
-          },
+          set: onCorrection,
         })
         .returning();
       results.push(...rows);
@@ -172,7 +207,7 @@ export class StudentAttendanceService {
     if (courseRecords.length > 0) {
       const rows = await db
         .insert(studentAttendances)
-        .values(courseRecords.map((r) => ({ subSchoolId, date, ...r })))
+        .values(courseRecords.map((r) => ({ subSchoolId, date, ...r, recordedBy })))
         .onConflictDoUpdate({
           target: [
             studentAttendances.studentId,
@@ -180,11 +215,7 @@ export class StudentAttendanceService {
             studentAttendances.courseId,
           ],
           targetWhere: sql`${studentAttendances.courseId} IS NOT NULL`,
-          set: {
-            status: sql`excluded.status`,
-            reason: sql`excluded.reason`,
-            notedAt: new Date(),
-          },
+          set: onCorrection,
         })
         .returning();
       results.push(...rows);
@@ -193,16 +224,22 @@ export class StudentAttendanceService {
     return results;
   }
 
+  /** `teacherId` undefined leaves the recorded teacher as it is. */
   async update(
     id: string,
     subSchoolId: string,
-    input: UpdateStudentAttendanceDto,
+    changes: Omit<UpdateStudentAttendanceDto, 'teacherId'>,
+    author: { recordedBy: string; teacherId: string | null | undefined },
   ): Promise<StudentAttendanceRecord> {
     await this.findById(id, subSchoolId);
 
     const [row] = await db
       .update(studentAttendances)
-      .set({ ...input })
+      .set({
+        ...changes,
+        recordedBy: author.recordedBy,
+        ...(author.teacherId !== undefined ? { teacherId: author.teacherId } : {}),
+      })
       .where(and(eq(studentAttendances.id, id), eq(studentAttendances.subSchoolId, subSchoolId)))
       .returning();
 

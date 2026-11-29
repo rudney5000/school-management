@@ -64,6 +64,13 @@
       "when": 1795966875479,
       "tag": "0008_archive_enrollments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795967892764,
+      "tag": "0009_delegated_entry",
+      "breakpoints": true
     }
   ]
 }

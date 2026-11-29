@@ -8,6 +8,7 @@ import { academicPeriods } from '@/db/schema/academicPeriod';
 import { gradeTypeEnum } from '@/db/schema/enums';
 import { subSchools } from '@/db/schema/subSchool';
 import { exams } from '@/db/schema/exam';
+import { teachers } from '@/db/schema/teacher';
 
 export const grades = pgTable(
   'grades',
@@ -34,7 +35,10 @@ export const grades = pgTable(
     maxScore: numeric('max_score', { precision: 5, scale: 2 }).notNull().default('20'),
     coefficient: numeric('coefficient', { precision: 4, scale: 2 }).notNull().default('1'),
     comment: text('comment'),
+    // Who actually typed it. `teacherId` says for whom: a director may enter a
+    // teacher's grades from their own account (ADR-010 D4).
     gradedBy: uuid('graded_by').references(() => users.id, { onDelete: 'set null' }),
+    teacherId: uuid('teacher_id').references(() => teachers.id, { onDelete: 'set null' }),
     gradedAt: timestamp('graded_at', { withTimezone: true }).defaultNow(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
