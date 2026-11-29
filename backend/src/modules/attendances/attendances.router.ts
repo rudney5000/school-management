@@ -35,7 +35,7 @@ studentRouter.get(
 studentRouter.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'super_admin', 'secretary'),
   validate({
     query: attendanceQuerySchema,
   }),
@@ -45,7 +45,7 @@ studentRouter.get(
 studentRouter.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'super_admin', 'secretary'),
   validate({
     params: studentAttendanceParamsSchema,
     query: subSchoolQuerySchema,
@@ -56,7 +56,7 @@ studentRouter.get(
 studentRouter.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
   validate({
     body: createStudentAttendanceSchema,
   }),
@@ -66,7 +66,7 @@ studentRouter.post(
 studentRouter.post(
   '/bulk',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
   validate({
     body: bulkUpsertStudentAttendanceSchema,
   }),
@@ -76,7 +76,7 @@ studentRouter.post(
 studentRouter.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
   validate({
     params: studentAttendanceParamsSchema,
     query: subSchoolQuerySchema,
@@ -112,7 +112,7 @@ teacherRouter.get(
 teacherRouter.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin', 'student'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'secretary'),
   validate({
     query: attendanceQuerySchema,
   }),
@@ -122,7 +122,7 @@ teacherRouter.get(
 teacherRouter.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin', 'student'),
+  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'secretary'),
   validate({
     params: teacherAttendanceParamsSchema,
     query: subSchoolQuerySchema,
@@ -133,7 +133,7 @@ teacherRouter.get(
 teacherRouter.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ body: createTeacherAttendanceSchema }),
   teacherController.create,
 );
@@ -141,7 +141,7 @@ teacherRouter.post(
 teacherRouter.post(
   '/bulk',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: bulkUpsertTeacherAttendanceSchema,
   }),
@@ -151,7 +151,7 @@ teacherRouter.post(
 teacherRouter.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: teacherAttendanceParamsSchema,
     query: subSchoolQuerySchema,
@@ -163,7 +163,7 @@ teacherRouter.patch(
 teacherRouter.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: teacherAttendanceParamsSchema,
     query: subSchoolQuerySchema,

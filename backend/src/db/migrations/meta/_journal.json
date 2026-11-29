@@ -78,6 +78,13 @@
       "when": 1795971947059,
       "tag": "0010_secretary_role",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795974038204,
+      "tag": "0011_document_revoked_by",
+      "breakpoints": true
     }
   ]
 }

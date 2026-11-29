@@ -242,11 +242,17 @@ export class MemoryIssuedDocumentStore implements IssuedDocumentStore {
             throw new DocumentError('CONFLICT', `Document ${doc.number} already exists`);
           documents.set(doc.id, clone(doc));
         },
-        revoke: async (id, reason, at) => {
+        revoke: async (id, reason, at, by) => {
           const doc = documents.get(id);
           if (!doc) throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
           if (doc.status !== 'issued') throw new DocumentError('CONFLICT', 'Already revoked');
-          documents.set(id, { ...doc, status: 'revoked', revokedAt: at, revokedReason: reason });
+          documents.set(id, {
+            ...doc,
+            status: 'revoked',
+            revokedAt: at,
+            revokedReason: reason,
+            revokedBy: by,
+          });
         },
       };
       const result = await work(tx);

@@ -11,27 +11,27 @@ const controller = new EventsController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'student', 'parent', 'super_admin', 'teacher'),
+  authorize('admin', 'director', 'student', 'parent', 'super_admin', 'teacher', 'secretary'),
   controller.getAll,
 );
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin', 'secretary'),
   validate({ params: eventParamsSchema }),
   controller.getById,
 );
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ body: createEventSchema }),
   controller.create,
 );
 router.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ params: eventParamsSchema }),
   controller.remove,
 );

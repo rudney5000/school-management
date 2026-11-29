@@ -16,7 +16,9 @@ export const selectAttendancePermission: (state: RootState) => {
   canEdit: role === 'teacher',
   canView:
     role !== null &&
-    (['admin', 'director', 'teacher', 'student', 'parent'] as UserRole[]).includes(role),
+    (['admin', 'director', 'secretary', 'teacher', 'student', 'parent'] as UserRole[]).includes(
+      role,
+    ),
 }));
 
 export const selectAccessToken = (state: RootState) => state.auth.accessToken;

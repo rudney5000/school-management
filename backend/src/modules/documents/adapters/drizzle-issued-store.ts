@@ -87,12 +87,12 @@ export class DrizzleIssuingTx implements IssuingTx {
     await this.tx.insert(issuedDocuments).values(doc);
   }
 
-  async revoke(id: string, reason: string, at: Date) {
+  async revoke(id: string, reason: string, at: Date, by: string) {
     // The status condition makes two concurrent revocations or corrections race
     // on the row lock: the second one finds the document already revoked.
     const updated = await this.tx
       .update(issuedDocuments)
-      .set({ status: 'revoked', revokedAt: at, revokedReason: reason })
+      .set({ status: 'revoked', revokedAt: at, revokedReason: reason, revokedBy: by })
       .where(and(eq(issuedDocuments.id, id), eq(issuedDocuments.status, 'issued')))
       .returning({ id: issuedDocuments.id });
     if (updated.length === 0) throw new DocumentError('CONFLICT', 'Already revoked');

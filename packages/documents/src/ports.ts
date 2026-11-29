@@ -125,6 +125,8 @@ export interface IssuedDocument {
   status: IssuedStatus;
   revokedAt: Date | null;
   revokedReason: string | null;
+  /** Null while issued, and for documents revoked before this was recorded. */
+  revokedBy: string | null;
   replacesId: string | null;
   /** The policy applied at issue, null when the school has none: answers "why was it allowed". */
   policyId: string | null;
@@ -164,7 +166,7 @@ export interface IssuingTx {
    * Only an issued document can be revoked (UPDATE … WHERE status = 'issued');
    * fails with CONFLICT otherwise, so two concurrent corrections cannot both win.
    */
-  revoke(id: string, reason: string, at: Date): Promise<void>;
+  revoke(id: string, reason: string, at: Date, by: string): Promise<void>;
 }
 
 /**

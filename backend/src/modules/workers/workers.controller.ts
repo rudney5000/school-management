@@ -8,7 +8,10 @@ import type {
   UpdateWorkerDto,
 } from '@/modules/workers/workers.schema';
 import { WorkersService } from '@/modules/workers/workers.service';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class WorkersController {
   private readonly service = new WorkersService();
@@ -26,18 +29,23 @@ export class WorkersController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateWorkerDto);
+    const input = req.body as CreateWorkerDto;
+    await assertSubSchoolAllowed(req, input.subSchoolId);
+    const data = await this.service.create(input);
     respond(res, data, 201);
   });
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(req.params.id, subSchoolId, req.body as UpdateWorkerDto);
+    const input = req.body as UpdateWorkerDto;
+    if (req.user!.role === 'secretary') await this.service.assertNotLeadership(req.params.id);
+    const data = await this.service.update(req.params.id, subSchoolId, input);
     respond(res, data);
   });
 
   remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
+    if (req.user!.role === 'secretary') await this.service.assertNotLeadership(req.params.id);
     await this.service.remove(req.params.id, subSchoolId);
     res.status(204).send();
   });

@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { users, workers } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
@@ -29,6 +29,24 @@ export class WorkersService {
     }
 
     return worker;
+  }
+
+  /** The record of someone leading the school is theirs and the direction's to change. */
+  async assertNotLeadership(workerId: string): Promise<void> {
+    const [leader] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          eq(users.workerId, workerId),
+          inArray(users.role, ['super_admin', 'admin', 'director']),
+        ),
+      )
+      .limit(1);
+
+    if (leader) {
+      throw new AppError('FORBIDDEN', 'La fiche d’un membre de la direction est protégée', 403);
+    }
   }
 
   async create(input: CreateWorkerDto): Promise<WorkerRecord> {

@@ -19,6 +19,7 @@ const issued = (number: string): IssuedDocument => ({
   status: 'issued',
   revokedAt: null,
   revokedReason: null,
+  revokedBy: null,
   replacesId: null,
   policyId: null,
   policyVersion: null,
