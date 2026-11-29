@@ -23,6 +23,7 @@ import { signerOf, signsByDelegation } from './document-signer';
 import { studentPrefill } from './student-prefill';
 import { FreeDocumentCollector } from './collectors/free.collector';
 import { FamilyDocumentsService } from './family-documents.service';
+import { DocumentRequestsService } from '@/modules/document-requests/document-requests.service';
 import type { z } from 'zod';
 import type {
   activateSchema,
@@ -101,6 +102,7 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
 }
 
 const familyDocuments = new FamilyDocumentsService();
+const documentRequests = new DocumentRequestsService();
 
 const withAccount = async (document: IssuedDocument) => (await withAccounts([document]))[0]!;
 
@@ -297,22 +299,37 @@ export class DocumentsController {
   issue = asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof issueSchema>;
     const subSchool = await subSchoolOf(req, body.subSchoolId);
-    const doc = await getDocuments().issuing.issue({
-      type: body.type,
-      scope: {
-        schoolId: subSchool.schoolId,
-        subSchoolId: subSchool.id,
-        subSchoolCode: subSchool.code,
-      },
-      params: body.params,
-      actor: actorOf(req),
-      locale: body.locale,
-      replaces: body.replaces,
-      templateId: body.templateId,
-      fields: body.fields,
-      signer: await signerOf(req.user!),
-      byDelegation: signsByDelegation(req.user!.role),
-    });
+    const signer = await signerOf(req.user!);
+    const issue = () =>
+      getDocuments().issuing.issue({
+        type: body.type,
+        scope: {
+          schoolId: subSchool.schoolId,
+          subSchoolId: subSchool.id,
+          subSchoolCode: subSchool.code,
+        },
+        params: body.params,
+        actor: actorOf(req),
+        locale: body.locale,
+        replaces: body.replaces,
+        templateId: body.templateId,
+        fields: body.fields,
+        signer,
+        byDelegation: signsByDelegation(req.user!.role),
+      });
+    const doc = body.requestId
+      ? await documentRequests.answer(
+          req.user!.id,
+          body.requestId,
+          {
+            subSchoolId: subSchool.id,
+            type: body.type,
+            templateId: body.templateId,
+            params: body.params,
+          },
+          issue,
+        )
+      : await issue();
     respond(res, await withAccount(doc), 201);
   });
 

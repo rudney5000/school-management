@@ -19,7 +19,7 @@ export interface FamilyDocument {
  * The students an account speaks for, read from the database rather than the
  * token, so a link removed by the school takes effect at once.
  */
-async function studentIdsOf(userId: string): Promise<string[]> {
+export async function studentIdsOf(userId: string): Promise<string[]> {
   const [user] = await db
     .select({ role: users.role, studentId: users.studentId, parentId: users.parentId })
     .from(users)

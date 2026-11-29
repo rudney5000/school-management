@@ -6,6 +6,7 @@ import { useAppSelector } from '@shared/store/hooks';
 import { Button, Spinner } from '@/shared/ui';
 import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import { downloadMyDocument, useMyDocuments, type FamilyDocument } from '@entities/issued-document';
+import { AskDocumentPanel } from '@features/document-request-ask';
 
 function formatDate(iso: string, locale: string) {
   const date = new Date(iso);
@@ -21,12 +22,8 @@ function formatDate(iso: string, locale: string) {
 export default function MyDocumentsPage() {
   const { t, locale } = useTranslation();
   const isParent = useAppSelector(selectRole) === 'parent';
-  const {
-    data: documents = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useMyDocuments(useAppSelector(selectUserId));
+  const userId = useAppSelector(selectUserId);
+  const { data: documents = [], isLoading, isError, refetch } = useMyDocuments(userId);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   const download = async (doc: FamilyDocument) => {
@@ -94,6 +91,8 @@ export default function MyDocumentsPage() {
           ))}
         </ul>
       )}
+
+      <AskDocumentPanel account={userId} />
     </div>
   );
 }

@@ -44,6 +44,8 @@ import {
   type DocumentAccount,
   type IssuedDocument,
 } from '@entities/issued-document';
+import type { SchoolDocumentRequest } from '@entities/document-request';
+import { PendingRequests, RequestableTemplates } from '@features/document-request-process';
 
 const ISSUERS = ['director', 'secretary', 'admin', 'super_admin'];
 const REVOKERS = ['director', 'secretary', 'super_admin'];
@@ -170,6 +172,36 @@ export default function DocumentsPage() {
     );
   };
 
+  /** A report card is issued at once; a free document is filled first. */
+  const answerRequest = (request: SchoolDocumentRequest) => {
+    if (!subSchoolId) return;
+    if (request.documentType === 'free') {
+      void navigate({
+        to: '/$locale/sub-schools/$subSchoolId/documents/new/$templateId',
+        params: { locale: routeLocale, subSchoolId, templateId: request.templateId },
+        search: { requestId: request.id },
+      });
+      return;
+    }
+    if (!request.classId || !request.academicPeriodId) return;
+    issue.mutate(
+      {
+        subSchoolId,
+        classId: request.classId,
+        academicPeriodId: request.academicPeriodId,
+        studentId: request.studentId,
+        requestId: request.id,
+      },
+      {
+        onSuccess: (doc) => {
+          toast.success(t('documentsPage.issued', { number: doc.number }));
+          void download(doc);
+        },
+        onError: explain,
+      },
+    );
+  };
+
   const handleRevoke = () => {
     if (!toRevoke || !reason.trim()) return;
     revoke.mutate(
@@ -197,6 +229,16 @@ export default function DocumentsPage() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        {canIssue && (
+          <PendingRequests
+            subSchoolId={subSchoolId}
+            onIssue={answerRequest}
+            issuing={issue.isPending}
+          />
+        )}
+        {/* Whoever designs templates decides what families may ask for. */}
+        {canRevoke && <RequestableTemplates subSchoolId={subSchoolId} />}
+
         {canIssue && (
           <section className="space-y-4 rounded-xl bg-card p-5 ring-1 ring-foreground/10">
             <div>

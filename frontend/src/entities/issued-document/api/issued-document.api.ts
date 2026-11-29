@@ -18,13 +18,14 @@ export class IssuedDocumentApi extends ApiWrapper {
     return this.handleRequest<IssuedDocument[]>(this._baseApi.get('/documents/issued', params));
   }
 
-  issueBulletin({ subSchoolId, replaces, ...params }: IssueBulletinDto) {
+  issueBulletin({ subSchoolId, replaces, requestId, ...params }: IssueBulletinDto) {
     return this.handleRequest<IssuedDocument>(
       this._baseApi.post('/documents/issued', {
         type: 'bulletin',
         subSchoolId,
         params,
         ...(replaces ? { replaces } : {}),
+        requestId,
       }),
     );
   }
@@ -38,6 +39,7 @@ export class IssuedDocumentApi extends ApiWrapper {
     templateId: string,
     fields: Record<string, string>,
     studentId?: string,
+    requestId?: string,
   ) {
     return this.handleRequest<IssuedDocument>(
       this._baseApi.post('/documents/issued', {
@@ -46,6 +48,7 @@ export class IssuedDocumentApi extends ApiWrapper {
         templateId,
         fields,
         params: studentId ? { studentId } : {},
+        requestId,
       }),
     );
   }
