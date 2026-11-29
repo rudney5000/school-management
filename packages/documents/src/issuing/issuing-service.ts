@@ -201,7 +201,7 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         document: null,
         replacesId: old?.id ?? null,
       });
-      if (old) await tx.revoke(old.id, input.replaces!.reason, at);
+      if (old) await tx.revoke(old.id, input.replaces!.reason, at, actor.userId);
 
       let number: string = id;
       if (type.numbering) {
@@ -253,6 +253,7 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         status: 'issued',
         revokedAt: null,
         revokedReason: null,
+        revokedBy: null,
         replacesId: input.replaces?.id ?? null,
         policyId: policy?.policy.id ?? null,
         policyVersion: policy?.version.version ?? null,
@@ -331,10 +332,16 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         today: this.localDate(at),
         now: at,
       });
-      await tx.revoke(id, reason, at);
+      await tx.revoke(id, reason, at, actor.userId);
       await tx.enqueue(this.deps.runner.actions(steps, 'afterRevoke', doc, at));
     });
-    return { ...doc, status: 'revoked', revokedAt: at, revokedReason: reason };
+    return {
+      ...doc,
+      status: 'revoked',
+      revokedAt: at,
+      revokedReason: reason,
+      revokedBy: actor.userId,
+    };
   }
 
   /** Public: what /verify/:id shows. */

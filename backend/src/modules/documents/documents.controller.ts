@@ -18,6 +18,7 @@ import {
   resolveSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { getDocuments } from './documents.module';
+import { withAccounts } from './document-accounts';
 import { FamilyDocumentsService } from './family-documents.service';
 import type { z } from 'zod';
 import type {
@@ -96,6 +97,8 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
 }
 
 const familyDocuments = new FamilyDocumentsService();
+
+const withAccount = async (document: IssuedDocument) => (await withAccounts([document]))[0]!;
 
 export class DocumentsController {
   /** The documents of the signed-in student, or of the parent's children. */
@@ -270,7 +273,7 @@ export class DocumentsController {
       templateId: body.templateId,
       fields: body.fields,
     });
-    respond(res, doc, 201);
+    respond(res, await withAccount(doc), 201);
   });
 
   listIssued = asyncHandler(async (req, res) => {
@@ -286,11 +289,11 @@ export class DocumentsController {
       subjectId: query.subjectId,
       limit: query.limit,
     });
-    respond(res, docs);
+    respond(res, await withAccounts(docs));
   });
 
   getIssued = asyncHandler(async (req, res) => {
-    respond(res, await ownDocument(req, req.params.id!));
+    respond(res, await withAccount(await ownDocument(req, req.params.id!)));
   });
 
   download = asyncHandler(async (req, res) => {
@@ -302,7 +305,8 @@ export class DocumentsController {
   revoke = asyncHandler(async (req, res) => {
     const { reason } = req.body as z.infer<typeof revokeSchema>;
     const doc = await ownDocument(req, req.params.id!);
-    respond(res, await getDocuments().issuing.revoke(actorOf(req), doc.id, reason));
+    const revoked = await getDocuments().issuing.revoke(actorOf(req), doc.id, reason);
+    respond(res, await withAccount(revoked));
   });
 
   /** The catalogue a policy picks from, with what this deployment implements. */

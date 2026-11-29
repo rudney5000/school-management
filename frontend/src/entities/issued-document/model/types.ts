@@ -24,6 +24,12 @@ export interface DocumentVerification {
   replacedBy: string | null;
 }
 
+/** Who issued or revoked a document. */
+export interface DocumentAccount {
+  name: string;
+  role: string;
+}
+
 /** A document as the staff sees it, in GET /documents/issued. */
 export interface IssuedDocument {
   id: string;
@@ -45,6 +51,9 @@ export interface IssuedDocument {
   revokedReason: string | null;
   replacesId: string | null;
   issuedAt: string;
+  issuedByAccount: DocumentAccount | null;
+  /** Null while issued, and for documents revoked before this was recorded. */
+  revokedByAccount: DocumentAccount | null;
 }
 
 /** A document as a student or a parent sees it, in GET /documents/mine. */

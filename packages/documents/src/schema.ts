@@ -237,6 +237,8 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       status: issuedStatusEnum('status').notNull().default('issued'),
       revokedAt: timestamp('revoked_at', { withTimezone: true }),
       revokedReason: text('revoked_reason'),
+      // Null for a document revoked before this was recorded.
+      revokedBy: uuid('revoked_by').references(() => users.id),
       replacesId: uuid('replaces_id'),
       // The policy applied at issue, null when the school had none.
       policyId: uuid('policy_id'),

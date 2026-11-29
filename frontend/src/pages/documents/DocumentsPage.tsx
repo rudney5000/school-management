@@ -41,6 +41,7 @@ import {
   useIssueBulletin,
   useIssuedDocuments,
   useRevokeIssuedDocument,
+  type DocumentAccount,
   type IssuedDocument,
 } from '@entities/issued-document';
 
@@ -93,6 +94,9 @@ export default function DocumentsPage() {
   const role = useAppSelector(selectRole);
   const canIssue = !!role && ISSUERS.includes(role);
   const canRevoke = !!role && REVOKERS.includes(role);
+
+  const nameOf = ({ name, role }: DocumentAccount) =>
+    `${name} (${t(`documentsPage.roles.${role}`, { defaultValue: role })})`;
 
   const explain = (error: unknown) => {
     const code = error instanceof IssuedDocumentError ? error.code : '';
@@ -360,7 +364,14 @@ export default function DocumentsPage() {
                           ? `${doc.payload.period.name} ${doc.payload.period.schoolYear}`
                           : '—'}
                       </TableCell>
-                      <TableCell>{formatDate(doc.issuedAt, locale)}</TableCell>
+                      <TableCell>
+                        {formatDate(doc.issuedAt, locale)}
+                        {doc.issuedByAccount && (
+                          <span className="block text-xs text-muted-foreground">
+                            {t('documentsPage.list.by', { name: nameOf(doc.issuedByAccount) })}
+                          </span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         {doc.status === 'issued' ? (
                           <Badge variant="secondary">{t('documentsPage.status.issued')}</Badge>
@@ -368,6 +379,17 @@ export default function DocumentsPage() {
                           <Badge variant="destructive" title={doc.revokedReason ?? undefined}>
                             {t('documentsPage.status.revoked')}
                           </Badge>
+                        )}
+                        {doc.status === 'revoked' && (
+                          <span className="mt-1 block text-xs text-muted-foreground">
+                            {doc.revokedByAccount
+                              ? t('documentsPage.list.by', { name: nameOf(doc.revokedByAccount) })
+                              : null}
+                            {doc.revokedAt && ` · ${formatDate(doc.revokedAt, locale)}`}
+                            {doc.revokedReason && (
+                              <span className="block">{doc.revokedReason}</span>
+                            )}
+                          </span>
                         )}
                       </TableCell>
                       <TableCell>

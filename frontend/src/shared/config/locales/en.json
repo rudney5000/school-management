@@ -1601,6 +1601,7 @@
     "downloadFailed": "The download failed. Try again."
   },
   "documentsPage": {
+    "roles": {"super_admin":"Super admin","admin":"Admin","director":"Director","secretary":"Secretary"},
     "free": {
       "title": "New document",
       "subtitle": "Certificate, attestation…: choose a published template, then fill its yellow zones.",
@@ -1622,6 +1623,7 @@
       "submit": "Issue"
     },
     "list": {
+      "by": "by {{name}}",
       "title": "Issued documents",
       "empty": "No document issued yet.",
       "number": "Number",
