@@ -1612,6 +1612,13 @@
     },
     "privacy": "Comparez ces informations avec le document papier. Le nom du titulaire est en partie masqué pour protéger sa vie privée, et aucune note ni aucun montant n'est affiché ici."
   },
+  "myDocuments": {
+    "title": "Mes documents",
+    "subtitle": "Les documents délivrés par l’école, à télécharger quand vous voulez.",
+    "empty": "Aucun document pour l’instant.",
+    "bulletin": "Bulletin",
+    "downloadFailed": "Le téléchargement a échoué. Réessayez."
+  },
   "documentsPage": {
     "free": {
       "title": "Nouveau document",
@@ -2011,6 +2018,11 @@
     }
   },
   "issuePage": {
+    "student": {
+      "label": "Élève concerné",
+      "none": "Aucun élève (document interne)",
+      "hint": "L’élève et ses parents pourront le télécharger depuis leur compte."
+    },
     "title": "Nouveau document",
     "required": "obligatoire",
     "remaining_one": "{{count}} champ obligatoire restant",

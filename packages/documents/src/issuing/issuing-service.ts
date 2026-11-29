@@ -160,8 +160,7 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
     const steps: PolicyStep[] = policy?.version.steps ?? [];
     const id = randomUUID();
     const verifyUrl = `${this.deps.verifyBaseUrl}/verify/${id}`;
-    const subjectId = this.subjectId(type, params.data);
-    const subject = type.subject && subjectId ? { type: type.subject, id: subjectId } : null;
+    const subject = this.subjectOf(type, params.data);
 
     return this.deps.issued.transaction(async (tx) => {
       const at = this.deps.now();
@@ -243,8 +242,8 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         subSchoolId: scope.subSchoolId,
         documentType: input.type,
         number,
-        subjectType: type.subject,
-        subjectId,
+        subjectType: subject?.type ?? null,
+        subjectId: subject?.id ?? null,
         templateId: template.id,
         templateVersion: version.version,
         payload: payload.data,
@@ -269,15 +268,17 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
     });
   }
 
-  /** The id of what the document is about: the student of a bulletin, the payment of a receipt… */
-  private subjectId(type: DocumentTypeDefinition, params: Record<string, unknown>): string | null {
-    if (type.subject === null) return null;
-    const key = `${type.subject}Id`;
-    const value = params[key];
-    if (typeof value !== 'string') {
+  /** What the document is about: the student of a bulletin, the payment of a receipt… */
+  private subjectOf(type: DocumentTypeDefinition, params: Record<string, unknown>) {
+    const subjectType = type.subject ?? type.optionalSubject;
+    if (!subjectType) return null;
+    const key = `${subjectType}Id`;
+    const id = params[key];
+    if (typeof id === 'string') return { type: subjectType, id };
+    if (type.subject) {
       throw new Error(`${type.key}: params must contain ${key}, the subject of the document`);
     }
-    return value;
+    return null;
   }
 
   private async get(actor: Actor, id: string): Promise<IssuedDocument> {

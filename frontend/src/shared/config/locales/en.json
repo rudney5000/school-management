@@ -1591,6 +1591,13 @@
     },
     "privacy": "Compare these details with the paper document. The holder's name is partly hidden to protect their privacy, and no grades or amounts are shown here."
   },
+  "myDocuments": {
+    "title": "My documents",
+    "subtitle": "The documents issued by the school, ready to download at any time.",
+    "empty": "No document yet.",
+    "bulletin": "Report card",
+    "downloadFailed": "The download failed. Try again."
+  },
   "documentsPage": {
     "free": {
       "title": "New document",
@@ -1990,6 +1997,11 @@
     }
   },
   "issuePage": {
+    "student": {
+      "label": "Student concerned",
+      "none": "No student (internal document)",
+      "hint": "The student and their parents can download it from their account."
+    },
     "title": "New document",
     "required": "required",
     "remaining_one": "{{count}} required field left",

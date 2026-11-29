@@ -2,6 +2,7 @@ import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
 import type {
   DocumentVerification,
+  FamilyDocument,
   IssueBulletinDto,
   IssuedDocument,
   IssuedDocumentType,
@@ -27,11 +28,38 @@ export class IssuedDocumentApi extends ApiWrapper {
     );
   }
 
-  /** A free document: the chosen template and the values typed in its fields. */
-  issueFree(subSchoolId: string, templateId: string, fields: Record<string, string>) {
+  /**
+   * A free document: the chosen template and the values typed in its fields.
+   * With a `studentId`, the student and their parents find it in their account.
+   */
+  issueFree(
+    subSchoolId: string,
+    templateId: string,
+    fields: Record<string, string>,
+    studentId?: string,
+  ) {
     return this.handleRequest<IssuedDocument>(
-      this._baseApi.post('/documents/issued', { type: 'free', subSchoolId, templateId, fields }),
+      this._baseApi.post('/documents/issued', {
+        type: 'free',
+        subSchoolId,
+        templateId,
+        fields,
+        params: studentId ? { studentId } : {},
+      }),
     );
+  }
+
+  /** The documents of the signed-in student, or of the parent's children. */
+  listMine() {
+    return this.handleRequest<FamilyDocument[]>(this._baseApi.get('/documents/mine'));
+  }
+
+  async downloadMine(id: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get(
+      `/documents/mine/${encodeURIComponent(id)}/pdf`,
+      { responseType: 'blob' },
+    );
+    return response.data as Blob;
   }
 
   /** The stored PDF, byte for byte. */

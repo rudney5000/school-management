@@ -5,7 +5,16 @@ import { toast } from 'sonner';
 import { ArrowRight, FileText, Loader2 } from 'lucide-react';
 import { useTranslation } from '@shared/lib';
 import { cn } from '@shared/lib/utils';
-import { Button, Spinner } from '@/shared/ui';
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Spinner,
+} from '@/shared/ui';
+import { useStudents } from '@entities/student';
 import {
   downloadIssuedDocument,
   IssuedDocumentError,
@@ -25,6 +34,9 @@ import {
 import { variableLabelKey } from '@features/template-editor/model/variables';
 import { BlockPreview, PreviewContext } from '@features/template-editor/ui/BlockPreview';
 import { RichTextView } from '@features/template-editor/ui/RichTextView';
+
+/** The choice "this document concerns no student", told apart from "not chosen yet". */
+const NO_STUDENT = 'none';
 
 /** `2012-04-03` → `03/04/2012`, as the PDF prints it. */
 const showDate = (value: string) => {
@@ -91,6 +103,9 @@ export default function IssueDocumentPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const issue = useIssueFreeDocument();
+  const { data: students = [] } = useStudents(subSchoolId);
+  /** Empty until chosen: forgetting it would hide the document from the family. */
+  const [studentId, setStudentId] = useState('');
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -118,14 +133,19 @@ export default function IssueDocumentPage() {
     });
 
   const generate = () => {
-    if (!subSchoolId || !template || missingRequired.length) return;
+    if (!subSchoolId || !template || !studentId || missingRequired.length) return;
     const typed = Object.fromEntries(
       Object.entries(values)
         .map(([key, value]) => [key, value.trim()])
         .filter(([, value]) => value !== ''),
     );
     issue.mutate(
-      { subSchoolId, templateId: template.id, fields: typed },
+      {
+        subSchoolId,
+        templateId: template.id,
+        fields: typed,
+        studentId: studentId === NO_STUDENT ? undefined : studentId,
+      },
       {
         onSuccess: async (doc) => {
           toast.success(t('issuePage.done', { number: doc.number }));
@@ -285,7 +305,10 @@ export default function IssueDocumentPage() {
               {t('issuePage.remaining', { count: missingRequired.length })}
             </span>
           )}
-          <Button onClick={generate} disabled={missingRequired.length > 0 || issue.isPending}>
+          <Button
+            onClick={generate}
+            disabled={!studentId || missingRequired.length > 0 || issue.isPending}
+          >
             {issue.isPending ? (
               <Loader2 className="mr-1.5 size-4 animate-spin" />
             ) : (
@@ -293,6 +316,27 @@ export default function IssueDocumentPage() {
             )}
             {t('issuePage.generate')}
           </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 sm:px-6">
+          <span className="text-sm font-medium">{t('issuePage.student.label')}</span>
+          <Select value={studentId} onValueChange={setStudentId}>
+            <SelectTrigger className="w-full max-w-xs">
+              <SelectValue placeholder={t('documentsPage.issue.choose')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_STUDENT}>{t('issuePage.student.none')}</SelectItem>
+              {[...students]
+                .sort((a, b) =>
+                  `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`),
+                )
+                .map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.lastName} {s.firstName}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-muted-foreground">{t('issuePage.student.hint')}</span>
         </div>
         {order.length > 0 && (
           <div className="flex flex-wrap items-center gap-4 border-t px-4 py-3 sm:px-6">

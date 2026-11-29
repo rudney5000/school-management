@@ -18,6 +18,7 @@ import {
   resolveSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { getDocuments } from './documents.module';
+import { FamilyDocumentsService } from './family-documents.service';
 import type { z } from 'zod';
 import type {
   activateSchema,
@@ -94,7 +95,19 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
   return doc;
 }
 
+const familyDocuments = new FamilyDocumentsService();
+
 export class DocumentsController {
+  /** The documents of the signed-in student, or of the parent's children. */
+  listMine = asyncHandler(async (req, res) => {
+    respond(res, await familyDocuments.list(req.user!.id));
+  });
+
+  downloadMine = asyncHandler(async (req, res) => {
+    const { document, pdf } = await familyDocuments.download(req.user!.id, req.params.id!);
+    sendPdf(res, pdf, `${document.number}.pdf`);
+  });
+
   listStarters = asyncHandler(async (_req, res) => {
     respond(
       res,
