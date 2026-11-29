@@ -16,7 +16,7 @@ const controller = new StudentsController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'super_admin'),
+  authorize('admin', 'director', 'teacher', 'student', 'super_admin', 'secretary'),
   validate({
     query: subSchoolQuerySchema,
   }),

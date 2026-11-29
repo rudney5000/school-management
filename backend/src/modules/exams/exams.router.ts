@@ -107,7 +107,7 @@ router.get(
 router.post(
   '/results/bulk',
   authenticate,
-  authorize('admin', 'director', 'super_admin', 'teacher', 'worker'),
+  authorize('admin', 'director', 'super_admin', 'teacher', 'worker', 'secretary'),
   validate({
     body: bulkUpsertExamResultsSchema,
   }),

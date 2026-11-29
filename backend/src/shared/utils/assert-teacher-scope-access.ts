@@ -16,7 +16,7 @@ export async function assertTeacherScopeAccess(params: AssertParams): Promise<vo
 
   if (userRole === 'super_admin') return;
 
-  if (['admin', 'director', 'worker'].includes(userRole)) {
+  if (['admin', 'director', 'worker', 'secretary'].includes(userRole)) {
     const [row] = await db
       .select({ subSchoolId: workers.subSchoolId })
       .from(users)

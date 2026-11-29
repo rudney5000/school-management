@@ -44,8 +44,8 @@ import {
   type IssuedDocument,
 } from '@entities/issued-document';
 
-const ISSUERS = ['director', 'admin', 'super_admin'];
-const REVOKERS = ['director', 'super_admin'];
+const ISSUERS = ['director', 'secretary', 'admin', 'super_admin'];
+const REVOKERS = ['director', 'secretary', 'super_admin'];
 const KNOWN_ERRORS = [
   'NO_TEMPLATE',
   'NOT_CONFIGURED',

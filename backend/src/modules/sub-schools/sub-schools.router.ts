@@ -16,7 +16,16 @@ const controller = new SubSchoolsController();
 router.get(
   '/',
   authenticate,
-  authorize('super_admin', 'admin', 'director', 'worker', 'teacher', 'student', 'parent'),
+  authorize(
+    'super_admin',
+    'admin',
+    'director',
+    'worker',
+    'secretary',
+    'teacher',
+    'student',
+    'parent',
+  ),
   validate({
     query: schoolQuerySchema,
   }),
@@ -25,7 +34,16 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('super_admin', 'admin', 'director', 'worker', 'teacher', 'student', 'parent'),
+  authorize(
+    'super_admin',
+    'admin',
+    'director',
+    'worker',
+    'secretary',
+    'teacher',
+    'student',
+    'parent',
+  ),
   validate({
     params: subSchoolParamsSchema,
     query: schoolQuerySchema,

@@ -15,7 +15,7 @@ const controller = new EnrollmentsController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin', 'teacher', 'parent', 'student'),
+  authorize('admin', 'director', 'super_admin', 'teacher', 'parent', 'student', 'secretary'),
   validate({
     query: enrollmentQuerySchema,
   }),

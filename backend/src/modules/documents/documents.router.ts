@@ -27,9 +27,9 @@ const router = Router();
 const controller = new DocumentsController();
 
 /** Who designs templates and revokes documents. */
-const manage = authorize('super_admin', 'director');
+const manage = authorize('super_admin', 'director', 'secretary');
 /** Who sees templates, issues and downloads documents. */
-const staff = authorize('super_admin', 'director', 'admin');
+const staff = authorize('super_admin', 'director', 'secretary', 'admin');
 const byId = validate({ params: idParamsSchema });
 
 // Public: the QR code printed on every document opens this.

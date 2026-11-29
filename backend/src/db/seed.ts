@@ -584,6 +584,7 @@ async function seed() {
         firstName: 'Cécile',
         lastName: 'Mbuyi',
         email: 'secretaire@saintjoseph.cd',
+        jobTitle: 'Secrétaire',
         subSchoolId: subSchool.id,
       })
       .returning();
@@ -593,7 +594,7 @@ async function seed() {
       .values({
         email: 'secretaire@saintjoseph.cd',
         password: hashedPassword,
-        role: 'worker',
+        role: 'secretary',
         workerId: staffWorker.id,
       })
       .returning();
@@ -601,9 +602,14 @@ async function seed() {
     await db
       .insert(userIdentifiers)
       .values({ userId: staffUser.id, type: 'email', value: 'secretaire@saintjoseph.cd' });
-    console.log('✓ Worker user: secretaire@saintjoseph.cd');
+    console.log('✓ Secretary user: secretaire@saintjoseph.cd');
   } else {
-    console.log('~ Worker already exists');
+    // Databases seeded before the secretary role existed.
+    await db
+      .update(users)
+      .set({ role: 'secretary' })
+      .where(eq(users.email, 'secretaire@saintjoseph.cd'));
+    console.log('~ Secretary already exists');
   }
 
   // Reused when they already exist: deleting them would break the messages,
@@ -2897,7 +2903,7 @@ async function seed() {
   console.log('\n✓ Seed completed. Test credentials (password: password123):');
   console.log('  Admin   → admin@saintjoseph.cd');
   console.log('  Director   → directeur@saintjoseph.cd');
-  console.log('  Staff(Worker)      → secretaire@saintjoseph.cd');
+  console.log('  Secretary → secretaire@saintjoseph.cd');
   console.log('  Student → marie.kabila@saintjoseph.cd');
   console.log('  Teacher → jean.muamba@saintjoseph.cd');
   console.log('  Parent  → sophie.kabila@saintjoseph.cd');

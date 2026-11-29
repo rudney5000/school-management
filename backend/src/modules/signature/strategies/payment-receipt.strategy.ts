@@ -9,7 +9,7 @@ import type {
 } from '@/modules/signature/document-signature.schema';
 
 export const paymentReceiptSignatureStrategy: DocumentSignatureStrategy<'payment_receipt'> = {
-  allowedSignerRoles: ['admin', 'director', 'worker'],
+  allowedSignerRoles: ['admin', 'director', 'worker', 'secretary'],
 
   async resolveScope({ paymentId, studentId, subSchoolId }: PaymentReceiptSignDto) {
     const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId));
