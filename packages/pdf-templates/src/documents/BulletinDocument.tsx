@@ -10,6 +10,8 @@ export interface BulletinDocumentProps {
   className: string;
   academicPeriodLabel: string;
   rows: Array<{ course: string; score: string; maxScore: string; coefficient: string }>;
+  /** The result under the school's grading scale; absent when it chose none. */
+  summary?: { result: string; mention: string | null } | null;
   signature: SignatureBlockProps | null;
 }
 
@@ -44,6 +46,8 @@ const styles = StyleSheet.create({
   studentName: { fontSize: 13, fontWeight: 'bold' },
   studentMeta: { fontSize: 9, color: theme.colors.muted, marginTop: 2 },
   content: { paddingHorizontal: 32, paddingTop: 20 },
+  summary: { paddingHorizontal: 40, paddingTop: 12 },
+  summaryLine: { fontSize: 11, fontWeight: 'bold', marginBottom: 3 },
   tableHeader: {
     flexDirection: 'row',
     backgroundColor: theme.colors.primary,
@@ -78,6 +82,7 @@ export function BulletinDocument({
   className,
   academicPeriodLabel,
   rows,
+  summary,
   signature,
 }: BulletinDocumentProps) {
   const t = getPdfLabels(locale);
@@ -116,6 +121,19 @@ export function BulletinDocument({
             </View>
           ))}
         </View>
+
+        {summary && (
+          <View style={styles.summary}>
+            <Text style={styles.summaryLine}>
+              {t.result} : {summary.result}
+            </Text>
+            {summary.mention && (
+              <Text style={styles.summaryLine}>
+                {t.mention} : {summary.mention}
+              </Text>
+            )}
+          </View>
+        )}
 
         {signature && <SignatureBlock {...signature} />}
       </Page>

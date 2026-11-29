@@ -14,6 +14,8 @@ interface PdfLabels {
   course: string;
   score: string;
   coefficient: string;
+  result: string;
+  mention: string;
   enrollmentTitle: string;
   student: string;
   dateOfBirth: string;
@@ -79,6 +81,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     course: 'Cours',
     score: 'Note',
     coefficient: 'Coef.',
+    result: 'Résultat',
+    mention: 'Mention',
     enrollmentTitle: "Attestation d'inscription",
     student: 'Élève',
     dateOfBirth: 'Date de naissance',
@@ -154,6 +158,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     course: 'Course',
     score: 'Score',
     coefficient: 'Coeff.',
+    result: 'Result',
+    mention: 'Grade',
     enrollmentTitle: 'Enrollment Certificate',
     student: 'Student',
     dateOfBirth: 'Date of Birth',
@@ -228,6 +234,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     course: 'Предмет',
     score: 'Оценка',
     coefficient: 'Коэф.',
+    result: 'Результат',
+    mention: 'Отметка',
     enrollmentTitle: 'Справка о зачислении',
     student: 'Учащийся',
     dateOfBirth: 'Дата рождения',
@@ -302,6 +310,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     course: 'Kelasi',
     score: 'Point',
     coefficient: 'Koef.',
+    result: 'Résultat',
+    mention: 'Mention',
     enrollmentTitle: 'Mokanda ya kokɔtisama',
     student: 'Moyekoli',
     dateOfBirth: 'Mokolo ya mbotama',
