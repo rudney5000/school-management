@@ -5,7 +5,7 @@ school-management/
 ├── claude.md                   ← Contexte IA principal (lu à chaque prompt)
 ├── MEMORY.md                   ← Décisions & mémoire persistante
 ├── STRUCTURE.md                ← Ce fichier
-├── docker-compose.yml          ← PostgreSQL + Redis + MinIO + LiveKit
+├── docker-compose.yml          ← PostgreSQL + Redis + SeaweedFS + LiveKit
 ├── .env.example
 │
 ├── docs/
