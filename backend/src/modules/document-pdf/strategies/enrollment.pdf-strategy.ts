@@ -1,6 +1,6 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { enrollments, students, classes, subSchools } from '@/db/schema';
+import { enrollments, isActiveEnrollment, students, classes, subSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { EnrollmentDocument } from '@school-hub/pdf-templates';
 import { DocumentPdfStrategy } from '@/modules/document-pdf/document-pdf.schema';
@@ -20,7 +20,7 @@ export const enrollmentPdfStrategy: DocumentPdfStrategy<'enrollment'> = {
     const [enrollment] = await db
       .select()
       .from(enrollments)
-      .where(eq(enrollments.id, enrollmentId));
+      .where(and(eq(enrollments.id, enrollmentId), isActiveEnrollment()));
     if (!enrollment) {
       throw new AppError('NOT_FOUND', 'Inscription introuvable', 404);
     }

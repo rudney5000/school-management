@@ -1,6 +1,6 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { enrollments } from '@/db/schema/enrollments';
+import { enrollments, isActiveEnrollment } from '@/db/schema/enrollments';
 import { students } from '@/db/schema/students';
 import { AppError } from '@/shared/errors/app-error';
 import { AttachmentContextResolver } from '@/shared/utils/resolvers/attachments/attachment-context-resolver';
@@ -12,7 +12,7 @@ export class EnrollmentAttachmentResolver implements AttachmentContextResolver {
       .select({ subSchoolId: students.subSchoolId, studentId: enrollments.studentId })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(eq(enrollments.id, enrollmentId))
+      .where(and(eq(enrollments.id, enrollmentId), isActiveEnrollment()))
       .limit(1);
 
     if (!row) throw new AppError('NOT_FOUND', 'Inscription introuvable', 404);

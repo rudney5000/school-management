@@ -1,10 +1,10 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { GradesService } from '@/modules/grades/grades.service';
 import type {
   DocumentSignatureStrategy,
   BulletinSignDto,
 } from '@/modules/signature/document-signature.schema';
-import { enrollments } from '@/db/schema';
+import { enrollments, isActiveEnrollment } from '@/db/schema';
 import { db } from '@/db';
 
 const gradesService = new GradesService();
@@ -38,7 +38,7 @@ export const bulletinSignatureStrategy: DocumentSignatureStrategy<'bulletin'> = 
     const classEnrollments = await db
       .select({ studentId: enrollments.studentId })
       .from(enrollments)
-      .where(eq(enrollments.classId, batchParams.classId!));
+      .where(and(eq(enrollments.classId, batchParams.classId!), isActiveEnrollment()));
 
     return classEnrollments.map((e) => ({
       subSchoolId: batchParams.subSchoolId!,

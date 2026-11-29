@@ -6,6 +6,7 @@ import {
   documentParentShares,
   enrollments,
   grades,
+  isActiveEnrollment,
   parentStudents,
   payments,
   studentAttendances,
@@ -47,7 +48,7 @@ async function classOf(ctx: Context, studentId: string): Promise<string | null> 
   const [enrollment] = await ctx.tx.tx
     .select({ classId: enrollments.classId })
     .from(enrollments)
-    .where(eq(enrollments.studentId, studentId))
+    .where(and(eq(enrollments.studentId, studentId), isActiveEnrollment()))
     .orderBy(desc(enrollments.enrollmentDate))
     .limit(1);
   return enrollment?.classId ?? null;

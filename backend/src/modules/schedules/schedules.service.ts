@@ -1,6 +1,6 @@
 import { eq, and, inArray } from 'drizzle-orm';
 import { db } from '@/db';
-import { enrollments, parentStudents, schedules, users } from '@/db/schema';
+import { enrollments, isActiveEnrollment, parentStudents, schedules, users } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateScheduleDto, UpdateScheduleDto } from './schedules.schema';
 
@@ -91,7 +91,7 @@ export class SchedulesService {
     const childEnrollments = await db
       .select({ classId: enrollments.classId })
       .from(enrollments)
-      .where(inArray(enrollments.studentId, studentIds));
+      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
 
     const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
     if (classIds.length === 0) return [];

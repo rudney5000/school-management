@@ -57,6 +57,13 @@
       "when": 1794775491661,
       "tag": "0007_curricula",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795966875479,
+      "tag": "0008_archive_enrollments",
+      "breakpoints": true
     }
   ]
 }

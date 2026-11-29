@@ -34,6 +34,7 @@ import {
   liveSessions,
   liveSessionViewers,
   enrollments,
+  isActiveEnrollment,
   classCourses,
   certificates,
   reports,
@@ -694,6 +695,7 @@ async function seed() {
         and(
           eq(enrollments.studentId, enrollment.studentId),
           eq(enrollments.classId, enrollment.classId),
+          isActiveEnrollment(),
         ),
       );
 
@@ -1361,12 +1363,24 @@ async function seed() {
   const [enrollmentMarie] = await db
     .select()
     .from(enrollments)
-    .where(and(eq(enrollments.studentId, student.id), eq(enrollments.classId, classA.id)));
+    .where(
+      and(
+        eq(enrollments.studentId, student.id),
+        eq(enrollments.classId, classA.id),
+        isActiveEnrollment(),
+      ),
+    );
 
   const [enrollmentPaul] = await db
     .select()
     .from(enrollments)
-    .where(and(eq(enrollments.studentId, student2.id), eq(enrollments.classId, classB.id)));
+    .where(
+      and(
+        eq(enrollments.studentId, student2.id),
+        eq(enrollments.classId, classB.id),
+        isActiveEnrollment(),
+      ),
+    );
 
   if (enrollmentMarie) {
     const requiredCategories = [

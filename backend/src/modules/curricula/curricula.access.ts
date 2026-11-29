@@ -5,6 +5,7 @@ import {
   curricula,
   curriculumClasses,
   enrollments,
+  isActiveEnrollment,
   parentStudents,
   users,
 } from '@/db/schema';
@@ -54,7 +55,7 @@ export async function resolveFamilyClassIds(
   const rows = await db
     .select({ classId: enrollments.classId })
     .from(enrollments)
-    .where(inArray(enrollments.studentId, studentIds));
+    .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
 
   return [...new Set(rows.map((row) => row.classId))];
 }
