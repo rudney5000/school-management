@@ -291,7 +291,8 @@
         "enrollmentDate": "Mokolo ya kolekisama",
         "address": "Adilesi",
         "image": "Image",
-        "isActive": "Moyindami ya active"
+        "isActive": "Moyindami ya active",
+        "birthPlace": "Esika abotama"
       },
       "gender": {
         "male": "Mobali",

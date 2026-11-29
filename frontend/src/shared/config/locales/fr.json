@@ -334,7 +334,8 @@
         "enrollmentDate": "Date d'inscription",
         "address": "Adresse",
         "image": "Image",
-        "isActive": "Étudiant actif"
+        "isActive": "Étudiant actif",
+        "birthPlace": "Lieu de naissance"
       },
       "gender": {
         "male": "Homme",

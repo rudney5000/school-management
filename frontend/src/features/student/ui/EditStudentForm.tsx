@@ -50,6 +50,7 @@ export const EditStudentForm: React.FC<Props> = ({
       image: student.image ?? undefined,
       phone: student.phone ?? undefined,
       address: student.address ?? undefined,
+      birthPlace: student.birthPlace ?? undefined,
       parentId: student.parentId ?? undefined,
     },
   });
@@ -168,6 +169,20 @@ export const EditStudentForm: React.FC<Props> = ({
                 <FormLabel>{t('dashboard.students.fields.dateOfBirth')}</FormLabel>
                 <FormControl>
                   <Input {...field} type="date" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="birthPlace"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.students.fields.birthPlace')}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

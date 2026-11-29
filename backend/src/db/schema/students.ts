@@ -18,6 +18,7 @@ export const students = pgTable(
     gender: genderEnum('gender').notNull(),
     image: text('image'),
     dateOfBirth: date('date_of_birth').notNull(),
+    birthPlace: varchar('birth_place', { length: 120 }),
     enrollmentDate: date('enrollment_date').notNull(),
     subSchoolId: uuid('sub_school_id')
       .notNull()

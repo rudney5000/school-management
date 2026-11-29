@@ -3,6 +3,7 @@ import { CommonError } from '@shared/helperClass/CommonError';
 import { issuedDocumentApi } from '@entities/issued-document/api/issued-document.api';
 import type {
   FamilyDocument,
+  IssueContext,
   IssueBulletinDto,
   IssuedDocument,
 } from '@entities/issued-document/model/types';
@@ -83,6 +84,30 @@ export const useRevokeIssuedDocument = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
   });
 };
+
+/** The key holds the account: the signer is whoever is signed in. */
+export const useIssueContext = (subSchoolId: string | undefined, account: string | null) =>
+  useQuery<IssueContext, Error>({
+    queryKey: [...issuedDocumentKeys.all, 'context', subSchoolId, account],
+    enabled: !!subSchoolId,
+    queryFn: async () => {
+      const response = await issuedDocumentApi.issueContext(subSchoolId!);
+      return response.IsSuccess ? (response.result as IssueContext) : fail(response.result);
+    },
+  });
+
+/** Read again at each choice: the record or the grades may just have changed. */
+export const useStudentPrefill = (subSchoolId: string | undefined, studentId: string | undefined) =>
+  useQuery<Record<string, string>, Error>({
+    queryKey: [...issuedDocumentKeys.all, 'prefill', subSchoolId, studentId],
+    enabled: !!subSchoolId && !!studentId,
+    gcTime: 0,
+    queryFn: async () => {
+      const response = await issuedDocumentApi.prefill(studentId!, subSchoolId!);
+      if (!response.IsSuccess) return fail(response.result);
+      return (response.result as { fields: Record<string, string> }).fields;
+    },
+  });
 
 /** The key holds the account: one family never sees another's cached list. */
 export const useMyDocuments = (account: string | null) =>

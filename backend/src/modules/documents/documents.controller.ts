@@ -20,6 +20,8 @@ import {
 import { getDocuments } from './documents.module';
 import { withAccounts } from './document-accounts';
 import { signerOf, signsByDelegation } from './document-signer';
+import { studentPrefill } from './student-prefill';
+import { FreeDocumentCollector } from './collectors/free.collector';
 import { FamilyDocumentsService } from './family-documents.service';
 import type { z } from 'zod';
 import type {
@@ -122,6 +124,21 @@ export class DocumentsController {
   downloadMine = asyncHandler(async (req, res) => {
     const { document, pdf } = await familyDocuments.download(req.user!.id, req.params.id!);
     sendPdf(res, pdf, `${document.number}.pdf`);
+  });
+
+  /** What a document issued now would print besides its fields and its number. */
+  context = asyncHandler(async (req, res) => {
+    const { subSchoolId } = req.query as { subSchoolId?: string };
+    const subSchool = await subSchoolOf(req, subSchoolId);
+    const { school } = await new FreeDocumentCollector().collect({}, { subSchoolId: subSchool.id });
+    const signer = await signerOf(req.user!);
+    respond(res, { school, document: { signerTitle: signer.title, signerName: signer.name } });
+  });
+
+  prefill = asyncHandler(async (req, res) => {
+    const { subSchoolId } = req.query as { subSchoolId?: string };
+    const subSchool = await subSchoolOf(req, subSchoolId);
+    respond(res, { fields: await studentPrefill(subSchool.id, req.params.id!) });
   });
 
   listStarters = asyncHandler(async (_req, res) => {

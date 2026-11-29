@@ -340,7 +340,8 @@
         "enrollmentDate": "Enrollment date",
         "address": "Address",
         "image": "Image",
-        "isActive": "Active student"
+        "isActive": "Active student",
+        "birthPlace": "Place of birth"
       },
       "gender": {
         "male": "Male",

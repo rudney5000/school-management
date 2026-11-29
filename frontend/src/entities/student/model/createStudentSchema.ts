@@ -28,6 +28,8 @@ export const studentBaseSchema = z.object({
 
   dateOfBirth: z.string().min(1, getErrorMessage('validation.dateOfBirthRequired')),
 
+  birthPlace: z.string().trim().max(120).optional().or(z.literal('')),
+
   enrollmentDate: z.string().min(1, getErrorMessage('validation.enrollmentDateRequired')),
 
   isActive: z.boolean().optional(),

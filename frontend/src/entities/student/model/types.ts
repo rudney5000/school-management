@@ -8,6 +8,7 @@ export type Student = {
   gender: 'male' | 'female';
   image?: string;
   dateOfBirth: string;
+  birthPlace?: string | null;
   enrollmentDate: string;
   subSchoolId: string;
   parentId?: string;

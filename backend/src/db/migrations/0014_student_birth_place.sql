@@ -1,0 +1,1 @@
+ALTER TABLE "students" ADD COLUMN IF NOT EXISTS "birth_place" varchar(120);

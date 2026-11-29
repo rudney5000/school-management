@@ -77,6 +77,10 @@ export function StudentOverviewPanel({
                   value: new Date(student.dateOfBirth).toLocaleDateString('fr-FR'),
                 },
                 {
+                  label: t('dashboard.students.fields.birthPlace'),
+                  value: student.birthPlace || '—',
+                },
+                {
                   label: t('dashboard.students.columns.enrollmentDate'),
                   value: new Date(student.enrollmentDate).toLocaleDateString('fr-FR'),
                 },

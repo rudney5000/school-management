@@ -162,6 +162,20 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
 
           <FormField
             control={form.control}
+            name="birthPlace"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.students.fields.birthPlace')}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="enrollmentDate"
             render={({ field }) => (
               <FormItem>
