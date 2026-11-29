@@ -228,6 +228,12 @@ const curriculaRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/curricula/CurriculaPage')),
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => subSchoolRoute,
+  path: 'settings',
+  component: lazyRouteComponent(() => import('@/pages/settings/SettingsPage')),
+});
+
 const documentsRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'documents',
@@ -280,6 +286,7 @@ const routeTree = rootRoute.addChildren([
         classesRoute,
         coursesRoute,
         curriculaRoute,
+        settingsRoute,
         teacherDetailRoute,
         parentDetailRoute,
         scheduleRoute,

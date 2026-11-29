@@ -2142,5 +2142,39 @@
     "signsOut": "Changing server signs you out.",
     "cancel": "Cancel",
     "use": "Use this server"
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "nothingYet": "Nothing to set for your role yet."
+  },
+  "schoolServer": {
+    "title": "School's server",
+    "description": "A PC of the school that runs EcoLinga on the local network, even without the internet, and syncs with the cloud. Optional: a well-connected campus does not need one.",
+    "status": {
+      "none": "No server",
+      "active": "Active",
+      "revoked": "Revoked"
+    },
+    "machine": "Computer",
+    "version": "Version",
+    "activatedAt": "Activated on",
+    "lastSeenAt": "Last seen",
+    "revokedAt": "Revoked on",
+    "generate": "Generate an activation code",
+    "generateReplacement": "Generate a code for a new PC",
+    "codeTitle": "Activation code to enter on the school's PC:",
+    "copy": "Copy",
+    "copied": "Code copied",
+    "copyFailed": "Could not copy: write the code down by hand",
+    "codeExpires": "Usable once, until {{date}}.",
+    "codeOnce": "Write it down now: it will not be shown again.",
+    "pending": "A code was generated and has not been used yet. It expires on {{date}}.",
+    "newCancelsOld": "Generating a new code cancels the pending one.",
+    "replaceNote": "Activating a new PC with a code revokes the current server automatically.",
+    "revoke": "Revoke the server",
+    "revokeTitle": "Revoke this campus's server?",
+    "revokeBody": "This PC will no longer sync with the cloud. Changes it has not sent yet stay on it. Do it if the PC is lost, stolen or replaced.",
+    "revoked": "Server revoked",
+    "cancel": "Cancel"
   }
 }

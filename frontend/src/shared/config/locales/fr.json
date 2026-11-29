@@ -2163,5 +2163,39 @@
     "signsOut": "Changer de serveur vous déconnecte.",
     "cancel": "Annuler",
     "use": "Utiliser ce serveur"
+  },
+  "settingsPage": {
+    "title": "Paramètres",
+    "nothingYet": "Aucun paramètre à régler pour votre rôle pour l'instant."
+  },
+  "schoolServer": {
+    "title": "Serveur de l'école",
+    "description": "Un PC de l'école qui fait tourner EcoLinga sur le réseau local, même sans internet, et se synchronise avec le cloud. Facultatif : un campus bien connecté n'en a pas besoin.",
+    "status": {
+      "none": "Aucun serveur",
+      "active": "Actif",
+      "revoked": "Révoqué"
+    },
+    "machine": "Ordinateur",
+    "version": "Version",
+    "activatedAt": "Activé le",
+    "lastSeenAt": "Dernière connexion",
+    "revokedAt": "Révoqué le",
+    "generate": "Générer un code d'activation",
+    "generateReplacement": "Générer un code pour un nouveau PC",
+    "codeTitle": "Code d'activation à saisir sur le PC de l'école :",
+    "copy": "Copier",
+    "copied": "Code copié",
+    "copyFailed": "Impossible de copier : recopiez le code à la main",
+    "codeExpires": "Valable une seule fois, jusqu'au {{date}}.",
+    "codeOnce": "Notez-le maintenant : il ne sera plus affiché.",
+    "pending": "Un code a été généré et n'a pas encore servi. Il expire le {{date}}.",
+    "newCancelsOld": "Générer un nouveau code annule celui qui est en attente.",
+    "replaceNote": "Activer un nouveau PC avec un code révoque automatiquement le serveur actuel.",
+    "revoke": "Révoquer le serveur",
+    "revokeTitle": "Révoquer le serveur de ce campus ?",
+    "revokeBody": "Ce PC ne pourra plus se synchroniser avec le cloud. Les changements qu'il n'a pas encore envoyés y resteront. Faites-le si le PC est perdu, volé ou remplacé.",
+    "revoked": "Serveur révoqué",
+    "cancel": "Annuler"
   }
 }
