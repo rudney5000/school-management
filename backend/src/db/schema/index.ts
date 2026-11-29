@@ -30,3 +30,4 @@ export * from './certificates';
 export * from './reports';
 export * from './documents';
 export * from './curricula';
+export * from './schoolServers';
