@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
 import { validate } from '@/shared/utils/validate';
 import { DocumentsController } from './documents.controller';
 import {
@@ -37,6 +38,9 @@ const byId = validate({ params: idParamsSchema });
 router.get('/verify/:id', byId, controller.verify);
 
 router.use(authenticate);
+
+// Designed in the cloud, received by the school (ADR-011): never changed here.
+router.use(['/folders', '/templates', '/policies'], cloudOnlyWrites);
 
 /** Students and parents only ever reach their own documents, through these two routes. */
 const family = authorize('student', 'parent');

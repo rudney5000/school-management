@@ -22,8 +22,13 @@ async function bootstrap(): Promise<void> {
   console.log('✓ Database connected');
 
   // A failure here must not stop the server: the rest of the app works without templates.
+  // A school's server installs none: its templates come from the cloud, with the
+  // same ids, so that what it issues is understood there (ADR-011).
   try {
-    const { installed, upgraded } = await installBaseTemplates();
+    const { installed, upgraded } =
+      env.DEPLOYMENT_MODE === 'school'
+        ? { installed: 0, upgraded: 0 }
+        : await installBaseTemplates();
     if (installed) console.log(`✓ ${installed} base document template(s) installed`);
     if (upgraded) console.log(`✓ ${upgraded} base document template(s) updated`);
   } catch (error) {

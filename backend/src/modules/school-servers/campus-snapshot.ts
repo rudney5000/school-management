@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   academicPeriods,
@@ -9,10 +9,17 @@ import {
   courses,
   departments,
   districts,
+  documentFolders,
+  documentPolicies,
+  documentPolicyVersions,
+  documentRequestableTemplates,
+  documentTemplates,
+  documentTemplateVersions,
   enrollments,
   events,
   examResults,
   exams,
+  gradingScales,
   grades,
   parentStudents,
   parents,
@@ -21,6 +28,7 @@ import {
   schedules,
   studentAttendances,
   students,
+  templateAssets,
   subSchools,
   teacherAttendances,
   teacherSchools,
@@ -32,7 +40,9 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 1;
+export const SNAPSHOT_FORMAT = 2;
+/** The formats a school's server can read: 2 added what the cloud writes about documents. */
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -41,7 +51,7 @@ export const SNAPSHOT_FORMAT = 1;
  * importer must accept as missing.
  */
 export type CampusSnapshot = {
-  format: typeof SNAPSHOT_FORMAT;
+  format: number;
   subSchoolId: string;
   exportedAt: string;
   tables: Record<string, Record<string, unknown>[]>;
@@ -57,8 +67,9 @@ const inIds = (column: Parameters<typeof inArray>[0], values: string[]): SQL =>
 
 /**
  * What a campus's server needs to sign people in, take attendance and enter
- * grades offline (ADR-011: attendance and grades first). Files, curricula,
- * documents and reports come later, with their own transfer.
+ * grades offline (ADR-011), and the templates, rules and grading scales that
+ * come down from the cloud. Issued documents and their files, curricula and
+ * reports come later, with their own transfer.
  *
  * Accounts carry their password hashes, so people keep their password on the
  * school's server (option A, ADR-010 D4). Super-admins, who belong to the whole
@@ -124,6 +135,26 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
     .from(userIdentifiers)
     .where(inIds(userIdentifiers.userId, ids(campusUsers)));
 
+  // What the cloud writes about documents: the group's rows and the campus's own
+  // (ADR-011, family 2). A row of another campus of the group never leaves.
+  const ofGroupOrCampus = <
+    T extends { schoolId: Parameters<typeof eq>[0]; subSchoolId: Parameters<typeof eq>[0] },
+  >(
+    table: T,
+  ) =>
+    and(
+      eq(table.schoolId, school.id),
+      or(isNull(table.subSchoolId), eq(table.subSchoolId, subSchoolId)),
+    );
+  const templates = await tx
+    .select()
+    .from(documentTemplates)
+    .where(ofGroupOrCampus(documentTemplates));
+  const policies = await tx
+    .select()
+    .from(documentPolicies)
+    .where(ofGroupOrCampus(documentPolicies));
+
   // School life.
   const campusClasses = await tx.select().from(classes).where(eq(classes.subSchoolId, subSchoolId));
   const campusExams = await tx.select().from(exams).where(eq(exams.subSchoolId, subSchoolId));
@@ -143,6 +174,26 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
     parent_students: campusParentLinks,
     users: campusUsers,
     user_identifiers: campusIdentifiers,
+    document_folders: await tx
+      .select()
+      .from(documentFolders)
+      .where(eq(documentFolders.schoolId, school.id)),
+    document_templates: templates,
+    document_template_versions: await tx
+      .select()
+      .from(documentTemplateVersions)
+      .where(inIds(documentTemplateVersions.templateId, ids(templates))),
+    template_assets: await tx.select().from(templateAssets).where(ofGroupOrCampus(templateAssets)),
+    document_policies: policies,
+    document_policy_versions: await tx
+      .select()
+      .from(documentPolicyVersions)
+      .where(inIds(documentPolicyVersions.policyId, ids(policies))),
+    grading_scales: await tx.select().from(gradingScales).where(ofGroupOrCampus(gradingScales)),
+    document_requestable_templates: await tx
+      .select()
+      .from(documentRequestableTemplates)
+      .where(eq(documentRequestableTemplates.subSchoolId, subSchoolId)),
     academic_periods: await tx
       .select()
       .from(academicPeriods)

@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { documentRequests } from '@/db/schema';
 import { authenticate } from '@/middleware/authenticate';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
 import { authorize } from '@/middleware/authorize';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
@@ -85,6 +86,7 @@ router.get(
 router.put(
   '/templates/:templateId',
   manage,
+  cloudOnlyWrites,
   validate({ params: templateParams, query: schoolQuery, body: requestableBody }),
   asyncHandler(async (req, res) => {
     const subSchoolId = await requestedSchool(req);

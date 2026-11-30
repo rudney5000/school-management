@@ -19,7 +19,12 @@ function fakeCloud() {
     applied: [] as number[],
     posts: 0,
     /** Waiting for the school, until it confirms them. */
-    changes: [] as { seq: number; table: string; row: Record<string, unknown> }[],
+    changes: [] as {
+      seq: number;
+      table: string;
+      op: 'upsert' | 'delete';
+      row: Record<string, unknown>;
+    }[],
   };
   const fetchImpl = (async (url: string, init?: RequestInit) => {
     if (cloud.mode === 'down') throw new TypeError('fetch failed');
@@ -129,6 +134,7 @@ describe("sending a school server's changes (ADR-012)", () => {
       {
         seq: 7,
         table: 'change_requests',
+        op: 'upsert' as const,
         row: {
           id: crypto.randomUUID(),
           sub_school_id: tenant.subSchoolId,
@@ -157,7 +163,7 @@ describe("sending a school server's changes (ADR-012)", () => {
   });
 
   it("keeps sending the school's changes when the cloud's cannot be applied", async () => {
-    cloud.changes = [{ seq: 1, table: 'grades', row: {} }];
+    cloud.changes = [{ seq: 1, table: 'grades', op: 'upsert', row: {} }];
     await changes(2);
 
     expect(await sender.runOnce()).toBe('stuck');

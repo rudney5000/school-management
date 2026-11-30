@@ -109,9 +109,7 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       // Whether someone may issue it by delegation of the head of the school.
       delegable: boolean('delegable').notNull().default(false),
       archivedAt: timestamp('archived_at', { withTimezone: true }),
-      createdBy: uuid('created_by')
-        .notNull()
-        .references(() => users.id),
+      createdBy: uuid('created_by').notNull(),
       createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
       updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     },
@@ -132,9 +130,7 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       layout: jsonb('layout').notNull(),
       layoutFormat: integer('layout_format').notNull().default(1),
       note: text('note'),
-      publishedBy: uuid('published_by')
-        .notNull()
-        .references(() => users.id),
+      publishedBy: uuid('published_by').notNull(),
       publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => ({ pk: primaryKey({ columns: [t.templateId, t.version] }) }),
@@ -156,9 +152,7 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       width: integer('width'),
       height: integer('height'),
       sizeBytes: integer('size_bytes').notNull(),
-      createdBy: uuid('created_by')
-        .notNull()
-        .references(() => users.id),
+      createdBy: uuid('created_by').notNull(),
       createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => ({ bySchool: index('idx_template_assets_school').on(t.schoolId) }),
@@ -179,9 +173,7 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       draftSteps: jsonb('draft_steps'),
       activeVersion: integer('active_version'),
       archivedAt: timestamp('archived_at', { withTimezone: true }),
-      createdBy: uuid('created_by')
-        .notNull()
-        .references(() => users.id),
+      createdBy: uuid('created_by').notNull(),
       createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
       updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     },
@@ -207,9 +199,7 @@ export const documentTables = ({ schools, subSchools, users }: HostTables) => {
       // [{ on, fn, args }], args parsed with their defaults.
       steps: jsonb('steps').notNull(),
       note: text('note'),
-      publishedBy: uuid('published_by')
-        .notNull()
-        .references(() => users.id),
+      publishedBy: uuid('published_by').notNull(),
       publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => ({ pk: primaryKey({ columns: [t.policyId, t.version] }) }),

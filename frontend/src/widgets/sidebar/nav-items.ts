@@ -28,7 +28,7 @@ export type NavItem = {
   path: string;
   badge?: number;
   /** Shown only when the API offers it: no chat on a school's server (ADR-013 D6). */
-  requires?: 'chat' | 'video';
+  requires?: 'chat' | 'video' | 'templates';
   /** Shown only for a campus with its own server, where changes are asked (ADR-010 D3). */
   changeRequests?: boolean;
 };
@@ -90,6 +90,7 @@ export const adminNav: NavGroup[] = [
       historyItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
+        requires: 'templates',
         labelKey: 'nav.documentTemplates',
         icon: FileStack,
         path: '/sub-schools/$subSchoolId/documents/templates',
@@ -259,6 +260,7 @@ export const directorNav: NavGroup[] = [
       historyItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
+        requires: 'templates',
         labelKey: 'nav.documentTemplates',
         icon: FileStack,
         path: '/sub-schools/$subSchoolId/documents/templates',
@@ -425,6 +427,7 @@ export const secretaryNav: NavGroup[] = [
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
+        requires: 'templates',
         labelKey: 'nav.documentTemplates',
         icon: FileStack,
         path: '/sub-schools/$subSchoolId/documents/templates',

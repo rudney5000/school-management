@@ -225,6 +225,20 @@
       "when": 1796044330855,
       "tag": "0031_change_request_role",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796045747232,
+      "tag": "0032_document_down_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796045750645,
+      "tag": "0033_document_down_triggers",
+      "breakpoints": true
     }
   ]
 }

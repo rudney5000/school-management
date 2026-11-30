@@ -54,6 +54,8 @@ export const syncJournal = pgTable(
       .notNull()
       .references(() => schoolServers.id, { onDelete: 'cascade' }),
     tableName: varchar('table_name', { length: 64 }).notNull(),
+    /** `delete` for a removed row, which carries its last state. */
+    op: varchar('op', { length: 10 }).notNull().default('upsert'),
     /** The whole row, under its column names. */
     row: jsonb('row').$type<Record<string, unknown>>().notNull(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
