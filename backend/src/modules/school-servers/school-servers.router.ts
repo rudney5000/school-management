@@ -10,6 +10,7 @@ import { validate } from '@/shared/utils/validate';
 import { SchoolServersService } from './school-servers.service';
 import { exportCampusSnapshot } from './campus-snapshot';
 import { receiveSync, syncCursor, SYNCED_TABLES, type SyncEntry } from './sync-receive';
+import { CHANGES_BATCH, confirmChanges, pendingChanges } from './sync-journal';
 
 const service = new SchoolServersService();
 const router = Router();
@@ -128,6 +129,35 @@ router.get(
   authenticateServer,
   asyncHandler(async (req: Request, res: Response) => {
     respond(res, await syncCursor(req.schoolServer!.id));
+  }),
+);
+
+/**
+ * What the cloud has for the server: reference data and change requests
+ * (ADR-012 point 2). The server asks; the cloud never calls a school.
+ */
+router.get(
+  '/changes',
+  authenticateServer,
+  asyncHandler(async (req: Request, res: Response) => {
+    res.set('Cache-Control', 'no-store');
+    respond(res, await pendingChanges(req.schoolServer!.id));
+  }),
+);
+
+const confirmBody = z
+  .object({ seqs: z.array(z.number().int().positive()).min(1).max(CHANGES_BATCH) })
+  .strict();
+
+/** The server applied these entries: they are not sent again. */
+router.post(
+  '/changes/ack',
+  authenticateServer,
+  validate({ body: confirmBody }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { seqs } = req.body as z.infer<typeof confirmBody>;
+    await confirmChanges(req.schoolServer!.id, seqs);
+    respond(res, { confirmed: seqs.length });
   }),
 );
 

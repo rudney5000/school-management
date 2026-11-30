@@ -1,0 +1,43 @@
+import { eq, sql } from 'drizzle-orm';
+import { changeRequests } from '@/db/schema';
+import type { SyncedRow, Tx } from '@/lib/sync/rows';
+import { findTarget, isSupported, isTargetName, writeRequested } from './change-requests.targets';
+
+/**
+ * Takes in a request on the school's server (ADR-012 point 6). Untouched since
+ * it was asked (same version), the row is changed at once; otherwise the request
+ * waits for the director, and nothing is overwritten. One already received is
+ * left as the school has it: a batch sent again decides nothing twice.
+ */
+export async function receiveChangeRequest(tx: Tx, row: SyncedRow): Promise<void> {
+  const inserted = await tx.execute<{ id: string }>(sql`
+    INSERT INTO change_requests
+    SELECT * FROM jsonb_populate_record(NULL::change_requests, ${JSON.stringify(row)}::jsonb)
+    ON CONFLICT (id) DO NOTHING
+    RETURNING id`);
+  if (inserted.length === 0) return;
+
+  const [request] = await tx
+    .select()
+    .from(changeRequests)
+    .where(eq(changeRequests.id, inserted[0].id));
+  // Already in conflict: received by the server this one replaces.
+  if (request.status !== 'pending') return;
+
+  const { tableName, rowId, changes } = request;
+  if (isTargetName(tableName) && isSupported(tableName, changes)) {
+    const target = await findTarget(tx, tableName, rowId, true);
+    if (target?.subSchoolId === request.subSchoolId && target.version === request.baseVersion) {
+      await writeRequested(tx, tableName, rowId, changes, request.requestedBy);
+      await tx
+        .update(changeRequests)
+        .set({ status: 'applied', decidedAt: new Date() })
+        .where(eq(changeRequests.id, request.id));
+      return;
+    }
+  }
+  await tx
+    .update(changeRequests)
+    .set({ status: 'conflict' })
+    .where(eq(changeRequests.id, request.id));
+}

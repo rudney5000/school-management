@@ -366,7 +366,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-012 — File de synchronisation et demandes en attente
 
 **Date** : 2026-11-29 (révisé le 2026-11-30, voir « Ce que l'implémentation a changé »)  
-**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5) ; 📝 brouillon pour le sens cloud → école (point 2) et les demandes en attente (point 6).
+**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5). 🚧 Sens cloud → école (point 2) et demandes en attente (point 6) construits côté API, en partie : voir « Ce qui reste ».
 
 **Contexte** : ADR-011 dit quelles données circulent et dans quel sens. Il reste à dire comment : comment un changement fait à l'école arrive au cloud sans se perdre ni être appliqué deux fois, comment l'envoi reprend après une coupure de plusieurs jours, et comment une modification faite à distance (ADR-010 D3) est appliquée à l'école.
 
@@ -412,6 +412,21 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Toutes les tables du campus**, pas seulement notes et présences : une note pointe vers son examen, sa classe, son cours, que le cloud doit avoir. Chaque table dit comment ses lignes appartiennent au campus (par `sub_school_id`, par l'élève, l'examen, la classe, ou la fiche de la personne pour un compte, jamais un super-admin) ; c'est vérifié avant l'écriture du lot (rien d'un autre campus n'est écrasé ni supprimé) et après (ce qui reste est bien au campus).
 - **Une erreur de données répond 409** (un examen inconnu, un doublon) : le serveur s'arrête avec la raison, au lieu de croire à une panne et de réessayer sans fin.
 - **Le cloud garde la version de l'école** : le trigger de version ne fait rien pendant une réception (`SET LOCAL ecolinga.applying_sync = 'on'`), sinon les deux côtés n'auraient jamais la même version et les conflits ne se verraient plus.
+- **Le journal descendant est confirmé entrée par entrée** (`sync_journal`, un par serveur), et non lu « à partir du dernier numéro » : même raison que dans l'autre sens. Le serveur lit ce qui n'est pas confirmé (`GET /api/school-servers/changes`), l'applique en une transaction, puis confirme ces numéros-là.
+- **Une donnée de référence part avec ses parents** (pays → département → ville → quartier → école → campus), lus avec un verrou partagé : un établissement qui change de quartier arrive avec le quartier, et un changement simultané d'un parent ne peut pas être doublé par un état plus ancien. Les suppressions ne descendent pas.
+- **Le serveur d'école n'accepte que la référence et les demandes** : une donnée de campus envoyée par le cloud arrête la synchronisation (ADR-010 D2).
+- **Demandes en attente** : modification seulement (ni création ni suppression), sur les notes (`score`, `maxScore`, `coefficient`, `comment`) et les présences des élèves (`status`, `reason`, `note`), avec un motif obligatoire. La demande est évaluée dès sa réception. Le directeur tranche un conflit en indiquant la version qu'il a vue ; si la ligne a encore changé, il doit la relire.
+- **Le cloud ne reprend de l'école que la décision** (statut, auteur, date, note) : un serveur d'école ne peut ni créer une demande, ni la supprimer, ni changer qui a demandé quoi.
+- **Auteur** : la note ou la présence modifiée porte le compte du demandeur, ou aucun si ce compte n'existe pas à l'école (super-admin) ; la demande garde son nom dans les deux cas.
+- **Remplacement d'un PC** : les demandes non tranchées sont renvoyées au nouveau serveur.
+
+**Ce qui reste** (points 2 et 6) :
+- Écrans : saisir une demande dans le cloud, liste des conflits pour le directeur.
+- Périodes clôturées (ADR-010 D5) : la clôture n'existe pas encore, donc la règle « jamais d'application automatique » non plus.
+- Mots de passe : aucune fonction ne permet encore de changer un mot de passe ; leur descente reste à faire avec elle.
+- Modèles de documents : ils ne descendent pas encore (leurs fichiers demandent un transfert).
+- Le cloud accepte toujours une écriture directe sur les données d'un campus qui a un serveur ; elle est écrasée au prochain envoi de la même ligne. ADR-010 D2 demande de la refuser et de passer par une demande.
+- Prévenir le directeur d'un conflit (notification).
 
 ---
 

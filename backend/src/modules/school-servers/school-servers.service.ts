@@ -8,6 +8,7 @@ import {
   normalizeActivationCode,
   sha256,
 } from './school-servers.secrets';
+import { queueOpenRequests } from './sync-journal';
 
 /** How long a code stays usable: time to install the software at the school. */
 export const ACTIVATION_CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -137,6 +138,8 @@ export class SchoolServersService {
           lastSeenAt: now,
         })
         .returning({ id: schoolServers.id });
+
+      await queueOpenRequests(tx, server.id, code.subSchoolId);
 
       await tx
         .update(serverActivationCodes)
