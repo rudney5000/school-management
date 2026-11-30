@@ -1,4 +1,4 @@
-import { Bell, Calendar, Menu, Search } from 'lucide-react';
+import { Calendar, Menu, Search } from 'lucide-react';
 import { useTranslation } from '@/shared/lib/useTranslation';
 import { Button, Input } from '@/shared/ui';
 import { LanguageSwitcher } from '@/features/change-language';
@@ -6,6 +6,7 @@ import { SchoolSwitcher } from '@/features/school/school-switcher/ui/SchoolSwitc
 import { UserNav } from '@/features/user/user-menu/ui/UserNav';
 import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle';
 import { useDateLocale } from '@shared/lib/date';
+import { NotificationBell } from '@features/notification-bell';
 import { format } from 'date-fns';
 
 type HeaderProps = {
@@ -78,20 +79,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           <Calendar className="h-4 w-4" />
         </Button>
 
-        <div className="relative">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100"
-            aria-label={t('header.notifications')}
-          >
-            <Bell className="h-4 w-4" />
-          </Button>
-          <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-          </span>
-        </div>
+        <NotificationBell />
 
         <UserNav />
       </div>

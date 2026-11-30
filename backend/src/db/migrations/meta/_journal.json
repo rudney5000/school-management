@@ -169,6 +169,13 @@
       "when": 1795992961079,
       "tag": "0023_sync_campus_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795996795656,
+      "tag": "0024_notifications",
+      "breakpoints": true
     }
   ]
 }

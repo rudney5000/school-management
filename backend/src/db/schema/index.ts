@@ -34,3 +34,4 @@ export * from './schoolServers';
 export * from './sync';
 export * from './grading';
 export * from './documentRequests';
+export * from './notifications';
