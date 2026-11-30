@@ -49,3 +49,7 @@ frontend/src-tauri/gen/
 .early.coverage
 # pnpm content-addressable store (created inside the bind-mounted workspace)
 .pnpm-store/
+
+# School server package (packaging/school-server/build.sh)
+.cache/
+packaging/school-server/out/
