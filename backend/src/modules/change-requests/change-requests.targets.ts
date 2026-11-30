@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { grades, studentAttendances, users } from '@/db/schema';
 import type { RequestedChanges } from '@/db/schema';
@@ -59,29 +59,39 @@ export const isSupported = (name: string, changes: RequestedChanges): boolean =>
 /**
  * Writes the requested values. The author recorded on the row is whoever asked
  * for them, or nobody when that account stayed in the cloud (a super-admin):
- * the request keeps their name either way.
+ * the request keeps their name either way. The history is told the request, and
+ * who allowed it when a director had to (ADR-014).
  */
 export async function writeRequested(
   tx: Tx,
   name: TargetName,
-  rowId: string,
-  changes: RequestedChanges,
-  requestedBy: string,
+  request: { id: string; rowId: string; changes: RequestedChanges; requestedBy: string },
+  approvedByName = '',
 ): Promise<void> {
   const values = Object.fromEntries(
-    Object.entries(changes).map(([field, change]) => [field, change.to]),
+    Object.entries(request.changes).map(([field, change]) => [field, change.to]),
   );
-  const [author] = await tx.select({ id: users.id }).from(users).where(eq(users.id, requestedBy));
+  const [author] = await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, request.requestedBy));
 
+  const tell = (id: string, approver: string) =>
+    tx.execute(sql`SELECT set_config('ecolinga.change_request', ${id}, true),
+                          set_config('ecolinga.approver', ${approver}, true)`);
+
+  await tell(request.id, approvedByName);
   if (name === 'grades') {
     await tx
       .update(grades)
       .set({ ...values, gradedBy: author?.id ?? null, updatedAt: new Date() })
-      .where(eq(grades.id, rowId));
-    return;
+      .where(eq(grades.id, request.rowId));
+  } else {
+    await tx
+      .update(studentAttendances)
+      .set({ ...values, recordedBy: author?.id ?? null })
+      .where(eq(studentAttendances.id, request.rowId));
   }
-  await tx
-    .update(studentAttendances)
-    .set({ ...values, recordedBy: author?.id ?? null })
-    .where(eq(studentAttendances.id, rowId));
+  // Several requests may be applied in one transaction.
+  await tell('', '');
 }

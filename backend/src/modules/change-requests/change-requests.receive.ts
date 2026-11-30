@@ -28,7 +28,7 @@ export async function receiveChangeRequest(tx: Tx, row: SyncedRow): Promise<void
   if (isTargetName(tableName) && isSupported(tableName, changes)) {
     const target = await findTarget(tx, tableName, rowId, true);
     if (target?.subSchoolId === request.subSchoolId && target.version === request.baseVersion) {
-      await writeRequested(tx, tableName, rowId, changes, request.requestedBy);
+      await writeRequested(tx, tableName, request);
       await tx
         .update(changeRequests)
         .set({ status: 'applied', decidedAt: new Date() })

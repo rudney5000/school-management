@@ -470,3 +470,33 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - Un mode « serveur d'école » de l'API : `STORAGE_DRIVER=disk`, sans `REDIS_HOST` ni LiveKit, plus son jeton de serveur.
 - Une configuration minimale du PC est à définir et à publier (mémoire, disque, système).
 - **Ordre de construction** : D6 (capacités et masquage, petit), puis D5 (adresse configurable), puis D4 (activation, qui touche déjà à la synchronisation).
+
+---
+
+## ADR-014 — Historique des modifications et avertissements
+
+**Date** : 2026-11-30  
+**Statut** : ✅ Construit pour les notes et les présences des élèves.
+
+**Contexte** : dans une école qui a son serveur, le directeur fait autorité (ADR-010 D1) et peut modifier ou supprimer une note ou une présence directement. On ne l'en empêche pas : il est responsable de ses actes. Mais pour qu'il en voie les conséquences, et pour que la plateforme sache ce qui a changé, ce qui s'est passé doit rester visible.
+
+**Décision** :
+- **Pas de sanction.** Aucun retrait de droits : le directeur reçoit seulement un avertissement et peut relire l'historique.
+- **Un historique `data_history`**, écrit par des **triggers PostgreSQL** dans la même transaction que le changement (comme `sync_outbox`, ADR-012) : aucune écriture ne peut l'oublier. Chaque ligne garde l'auteur (compte, nom, rôle), la donnée en clair (élève, cours, période), les champs modifiés avant et après, et, pour une modification demandée de l'extérieur, la demande et le directeur qui l'a autorisée.
+- **Ni modifiable ni effaçable** : un trigger refuse tout `UPDATE` et `DELETE`. Seule la remise à zéro des tests le contourne.
+- **L'auteur d'une suppression** est donné par la transaction (`ecolinga.actor`) : une ligne supprimée ne peut pas le dire elle-même.
+- **Il est envoyé au cloud** par la file de synchronisation ; le cloud ne fait que l'ajouter (jamais de mise à jour ni de suppression), une fois par entrée.
+- **Avertissements** : lorsqu'un directeur modifie ou supprime (pas à la création), il reçoit une notification là où il agit, à l'école comme dans le cloud. Les administrateurs du groupe scolaire et de la plateforme sont informés dans le cloud, à l'arrivée de l'entrée. Une seule notification non lue par personne et par directeur, qui compte les changements, plutôt qu'une par ligne d'un appel.
+- **Écran « Historique »** (super-admin, admin, directeur) : lecture seule.
+
+**Raisons** :
+- Le directeur comprend les conséquences de ses actes en les voyant, sans mécanisme de sanction à faire respecter.
+- Les triggers couvrent tous les chemins d'écriture, y compris futurs.
+- Une copie dans le cloud reste la référence si la base de l'école est touchée.
+
+**Conséquences** :
+- Les tables ajoutées au suivi doivent recevoir le trigger d'historique et ses champs suivis (`ecolinga_tracked_values`, migration 0030).
+- L'historique grossit sans limite : à surveiller sur une vraie école.
+- Hors ligne, rien n'arrive au cloud avant le retour de la connexion : l'historique de l'école fait foi dans l'intervalle.
+- Un historique ne vaut que ce que vaut l'auteur écrit sur la ligne : les écritures doivent continuer de renseigner `graded_by` et `recorded_by`.
+

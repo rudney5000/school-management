@@ -65,7 +65,7 @@ export class GradesController {
 
   remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    await this.service.delete(req.params.id, subSchoolId);
+    await this.service.delete(req.params.id, subSchoolId, req.user!.id);
     res.status(204).send();
   });
 }

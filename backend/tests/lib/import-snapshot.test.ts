@@ -132,7 +132,9 @@ describe("importing a campus into its server's database (ADR-013 D4)", () => {
     expect(await db.select().from(syncOutbox)).toEqual([]);
     // A change made on the school's server from now on is recorded.
     await db.update(grades).set({ score: '19' }).where(eq(grades.gradeType, 'homework'));
-    expect(await db.select().from(syncOutbox)).toHaveLength(1);
+    expect(
+      (await db.select().from(syncOutbox)).filter((entry) => entry.tableName === 'grades'),
+    ).toHaveLength(1);
   });
 
   it('refuses a database that already holds a campus, and changes nothing', async () => {

@@ -6,6 +6,9 @@ export const NOTIFICATION_TYPES = [
   'document_requested',
   'document_ready',
   'document_refused',
+  // Written by the database (migration 0030).
+  'director_change',
+  'director_warning',
 ] as const;
 
 /**

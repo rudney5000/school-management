@@ -7,6 +7,7 @@ import {
   classCourses,
   classes,
   courses,
+  dataHistory,
   enrollments,
   events,
   examResults,
@@ -25,7 +26,7 @@ import {
   users,
   workers,
 } from '@/db/schema';
-import { keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
+import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
 import { AppError } from '@/shared/errors/app-error';
 
 /** A row of the table `alias` belongs to the campus `c`: how to tell, per table. */
@@ -84,6 +85,8 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
   teacher_attendances: { table: teacherAttendances, campus: own },
   // Only the school's decision is taken from it (see applyDecision).
   change_requests: { table: changeRequests, campus: own },
+  // Only added to: the cloud's copy of an entry is never changed nor removed.
+  data_history: { table: dataHistory, campus: own },
 };
 
 export type SyncEntry = {
@@ -166,6 +169,11 @@ async function applyDecision(tx: Tx, subSchoolId: string, entry: SyncEntry): Pro
 async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
   if (entry.table === 'change_requests') return applyDecision(tx, subSchoolId, entry);
   const { table } = SYNCED_TABLES[entry.table];
+
+  if (entry.table === 'data_history') {
+    if (entry.op === 'upsert') await insertOnce(tx, table, entry.row);
+    return;
+  }
 
   if (entry.op === 'delete') {
     await tx.execute(

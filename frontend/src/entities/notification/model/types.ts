@@ -1,6 +1,11 @@
 export interface AppNotification {
   id: string;
-  type: 'document_requested' | 'document_ready' | 'document_refused';
+  type:
+    | 'document_requested'
+    | 'document_ready'
+    | 'document_refused'
+    | 'director_change'
+    | 'director_warning';
   /** What happened; the sentence is written here, in the reader's language. */
   params: Record<string, string>;
   subSchoolId: string;

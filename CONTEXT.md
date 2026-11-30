@@ -90,6 +90,10 @@ Une action n'est jamais perdue et ne bloque jamais l'émission.
 Une modification d'une donnée d'un campus demandée hors de l'école (super-admin, admin ou directeur) quand ce campus a son propre serveur.
 Elle n'écrase rien : le serveur de l'école l'applique si la donnée n'a pas changé depuis, sinon le directeur tranche le **conflit** entre la valeur d'origine, la valeur actuelle à l'école et la valeur demandée.
 
+### Historique (Data History)
+La trace, non modifiable, de qui a créé, modifié ou supprimé une note ou une présence, quand, et de sa valeur avant et après.
+Un directeur qui modifie ou supprime en est averti, et il en est responsable : il n'y a pas de sanction, il voit les conséquences.
+
 ### Trimestre
 Période académique standard au Congo (3 trimestres par an).
 ≠ Semestre utilisé dans d'autres systèmes.

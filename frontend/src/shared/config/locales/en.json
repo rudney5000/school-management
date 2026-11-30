@@ -170,6 +170,7 @@
     "users_list": "Students, teachers, parents and administration"
   },
   "nav": {
+    "history": "History",
     "changeRequests": "Change requests",
     "group": {
       "main": "Main",
@@ -2283,6 +2284,8 @@
     }
   },
   "inbox": {
+    "director_warning": "You changed or removed {{total}} record(s) at {{campus}}. Everything is kept in the history, in your name, with the previous values: you are responsible for it.",
+    "director_change": "{{actor}}, director, changed or removed {{total}} record(s) at {{campus}}.",
     "title": "Notifications",
     "empty": "No notification.",
     "readAll": "Mark all as read",
@@ -2377,5 +2380,24 @@
         "reject": "Request rejected."
       }
     }
+  },
+  "dataHistory": {
+    "title": "Change history",
+    "explain": "Who created, changed or removed a grade or an attendance, when, and its value before and after. The history cannot be changed or erased.",
+    "empty": "No change recorded.",
+    "loadFailed": "The history could not be loaded.",
+    "action": {
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Removed"
+    },
+    "before": "Before",
+    "after": "After",
+    "by": "By {{name}} on {{date}}",
+    "unknown": "unknown author",
+    "responsible": "the director is responsible",
+    "allowedBy": "allowed by {{name}}",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

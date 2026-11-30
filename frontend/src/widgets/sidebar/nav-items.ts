@@ -17,6 +17,7 @@ import {
   FileStack,
   BookMarked,
   FilePen,
+  History,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -42,6 +43,12 @@ const changeRequestsItem: NavItem = {
   icon: FilePen,
   path: '/sub-schools/$subSchoolId/change-requests',
   changeRequests: true,
+};
+
+const historyItem: NavItem = {
+  labelKey: 'nav.history',
+  icon: History,
+  path: '/sub-schools/$subSchoolId/history',
 };
 
 export const adminNav: NavGroup[] = [
@@ -80,6 +87,7 @@ export const adminNav: NavGroup[] = [
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
       changeRequestsItem,
+      historyItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         labelKey: 'nav.documentTemplates',
@@ -248,6 +256,7 @@ export const directorNav: NavGroup[] = [
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
       changeRequestsItem,
+      historyItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         labelKey: 'nav.documentTemplates',

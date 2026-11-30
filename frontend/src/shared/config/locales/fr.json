@@ -170,6 +170,7 @@
     "users_list": "Élèves, enseignants, parents et administration"
   },
   "nav": {
+    "history": "Historique",
     "changeRequests": "Modifications demandées",
     "group": {
       "main": "Principal",
@@ -2304,6 +2305,8 @@
     }
   },
   "inbox": {
+    "director_warning": "Vous avez modifié ou supprimé {{total}} donnée(s) à {{campus}}. Tout est conservé dans l'historique, à votre nom, avec les anciennes valeurs : vous en êtes responsable.",
+    "director_change": "{{actor}}, directeur, a modifié ou supprimé {{total}} donnée(s) à {{campus}}.",
     "title": "Notifications",
     "empty": "Aucune notification.",
     "readAll": "Tout marquer comme lu",
@@ -2398,5 +2401,24 @@
         "reject": "Demande refusée."
       }
     }
+  },
+  "dataHistory": {
+    "title": "Historique des modifications",
+    "explain": "Qui a créé, modifié ou supprimé une note ou une présence, quand, et sa valeur avant et après. L'historique ne peut être ni modifié ni effacé.",
+    "empty": "Aucune modification enregistrée.",
+    "loadFailed": "Impossible de charger l'historique.",
+    "action": {
+      "create": "Création",
+      "update": "Modification",
+      "delete": "Suppression"
+    },
+    "before": "Avant",
+    "after": "Après",
+    "by": "Par {{name}} le {{date}}",
+    "unknown": "auteur inconnu",
+    "responsible": "le directeur en est responsable",
+    "allowedBy": "autorisé par {{name}}",
+    "previous": "Précédent",
+    "next": "Suivant"
   }
 }

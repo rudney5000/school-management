@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, ne } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
@@ -93,7 +93,13 @@ const gradeNow = async (id: string) => (await db.select().from(grades).where(eq(
 const requestNow = async (id: string) =>
   (await db.select().from(changeRequests).where(eq(changeRequests.id, id)))[0];
 
-const outbox = () => db.select().from(syncOutbox).orderBy(asc(syncOutbox.seq));
+/** The data and the request; the history written with them is checked apart. */
+const outbox = () =>
+  db
+    .select()
+    .from(syncOutbox)
+    .where(ne(syncOutbox.tableName, 'data_history'))
+    .orderBy(asc(syncOutbox.seq));
 
 /**
  * A request made in the cloud, as it reaches the school: this one database then

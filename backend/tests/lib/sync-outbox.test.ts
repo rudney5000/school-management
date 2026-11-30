@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, ne } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
 import { exams, grades, studentAttendances, syncOutbox, syncSettings } from '@/db/schema';
@@ -20,7 +20,13 @@ const attendanceService = new StudentAttendanceService();
 /** What a school's server has once its campus is imported (ADR-012). */
 const turnOutboxOn = () => db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
 
-const outbox = () => db.select().from(syncOutbox).orderBy(asc(syncOutbox.seq));
+/** The changes of the data itself: the history written with them is checked apart. */
+const outbox = () =>
+  db
+    .select()
+    .from(syncOutbox)
+    .where(ne(syncOutbox.tableName, 'data_history'))
+    .orderBy(asc(syncOutbox.seq));
 
 async function campus() {
   const tenant = await createTenant();
@@ -119,6 +125,18 @@ describe('sync outbox (ADR-012)', () => {
     });
     // A removed row goes with its last state.
     expect(entries[3].row).toMatchObject({ id: created.id, score: 18 });
+  });
+
+  it('queues the history of a change with the change itself', async () => {
+    await turnOutboxOn();
+
+    await gradesService.create({ ...c.grade, gradedBy: c.user.id, teacherId: null });
+
+    // No order is needed: an entry of the history holds no reference to the row.
+    expect((await db.select().from(syncOutbox)).map((e) => e.tableName).sort()).toEqual([
+      'data_history',
+      'grades',
+    ]);
   });
 
   it("records the grades an exam's results write", async () => {
