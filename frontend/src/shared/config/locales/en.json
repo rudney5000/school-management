@@ -2304,8 +2304,8 @@
     "loadFailed": "The requests could not be loaded.",
     "notAllowed": "Only the head of school and administrators can see change requests.",
     "explain": {
-      "cloud": "This campus has its own server: a correction made from here is a request. The school applies it if the record has not changed, otherwise the director decides.",
-      "school": "Corrections asked from outside the school arrive here. Those about a record changed meanwhile wait for the director's decision.",
+      "cloud": "This campus has its own server: its grades and attendance are not changed from here, a request is sent. The director's applies at the school under their responsibility if the record has not changed; any other waits for their permission.",
+      "school": "Corrections asked from outside the school arrive here. The director's apply by themselves if the record has not changed; all others wait for the director's decision.",
       "noServer": "This campus has no school server: grades and attendance are corrected directly."
     },
     "badge": {
@@ -2356,9 +2356,9 @@
     "decidedBy": "Decided by {{name}} on {{date}}",
     "appliedAlone": "Applied automatically on {{date}}",
     "removed": "The record was removed at the school: the request can only be rejected.",
-    "awaitingDirector": "Waiting for the director's decision, on the school's server.",
+    "awaitingDirector": "Waiting for the director's permission, on the school's server.",
     "ask": {
-      "help": "Nothing changes right away: the school receives the request at its next sync.",
+      "help": "Nothing changes right away: the school receives the request at its next sync. Unless you are the director, it waits for their permission.",
       "type": "To correct",
       "student": "Student",
       "record": "Record",

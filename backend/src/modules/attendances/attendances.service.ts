@@ -1,6 +1,7 @@
 import { and, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { asActor } from '@/lib/sync/as-actor';
+import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
 import {
   parentStudents,
   studentAttendances,
@@ -147,6 +148,7 @@ export class StudentAttendanceService {
     input: CreateStudentAttendanceDto,
     recordedBy: string,
   ): Promise<StudentAttendanceRecord> {
+    await assertDirectEditAllowed(input.subSchoolId);
     await assertStudentsIn(input.subSchoolId, [input.studentId]);
 
     const [row] = await db
@@ -173,6 +175,7 @@ export class StudentAttendanceService {
     recordedBy: string,
   ): Promise<StudentAttendanceRecord[]> {
     const { subSchoolId, date, records } = input;
+    await assertDirectEditAllowed(subSchoolId);
     await assertStudentsIn(
       subSchoolId,
       records.map((r) => r.studentId),
@@ -232,6 +235,7 @@ export class StudentAttendanceService {
     changes: Omit<UpdateStudentAttendanceDto, 'teacherId'>,
     author: { recordedBy: string; teacherId: string | null | undefined },
   ): Promise<StudentAttendanceRecord> {
+    await assertDirectEditAllowed(subSchoolId);
     await this.findById(id, subSchoolId);
 
     const [row] = await db
@@ -248,6 +252,7 @@ export class StudentAttendanceService {
   }
 
   async delete(id: string, subSchoolId: string, actorId?: string): Promise<void> {
+    await assertDirectEditAllowed(subSchoolId);
     await this.findById(id, subSchoolId);
 
     await asActor(actorId, (tx) =>

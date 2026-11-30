@@ -31,6 +31,8 @@ export function ChangeRequestCard({
   const { t, locale } = useTranslation();
   const wording = useChangeWording();
   const conflict = request.status === 'conflict';
+  // Waits for the director: in conflict, or untouched but not asked by a director.
+  const waiting = conflict || request.status === 'pending';
   const removed = conflict && !request.current;
   const when = (iso: string) =>
     new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -104,11 +106,11 @@ export function ChangeRequestCard({
           </p>
         )}
         {removed && <p className="text-sm text-destructive">{t('changeRequests.removed')}</p>}
-        {conflict && !canDecide && (
+        {waiting && !canDecide && (
           <p className="text-sm text-muted-foreground">{t('changeRequests.awaitingDirector')}</p>
         )}
 
-        {conflict && canDecide && (
+        {waiting && canDecide && (
           <div className="flex flex-wrap gap-2">
             {!removed && (
               <Button size="sm" onClick={() => onDecide('apply')}>

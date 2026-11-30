@@ -1436,8 +1436,8 @@
     "loadFailed": "Masengi ekoki kofungwama te.",
     "notAllowed": "Kaka mokambi ya eteyelo na bayangeli bakoki komona masengi ya mbongwana.",
     "explain": {
-      "cloud": "Eteyelo oyo ezali na serveur na yango: kobongisa longwa awa ezali lisengi. Eteyelo ekosalela yango soki likambo ebongwani te, soki te mokambi akozwa ekateli.",
-      "school": "Masengi ya kobongisa oyo euti libanda ya eteyelo ekomaka awa. Oyo etali likambo ebongwani na ntango wana ezelaka ekateli ya mokambi.",
+      "cloud": "Eteyelo oyo ezali na serveur na yango: babongisaka ba points na bozali awa te, batindaka lisengi. Lisengi ya mokambi esalemi na eteyelo na mokumba na ye soki likambo ebongwani te; mosusu nyonso ezelaka ndimi na ye.",
+      "school": "Masengi ya kobongisa oyo euti libanda ya eteyelo ekomaka awa. Oyo ya mokambi esalemaka yango moko soki likambo ebongwani te; mosusu nyonso ezelaka ekateli na ye.",
       "noServer": "Eteyelo oyo ezali na serveur te: babongisaka ba points na bozali mbala moko."
     },
     "badge": {
@@ -1488,9 +1488,9 @@
     "decidedBy": "Ekateli ya {{name}}, {{date}}",
     "appliedAlone": "Esalemi yango moko, {{date}}",
     "removed": "Likambo elongolami na eteyelo: bakoki kaka koboya lisengi.",
-    "awaitingDirector": "Ezali kozela ekateli ya mokambi, na serveur ya eteyelo.",
+    "awaitingDirector": "Ezali kozela ndimi ya mokambi, na serveur ya eteyelo.",
     "ask": {
-      "help": "Eloko ebongwanaka mbala moko te: eteyelo ekozwa lisengi na synchronisation oyo ekolanda.",
+      "help": "Eloko ebongwanaka mbala moko te: eteyelo ekozwa lisengi na synchronisation oyo ekolanda. Soki ozali mokambi te, ezelaka ndimi na ye.",
       "type": "Ya kobongisa",
       "student": "Moyekoli",
       "record": "Likambo",

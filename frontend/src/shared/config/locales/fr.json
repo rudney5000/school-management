@@ -2325,8 +2325,8 @@
     "loadFailed": "Impossible de charger les demandes.",
     "notAllowed": "Seuls la direction et les administrateurs peuvent voir les demandes de modification.",
     "explain": {
-      "cloud": "Ce campus a son propre serveur : une correction faite d'ici est une demande. L'école l'applique si la donnée n'a pas changé, sinon le directeur tranche.",
-      "school": "Les corrections demandées hors de l'école arrivent ici. Celles qui touchent une donnée modifiée entre-temps attendent la décision du directeur.",
+      "cloud": "Ce campus a son propre serveur : ses notes et ses présences ne se modifient pas d'ici, on envoie une demande. Celle du directeur s'applique à l'école sous sa responsabilité si la donnée n'a pas changé ; toute autre attend son accord.",
+      "school": "Les corrections demandées hors de l'école arrivent ici. Celles du directeur s'appliquent seules si la donnée n'a pas changé ; toutes les autres attendent sa décision.",
       "noServer": "Ce campus n'a pas de serveur d'école : les notes et les présences se corrigent directement."
     },
     "badge": {
@@ -2377,9 +2377,9 @@
     "decidedBy": "Tranché par {{name}} le {{date}}",
     "appliedAlone": "Appliquée automatiquement le {{date}}",
     "removed": "La donnée a été supprimée à l'école : la demande ne peut qu'être refusée.",
-    "awaitingDirector": "En attente de la décision du directeur, sur le serveur de l'école.",
+    "awaitingDirector": "En attente de l'accord du directeur, sur le serveur de l'école.",
     "ask": {
-      "help": "La donnée ne change pas tout de suite : l'école reçoit la demande à la prochaine synchronisation.",
+      "help": "La donnée ne change pas tout de suite : l'école reçoit la demande à sa prochaine synchronisation. Sauf si vous êtes le directeur, elle attend son accord.",
       "type": "À corriger",
       "student": "Élève",
       "record": "Donnée",

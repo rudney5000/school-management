@@ -141,6 +141,7 @@ describe("sending a school server's changes (ADR-012)", () => {
           status: 'pending',
           requested_by: crypto.randomUUID(),
           requested_by_name: 'La direction',
+          requested_by_role: 'director',
           created_at: '2026-11-30T10:00:00',
         },
       },

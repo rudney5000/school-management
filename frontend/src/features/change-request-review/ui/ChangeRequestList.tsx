@@ -61,7 +61,7 @@ export function ChangeRequestList({
     const common = { id: request.id, note: note.trim() || undefined };
     decide.mutate(
       decision === 'apply'
-        ? { ...common, decision, currentVersion: request.current!.version }
+        ? { ...common, decision, currentVersion: request.current?.version ?? 0 }
         : { ...common, decision },
       {
         onSuccess: () => toast.success(t(`changeRequests.decide.done.${decision}`)),
