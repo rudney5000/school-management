@@ -1,4 +1,4 @@
-import { useRouterState } from '@tanstack/react-router';
+import { useParams, useRouterState } from '@tanstack/react-router';
 import { cn } from '@shared/lib/utils';
 import { navByRole, type NavGroup } from './nav-items';
 import { ChevronLeft, School, X, LogOut } from 'lucide-react';
@@ -17,6 +17,7 @@ import { useAppDispatch } from '@/shared/store/hooks';
 import { logout } from '@features/auth/store/auth-slice';
 import { useLocaleRoute } from '@shared/lib';
 import { useCapabilities } from '@entities/capabilities';
+import { useChangeRequestContext } from '@entities/change-request';
 
 type SidebarProps = {
   role?: UserRole;
@@ -62,11 +63,21 @@ export function Sidebar({
   };
 
   const capabilities = useCapabilities();
+  const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
+  // Asked only for the roles that have the entry: the others are refused.
+  const { data: changeRequests } = useChangeRequestContext(
+    subSchoolId,
+    navByRole[role].some((group) => group.items.some((item) => item.changeRequests)),
+  );
   // Entries for what this API does not offer are left out, then empty groups.
   const groups: NavGroup[] = navByRole[role]
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.requires || capabilities[item.requires]),
+      items: group.items.filter(
+        (item) =>
+          (!item.requires || capabilities[item.requires]) &&
+          (!item.changeRequests || changeRequests?.relevant),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 

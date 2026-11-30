@@ -16,6 +16,7 @@ import {
   FileText,
   FileStack,
   BookMarked,
+  FilePen,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -27,11 +28,20 @@ export type NavItem = {
   badge?: number;
   /** Shown only when the API offers it: no chat on a school's server (ADR-013 D6). */
   requires?: 'chat' | 'video';
+  /** Shown only for a campus with its own server, where changes are asked (ADR-010 D3). */
+  changeRequests?: boolean;
 };
 
 export type NavGroup = {
   groupKey: string;
   items: NavItem[];
+};
+
+const changeRequestsItem: NavItem = {
+  labelKey: 'nav.changeRequests',
+  icon: FilePen,
+  path: '/sub-schools/$subSchoolId/change-requests',
+  changeRequests: true,
 };
 
 export const adminNav: NavGroup[] = [
@@ -69,6 +79,7 @@ export const adminNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      changeRequestsItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         labelKey: 'nav.documentTemplates',
@@ -236,6 +247,7 @@ export const directorNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      changeRequestsItem,
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         labelKey: 'nav.documentTemplates',

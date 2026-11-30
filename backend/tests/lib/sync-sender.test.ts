@@ -132,6 +132,7 @@ describe("sending a school server's changes (ADR-012)", () => {
           sub_school_id: tenant.subSchoolId,
           table_name: 'student_attendances',
           row_id: attendance.id,
+          subject: { studentName: 'Élève', courseName: null, date: '2026-11-20' },
           changes: { status: { from: 'ABSENT', to: 'EXCUSED' } },
           base_version: 1,
           reason: 'Certificat reçu',

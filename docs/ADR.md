@@ -366,7 +366,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-012 — File de synchronisation et demandes en attente
 
 **Date** : 2026-11-29 (révisé le 2026-11-30, voir « Ce que l'implémentation a changé »)  
-**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5). 🚧 Sens cloud → école (point 2) et demandes en attente (point 6) construits côté API, en partie : voir « Ce qui reste ».
+**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5). 🚧 Sens cloud → école (point 2) et demandes en attente (point 6) construits en partie, API et écrans : voir « Ce qui reste ».
 
 **Contexte** : ADR-011 dit quelles données circulent et dans quel sens. Il reste à dire comment : comment un changement fait à l'école arrive au cloud sans se perdre ni être appliqué deux fois, comment l'envoi reprend après une coupure de plusieurs jours, et comment une modification faite à distance (ADR-010 D3) est appliquée à l'école.
 
@@ -419,9 +419,9 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Le cloud ne reprend de l'école que la décision** (statut, auteur, date, note) : un serveur d'école ne peut ni créer une demande, ni la supprimer, ni changer qui a demandé quoi.
 - **Auteur** : la note ou la présence modifiée porte le compte du demandeur, ou aucun si ce compte n'existe pas à l'école (super-admin) ; la demande garde son nom dans les deux cas.
 - **Remplacement d'un PC** : les demandes non tranchées sont renvoyées au nouveau serveur.
+- **Écran « Modifications demandées »** (super-admin, admin, directeur), affiché dans le menu seulement pour un campus concerné : nouvelle demande dans le cloud ; sur le serveur de l'école, les conflits avec les trois valeurs et le choix du directeur. Chaque demande garde en clair l'élève et la donnée visée, lisibles même après sa suppression.
 
 **Ce qui reste** (points 2 et 6) :
-- Écrans : saisir une demande dans le cloud, liste des conflits pour le directeur.
 - Périodes clôturées (ADR-010 D5) : la clôture n'existe pas encore, donc la règle « jamais d'application automatique » non plus.
 - Mots de passe : aucune fonction ne permet encore de changer un mot de passe ; leur descente reste à faire avec elle.
 - Modèles de documents : ils ne descendent pas encore (leurs fichiers demandent un transfert).

@@ -170,6 +170,7 @@
     "users_list": "Élèves, enseignants, parents et administration"
   },
   "nav": {
+    "changeRequests": "Modifications demandées",
     "group": {
       "main": "Principal",
       "pedagogy": "Pédagogie",
@@ -2310,5 +2311,92 @@
     "document_requested": "{{studentName}} demande : {{title}}",
     "document_ready": "Document prêt pour {{studentName}} : {{title}}",
     "document_refused": "Demande refusée pour {{studentName}} ({{title}}) : {{reason}}"
+  },
+  "changeRequests": {
+    "title": "Modifications demandées",
+    "new": "Nouvelle demande",
+    "cancel": "Annuler",
+    "sent": "Demande envoyée à l'école.",
+    "all": "Toutes",
+    "empty": "Aucune demande.",
+    "loadFailed": "Impossible de charger les demandes.",
+    "notAllowed": "Seuls la direction et les administrateurs peuvent voir les demandes de modification.",
+    "explain": {
+      "cloud": "Ce campus a son propre serveur : une correction faite d'ici est une demande. L'école l'applique si la donnée n'a pas changé, sinon le directeur tranche.",
+      "school": "Les corrections demandées hors de l'école arrivent ici. Celles qui touchent une donnée modifiée entre-temps attendent la décision du directeur.",
+      "noServer": "Ce campus n'a pas de serveur d'école : les notes et les présences se corrigent directement."
+    },
+    "badge": {
+      "pending": "En attente",
+      "conflict": "À trancher",
+      "applied": "Appliquée",
+      "rejected": "Refusée"
+    },
+    "status": {
+      "pending": "En attente",
+      "conflict": "À trancher",
+      "applied": "Appliquées",
+      "rejected": "Refusées"
+    },
+    "type": {
+      "grades": "Note",
+      "student_attendances": "Présence"
+    },
+    "field": {
+      "score": "Note",
+      "maxScore": "Note maximale",
+      "coefficient": "Coefficient",
+      "comment": "Commentaire",
+      "status": "Présence",
+      "reason": "Justification",
+      "note": "Remarque"
+    },
+    "attendance": {
+      "PRESENT": "Présent",
+      "ABSENT": "Absent",
+      "LATE": "En retard",
+      "EXCUSED": "Excusé"
+    },
+    "gradeType": {
+      "homework": "Devoir",
+      "participation": "Participation",
+      "project": "Projet",
+      "oral": "Oral",
+      "exam": "Examen"
+    },
+    "column": {
+      "before": "À la demande",
+      "current": "À l'école",
+      "asked": "Demandé"
+    },
+    "reason": "Motif",
+    "askedBy": "Demandé par {{name}} le {{date}}",
+    "decidedBy": "Tranché par {{name}} le {{date}}",
+    "appliedAlone": "Appliquée automatiquement le {{date}}",
+    "removed": "La donnée a été supprimée à l'école : la demande ne peut qu'être refusée.",
+    "awaitingDirector": "En attente de la décision du directeur, sur le serveur de l'école.",
+    "ask": {
+      "help": "La donnée ne change pas tout de suite : l'école reçoit la demande à la prochaine synchronisation.",
+      "type": "À corriger",
+      "student": "Élève",
+      "record": "Donnée",
+      "choose": "Choisir…",
+      "nothing": "Rien à corriger pour cet élève.",
+      "send": "Envoyer la demande"
+    },
+    "decide": {
+      "apply": "Appliquer la valeur demandée",
+      "reject": "Garder la valeur de l'école",
+      "note": "Remarque (facultative)",
+      "confirm": "Confirmer",
+      "explain": {
+        "apply": "La valeur de l'école sera remplacée par la valeur demandée.",
+        "reject": "La demande sera refusée et la donnée de l'école ne changera pas."
+      },
+      "done": {
+        "apply": "Valeur demandée appliquée.",
+        "reject": "Demande refusée."
+      }
+    }
   }
 }

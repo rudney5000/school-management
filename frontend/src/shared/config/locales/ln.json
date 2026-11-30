@@ -52,6 +52,7 @@
     "users_list": "Bayekoli, balakisi, baboti mpe administration"
   },
   "nav": {
+    "changeRequests": "Masengi ya mbongwana",
     "group": {
       "main": "Ya liboso",
       "pedagogy": "Mateya",
@@ -1423,5 +1424,92 @@
       }
     },
     "questionsCount": "{{count}} masolo"
+  },
+  "changeRequests": {
+    "title": "Masengi ya mbongwana",
+    "new": "Lisengi ya sika",
+    "cancel": "Boya",
+    "sent": "Lisengi etindami na eteyelo.",
+    "all": "Nyonso",
+    "empty": "Lisengi moko te.",
+    "loadFailed": "Masengi ekoki kofungwama te.",
+    "notAllowed": "Kaka mokambi ya eteyelo na bayangeli bakoki komona masengi ya mbongwana.",
+    "explain": {
+      "cloud": "Eteyelo oyo ezali na serveur na yango: kobongisa longwa awa ezali lisengi. Eteyelo ekosalela yango soki likambo ebongwani te, soki te mokambi akozwa ekateli.",
+      "school": "Masengi ya kobongisa oyo euti libanda ya eteyelo ekomaka awa. Oyo etali likambo ebongwani na ntango wana ezelaka ekateli ya mokambi.",
+      "noServer": "Eteyelo oyo ezali na serveur te: babongisaka ba points na bozali mbala moko."
+    },
+    "badge": {
+      "pending": "Ezali kozela",
+      "conflict": "Ya kokata",
+      "applied": "Esalemi",
+      "rejected": "Eboyami"
+    },
+    "status": {
+      "pending": "Ezali kozela",
+      "conflict": "Ya kokata",
+      "applied": "Esalemi",
+      "rejected": "Eboyami"
+    },
+    "type": {
+      "grades": "Point",
+      "student_attendances": "Bozali"
+    },
+    "field": {
+      "score": "Point",
+      "maxScore": "Point ya likolo",
+      "coefficient": "Coefficient",
+      "comment": "Liloba",
+      "status": "Bozali",
+      "reason": "Ntina",
+      "note": "Liyebisi"
+    },
+    "attendance": {
+      "PRESENT": "Azali",
+      "ABSENT": "Azali te",
+      "LATE": "Aumeli",
+      "EXCUSED": "Alimbisami"
+    },
+    "gradeType": {
+      "homework": "Mosala ya ndako",
+      "participation": "Kosangana",
+      "project": "Mwango",
+      "oral": "Ya monoko",
+      "exam": "Ekzame"
+    },
+    "column": {
+      "before": "Na ntango ya lisengi",
+      "current": "Na eteyelo",
+      "asked": "Esengami"
+    },
+    "reason": "Ntina",
+    "askedBy": "Esengami na {{name}}, {{date}}",
+    "decidedBy": "Ekateli ya {{name}}, {{date}}",
+    "appliedAlone": "Esalemi yango moko, {{date}}",
+    "removed": "Likambo elongolami na eteyelo: bakoki kaka koboya lisengi.",
+    "awaitingDirector": "Ezali kozela ekateli ya mokambi, na serveur ya eteyelo.",
+    "ask": {
+      "help": "Eloko ebongwanaka mbala moko te: eteyelo ekozwa lisengi na synchronisation oyo ekolanda.",
+      "type": "Ya kobongisa",
+      "student": "Moyekoli",
+      "record": "Likambo",
+      "choose": "Pona…",
+      "nothing": "Eloko ya kobongisa ezali te mpo na moyekoli oyo.",
+      "send": "Tinda lisengi"
+    },
+    "decide": {
+      "apply": "Salela motuya esengami",
+      "reject": "Batela motuya ya eteyelo",
+      "note": "Liyebisi (soki olingi)",
+      "confirm": "Ndima",
+      "explain": {
+        "apply": "Motuya ya eteyelo ekozwama na motuya esengami.",
+        "reject": "Lisengi ekoboyama mpe likambo ya eteyelo ekobongwana te."
+      },
+      "done": {
+        "apply": "Motuya esengami esalemi.",
+        "reject": "Lisengi eboyami."
+      }
+    }
   }
 }

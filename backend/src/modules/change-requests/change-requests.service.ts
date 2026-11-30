@@ -15,12 +15,22 @@ import {
   type TargetName,
   type TargetRow,
 } from './change-requests.targets';
+import { findSubjects, type ChangeTarget } from './change-requests.subjects';
 
 export type ChangeRequestRecord = typeof changeRequests.$inferSelect;
 
 export type ChangeRequestView = ChangeRequestRecord & {
   /** The row as it stands in this database; null once removed. */
   current: { version: number; values: Record<string, unknown> } | null;
+};
+
+export type ChangeRequestContext = {
+  /** Requests are made in the cloud and decided on the school's server. */
+  side: 'cloud' | 'school';
+  /** In the cloud: whether the campus has a server, so that changes are asked. */
+  serverActive: boolean;
+  /** Whether requests concern this campus at all, now or in the past. */
+  relevant: boolean;
 };
 
 /** Who is asking or deciding: `label` names an account without a worker record. */
@@ -35,6 +45,14 @@ async function nameOf(actor: Actor): Promise<string> {
     .innerJoin(workers, eq(users.workerId, workers.id))
     .where(eq(users.id, actor.id));
   return worker ? `${worker.firstName} ${worker.lastName}` : actor.label;
+}
+
+async function hasActiveServer(subSchoolId: string): Promise<boolean> {
+  const [server] = await db
+    .select({ id: schoolServers.id })
+    .from(schoolServers)
+    .where(and(eq(schoolServers.subSchoolId, subSchoolId), isNull(schoolServers.revokedAt)));
+  return Boolean(server);
 }
 
 /** The requested values, checked against the table's rules and the row's own. */
@@ -63,6 +81,30 @@ function requestedChanges(
  * cloud records them, the school applies them or has its director decide.
  */
 export class ChangeRequestsService {
+  async context(subSchoolId: string): Promise<ChangeRequestContext> {
+    const school = await isSchoolDatabase();
+    const serverActive = !school && (await hasActiveServer(subSchoolId));
+    const [past] = await db
+      .select({ id: changeRequests.id })
+      .from(changeRequests)
+      .where(eq(changeRequests.subSchoolId, subSchoolId))
+      .limit(1);
+    return {
+      side: school ? 'school' : 'cloud',
+      serverActive,
+      relevant: school || serverActive || Boolean(past),
+    };
+  }
+
+  /** A student's grades or attendances, to pick the one to correct. */
+  async targets(
+    subSchoolId: string,
+    tableName: TargetName,
+    studentId: string,
+  ): Promise<ChangeTarget[]> {
+    return db.transaction((tx) => findSubjects(tx, tableName, subSchoolId, { studentId }));
+  }
+
   async create(
     subSchoolId: string,
     input: CreateChangeRequestInput,
@@ -71,18 +113,15 @@ export class ChangeRequestsService {
     if (await isSchoolDatabase()) {
       throw conflict("Sur le serveur de l'école, la donnée se modifie directement");
     }
-    const [server] = await db
-      .select({ id: schoolServers.id })
-      .from(schoolServers)
-      .where(and(eq(schoolServers.subSchoolId, subSchoolId), isNull(schoolServers.revokedAt)));
-    if (!server) {
+    if (!(await hasActiveServer(subSchoolId))) {
       throw conflict("Ce campus n'a pas de serveur d'école : la donnée se modifie directement");
     }
     const requestedByName = await nameOf(actor);
 
     return db.transaction(async (tx) => {
       const row = await findTarget(tx, input.tableName, input.rowId);
-      if (row?.subSchoolId !== subSchoolId) {
+      const [target] = await findSubjects(tx, input.tableName, subSchoolId, { rowId: input.rowId });
+      if (row?.subSchoolId !== subSchoolId || !target) {
         throw new AppError('NOT_FOUND', 'Donnée introuvable', 404);
       }
       const [request] = await tx
@@ -91,6 +130,7 @@ export class ChangeRequestsService {
           subSchoolId,
           tableName: input.tableName,
           rowId: input.rowId,
+          subject: target.subject,
           changes: requestedChanges(input.tableName, input.changes, row),
           baseVersion: row.version,
           reason: input.reason,

@@ -170,6 +170,7 @@
     "users_list": "Students, teachers, parents and administration"
   },
   "nav": {
+    "changeRequests": "Change requests",
     "group": {
       "main": "Main",
       "pedagogy": "Pedagogy",
@@ -2289,5 +2290,92 @@
     "document_requested": "{{studentName}} asks for: {{title}}",
     "document_ready": "Document ready for {{studentName}}: {{title}}",
     "document_refused": "Request refused for {{studentName}} ({{title}}): {{reason}}"
+  },
+  "changeRequests": {
+    "title": "Change requests",
+    "new": "New request",
+    "cancel": "Cancel",
+    "sent": "Request sent to the school.",
+    "all": "All",
+    "empty": "No requests.",
+    "loadFailed": "The requests could not be loaded.",
+    "notAllowed": "Only the head of school and administrators can see change requests.",
+    "explain": {
+      "cloud": "This campus has its own server: a correction made from here is a request. The school applies it if the record has not changed, otherwise the director decides.",
+      "school": "Corrections asked from outside the school arrive here. Those about a record changed meanwhile wait for the director's decision.",
+      "noServer": "This campus has no school server: grades and attendance are corrected directly."
+    },
+    "badge": {
+      "pending": "Pending",
+      "conflict": "To decide",
+      "applied": "Applied",
+      "rejected": "Rejected"
+    },
+    "status": {
+      "pending": "Pending",
+      "conflict": "To decide",
+      "applied": "Applied",
+      "rejected": "Rejected"
+    },
+    "type": {
+      "grades": "Grade",
+      "student_attendances": "Attendance"
+    },
+    "field": {
+      "score": "Score",
+      "maxScore": "Maximum score",
+      "coefficient": "Coefficient",
+      "comment": "Comment",
+      "status": "Attendance",
+      "reason": "Justification",
+      "note": "Remark"
+    },
+    "attendance": {
+      "PRESENT": "Present",
+      "ABSENT": "Absent",
+      "LATE": "Late",
+      "EXCUSED": "Excused"
+    },
+    "gradeType": {
+      "homework": "Homework",
+      "participation": "Participation",
+      "project": "Project",
+      "oral": "Oral",
+      "exam": "Exam"
+    },
+    "column": {
+      "before": "When asked",
+      "current": "At the school",
+      "asked": "Requested"
+    },
+    "reason": "Reason",
+    "askedBy": "Asked by {{name}} on {{date}}",
+    "decidedBy": "Decided by {{name}} on {{date}}",
+    "appliedAlone": "Applied automatically on {{date}}",
+    "removed": "The record was removed at the school: the request can only be rejected.",
+    "awaitingDirector": "Waiting for the director's decision, on the school's server.",
+    "ask": {
+      "help": "Nothing changes right away: the school receives the request at its next sync.",
+      "type": "To correct",
+      "student": "Student",
+      "record": "Record",
+      "choose": "Choose…",
+      "nothing": "Nothing to correct for this student.",
+      "send": "Send request"
+    },
+    "decide": {
+      "apply": "Apply the requested value",
+      "reject": "Keep the school's value",
+      "note": "Remark (optional)",
+      "confirm": "Confirm",
+      "explain": {
+        "apply": "The school's value will be replaced by the requested one.",
+        "reject": "The request will be rejected and the school's record will not change."
+      },
+      "done": {
+        "apply": "Requested value applied.",
+        "reject": "Request rejected."
+      }
+    }
   }
 }
