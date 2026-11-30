@@ -516,7 +516,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-015 — Installation du serveur d'école sous Windows
 
 **Date** : 2026-11-30  
-**Statut** : 📝 Brouillon — option retenue le 2026-11-30 (même installateur, services Windows) ; rien n'est construit. Précise ADR-010 D10 pour Windows et l'étape 2 d'ADR-013 D4.
+**Statut** : 🚧 En cours — option retenue le 2026-11-30 (même installateur, services Windows). Étape 1 construite (`packaging/school-server/`), vérifiée sous Linux, à tester sur un PC Windows. Précise ADR-010 D10 pour Windows et l'étape 2 d'ADR-013 D4.
 
 **Contexte** : la synchronisation fonctionne (ADR-012), mais un serveur d'école se met en service avec `pnpm server:activate`, ce qui suppose Node, PostgreSQL et le dépôt sur le PC. Aucune école ne saura le faire. ADR-010 D10 a fixé le cadre (un installateur d'application de bureau, sans Docker, le serveur et la base dans le paquet, les données à part) ; il reste à dire comment, sur des PC d'école sous Windows qui redémarrent, se mettent en veille et ne sont surveillés par personne.
 
@@ -575,6 +575,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - `server:activate` reste pour le développement et le dépannage ; la mise en place de D7 réutilise son code.
 - **Ordre de construction** :
   1. Construire le paquet du serveur : API compilée, `node.exe`, PostgreSQL et un script de services, testé à la main sur une machine Windows.
+     Fait : `bash packaging/school-server/build.sh` produit un zip (104 Mo, 304 Mo installé) avec `install-server.ps1`, `uninstall-server.ps1` et `LISEZMOI.txt`. Un tiers de `app\` est fait des polices des modèles PDF.
   2. Écrire les étapes de mise en place de D7 côté Tauri, avec l'invite administrateur.
   3. L'écran de contrôle de D10.
   4. Les sauvegardes de D8.

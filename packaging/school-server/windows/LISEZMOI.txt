@@ -1,0 +1,86 @@
+EcoLinga — Serveur de l'école pour Windows
+==========================================
+
+Ce dossier fait de ce PC le serveur EcoLinga d'un campus (ADR-015) :
+la base de données et le serveur tournent comme deux services Windows,
+qui démarrent avec le PC, même sans session ouverte.
+
+Il faut :
+  - Windows 10 ou 11 en 64 bits, 4 Go de mémoire, 10 Go libres ;
+  - internet pendant l'installation (une seule fois) ;
+  - l'adresse du cloud EcoLinga et un code d'activation, généré dans le
+    cloud sur la fiche du campus, section « Serveur de l'école ».
+
+
+1. Installer
+------------
+
+  1. Extraire le zip, par exemple dans Téléchargements.
+  2. Ouvrir PowerShell en administrateur
+     (menu Démarrer, taper « PowerShell », clic droit > Exécuter en tant
+     qu'administrateur).
+  3. Aller dans le dossier extrait, puis lancer :
+
+       cd $HOME\Downloads\school-server-win-x64
+       powershell -ExecutionPolicy Bypass -File .\install-server.ps1 -CloudUrl https://ADRESSE-DU-CLOUD -Code XXXXX-XXXXX
+
+  Options :
+    -Address 192.168.1.10   l'adresse de ce PC pour les autres postes,
+                            si celle trouvée n'est pas la bonne ;
+    -ApiPort 3000           le port du serveur ;
+    -DbPort 5433            le port de la base (sur ce PC seulement).
+
+  En cas d'échec, corriger la cause indiquée et relancer la même commande :
+  elle reprend où elle s'est arrêtée. Le code n'est plus demandé une fois
+  le PC activé.
+
+  À la fin, le script affiche l'adresse à donner aux autres postes, par
+  exemple http://192.168.1.10:3000. Réserver cette adresse dans la box de
+  l'école (bail DHCP statique) pour qu'elle ne change pas.
+
+
+2. Vérifier
+-----------
+
+  a. Les services : touche Windows + R, « services.msc ». « EcoLinga
+     Database » et « EcoLinga Server » sont « En cours d'exécution »,
+     démarrage « Automatique ».
+  b. Sur ce PC, ouvrir http://localhost:3000/api/capabilities dans un
+     navigateur : la réponse contient "service":"ecolinga" et
+     "mode":"school".
+  c. Redémarrer le PC sans ouvrir de session. Depuis un autre poste,
+     ouvrir http://ADRESSE-DU-SERVEUR:3000/api/capabilities : même réponse.
+  d. Sur un autre poste, dans l'application EcoLinga, page de connexion :
+     « Changer » > « Serveur de l'école » > saisir l'adresse > « Tester »,
+     puis se connecter avec un compte du campus.
+  e. Débrancher internet sur le PC serveur, faire l'appel d'une classe
+     depuis un poste : tout marche, et le bandeau indique les changements
+     en attente. Rebrancher : dans la minute, le bandeau revient à
+     « Synchronisé » et l'appel apparaît dans le cloud.
+  f. Désinstaller (voir 4), réinstaller avec la même commande, sans code :
+     les données sont toujours là.
+
+
+3. Où sont les choses
+---------------------
+
+  C:\Program Files\EcoLinga\Server   le programme (remplacé à chaque mise à jour)
+  C:\ProgramData\EcoLinga            les données, jamais supprimées :
+    db\                              la base (journaux dans db\log\)
+    files\                           les fichiers envoyés
+    logs\                            les journaux du serveur et des installations
+    server.env                       la configuration et ses secrets
+    server-identity.json             le jeton du serveur : à ne jamais copier ailleurs
+
+  En cas de problème, envoyer le contenu de C:\ProgramData\EcoLinga\logs\
+  (et db\log\ si la base ne démarre pas), jamais server.env ni
+  server-identity.json.
+
+
+4. Désinstaller
+---------------
+
+  powershell -ExecutionPolicy Bypass -File .\uninstall-server.ps1
+
+  Retire les services et la règle du pare-feu ; -RemoveProgram retire
+  aussi le programme. Les données de C:\ProgramData\EcoLinga restent.
