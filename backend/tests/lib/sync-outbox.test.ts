@@ -84,9 +84,8 @@ describe('sync outbox (ADR-012)', () => {
       { score: '16' },
       { gradedBy: c.user.id, teacherId: undefined },
     );
-    // A batch for the same student and course: a grade without an exam is a
-    // new row (exam_id is null, so the unique index lets it in).
-    const [batched] = await gradesService.bulkCreate(
+    // Entering the class's grades again corrects the grade: an update of it.
+    await gradesService.bulkCreate(
       {
         courseId: c.course.id,
         classId: c.klass.id,
@@ -106,20 +105,20 @@ describe('sync outbox (ADR-012)', () => {
     expect(entries.map((e) => [e.rowId, e.op, e.version])).toEqual([
       [created.id, 'upsert', 1],
       [created.id, 'upsert', 2],
-      [batched.id, 'upsert', 1],
-      [created.id, 'delete', 2],
+      [created.id, 'upsert', 3],
+      [created.id, 'delete', 3],
     ]);
     expect(entries.every((e) => e.tableName === 'grades')).toBe(true);
     // The row as stored, under its column names, ready to be applied as is
     // (to_jsonb writes numbers as numbers).
-    expect(entries[1].row).toMatchObject({
+    expect(entries[2].row).toMatchObject({
       id: created.id,
       sub_school_id: c.subSchoolId,
-      score: 16,
-      version: 2,
+      score: 18,
+      version: 3,
     });
     // A removed row goes with its last state.
-    expect(entries[3].row).toMatchObject({ id: created.id, score: 16 });
+    expect(entries[3].row).toMatchObject({ id: created.id, score: 18 });
   });
 
   it("records the grades an exam's results write", async () => {
