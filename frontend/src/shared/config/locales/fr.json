@@ -2420,5 +2420,18 @@
     "allowedBy": "autorisé par {{name}}",
     "previous": "Précédent",
     "next": "Suivant"
+  },
+  "syncBanner": {
+    "serverUnreachable": "Serveur de l'école injoignable ({{address}}) : vérifiez qu'il est allumé et que ce poste est sur le réseau de l'école.",
+    "offline_one": "Hors ligne : {{count}} changement attend le retour d'internet. L'école continue de fonctionner normalement.",
+    "offline_other": "Hors ligne : {{count}} changements attendent le retour d'internet. L'école continue de fonctionner normalement.",
+    "blocked_one": "Synchronisation arrêtée : le cloud a refusé un envoi ({{count}} changement en attente). Prévenez l'administrateur.",
+    "blocked_other": "Synchronisation arrêtée : le cloud a refusé un envoi ({{count}} changements en attente). Prévenez l'administrateur.",
+    "receiveBlocked": "Synchronisation arrêtée : les changements venus du cloud n'ont pas pu être appliqués ici. Prévenez l'administrateur.",
+    "revoked": "Ce serveur n'est plus autorisé à se synchroniser avec le cloud. Prévenez l'administrateur.",
+    "sending_one": "Synchronisation : {{count}} changement à envoyer…",
+    "sending_other": "Synchronisation : {{count}} changements à envoyer…",
+    "synced": "Synchronisé avec le cloud {{when}}",
+    "upToDate": "Synchronisé avec le cloud"
   }
 }

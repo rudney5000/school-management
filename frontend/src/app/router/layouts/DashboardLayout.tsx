@@ -6,6 +6,7 @@ import { useAppSelector } from '@shared/store/hooks';
 import { useState, useEffect } from 'react';
 import { VideoCallOverlay } from '@features/video-call/ui/VideoCallOverlay';
 import { useCapabilities } from '@entities/capabilities';
+import { SyncBanner } from '@/widgets/sync-banner/SyncBanner';
 
 export function DashboardLayout() {
   const auth = useAppSelector((state) => state.auth);
@@ -58,6 +59,8 @@ export function DashboardLayout() {
 
       <div className="flex flex-col flex-1 min-w-0 min-h-0 p-3 pl-0">
         <div className="flex flex-col flex-1 min-w-0 min-h-0 bg-white rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.06),0_4px_16px_rgba(23,85,236,0.04)] overflow-hidden">
+          {/* Only on a school's server: where its sync with the cloud stands (ADR-010 D6). */}
+          <SyncBanner />
           <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
 
           <main className="isolate flex-1 min-h-0 overflow-y-auto bg-zinc-50/40">
