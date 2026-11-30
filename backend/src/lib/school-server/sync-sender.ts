@@ -2,6 +2,8 @@ import { and, asc, inArray, isNull, isNotNull, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { syncOutbox } from '@/db/schema';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
+import { storage } from '@/config/storage';
+import type { FileBytes } from '@/lib/sync/files';
 import { applyCloudChanges } from './apply-cloud-changes';
 import type { ServerIdentity } from './identity';
 
@@ -72,6 +74,8 @@ export class SyncSender {
   constructor(
     private readonly identity: ServerIdentity,
     private readonly fetchImpl: typeof fetch = fetch,
+    /** Where this server keeps the files it sends. */
+    private readonly files: FileBytes = storage,
   ) {}
 
   private async call<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -102,6 +106,58 @@ export class SyncSender {
     return body.data;
   }
 
+  /**
+   * Sends the frozen PDFs a batch names, before the rows that name them
+   * (ADR-012 point 1): the cloud refuses a document without its file. The local
+   * copy stays. Sending one again changes nothing.
+   */
+  private async uploadFiles(
+    batch: { tableName: string; op: string; row: unknown }[],
+  ): Promise<void> {
+    for (const entry of batch) {
+      if (entry.tableName !== 'issued_documents' || entry.op !== 'upsert') continue;
+      const key = (entry.row as { pdf_key?: string }).pdf_key;
+      if (!key) continue;
+
+      let bytes: Uint8Array;
+      try {
+        bytes = await this.files.get(key);
+      } catch {
+        throw new CloudRefused(
+          0,
+          `Le PDF ${key} manque sur ce serveur : le document ne peut pas partir`,
+        );
+      }
+      let response: Response;
+      try {
+        response = await this.fetchImpl(
+          `${this.identity.cloudUrl}/api/school-servers/files?key=${encodeURIComponent(key)}`,
+          {
+            method: 'PUT',
+            headers: {
+              Authorization: `Server ${this.identity.token}`,
+              'Content-Type': 'application/pdf',
+            },
+            body: Buffer.from(bytes),
+          },
+        );
+      } catch (error) {
+        throw new CloudUnreachable((error as Error).message);
+      }
+      if (response.status >= 500)
+        throw new CloudUnreachable(`The cloud answered ${response.status}`);
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        throw new CloudRefused(
+          response.status,
+          body?.error?.message ?? `The cloud answered ${response.status}`,
+        );
+      }
+    }
+  }
+
   /** Marks as sent the entries of a batch the cloud confirmed, and only those. */
   private async markSent(seqs: number[]): Promise<void> {
     await db.update(syncOutbox).set({ sentAt: new Date() }).where(inArray(syncOutbox.seq, seqs));
@@ -119,6 +175,7 @@ export class SyncSender {
       if (batch.length === 0) return;
 
       this.state = 'sending';
+      await this.uploadFiles(batch);
       await this.call<{ acknowledgedSeq: number }>('/api/school-servers/sync', {
         method: 'POST',
         body: JSON.stringify({

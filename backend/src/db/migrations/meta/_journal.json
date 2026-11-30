@@ -239,6 +239,13 @@
       "when": 1796045750645,
       "tag": "0033_document_down_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796048777294,
+      "tag": "0034_document_up_triggers",
+      "breakpoints": true
     }
   ]
 }

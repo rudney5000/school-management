@@ -10,6 +10,9 @@ import {
   departments,
   districts,
   documentFolders,
+  documentNumberSequences,
+  documentParentShares,
+  documentSignatures,
   documentPolicies,
   documentPolicyVersions,
   documentRequestableTemplates,
@@ -21,6 +24,7 @@ import {
   exams,
   gradingScales,
   grades,
+  issuedDocuments,
   parentStudents,
   parents,
   schoolServerExports,
@@ -40,9 +44,12 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 2;
-/** The formats a school's server can read: 2 added what the cloud writes about documents. */
-export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2];
+export const SNAPSHOT_FORMAT = 3;
+/**
+ * The formats a school's server can read: 2 added what the cloud writes about
+ * documents, 3 the documents already issued with their numbering.
+ */
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -155,6 +162,11 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
     .from(documentPolicies)
     .where(ofGroupOrCampus(documentPolicies));
 
+  const issued = await tx
+    .select()
+    .from(issuedDocuments)
+    .where(eq(issuedDocuments.subSchoolId, subSchoolId));
+
   // School life.
   const campusClasses = await tx.select().from(classes).where(eq(classes.subSchoolId, subSchoolId));
   const campusExams = await tx.select().from(exams).where(eq(exams.subSchoolId, subSchoolId));
@@ -194,6 +206,21 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
       .select()
       .from(documentRequestableTemplates)
       .where(eq(documentRequestableTemplates.subSchoolId, subSchoolId)),
+    // The numbering above all: the school carries on from it, so none of its
+    // documents gets a number the cloud already issued.
+    document_number_sequences: await tx
+      .select()
+      .from(documentNumberSequences)
+      .where(eq(documentNumberSequences.subSchoolId, subSchoolId)),
+    issued_documents: issued,
+    document_signatures: await tx
+      .select()
+      .from(documentSignatures)
+      .where(eq(documentSignatures.subSchoolId, subSchoolId)),
+    document_parent_shares: await tx
+      .select()
+      .from(documentParentShares)
+      .where(inIds(documentParentShares.issuedDocumentId, ids(issued))),
     academic_periods: await tx
       .select()
       .from(academicPeriods)

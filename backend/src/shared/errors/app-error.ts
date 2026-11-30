@@ -24,7 +24,8 @@ export type ErrorCode =
   | 'VIDEO_UNAVAILABLE'
   | 'ACTIVATION_CODE_INVALID'
   | 'USE_CHANGE_REQUEST'
-  | 'CLOUD_ONLY';
+  | 'CLOUD_ONLY'
+  | 'AT_SCHOOL';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

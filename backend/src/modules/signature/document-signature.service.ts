@@ -1,3 +1,4 @@
+import { assertDocumentsWrittenHere } from '@/lib/sync/direct-edit';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { documentSignatures } from '@/db/schema';
@@ -59,6 +60,7 @@ export class DocumentSignaturesService {
     }
 
     const scope = await strategy.resolveScope(params);
+    await assertDocumentsWrittenHere(scope.subSchoolId);
     await strategy.assertReadyToSign(scope);
     const contentHash = await strategy.computeContentHash(scope);
 
@@ -142,6 +144,7 @@ export class DocumentSignaturesService {
   }
 
   async revoke(id: string, reason: string, subSchoolId: string): Promise<DocumentSignatureRecord> {
+    await assertDocumentsWrittenHere(subSchoolId);
     const [existing] = await db
       .select()
       .from(documentSignatures)

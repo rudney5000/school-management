@@ -11,6 +11,7 @@ import { SchoolServersService } from './school-servers.service';
 import { exportCampusSnapshot } from './campus-snapshot';
 import { receiveSync, syncCursor, SYNCED_TABLES, type SyncEntry } from './sync-receive';
 import { CHANGES_BATCH, confirmChanges, pendingChanges } from './sync-journal';
+import { readCampusFile, writeCampusFile } from './sync-files';
 
 const service = new SchoolServersService();
 const router = Router();
@@ -158,6 +159,33 @@ router.post(
     const { seqs } = req.body as z.infer<typeof confirmBody>;
     await confirmChanges(req.schoolServer!.id, seqs);
     respond(res, { confirmed: seqs.length });
+  }),
+);
+
+const fileQuery = z.object({ key: z.string().min(1).max(300) }).strict();
+
+/**
+ * A frozen PDF the server issued, sent before the row that names it (ADR-012
+ * point 1). Its body is the PDF; the parser is mounted in app.ts.
+ */
+router.put(
+  '/files',
+  authenticateServer,
+  validate({ query: fileQuery }),
+  asyncHandler(async (req: Request, res: Response) => {
+    await writeCampusFile(req.schoolServer!, req.query.key as string, req.body);
+    res.status(204).end();
+  }),
+);
+
+/** A campus's PDF the server does not have, an old one issued before its server. */
+router.get(
+  '/files',
+  authenticateServer,
+  validate({ query: fileQuery }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const bytes = await readCampusFile(req.schoolServer!, req.query.key as string);
+    res.set('Cache-Control', 'no-store').type('application/pdf').send(Buffer.from(bytes));
   }),
 );
 

@@ -8,6 +8,10 @@ import {
   classes,
   courses,
   dataHistory,
+  documentNumberSequences,
+  documentParentShares,
+  documentSignatures,
+  issuedDocuments,
   enrollments,
   events,
   examResults,
@@ -28,6 +32,7 @@ import {
 } from '@/db/schema';
 import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
 import { AppError } from '@/shared/errors/app-error';
+import { assertDocumentFiles } from './sync-files';
 
 /** A row of the table `alias` belongs to the campus `c`: how to tell, per table. */
 type CampusRule = (alias: string, c: string) => SQL;
@@ -85,6 +90,15 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
   teacher_attendances: { table: teacherAttendances, campus: own },
   // Only the school's decision is taken from it (see applyDecision).
   change_requests: { table: changeRequests, campus: own },
+  // What the school issues (ADR-011): the document with its frozen PDF, its
+  // numbering, its signatures, what is shared with parents.
+  issued_documents: { table: issuedDocuments, campus: own },
+  document_number_sequences: { table: documentNumberSequences, campus: own },
+  document_signatures: { table: documentSignatures, campus: own },
+  document_parent_shares: {
+    table: documentParentShares,
+    campus: through('issued_documents', 'issued_document_id'),
+  },
   // Only added to: the cloud's copy of an entry is never changed nor removed.
   data_history: { table: dataHistory, campus: own },
 };
@@ -225,6 +239,8 @@ export async function receiveSync(
       throw refuse(`${entry.table} : identifiant incohérent`);
     }
   }
+
+  await assertDocumentFiles(server, entries);
 
   const byTable = (rows: SyncEntry[]) =>
     Object.keys(SYNCED_TABLES)
