@@ -60,6 +60,8 @@ export const changeRequests = pgTable(
     status: changeRequestStatusEnum('status').notNull().default('pending'),
     requestedBy: uuid('requested_by').notNull(),
     requestedByName: varchar('requested_by_name', { length: 255 }).notNull(),
+    /** Only a director's request applies without anyone's permission: they answer for it. */
+    requestedByRole: varchar('requested_by_role', { length: 20 }).notNull(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     /** Null while undecided, and when the school's server applied it by itself. */
     decidedBy: uuid('decided_by'),

@@ -385,7 +385,8 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 6. **Les demandes en attente (ADR-010 D3).**
    - Une table `change_requests` dans le cloud : entité et identifiant visés, champs modifiés (valeur avant, valeur demandée), **version de la ligne au moment de la demande**, auteur, motif, statut (`pending`, `applied`, `conflict`, `rejected`), et qui l'a tranchée et quand.
    - Quand l'école la reçoit :
-     - la ligne n'a pas changé depuis (même version) : la demande est **appliquée automatiquement** et passe en `applied` ;
+     - la ligne n'a pas changé depuis (même version) et la demande est **celle d'un directeur** : elle est **appliquée automatiquement** et passe en `applied`, sous la responsabilité du directeur (ADR-014) ;
+     - la ligne n'a pas changé mais la demande vient d'un autre rôle (admin, super-admin) : elle **reste `pending`** jusqu'à l'accord du directeur ;
      - la ligne a changé entre-temps : la demande passe en `conflict`, et le directeur voit les trois valeurs (d'origine, actuelle à l'école, demandée) pour choisir ;
      - la donnée appartient à une période clôturée (ADR-010 D5) : jamais d'application automatique, le directeur tranche et le motif est exigé.
    - Une demande non tranchée **reste en attente** sans expiration : rien n'est perdu sans qu'on le sache.
@@ -419,13 +420,14 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Le cloud ne reprend de l'école que la décision** (statut, auteur, date, note) : un serveur d'école ne peut ni créer une demande, ni la supprimer, ni changer qui a demandé quoi.
 - **Auteur** : la note ou la présence modifiée porte le compte du demandeur, ou aucun si ce compte n'existe pas à l'école (super-admin) ; la demande garde son nom dans les deux cas.
 - **Remplacement d'un PC** : les demandes non tranchées sont renvoyées au nouveau serveur.
+- **Seul un directeur s'applique sans permission** (`requested_by_role`) : celle d'un autre rôle attend toujours l'accord du directeur, même si la donnée n'a pas changé. Le directeur autorise ou refuse aussi bien une demande `pending` qu'une demande en `conflict`. Les demandes d'avant ce changement comptent comme n'étant pas d'un directeur.
 - **Écran « Modifications demandées »** (super-admin, admin, directeur), affiché dans le menu seulement pour un campus concerné : nouvelle demande dans le cloud ; sur le serveur de l'école, les conflits avec les trois valeurs et le choix du directeur. Chaque demande garde en clair l'élève et la donnée visée, lisibles même après sa suppression.
 
 **Ce qui reste** (points 2 et 6) :
 - Périodes clôturées (ADR-010 D5) : la clôture n'existe pas encore, donc la règle « jamais d'application automatique » non plus.
 - Mots de passe : aucune fonction ne permet encore de changer un mot de passe ; leur descente reste à faire avec elle.
 - Modèles de documents : ils ne descendent pas encore (leurs fichiers demandent un transfert).
-- Le cloud accepte toujours une écriture directe sur les données d'un campus qui a un serveur ; elle est écrasée au prochain envoi de la même ligne. ADR-010 D2 demande de la refuser et de passer par une demande.
+- **Écritures directes refusées dans le cloud** pour les notes, les résultats d'examen et les présences des élèves d'un campus qui a un serveur (erreur 409 `USE_CHANGE_REQUEST`, qui renvoie vers « Modifications demandées »). Les autres données du campus (élèves, classes, examens, comptes…) **ne sont pas encore bloquées** : le cloud les modifie encore pour des opérations légitimes (connexion d'un compte, par exemple), et chacune demande sa propre demande ou sa propre exception avant d'être fermée. Les présences des enseignants n'ont pas de demande non plus.
 - Prévenir le directeur d'un conflit (notification).
 
 ---

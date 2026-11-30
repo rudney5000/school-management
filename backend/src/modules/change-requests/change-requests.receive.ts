@@ -4,8 +4,9 @@ import type { SyncedRow, Tx } from '@/lib/sync/rows';
 import { findTarget, isSupported, isTargetName, writeRequested } from './change-requests.targets';
 
 /**
- * Takes in a request on the school's server (ADR-012 point 6). Untouched since
- * it was asked (same version), the row is changed at once; otherwise the request
+ * Takes in a request on the school's server (ADR-012 point 6). A director's,
+ * untouched since it was asked (same version), changes the row at once, and the
+ * director answers for it; any other request, or one on a row changed meanwhile,
  * waits for the director, and nothing is overwritten. One already received is
  * left as the school has it: a batch sent again decides nothing twice.
  */
@@ -28,6 +29,10 @@ export async function receiveChangeRequest(tx: Tx, row: SyncedRow): Promise<void
   if (isTargetName(tableName) && isSupported(tableName, changes)) {
     const target = await findTarget(tx, tableName, rowId, true);
     if (target?.subSchoolId === request.subSchoolId && target.version === request.baseVersion) {
+      // Untouched since it was asked. Only a director's change goes through by
+      // itself, under their responsibility (ADR-014): anyone else's waits for the
+      // director's permission, as it is.
+      if (request.requestedByRole !== 'director') return;
       await writeRequested(tx, tableName, request);
       await tx
         .update(changeRequests)

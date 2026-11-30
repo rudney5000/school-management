@@ -415,6 +415,7 @@ describe("the school's decision back in the cloud", () => {
       status: 'applied',
       requested_by: c.director.user.id,
       requested_by_name: 'x',
+      requested_by_role: 'director',
       created_at: '2026-11-30T10:00:00',
       decided_by: null,
       decided_by_name: null,

@@ -22,7 +22,8 @@ export type ErrorCode =
   | 'TOO_MANY_ATTEMPTS'
   | 'NOT_CONFIGURED'
   | 'VIDEO_UNAVAILABLE'
-  | 'ACTIVATION_CODE_INVALID';
+  | 'ACTIVATION_CODE_INVALID'
+  | 'USE_CHANGE_REQUEST';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

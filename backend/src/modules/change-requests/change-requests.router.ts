@@ -24,7 +24,11 @@ const REQUESTERS = ['super_admin', 'admin', 'director'] as const;
 
 const actorOf = (req: Request): Actor => {
   const user = req.user!;
-  return { id: user.id, label: user.email ?? user.username ?? user.phone ?? user.role };
+  return {
+    id: user.id,
+    label: user.email ?? user.username ?? user.phone ?? user.role,
+    role: user.role,
+  };
 };
 
 router.get(

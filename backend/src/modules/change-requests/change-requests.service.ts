@@ -34,7 +34,7 @@ export type ChangeRequestContext = {
 };
 
 /** Who is asking or deciding: `label` names an account without a worker record. */
-export type Actor = { id: string; label: string };
+export type Actor = { id: string; label: string; role: string };
 
 const conflict = (message: string) => new AppError('CONFLICT', message, 409);
 
@@ -136,6 +136,7 @@ export class ChangeRequestsService {
           reason: input.reason,
           requestedBy: actor.id,
           requestedByName,
+          requestedByRole: actor.role,
         })
         .returning();
       return request;
@@ -200,7 +201,9 @@ export class ChangeRequestsService {
         .where(and(eq(changeRequests.id, id), eq(changeRequests.subSchoolId, subSchoolId)))
         .for('update');
       if (!request) throw new AppError('NOT_FOUND', 'Demande introuvable', 404);
-      if (request.status !== 'conflict') throw conflict("Cette demande n'attend pas de décision");
+      if (request.status !== 'conflict' && request.status !== 'pending') {
+        throw conflict("Cette demande n'attend pas de décision");
+      }
 
       if (input.decision === 'apply') {
         const { tableName, rowId, changes } = request;

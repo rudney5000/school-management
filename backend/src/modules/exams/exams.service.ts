@@ -1,3 +1,4 @@
+import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
 import { and, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
@@ -258,6 +259,7 @@ export class ExamResultsService {
     gradedBy: string,
     userRole: string,
   ): Promise<ExamResultRecord[]> {
+    await assertDirectEditAllowed(subSchoolId);
     const [exam] = await db
       .select()
       .from(exams)

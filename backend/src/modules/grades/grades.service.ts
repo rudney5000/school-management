@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { asActor } from '@/lib/sync/as-actor';
+import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
 import { grades } from '@/db/schema/grades';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
@@ -157,6 +158,7 @@ export class GradesService {
   async create(
     input: Omit<CreateGradeInput, 'teacherId'> & { gradedBy: string; teacherId: string | null },
   ): Promise<GradeRecord> {
+    await assertDirectEditAllowed(input.subSchoolId);
     const [period] = await db
       .select()
       .from(academicPeriods)
@@ -199,6 +201,7 @@ export class GradesService {
     gradedBy: string,
     teacherId: string | null,
   ): Promise<GradeRecord[]> {
+    await assertDirectEditAllowed(subSchoolId);
     const [period] = await db
       .select()
       .from(academicPeriods)
@@ -264,6 +267,7 @@ export class GradesService {
     changes: Omit<UpdateGradeInput, 'teacherId'>,
     author: { gradedBy: string; teacherId: string | null | undefined },
   ): Promise<GradeRecord> {
+    await assertDirectEditAllowed(subSchoolId);
     await this.findById(id, subSchoolId);
 
     const [grade] = await db
@@ -281,6 +285,7 @@ export class GradesService {
   }
 
   async delete(id: string, subSchoolId: string, actorId?: string): Promise<void> {
+    await assertDirectEditAllowed(subSchoolId);
     await this.findById(id, subSchoolId);
 
     await asActor(actorId, (tx) => tx.delete(grades).where(eq(grades.id, id)));
