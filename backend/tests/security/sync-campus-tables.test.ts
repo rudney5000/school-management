@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
 import {
+  conversationMembers,
+  conversations,
   enrollments,
   examResults,
   exams,
@@ -192,6 +194,39 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
     // The link removed at the school, by its two-column key.
     await push(c.token, [entry('parent_students', batch[2].row, 'delete')]).expect(200);
     expect(await db.select().from(parentStudents)).toEqual([]);
+  });
+
+  it("joins a parent sent by the school to their child's class chats, once", async () => {
+    // The chat is cloud-only (ADR-011): the school's server made none for them.
+    const student = await createStudent(c.subSchoolId);
+    await createEnrollment(student.id, c.klass.id);
+    const parent = await createParent(c.subSchoolId);
+    await linkParentToStudent(parent.id, student.id);
+    const account = await createUser('parent', { parentId: parent.id });
+    const batch = [
+      entry('parents', (await rowsOf('parents', sql`id = ${parent.id}`))[0]),
+      entry(
+        'parent_students',
+        (await rowsOf('parent_students', sql`student_id = ${student.id}`))[0],
+      ),
+      entry('users', (await rowsOf('users', sql`id = ${account.id}`))[0]),
+    ];
+
+    await push(c.token, batch).expect(200);
+    await push(c.token, batch).expect(200);
+
+    const chats = await db
+      .select({ type: conversations.type, classId: conversations.classId })
+      .from(conversationMembers)
+      .innerJoin(conversations, eq(conversations.id, conversationMembers.conversationId))
+      .where(eq(conversationMembers.userId, account.id));
+    expect(chats).toEqual(
+      expect.arrayContaining([
+        { type: 'announcement', classId: null },
+        { type: 'parent_group', classId: c.klass.id },
+      ]),
+    );
+    expect(chats).toHaveLength(2);
   });
 
   it('takes a teacher made at the school along with their place at the campus', async () => {

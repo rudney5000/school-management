@@ -2,6 +2,7 @@ import { Server as HttpServer } from 'http';
 import { Server as SocketServer } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { allowedOrigins } from '@/config/cors';
+import { env } from '@/config/env';
 import { registerChatHandlers } from './handlers/chat.handler';
 import { socketAuthMiddleware } from './middleware/socket-auth';
 import { logRedisErrors, redisClient } from '@/lib/redis';
@@ -44,7 +45,9 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
       socket.join(`reports:admins:${socket.data.subSchoolId}`);
     }
 
-    registerChatHandlers(io, socket, pubClient);
+    // The chat is cloud-only (ADR-011): a school's server keeps the socket for
+    // the rest, but takes no message.
+    if (env.DEPLOYMENT_MODE === 'cloud') registerChatHandlers(io, socket, pubClient);
 
     socket.on('disconnect', () => {
       pubClient?.del(`online:${socket.data.userId}`).catch(() => {});
