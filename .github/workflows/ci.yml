@@ -84,9 +84,18 @@ jobs:
 
       # The backups' tests restore a dump with pg_restore, which must be the
       # server's version: the runner's own is newer than postgres:16 and writes
-      # settings it does not know.
-      - name: Install the PostgreSQL 16 client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      # settings it does not know. These run them from the server's own image,
+      # whatever ubuntu-latest ships.
+      - name: PostgreSQL tools of the server's version
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgbin"
+          for tool in pg_dump pg_restore; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host -e PGPASSWORD postgres:16 %s "$@"\n' "$tool" \
+              > "$RUNNER_TEMP/pgbin/$tool"
+            chmod +x "$RUNNER_TEMP/pgbin/$tool"
+          done
+          "$RUNNER_TEMP/pgbin/pg_dump" --version
+          echo "PG_BIN_DIR=$RUNNER_TEMP/pgbin" >> "$GITHUB_ENV"
 
       # Migrations are applied by the Vitest global setup, so local runs and CI
       # go through the same path.
@@ -94,7 +103,6 @@ jobs:
         run: pnpm --filter backend test
         env:
           DATABASE_URL: postgres://test:test@localhost:5432/school_hub_test
-          PG_BIN_DIR: /usr/lib/postgresql/16/bin
 
   build-backend:
     needs: [lint-and-typecheck, test-backend]
