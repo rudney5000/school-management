@@ -288,6 +288,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
   - Enveloppe : Tauri. Base : PostgreSQL embarqué, en service local.
   - Encore ouverts : la signature du code (coût annuel, sans quoi Windows affiche un avertissement) et l'installation par utilisateur, sans droits administrateur.
   - Conditions de sortie : mise à jour possible par clé USB sans internet ; sauvegarde accessible à l'utilisateur, y compris sur clé USB ; test réel avec une personne non technique sur une machine modeste (4 Go de RAM).
+  - Précisé pour Windows par ADR-015 (services Windows, dossier de données, sauvegardes, mises à jour).
 
 **Questions ouvertes** :
 
@@ -509,3 +510,73 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - Hors ligne, rien n'arrive au cloud avant le retour de la connexion : l'historique de l'école fait foi dans l'intervalle.
 - Un historique ne vaut que ce que vaut l'auteur écrit sur la ligne : les écritures doivent continuer de renseigner `graded_by` et `recorded_by`.
 
+
+---
+
+## ADR-015 — Installation du serveur d'école sous Windows
+
+**Date** : 2026-11-30  
+**Statut** : 📝 Brouillon — option retenue le 2026-11-30 (même installateur, services Windows) ; rien n'est construit. Précise ADR-010 D10 pour Windows et l'étape 2 d'ADR-013 D4.
+
+**Contexte** : la synchronisation fonctionne (ADR-012), mais un serveur d'école se met en service avec `pnpm server:activate`, ce qui suppose Node, PostgreSQL et le dépôt sur le PC. Aucune école ne saura le faire. ADR-010 D10 a fixé le cadre (un installateur d'application de bureau, sans Docker, le serveur et la base dans le paquet, les données à part) ; il reste à dire comment, sur des PC d'école sous Windows qui redémarrent, se mettent en veille et ne sont surveillés par personne.
+
+**Options écartées** :
+- **Docker Compose** : Docker Desktop exige WSL2, est lourd sur une machine de 4 Go et casse souvent après une mise à jour de Windows ; personne à l'école ne saura le réparer. ADR-010 D10 l'exclut déjà.
+- **Le serveur lancé par l'application ouverte** : il s'arrête quand on ferme l'application ou qu'on ferme la session Windows, et les autres postes perdent alors leur serveur.
+
+**Décisions** :
+
+- **D1 — Windows d'abord** (décidé). Windows 10 et 11, 64 bits. Le `.deb` pour Linux prévu par ADR-010 D10 vient plus tard ; macOS n'est pas visé.
+- **D2 — Un seul installateur, le choix se fait au premier lancement** (décidé). Tous les postes installent le même `.msi`. Au premier lancement, l'application propose deux chemins :
+  - « Ce PC est le serveur de l'école » : saisie du code d'activation (ADR-013 D4), puis mise en place du serveur ;
+  - « Se connecter au serveur de l'école » : saisie de l'adresse (ADR-013 D5), comme aujourd'hui.
+  - Le choix est fait dans l'application, pas dans l'assistant d'installation : une page sur mesure dans un assistant `.msi` est difficile à construire, alors que l'application sait déjà tester une connexion, afficher une erreur et recommencer. Le choix reste réversible.
+  - Mettre en place le serveur demande une seule fois les droits administrateur (invite de Windows), car il installe des services. Cela tranche la question laissée ouverte par ADR-010 D10 pour le PC serveur ; les autres postes n'en ont pas besoin.
+- **D3 — Ce que le paquet contient** (décidé).
+  - **L'API** : un `node.exe` officiel, de version figée et privé à EcoLinga (ni installé ni ajouté au `PATH` du système), avec le backend compilé, ses migrations et ses polices. Pas d'exécutable unique (Node SEA) pour l'instant : le rendu des PDF et les migrations lisent des fichiers sur le disque, ce qu'un exécutable unique complique. Le backend n'a aucun module natif (`bcryptjs` est en JavaScript), donc rien à compiler pour Windows.
+  - **La base** : les binaires PostgreSQL officiels pour Windows, en version 17 (le cloud demande au moins la 15 : ADR-012), sans installateur.
+  - Ni Redis ni LiveKit : le serveur d'école s'en passe (ADR-010 D7, ADR-011).
+- **D4 — Deux services Windows** (décidé).
+  - `EcoLinga Database` : PostgreSQL, enregistré par `pg_ctl register`, à l'écoute de `127.0.0.1` seulement, sur le port 5433 pour ne pas gêner un PostgreSQL déjà présent.
+  - `EcoLinga Server` : l'API en `DEPLOYMENT_MODE=school`, enregistrée par un petit gestionnaire de service libre (WinSW, licence MIT), qui dépend du service de la base.
+  - Les deux démarrent avec Windows, même sans session ouverte, et redémarrent seuls après un plantage. Ils tournent sous un compte de service sans droits d'administrateur.
+  - Un pare-feu ouvre le port de l'API (3000 par défaut) pour le **profil réseau privé seulement** : jamais depuis un réseau public.
+  - Le PC ne doit pas se mettre en veille tant qu'il sert l'école : la mise en place règle l'alimentation en conséquence et le dit à l'utilisateur.
+- **D5 — Un dossier de données, à part** (décidé). `C:\ProgramData\EcoLinga\`, réservé aux administrateurs et au compte de service, conservé à la désinstallation (ADR-010 D10) :
+  - `db\` : la base ;
+  - `files\` : les fichiers (`STORAGE_DRIVER=disk`) ;
+  - `server-identity.json` : le jeton du serveur (fichier à part, ADR-013) ;
+  - `server.env` : la configuration du service ;
+  - `backups\` et `logs\`.
+- **D6 — Les secrets naissent sur le PC** (décidé). Le mot de passe de la base et les secrets JWT sont tirés au hasard pendant la mise en place et écrits dans `server.env`. Aucun secret n'est dans l'installateur, aucun ne part au cloud, et l'utilisateur n'en voit aucun.
+- **D7 — La mise en place, pas à pas** (décidé). Ce que la commande `server:activate` fait aujourd'hui, mené par l'application et repris là où il s'était arrêté en cas d'échec :
+  1. vérifier le PC (Windows 64 bits, mémoire, espace disque, port libre) ;
+  2. créer le dossier de données, la base et les secrets ;
+  3. installer et démarrer le service de la base ;
+  4. échanger le code d'activation contre le jeton et charger les données de départ (ADR-013 D4) ;
+  5. installer et démarrer le service de l'API, puis vérifier qu'il répond sur `/api/capabilities` ;
+  6. afficher l'adresse à donner aux autres postes, avec son QR code (ADR-013 D5).
+- **D8 — Les sauvegardes** (décidé). Une sauvegarde de la base (`pg_dump`) et des fichiers chaque nuit et avant chaque mise à jour, dans `backups\` : les 7 derniers jours et les 4 dernières semaines. Un bouton « Sauvegarder sur clé USB » et une restauration guidée depuis une sauvegarde (ADR-010 D10). Une sauvegarde contient des données d'enfants et des empreintes de mots de passe : elle ne quitte le PC que sur une action de l'utilisateur.
+- **D9 — Les mises à jour** (décidé). Un nouveau `.msi` remplace l'application, l'API et PostgreSQL de même version majeure, et ne touche jamais au dossier de données. Il marche aussi copié sur une clé USB, sans internet (ADR-010 D10). Au démarrage suivant, l'API fait une sauvegarde puis applique ses migrations, comme elle le fait déjà en production. Le serveur envoie sa version au cloud (ADR-013 D4) ; le cloud peut refuser un serveur trop ancien pour son format de synchronisation, et le bandeau de connexion le dit.
+- **D10 — Un écran de contrôle sur le PC serveur** (décidé). Dans l'application de ce PC : l'état des deux services (avec un bouton « Redémarrer »), l'adresse et le QR code, l'état de la synchronisation, la dernière sauvegarde et le bouton de clé USB, l'espace disque restant.
+
+**Configuration minimale à publier** : Windows 10 ou 11 en 64 bits, 4 Go de mémoire, 10 Go d'espace disque libre, relié à la box de l'école (câble conseillé), avec une adresse réservée dans la box (ADR-013 D5).
+
+**Raisons** :
+- Des services Windows tiennent sans personne : redémarrage de la machine, session fermée, plantage.
+- Un seul installateur : une seule procédure à expliquer aux écoles, et un poste peut devenir le serveur plus tard sans rien réinstaller.
+- Un `node.exe` privé et des binaires PostgreSQL sans installateur : rien ne dépend de ce qui est déjà sur le PC, et rien ne le dérange.
+- Les secrets tirés sur place : un installateur volé ou partagé n'ouvre aucune école.
+
+**Conséquences** :
+- L'installateur grossit pour tous les postes, d'environ 100 Mo pour Node et PostgreSQL. Si c'est trop lourd pour les connexions des écoles, un installateur « poste seul » sans serveur pourra suivre.
+- **Signature du code** : sans elle, Windows SmartScreen avertit à l'installation et l'antivirus peut bloquer les services. Ce n'est plus une simple gêne : à décider avant le pilote (ADR-010 D10).
+- La version de Node embarquée suit les versions LTS : Node 22 n'est plus maintenu après avril 2027, la mise à jour vers Node 24 est à prévoir.
+- `server:activate` reste pour le développement et le dépannage ; la mise en place de D7 réutilise son code.
+- **Ordre de construction** :
+  1. Construire le paquet du serveur : API compilée, `node.exe`, PostgreSQL et un script de services, testé à la main sur une machine Windows.
+  2. Écrire les étapes de mise en place de D7 côté Tauri, avec l'invite administrateur.
+  3. L'écran de contrôle de D10.
+  4. Les sauvegardes de D8.
+  5. Les mises à jour de D9.
+  6. Un test réel avec une personne non technique sur une machine de 4 Go (ADR-010 D10).
