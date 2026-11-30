@@ -1,10 +1,11 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { documentSignatures } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type {
   DocumentType,
   DocumentParamsMap,
+  SignatureScope,
 } from '@/modules/signature/document-signature.schema';
 import { getSignatureStrategy } from '@/modules/signature/document-signature.registry';
 
@@ -24,6 +25,27 @@ export interface BatchSignResult<T extends DocumentType> {
   error?: string;
 }
 
+/**
+ * The active signature of one document. A document with its own row is named by
+ * its id; a report card has none, and is a class, a student and a period.
+ */
+function activeSignatureOf(scope: SignatureScope) {
+  const academicPeriodId = scope.documentRef?.academicPeriodId;
+  return and(
+    eq(documentSignatures.documentType, scope.documentType),
+    eq(documentSignatures.status, 'active'),
+    eq(documentSignatures.subSchoolId, scope.subSchoolId),
+    scope.documentId ? eq(documentSignatures.documentId, scope.documentId) : undefined,
+    scope.classId ? eq(documentSignatures.classId, scope.classId) : undefined,
+    !scope.documentId && scope.studentId
+      ? eq(documentSignatures.studentId, scope.studentId)
+      : undefined,
+    academicPeriodId
+      ? sql`${documentSignatures.documentRef}->>'academicPeriodId' = ${academicPeriodId}`
+      : undefined,
+  );
+}
+
 export class DocumentSignaturesService {
   async sign<T extends DocumentType>(
     documentType: T,
@@ -41,18 +63,10 @@ export class DocumentSignaturesService {
     const contentHash = await strategy.computeContentHash(scope);
 
     return db.transaction(async (tx) => {
-      const activeConditions = [
-        eq(documentSignatures.documentType, documentType),
-        eq(documentSignatures.status, 'active'),
-        eq(documentSignatures.subSchoolId, scope.subSchoolId),
-        ...(scope.documentId ? [eq(documentSignatures.documentId, scope.documentId)] : []),
-        ...(scope.classId ? [eq(documentSignatures.classId, scope.classId)] : []),
-      ];
-
       await tx
         .update(documentSignatures)
         .set({ status: 'revoked', revokedAt: new Date(), revokedReason: 'Resigned' })
-        .where(and(...activeConditions));
+        .where(activeSignatureOf(scope));
 
       const [signature] = await tx
         .insert(documentSignatures)
@@ -113,18 +127,7 @@ export class DocumentSignaturesService {
     const strategy = getSignatureStrategy(documentType);
     const scope = await strategy.resolveScope(params);
 
-    const conditions = [
-      eq(documentSignatures.documentType, documentType),
-      eq(documentSignatures.status, 'active'),
-      eq(documentSignatures.subSchoolId, scope.subSchoolId),
-      ...(scope.documentId ? [eq(documentSignatures.documentId, scope.documentId)] : []),
-      ...(scope.classId ? [eq(documentSignatures.classId, scope.classId)] : []),
-    ];
-
-    const [signature] = await db
-      .select()
-      .from(documentSignatures)
-      .where(and(...conditions));
+    const [signature] = await db.select().from(documentSignatures).where(activeSignatureOf(scope));
 
     if (!signature) {
       return { isSigned: false as const };

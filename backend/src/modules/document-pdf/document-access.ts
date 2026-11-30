@@ -97,14 +97,18 @@ const belongsTogether: Record<DocumentType, (query: Query) => Promise<boolean>> 
 };
 
 /**
- * Who may read a signed document, or know whether it is signed: students and
- * parents their own only, a teacher no contract but theirs, and everyone else
- * only within their school. Goes after `validate`, which checks the ids.
+ * Who may read a signed document, know whether it is signed, or sign it:
+ * students and parents their own only, a teacher no contract but theirs, and
+ * everyone else only within their school. Goes after `validate`, which checks
+ * the ids.
  */
 export const restrictToDocument = (documentType: DocumentType) =>
   asyncHandler(async (req, _res, next) => {
     const user = req.user!;
-    const query = req.query as unknown as Query & { preview?: boolean };
+    // A read names the document in its query, a signature in its body.
+    const query = (req.method === 'GET' ? req.query : req.body) as unknown as Query & {
+      preview?: boolean;
+    };
     const { subSchoolId, studentId } = query;
     const family = user.role === 'student' || user.role === 'parent';
 

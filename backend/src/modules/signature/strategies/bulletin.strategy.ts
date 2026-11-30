@@ -4,8 +4,9 @@ import type {
   DocumentSignatureStrategy,
   BulletinSignDto,
 } from '@/modules/signature/document-signature.schema';
-import { enrollments, isActiveEnrollment } from '@/db/schema';
+import { classes, enrollments, isActiveEnrollment } from '@/db/schema';
 import { db } from '@/db';
+import { AppError } from '@/shared/errors/app-error';
 
 const gradesService = new GradesService();
 
@@ -35,6 +36,17 @@ export const bulletinSignatureStrategy: DocumentSignatureStrategy<'bulletin'> = 
   },
 
   async resolveBatchTargets(batchParams) {
+    const [ofTheSchool] = await db
+      .select({ id: classes.id })
+      .from(classes)
+      .where(
+        and(
+          eq(classes.id, batchParams.classId!),
+          eq(classes.subSchoolId, batchParams.subSchoolId!),
+        ),
+      );
+    if (!ofTheSchool) throw new AppError('FORBIDDEN', 'Accès refusé à cette classe', 403);
+
     const classEnrollments = await db
       .select({ studentId: enrollments.studentId })
       .from(enrollments)
