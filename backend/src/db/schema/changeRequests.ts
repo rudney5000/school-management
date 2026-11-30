@@ -22,6 +22,20 @@ export const changeRequestStatusEnum = pgEnum('change_request_status', [
 export type RequestedChanges = Record<string, { from: unknown; to: unknown }>;
 
 /**
+ * Which record a request is about, in words, as it stood when it was asked: it
+ * stays readable once the row is gone.
+ */
+export type ChangeSubject = {
+  studentName: string;
+  courseName: string | null;
+  /** A grade's period and kind. */
+  periodName?: string;
+  gradeType?: string;
+  /** An attendance's day (YYYY-MM-DD). */
+  date?: string;
+};
+
+/**
  * A change asked from outside the school (ADR-010 D3, ADR-012 point 6): it
  * overwrites nothing. Created in the cloud, decided by the campus's server,
  * which sends the decision back.
@@ -38,6 +52,7 @@ export const changeRequests = pgTable(
       .references(() => subSchools.id, { onDelete: 'cascade' }),
     tableName: varchar('table_name', { length: 64 }).notNull(),
     rowId: uuid('row_id').notNull(),
+    subject: jsonb('subject').$type<ChangeSubject>().notNull(),
     changes: jsonb('changes').$type<RequestedChanges>().notNull(),
     /** The row's version when the request was made: how a conflict is told. */
     baseVersion: integer('base_version').notNull(),

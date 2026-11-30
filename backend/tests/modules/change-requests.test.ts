@@ -126,6 +126,10 @@ describe('asking for a change from outside the school (ADR-010 D3)', () => {
       baseVersion: 1,
       changes: { score: { from: '9.00', to: '12.00' } },
       reason: 'Erreur de report',
+      subject: {
+        studentName: `${c.student.firstName} ${c.student.lastName}`,
+        gradeType: 'homework',
+      },
       requestedBy: c.director.user.id,
       requestedByName: `${c.director.worker.firstName} ${c.director.worker.lastName}`,
     });
@@ -133,6 +137,46 @@ describe('asking for a change from outside the school (ADR-010 D3)', () => {
     const queued = await db.select().from(syncJournal);
     expect(queued).toHaveLength(1);
     expect(queued[0]).toMatchObject({ serverId, tableName: 'change_requests' });
+  });
+
+  it('says whether changes are asked for this campus', async () => {
+    const context = () =>
+      request(app).get('/api/change-requests/context').set('Authorization', c.director.token);
+
+    expect((await context().expect(200)).body.data).toEqual({
+      side: 'cloud',
+      serverActive: false,
+      relevant: false,
+    });
+    await c.activate();
+    expect((await context()).body.data).toMatchObject({ serverActive: true, relevant: true });
+    await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
+    expect((await context()).body.data).toMatchObject({ side: 'school', relevant: true });
+  });
+
+  it("lists a student's records to correct, only within the campus", async () => {
+    const targets = (token: string) =>
+      request(app)
+        .get(`/api/change-requests/targets?tableName=grades&studentId=${c.student.id}`)
+        .set('Authorization', token);
+
+    const mine = await targets(c.director.token).expect(200);
+    expect(mine.body.data).toEqual([
+      {
+        rowId: c.grade.id,
+        subject: expect.objectContaining({
+          studentName: `${c.student.firstName} ${c.student.lastName}`,
+        }),
+        values: {
+          score: '9.00',
+          maxScore: '20.00',
+          coefficient: '1.00',
+          comment: 'Saisie à l’école',
+        },
+      },
+    ]);
+    const other = await campus();
+    expect((await targets(other.director.token).expect(200)).body.data).toEqual([]);
   });
 
   it('is not for a teacher', async () => {
@@ -342,12 +386,13 @@ describe("the school's decision back in the cloud", () => {
   let token: string;
   let id: string;
   let changes: unknown;
+  let subject: unknown;
 
   beforeEach(async () => {
     c = await campus();
     token = (await c.activate()).token;
     const created = (await ask(c.director.token, scoreRequest(c, 12)).expect(201)).body.data;
-    ({ id, changes } = created);
+    ({ id, changes, subject } = created);
   });
 
   /** The request as the school's outbox would send it, changed by `over`. */
@@ -358,6 +403,7 @@ describe("the school's decision back in the cloud", () => {
       table_name: 'grades',
       row_id: c.grade.id,
       changes,
+      subject,
       base_version: 1,
       reason: 'Erreur de report',
       status: 'applied',

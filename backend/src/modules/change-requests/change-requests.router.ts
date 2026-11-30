@@ -8,6 +8,7 @@ import { validate } from '@/shared/utils/validate';
 import {
   changeRequestParamsSchema,
   changeRequestsQuerySchema,
+  changeTargetsQuerySchema,
   createChangeRequestSchema,
   decideChangeRequestSchema,
   type CreateChangeRequestInput,
@@ -34,6 +35,28 @@ router.get(
   asyncHandler(async (req: Request, res: Response) => {
     const { status } = changeRequestsQuerySchema.parse(req.query);
     respond(res, await service.list(await resolveSubSchoolId(req), status));
+  }),
+);
+
+/** Whether this campus's changes are asked, here, or made directly. */
+router.get(
+  '/context',
+  authenticate,
+  authorize(...REQUESTERS),
+  validate({ query: changeRequestsQuerySchema }),
+  asyncHandler(async (req: Request, res: Response) => {
+    respond(res, await service.context(await resolveSubSchoolId(req)));
+  }),
+);
+
+router.get(
+  '/targets',
+  authenticate,
+  authorize(...REQUESTERS),
+  validate({ query: changeTargetsQuerySchema }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { tableName, studentId } = changeTargetsQuerySchema.parse(req.query);
+    respond(res, await service.targets(await resolveSubSchoolId(req), tableName, studentId));
   }),
 );
 

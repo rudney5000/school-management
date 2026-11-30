@@ -17,6 +17,12 @@ export const changeRequestsQuerySchema = z.object({
   status: z.enum(changeRequestStatusEnum.enumValues).optional(),
 });
 
+export const changeTargetsQuerySchema = z.object({
+  subSchoolId: z.string().uuid().optional(),
+  tableName: z.enum(Object.keys(TARGETS) as [TargetName, ...TargetName[]]),
+  studentId: z.string().uuid(),
+});
+
 export const changeRequestParamsSchema = z.object({ id: z.string().uuid() });
 
 export const decideChangeRequestSchema = z.discriminatedUnion('decision', [
