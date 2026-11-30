@@ -1,4 +1,5 @@
 import { and, eq, inArray } from 'drizzle-orm';
+import { env } from '@/config/env';
 import { db } from '@/db';
 import {
   classes,
@@ -131,7 +132,9 @@ export class ParentsService {
       return { parent, children };
     });
 
-    if (input.studentIds?.length) {
+    // The chat is cloud-only (ADR-011): on a school's server, the cloud makes
+    // it once the parent arrives there.
+    if (input.studentIds?.length && env.DEPLOYMENT_MODE === 'cloud') {
       await this.provisionChatForNewParent(input.userId, result.parent.id, input.studentIds);
     }
 

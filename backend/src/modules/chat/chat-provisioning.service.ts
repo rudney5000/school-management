@@ -1,9 +1,54 @@
-import { and, eq, SQL } from 'drizzle-orm';
+import { and, eq, inArray, or, SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import { conversationMembers, conversations } from '@/db/schema';
+import {
+  classes,
+  conversationMembers,
+  conversations,
+  enrollments,
+  isActiveEnrollment,
+  parents,
+  parentStudents,
+  users,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 
 export class ChatProvisioningService {
+  /**
+   * Joins these parents' accounts to the announcements and to their
+   * children's class groups, as when a parent is added in the cloud. For
+   * parents a school's server sent: the chat lives in the cloud only
+   * (ADR-011), so it is made here once they arrive. Safe to repeat.
+   */
+  async onParentsSynced(parentIds: string[]) {
+    if (parentIds.length === 0) return;
+    const links = await db
+      .selectDistinct({
+        userId: users.id,
+        studentId: enrollments.studentId,
+        classId: enrollments.classId,
+        subSchoolId: classes.subSchoolId,
+      })
+      .from(parents)
+      .innerJoin(
+        users,
+        and(
+          eq(users.role, 'parent'),
+          or(eq(users.id, parents.userId), eq(users.parentId, parents.id)),
+        ),
+      )
+      .innerJoin(parentStudents, eq(parentStudents.parentId, parents.id))
+      .innerJoin(
+        enrollments,
+        and(eq(enrollments.studentId, parentStudents.studentId), isActiveEnrollment()),
+      )
+      .innerJoin(classes, eq(classes.id, enrollments.classId))
+      .where(inArray(parents.id, parentIds));
+
+    for (const link of links) {
+      await this.onParentLinked(link.userId, link.studentId, link.subSchoolId, link.classId);
+    }
+  }
+
   async onParentLinked(
     parentUserId: string,
     studentId: string,

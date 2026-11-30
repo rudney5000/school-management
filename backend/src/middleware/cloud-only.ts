@@ -21,3 +21,24 @@ export function cloudOnlyWrites(req: Request, _res: Response, next: NextFunction
   }
   next();
 }
+
+/**
+ * Refuses, on a school's server, what works only with the cloud: the chat,
+ * cloud-only for everyone (ADR-011), and video calls and live classes, which
+ * need LiveKit and the internet (ADR-010 D7). The interface already hides
+ * them there (ADR-013 D6); this keeps a message written at the school from
+ * staying there forever, since the chat is never synced.
+ */
+export function cloudOnly(_req: Request, _res: Response, next: NextFunction): void {
+  if (env.DEPLOYMENT_MODE === 'school') {
+    next(
+      new AppError(
+        'CLOUD_ONLY',
+        'Disponible seulement dans le cloud : utilisez EcoLinga en ligne, avec internet.',
+        409,
+      ),
+    );
+    return;
+  }
+  next();
+}

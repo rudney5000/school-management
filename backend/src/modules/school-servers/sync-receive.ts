@@ -1,4 +1,4 @@
-import { eq, sql, type SQL } from 'drizzle-orm';
+import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import {
@@ -31,6 +31,7 @@ import {
   workers,
 } from '@/db/schema';
 import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
+import { ChatProvisioningService } from '@/modules/chat/chat-provisioning.service';
 import { AppError } from '@/shared/errors/app-error';
 import { assertDocumentFiles } from './sync-files';
 
@@ -215,6 +216,39 @@ function asRefusal(error: unknown): unknown {
   return error;
 }
 
+const chatProvisioning = new ChatProvisioningService();
+
+/**
+ * Parents the school added, linked or re-enrolled join their children's class
+ * chats, which live in the cloud only (ADR-011): their school's server made
+ * none. After the batch, and best effort: the batch stands either way, and a
+ * later one touching the same parents tries again.
+ */
+async function joinParentsToChat(entries: SyncEntry[]): Promise<void> {
+  const parentIds = new Set<string>();
+  const studentIds = new Set<string>();
+  for (const { table, op, row } of entries) {
+    if (op !== 'upsert') continue;
+    if (table === 'parents') parentIds.add(String(row.id));
+    if ((table === 'parent_students' || table === 'users') && row.parent_id) {
+      parentIds.add(String(row.parent_id));
+    }
+    if (table === 'enrollments') studentIds.add(String(row.student_id));
+  }
+  try {
+    if (studentIds.size > 0) {
+      const families = await db
+        .select({ parentId: parentStudents.parentId })
+        .from(parentStudents)
+        .where(inArray(parentStudents.studentId, [...studentIds]));
+      for (const { parentId } of families) parentIds.add(parentId);
+    }
+    await chatProvisioning.onParentsSynced([...parentIds]);
+  } catch (error) {
+    console.error('✗ Joining synced parents to the chat failed:', error);
+  }
+}
+
 /**
  * Applies a batch of a school server's changes (ADR-012), in one transaction:
  * all of it, or nothing. Every entry is applied, even one numbered below what
@@ -247,7 +281,7 @@ export async function receiveSync(
       .map((name) => [name, rows.filter((entry) => entry.table === name)] as const)
       .filter(([, ofTable]) => ofTable.length > 0);
 
-  return db.transaction(async (tx) => {
+  const received = await db.transaction(async (tx) => {
     // Locked: two batches of one server are applied one after the other.
     const [current] = await tx
       .select({ lastReceivedSeq: schoolServers.lastReceivedSeq })
@@ -284,6 +318,8 @@ export async function receiveSync(
       .where(eq(schoolServers.id, server.id));
     return { acknowledgedSeq };
   });
+  await joinParentsToChat(entries);
+  return received;
 }
 
 /** The highest entry the cloud has applied from this server: for information. */

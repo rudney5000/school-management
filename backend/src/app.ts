@@ -48,6 +48,7 @@ import { schoolServersRouter } from '@/modules/school-servers/school-servers.rou
 import { syncRouter } from '@/modules/sync/sync.router';
 import { dataHistoryRouter } from '@/modules/data-history/data-history.router';
 import { changeRequestsRouter } from '@/modules/change-requests/change-requests.router';
+import { cloudOnly } from '@/middleware/cloud-only';
 
 export function createApp(): express.Application {
   const app = express();
@@ -93,11 +94,11 @@ export function createApp(): express.Application {
   app.use('/api/exams', examsRouter);
   app.use('/api/academic-periods', academicPeriodsRouter);
   app.use('/api/grades', gradesRouter);
-  app.use('/api/chats', chatRouter);
+  app.use('/api/chats', cloudOnly, chatRouter);
   app.use('/api/reports', reportsRouter);
   app.use('/api/attachments', attachmentsRouter);
-  app.use('/api/video-calls', videoCallsRouter);
-  app.use('/api/live-sessions', liveSessionsRouter);
+  app.use('/api/video-calls', cloudOnly, videoCallsRouter);
+  app.use('/api/live-sessions', cloudOnly, liveSessionsRouter);
   app.use('/api/document-signatures', documentSignaturesRouter);
   app.use('/api/document-pdf', documentPdfRouter);
   app.use('/api/documents', documentsRouter);
