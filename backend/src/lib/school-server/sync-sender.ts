@@ -1,6 +1,8 @@
 import { and, asc, inArray, isNull, isNotNull, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { syncOutbox } from '@/db/schema';
+import type { CloudChange } from '@/modules/school-servers/sync-journal';
+import { applyCloudChanges } from './apply-cloud-changes';
 import type { ServerIdentity } from './identity';
 
 /** How sending stands, for the connection banner (ADR-010 D6). */
@@ -15,8 +17,11 @@ export type SyncStatus = {
   lastError: string | null;
 };
 
-/** What one round of sending ended with; decides when the next one comes. */
-export type RoundResult = 'empty' | 'offline' | 'blocked' | 'revoked';
+/**
+ * What one round ended with; decides when the next one comes. `stuck`: the
+ * school's changes left, but the cloud's could not be taken in.
+ */
+export type RoundResult = 'empty' | 'offline' | 'stuck' | 'blocked' | 'revoked';
 
 const BATCH_SIZE = 500;
 const IDLE_MS = 30_000;
@@ -25,12 +30,15 @@ const KEEP_SENT_MS = 30 * 24 * 60 * 60_000;
 
 /**
  * When to try again: soon when all went well, later and later while the cloud
- * cannot be reached (30 s doubling up to 5 min), never on its own once the
- * cloud refused a batch or revoked the server, since retrying changes nothing.
+ * cannot be reached or its changes cannot be applied (30 s doubling up to
+ * 5 min), never on its own once the cloud refused a batch or revoked the
+ * server, since retrying changes nothing. Applying is retried: giving up would
+ * also stop the school's changes from leaving, which are its backup.
  */
 export function nextDelay(result: RoundResult, previousMs: number): number | null {
   if (result === 'blocked' || result === 'revoked') return null;
-  if (result === 'offline') return Math.min(Math.max(previousMs * 2, IDLE_MS), MAX_BACKOFF_MS);
+  if (result === 'offline' || result === 'stuck')
+    return Math.min(Math.max(previousMs * 2, IDLE_MS), MAX_BACKOFF_MS);
   return IDLE_MS;
 }
 
@@ -45,12 +53,14 @@ class CloudRefused extends Error {
 }
 
 /**
- * Sends a school server's outbox to the cloud (ADR-012), in order, in batches,
+ * Syncs a school's server with the cloud (ADR-012), in both directions, the
+ * server always calling. It sends the outbox in order, in batches,
  * and marks as sent exactly the entries of each batch the cloud confirmed.
  * Not "everything up to the last number": a change can get its number before
  * another and be saved after it, and would then never leave. A batch whose
  * answer was lost is simply sent again, which the cloud applies to the same
- * rows.
+ * rows. It then fetches what the cloud has for the school, applies it, and
+ * confirms it.
  */
 export class SyncSender {
   private state: SyncState = 'idle';
@@ -97,34 +107,74 @@ export class SyncSender {
     await db.update(syncOutbox).set({ sentAt: new Date() }).where(inArray(syncOutbox.seq, seqs));
   }
 
-  /** One round: send batches until the outbox is empty, or the cloud stops us. */
+  /** Sends batches until the outbox is empty. */
+  private async sendOutbox(): Promise<void> {
+    for (;;) {
+      const batch = await db
+        .select()
+        .from(syncOutbox)
+        .where(isNull(syncOutbox.sentAt))
+        .orderBy(asc(syncOutbox.seq))
+        .limit(BATCH_SIZE);
+      if (batch.length === 0) return;
+
+      this.state = 'sending';
+      await this.call<{ acknowledgedSeq: number }>('/api/school-servers/sync', {
+        method: 'POST',
+        body: JSON.stringify({
+          entries: batch.map((entry) => ({
+            seq: entry.seq,
+            table: entry.tableName,
+            rowId: entry.rowId,
+            op: entry.op,
+            row: entry.row,
+            version: entry.version,
+          })),
+        }),
+      });
+      await this.markSent(batch.map((entry) => entry.seq));
+      this.lastSuccessAt = new Date();
+    }
+  }
+
+  /**
+   * Fetches and applies the cloud's changes until none are left; says whether
+   * there were any. Each batch is confirmed once saved here.
+   */
+  private async receiveChanges(): Promise<boolean> {
+    let received = false;
+    for (;;) {
+      const { changes } = await this.call<{ changes: CloudChange[] }>(
+        '/api/school-servers/changes',
+      );
+      if (changes.length === 0) return received;
+
+      await applyCloudChanges(this.identity.subSchoolId, changes);
+      await this.call('/api/school-servers/changes/ack', {
+        method: 'POST',
+        body: JSON.stringify({ seqs: changes.map((change) => change.seq) }),
+      });
+      received = true;
+      this.lastSuccessAt = new Date();
+    }
+  }
+
+  /**
+   * One round, until both sides are up to date or something stops it. The
+   * school's changes leave first, so nothing the cloud sends can hold them
+   * back; what applying the cloud's changes wrote leaves in the same round.
+   */
   async runOnce(): Promise<RoundResult> {
     try {
-      for (;;) {
-        const batch = await db
-          .select()
-          .from(syncOutbox)
-          .where(isNull(syncOutbox.sentAt))
-          .orderBy(asc(syncOutbox.seq))
-          .limit(BATCH_SIZE);
-        if (batch.length === 0) break;
-
-        this.state = 'sending';
-        await this.call<{ acknowledgedSeq: number }>('/api/school-servers/sync', {
-          method: 'POST',
-          body: JSON.stringify({
-            entries: batch.map((entry) => ({
-              seq: entry.seq,
-              table: entry.tableName,
-              rowId: entry.rowId,
-              op: entry.op,
-              row: entry.row,
-              version: entry.version,
-            })),
-          }),
-        });
-        await this.markSent(batch.map((entry) => entry.seq));
-        this.lastSuccessAt = new Date();
+      await this.sendOutbox();
+      try {
+        if (await this.receiveChanges()) await this.sendOutbox();
+      } catch (error) {
+        const revoked = error instanceof CloudRefused && error.status === 401;
+        if (error instanceof CloudUnreachable || revoked) throw error;
+        this.state = 'blocked';
+        this.lastError = (error as Error).message;
+        return 'stuck';
       }
 
       await db
@@ -158,8 +208,8 @@ export class SyncSender {
     const round = async () => {
       const result = await this.runOnce();
       const delay = nextDelay(result, this.delayMs);
-      if (result === 'blocked' || result === 'revoked') {
-        console.error(`✗ Sync stopped (${result}): ${this.lastError}`);
+      if (result === 'stuck' || result === 'blocked' || result === 'revoked') {
+        console.error(`✗ Sync ${result}: ${this.lastError}`);
       }
       if (delay === null) return;
       this.delayMs = delay;

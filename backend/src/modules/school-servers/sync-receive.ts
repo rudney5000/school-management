@@ -3,6 +3,7 @@ import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import {
   academicPeriods,
+  changeRequests,
   classCourses,
   classes,
   courses,
@@ -24,9 +25,8 @@ import {
   users,
   workers,
 } from '@/db/schema';
+import { keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
 import { AppError } from '@/shared/errors/app-error';
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** A row of the table `alias` belongs to the campus `c`: how to tell, per table. */
 type CampusRule = (alias: string, c: string) => SQL;
@@ -82,6 +82,8 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
   grades: { table: grades, campus: own },
   student_attendances: { table: studentAttendances, campus: own },
   teacher_attendances: { table: teacherAttendances, campus: own },
+  // Only the school's decision is taken from it (see applyDecision).
+  change_requests: { table: changeRequests, campus: own },
 };
 
 export type SyncEntry = {
@@ -97,29 +99,6 @@ export type SyncEntry = {
 
 const refuse = (reason: string) => new AppError('FORBIDDEN', `Changement refusé : ${reason}`, 403);
 
-/** The columns a table is keyed by: its id, or its composite key. */
-function keyOf(table: PgTable): string[] {
-  const config = getTableConfig(table);
-  const composite = config.primaryKeys[0]?.columns.map((column) => column.name);
-  return composite ?? config.columns.filter((column) => column.primary).map((c) => c.name);
-}
-
-/** `(t.key…) IN (…)` for the rows the entries name. */
-function rowsNamed(key: string[], entries: SyncEntry[]): SQL {
-  const tuples = entries.map(
-    (entry) =>
-      sql`(${sql.join(
-        key.map((column) => sql`${entry.row[column]}`),
-        sql`, `,
-      )})`,
-  );
-  const columns = sql.join(
-    key.map((column) => sql`t.${sql.identifier(column)}`),
-    sql`, `,
-  );
-  return sql`(${columns}) IN (${sql.join(tuples, sql`, `)})`;
-}
-
 /** Refuses if any of these rows, as they stand now, is not the campus's. */
 async function assertCampusRows(
   tx: Tx,
@@ -130,7 +109,10 @@ async function assertCampusRows(
   const { table, campus } = SYNCED_TABLES[name];
   const found = await tx.execute(
     sql`SELECT 1 FROM ${sql.identifier(name)} t
-        WHERE ${rowsNamed(keyOf(table), entries)} AND NOT (${campus('t', subSchoolId)})
+        WHERE ${rowsNamed(
+          keyOf(table),
+          entries.map((entry) => entry.row),
+        )} AND NOT (${campus('t', subSchoolId)})
         LIMIT 1`,
   );
   if (found.length > 0) throw refuse(`${name} : une ligne n'appartient pas à ce campus`);
@@ -166,40 +148,33 @@ async function assertReferencesWithinCampus(
   }
 }
 
+/**
+ * A request is made in the cloud: the school only says what became of it. Its
+ * server cannot create one, remove one, or rewrite who asked for what.
+ */
+async function applyDecision(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
+  if (entry.op === 'delete') return;
+  await tx.execute(sql`
+    UPDATE change_requests t
+    SET status = s.status, decided_by = s.decided_by, decided_by_name = s.decided_by_name,
+        decided_at = s.decided_at, decision_note = s.decision_note
+    FROM jsonb_populate_record(NULL::change_requests, ${JSON.stringify(entry.row)}::jsonb) s
+    WHERE t.id = s.id AND t.sub_school_id = ${subSchoolId}`);
+}
+
 /** Writes one change as the school made it: the whole row, or its removal. */
-async function apply(tx: Tx, entry: SyncEntry): Promise<void> {
+async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
+  if (entry.table === 'change_requests') return applyDecision(tx, subSchoolId, entry);
   const { table } = SYNCED_TABLES[entry.table];
-  const ident = sql.identifier(entry.table);
-  const key = keyOf(table);
 
   if (entry.op === 'delete') {
-    await tx.execute(sql`DELETE FROM ${ident} t WHERE ${rowsNamed(key, [entry])}`);
+    await tx.execute(
+      sql`DELETE FROM ${sql.identifier(entry.table)} t
+          WHERE ${rowsNamed(keyOf(table), [entry.row])}`,
+    );
     return;
   }
-
-  const others = getTableConfig(table)
-    .columns.map((column) => column.name)
-    .filter((column) => !key.includes(column));
-  const keyList = sql.join(
-    key.map((column) => sql.identifier(column)),
-    sql`, `,
-  );
-  const update =
-    others.length === 0
-      ? sql`DO NOTHING`
-      : sql`DO UPDATE SET (${sql.join(
-          others.map((column) => sql.identifier(column)),
-          sql`, `,
-        )}) = ROW(${sql.join(
-          others.map((column) => sql`EXCLUDED.${sql.identifier(column)}`),
-          sql`, `,
-        )})`;
-  // PostgreSQL turns each JSON value into its column's type (numbers into
-  // numeric, strings into dates…), as the row was on the school's server.
-  await tx.execute(sql`
-    INSERT INTO ${ident}
-    SELECT * FROM jsonb_populate_record(NULL::${ident}, ${JSON.stringify(entry.row)}::jsonb)
-    ON CONFLICT (${keyList}) ${update}`);
+  await upsertRow(tx, table, entry.row);
 }
 
 /** A database refusal (a missing exam, a duplicate…) is the batch's fault, not an outage. */
@@ -268,7 +243,7 @@ export async function receiveSync(
     try {
       // The rows keep the school's versions (see migration 0019).
       await tx.execute(sql`SET LOCAL ecolinga.applying_sync = 'on'`);
-      for (const entry of entries) await apply(tx, entry);
+      for (const entry of entries) await apply(tx, server.subSchoolId, entry);
     } catch (error) {
       throw asRefusal(error);
     }

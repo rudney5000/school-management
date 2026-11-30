@@ -86,6 +86,10 @@ La règle de la SubSchool passe avant celle de la School ; sans règle, tout est
 Les actions « après » d'une Règle de document, écrites avec le document et exécutées ensuite par un worker, avec nouvel essai en cas d'échec.
 Une action n'est jamais perdue et ne bloque jamais l'émission.
 
+### Demande de modification (Change Request)
+Une modification d'une donnée d'un campus demandée hors de l'école (super-admin, admin ou directeur) quand ce campus a son propre serveur.
+Elle n'écrase rien : le serveur de l'école l'applique si la donnée n'a pas changé depuis, sinon le directeur tranche le **conflit** entre la valeur d'origine, la valeur actuelle à l'école et la valeur demandée.
+
 ### Trimestre
 Période académique standard au Congo (3 trimestres par an).
 ≠ Semestre utilisé dans d'autres systèmes.

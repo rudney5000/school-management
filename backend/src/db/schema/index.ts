@@ -35,3 +35,4 @@ export * from './sync';
 export * from './grading';
 export * from './documentRequests';
 export * from './notifications';
+export * from './changeRequests';

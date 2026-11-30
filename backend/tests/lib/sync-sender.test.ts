@@ -11,13 +11,15 @@ import { createStudent, createTenant } from '../setup/factories';
 
 type Mode = 'up' | 'down' | 'lose-answer' | 'refuse' | 'revoked';
 
-/** The cloud's two sync routes, behaving as the real ones do. */
+/** The cloud's sync routes, behaving as the real ones do. */
 function fakeCloud() {
   const cloud = {
     mode: 'up' as Mode,
     lastReceived: 0,
     applied: [] as number[],
     posts: 0,
+    /** Waiting for the school, until it confirms them. */
+    changes: [] as { seq: number; table: string; row: Record<string, unknown> }[],
   };
   const fetchImpl = (async (url: string, init?: RequestInit) => {
     if (cloud.mode === 'down') throw new TypeError('fetch failed');
@@ -29,6 +31,12 @@ function fakeCloud() {
     }
     if (url.endsWith('/sync/cursor')) {
       return Response.json({ data: { acknowledgedSeq: cloud.lastReceived } });
+    }
+    if (url.endsWith('/changes')) return Response.json({ data: { changes: cloud.changes } });
+    if (url.endsWith('/changes/ack')) {
+      const { seqs } = JSON.parse(String(init?.body)) as { seqs: number[] };
+      cloud.changes = cloud.changes.filter((change) => !seqs.includes(change.seq));
+      return Response.json({ data: { confirmed: seqs.length } });
     }
     cloud.posts += 1;
     if (cloud.mode === 'refuse') {
@@ -80,10 +88,12 @@ const unsent = () => db.select().from(syncOutbox).where(isNull(syncOutbox.sentAt
 describe("sending a school server's changes (ADR-012)", () => {
   let cloud: ReturnType<typeof fakeCloud>['cloud'];
   let sender: SyncSender;
+  let fakeFetch: typeof fetch;
 
   beforeEach(() => {
     const fake = fakeCloud();
     cloud = fake.cloud;
+    fakeFetch = fake.fetchImpl;
     sender = new SyncSender(identity, fake.fetchImpl);
   });
 
@@ -98,6 +108,61 @@ describe("sending a school server's changes (ADR-012)", () => {
     const status = await sender.status();
     expect(status).toMatchObject({ state: 'idle', pending: 0, lastError: null });
     expect(status.lastSuccessAt).not.toBeNull();
+  });
+
+  it("applies and confirms the cloud's changes, and sends back what that wrote", async () => {
+    const tenant = await createTenant();
+    const student = await createStudent(tenant.subSchoolId);
+    const [attendance] = await db
+      .insert(studentAttendances)
+      .values({
+        subSchoolId: tenant.subSchoolId,
+        studentId: student.id,
+        date: '2026-11-20',
+        status: 'ABSENT',
+      })
+      .returning();
+    await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
+    cloud.changes = [
+      {
+        seq: 7,
+        table: 'change_requests',
+        row: {
+          id: crypto.randomUUID(),
+          sub_school_id: tenant.subSchoolId,
+          table_name: 'student_attendances',
+          row_id: attendance.id,
+          changes: { status: { from: 'ABSENT', to: 'EXCUSED' } },
+          base_version: 1,
+          reason: 'Certificat reçu',
+          status: 'pending',
+          requested_by: crypto.randomUUID(),
+          requested_by_name: 'La direction',
+          created_at: '2026-11-30T10:00:00',
+        },
+      },
+    ];
+    const school = new SyncSender({ ...identity, subSchoolId: tenant.subSchoolId }, fakeFetch);
+
+    expect(await school.runOnce()).toBe('empty');
+
+    expect(cloud.changes).toEqual([]);
+    // The corrected attendance and the request's outcome left in this round.
+    expect(cloud.applied).toHaveLength(2);
+    expect(await unsent()).toEqual([]);
+  });
+
+  it("keeps sending the school's changes when the cloud's cannot be applied", async () => {
+    cloud.changes = [{ seq: 1, table: 'grades', row: {} }];
+    await changes(2);
+
+    expect(await sender.runOnce()).toBe('stuck');
+
+    // Nothing confirmed, the reason shown, and another round to come.
+    expect(cloud.changes).toHaveLength(1);
+    expect(await unsent()).toEqual([]);
+    expect((await sender.status()).state).toBe('blocked');
+    expect(nextDelay('stuck', 30_000)).toBe(60_000);
   });
 
   it('sends a batch again when its answer was lost', async () => {

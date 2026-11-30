@@ -183,6 +183,20 @@
       "when": 1795998370150,
       "tag": "0025_grades_unique_nulls_not_distinct",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796030785308,
+      "tag": "0026_cloud_to_school",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796030788374,
+      "tag": "0027_cloud_to_school_triggers",
+      "breakpoints": true
     }
   ]
 }
