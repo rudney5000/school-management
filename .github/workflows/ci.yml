@@ -82,12 +82,19 @@ jobs:
       - name: Run document engine tests
         run: pnpm --filter @school-hub/documents test
 
+      # The backups' tests restore a dump with pg_restore, which must be the
+      # server's version: the runner's own is newer than postgres:16 and writes
+      # settings it does not know.
+      - name: Install the PostgreSQL 16 client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+
       # Migrations are applied by the Vitest global setup, so local runs and CI
       # go through the same path.
       - name: Run backend tests
         run: pnpm --filter backend test
         env:
           DATABASE_URL: postgres://test:test@localhost:5432/school_hub_test
+          PG_BIN_DIR: /usr/lib/postgresql/16/bin
 
   build-backend:
     needs: [lint-and-typecheck, test-backend]

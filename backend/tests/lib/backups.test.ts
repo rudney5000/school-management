@@ -24,7 +24,10 @@ import { bearer } from '../setup/auth';
 import { TEST_DATABASE_URL } from '../setup/database-url';
 import { createTenant } from '../setup/factories';
 
-/** pg_dump from PG_BIN_DIR, or else from PATH: without it, the real backups are skipped. */
+/**
+ * pg_dump from PG_BIN_DIR, or else from PATH, of the test server's version.
+ * Without it, the real backups are skipped locally, never in CI.
+ */
 const pgBinDir = process.env.PG_BIN_DIR || undefined;
 const pgDump = pgBinDir ? path.join(pgBinDir, 'pg_dump') : 'pg_dump';
 const hasPgDump = spawnSync(pgDump, ['--version']).status === 0;
@@ -94,122 +97,129 @@ describe('which backups are kept', () => {
 });
 
 // pg_dump and pg_restore of the whole schema: seconds, not milliseconds.
-describe.skipIf(!hasPgDump)('backing up and restoring a school server', { timeout: 60_000 }, () => {
-  let root: string;
-  let settings: { databaseUrl: string; backupDir: string; filesDir: string; pgBinDir?: string };
+describe.skipIf(!hasPgDump && !process.env.CI)(
+  'backing up and restoring a school server',
+  { timeout: 60_000 },
+  () => {
+    let root: string;
+    let settings: { databaseUrl: string; backupDir: string; filesDir: string; pgBinDir?: string };
 
-  beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), 'ecolinga-backups-'));
-    settings = {
-      databaseUrl: TEST_DATABASE_URL,
-      backupDir: path.join(root, 'backups'),
-      filesDir: path.join(root, 'files'),
-      pgBinDir,
-    };
-    await fs.mkdir(path.join(settings.filesDir, 'documents'), { recursive: true });
-    await fs.writeFile(path.join(settings.filesDir, 'documents', 'bulletin.pdf'), 'PDF-1');
-  });
+    beforeEach(async () => {
+      root = await fs.mkdtemp(path.join(os.tmpdir(), 'ecolinga-backups-'));
+      settings = {
+        databaseUrl: TEST_DATABASE_URL,
+        backupDir: path.join(root, 'backups'),
+        filesDir: path.join(root, 'files'),
+        pgBinDir,
+      };
+      await fs.mkdir(path.join(settings.filesDir, 'documents'), { recursive: true });
+      await fs.writeFile(path.join(settings.filesDir, 'documents', 'bulletin.pdf'), 'PDF-1');
+    });
 
-  afterEach(async () => {
-    setCurrentBackupScheduler(null);
-    await fs.rm(root, { recursive: true, force: true });
-  });
+    afterEach(async () => {
+      setCurrentBackupScheduler(null);
+      await fs.rm(root, { recursive: true, force: true });
+    });
 
-  it('restores what it saved into an empty database, files included', async () => {
-    const tenant = await createTenant();
-    const saved = await createBackup(settings, 'manual', '0.1.0');
-    expect(saved).toMatchObject({ reason: 'manual', appVersion: '0.1.0', filesBytes: 5 });
-    expect(saved.databaseBytes).toBeGreaterThan(0);
+    it('restores what it saved into an empty database, files included', async () => {
+      const tenant = await createTenant();
+      const saved = await createBackup(settings, 'manual', '0.1.0');
+      expect(saved).toMatchObject({ reason: 'manual', appVersion: '0.1.0', filesBytes: 5 });
+      expect(saved.databaseBytes).toBeGreaterThan(0);
 
-    const name = `restore_${crypto.randomUUID().replace(/-/g, '')}`;
-    const admin = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
-    await admin.unsafe(`CREATE DATABASE ${name}`);
-    const target = new URL(TEST_DATABASE_URL);
-    target.pathname = `/${name}`;
-    const restoredFiles = path.join(root, 'restored-files');
-    try {
-      await restoreBackup(settings, saved.id, target.toString(), restoredFiles);
-
-      const restored = postgres(target.toString(), { max: 1 });
+      const name = `restore_${crypto.randomUUID().replace(/-/g, '')}`;
+      const admin = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
+      await admin.unsafe(`CREATE DATABASE ${name}`);
+      const target = new URL(TEST_DATABASE_URL);
+      target.pathname = `/${name}`;
+      const restoredFiles = path.join(root, 'restored-files');
       try {
-        const rows = await restored`SELECT id FROM sub_schools WHERE id = ${tenant.subSchoolId}`;
-        expect(rows).toHaveLength(1);
+        await restoreBackup(settings, saved.id, target.toString(), restoredFiles);
+
+        const restored = postgres(target.toString(), { max: 1 });
+        try {
+          const rows = await restored`SELECT id FROM sub_schools WHERE id = ${tenant.subSchoolId}`;
+          expect(rows).toHaveLength(1);
+        } finally {
+          await restored.end();
+        }
+        expect(
+          await fs.readFile(path.join(restoredFiles, 'documents', 'bulletin.pdf'), 'utf8'),
+        ).toBe('PDF-1');
       } finally {
-        await restored.end();
+        await admin.unsafe(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+        await admin.end();
       }
-      expect(await fs.readFile(path.join(restoredFiles, 'documents', 'bulletin.pdf'), 'utf8')).toBe(
-        'PDF-1',
-      );
-    } finally {
-      await admin.unsafe(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
-      await admin.end();
-    }
-  });
+    });
 
-  it('copies only the files that changed since the last backup', async () => {
-    const first = await createBackup(settings, 'nightly', '0.1.0', at('2026-12-01T02:00:00Z'));
-    await fs.writeFile(path.join(settings.filesDir, 'documents', 'new.pdf'), 'PDF-22');
+    it('copies only the files that changed since the last backup', async () => {
+      const first = await createBackup(settings, 'nightly', '0.1.0', at('2026-12-01T02:00:00Z'));
+      await fs.writeFile(path.join(settings.filesDir, 'documents', 'new.pdf'), 'PDF-22');
 
-    const second = await createBackup(settings, 'nightly', '0.1.0', at('2026-12-02T02:00:00Z'));
+      const second = await createBackup(settings, 'nightly', '0.1.0', at('2026-12-02T02:00:00Z'));
 
-    expect(first.filesCopiedBytes).toBe(5);
-    expect(second).toMatchObject({ filesBytes: 11, filesCopiedBytes: 6 });
-    const copyOf = (id: string) =>
-      path.join(settings.backupDir, id, 'files', 'documents', 'bulletin.pdf');
-    // The same file on disk, not a second copy.
-    expect((await fs.stat(copyOf(second.id))).ino).toBe((await fs.stat(copyOf(first.id))).ino);
-    expect((await listBackups(settings.backupDir)).map((b) => b.id)).toEqual([second.id, first.id]);
-  });
+      expect(first.filesCopiedBytes).toBe(5);
+      expect(second).toMatchObject({ filesBytes: 11, filesCopiedBytes: 6 });
+      const copyOf = (id: string) =>
+        path.join(settings.backupDir, id, 'files', 'documents', 'bulletin.pdf');
+      // The same file on disk, not a second copy.
+      expect((await fs.stat(copyOf(second.id))).ino).toBe((await fs.stat(copyOf(first.id))).ino);
+      expect((await listBackups(settings.backupDir)).map((b) => b.id)).toEqual([
+        second.id,
+        first.id,
+      ]);
+    });
 
-  it('leaves nothing behind when pg_dump fails', async () => {
-    const broken = { ...settings, pgBinDir: path.join(root, 'nowhere') };
+    it('leaves nothing behind when pg_dump fails', async () => {
+      const broken = { ...settings, pgBinDir: path.join(root, 'nowhere') };
 
-    await expect(createBackup(broken, 'nightly', '0.1.0')).rejects.toBeInstanceOf(BackupError);
+      await expect(createBackup(broken, 'nightly', '0.1.0')).rejects.toBeInstanceOf(BackupError);
 
-    expect(await fs.readdir(settings.backupDir)).toEqual([]);
-  });
+      expect(await fs.readdir(settings.backupDir)).toEqual([]);
+    });
 
-  it('backs up before migrations an update brings, and only then', async () => {
-    const migrations = path.resolve('src/db/migrations');
-    expect(await backupBeforeMigrations(settings, migrations, '0.1.0')).toBeNull();
+    it('backs up before migrations an update brings, and only then', async () => {
+      const migrations = path.resolve('src/db/migrations');
+      expect(await backupBeforeMigrations(settings, migrations, '0.1.0')).toBeNull();
 
-    // An update: one migration more than the database has.
-    const update = path.join(root, 'migrations');
-    await fs.mkdir(path.join(update, 'meta'), { recursive: true });
-    const journal = JSON.parse(
-      await fs.readFile(path.join(migrations, 'meta', '_journal.json'), 'utf8'),
-    ) as { entries: unknown[] };
-    journal.entries.push({ idx: journal.entries.length, tag: '9999_next' });
-    await fs.writeFile(path.join(update, 'meta', '_journal.json'), JSON.stringify(journal));
+      // An update: one migration more than the database has.
+      const update = path.join(root, 'migrations');
+      await fs.mkdir(path.join(update, 'meta'), { recursive: true });
+      const journal = JSON.parse(
+        await fs.readFile(path.join(migrations, 'meta', '_journal.json'), 'utf8'),
+      ) as { entries: unknown[] };
+      journal.entries.push({ idx: journal.entries.length, tag: '9999_next' });
+      await fs.writeFile(path.join(update, 'meta', '_journal.json'), JSON.stringify(journal));
 
-    const made = await backupBeforeMigrations(settings, update, '0.2.0');
+      const made = await backupBeforeMigrations(settings, update, '0.2.0');
 
-    expect(made).toMatchObject({ reason: 'before-update', appVersion: '0.2.0' });
-  });
+      expect(made).toMatchObject({ reason: 'before-update', appVersion: '0.2.0' });
+    });
 
-  it('answers the control screen, and backs up when asked, one at a time', async () => {
-    const scheduler = new BackupScheduler(settings, '0.1.0');
-    setCurrentBackupScheduler(scheduler);
-    const app = createApp();
+    it('answers the control screen, and backs up when asked, one at a time', async () => {
+      const scheduler = new BackupScheduler(settings, '0.1.0');
+      setCurrentBackupScheduler(scheduler);
+      const app = createApp();
 
-    const [a, b] = [scheduler.run('manual'), scheduler.run('manual')];
-    expect(a).toBe(b);
-    await a;
+      const [a, b] = [scheduler.run('manual'), scheduler.run('manual')];
+      expect(a).toBe(b);
+      await a;
 
-    const made = await request(app)
-      .post('/api/backups')
-      .set('Authorization', director())
-      .expect(201);
-    expect(made.body.data.reason).toBe('manual');
-    const status = await request(app)
-      .get('/api/backups')
-      .set('Authorization', director())
-      .expect(200);
-    expect(status.body.data).toMatchObject({ enabled: true, running: false, lastError: null });
-    expect(status.body.data.backups).toHaveLength(2);
-    expect(status.body.data.freeBytes).toBeGreaterThan(0);
-  });
-});
+      const made = await request(app)
+        .post('/api/backups')
+        .set('Authorization', director())
+        .expect(201);
+      expect(made.body.data.reason).toBe('manual');
+      const status = await request(app)
+        .get('/api/backups')
+        .set('Authorization', director())
+        .expect(200);
+      expect(status.body.data).toMatchObject({ enabled: true, running: false, lastError: null });
+      expect(status.body.data.backups).toHaveLength(2);
+      expect(status.body.data.freeBytes).toBeGreaterThan(0);
+    });
+  },
+);
 
 describe('in the cloud', () => {
   it('has no backups to show nor to make', async () => {
