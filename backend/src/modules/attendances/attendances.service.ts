@@ -1,5 +1,6 @@
 import { and, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import { db } from '@/db';
+import { asActor } from '@/lib/sync/as-actor';
 import {
   parentStudents,
   studentAttendances,
@@ -246,12 +247,14 @@ export class StudentAttendanceService {
     return row;
   }
 
-  async delete(id: string, subSchoolId: string): Promise<void> {
+  async delete(id: string, subSchoolId: string, actorId?: string): Promise<void> {
     await this.findById(id, subSchoolId);
 
-    await db
-      .delete(studentAttendances)
-      .where(and(eq(studentAttendances.id, id), eq(studentAttendances.subSchoolId, subSchoolId)));
+    await asActor(actorId, (tx) =>
+      tx
+        .delete(studentAttendances)
+        .where(and(eq(studentAttendances.id, id), eq(studentAttendances.subSchoolId, subSchoolId))),
+    );
   }
 }
 

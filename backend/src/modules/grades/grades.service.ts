@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
+import { asActor } from '@/lib/sync/as-actor';
 import { grades } from '@/db/schema/grades';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
@@ -279,9 +280,9 @@ export class GradesService {
     return grade;
   }
 
-  async delete(id: string, subSchoolId: string): Promise<void> {
+  async delete(id: string, subSchoolId: string, actorId?: string): Promise<void> {
     await this.findById(id, subSchoolId);
 
-    await db.delete(grades).where(eq(grades.id, id));
+    await asActor(actorId, (tx) => tx.delete(grades).where(eq(grades.id, id)));
   }
 }

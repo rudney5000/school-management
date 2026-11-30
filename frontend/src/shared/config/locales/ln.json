@@ -52,6 +52,7 @@
     "users_list": "Bayekoli, balakisi, baboti mpe administration"
   },
   "nav": {
+    "history": "Lisolo ya mbongwana",
     "changeRequests": "Masengi ya mbongwana",
     "group": {
       "main": "Ya liboso",
@@ -1511,5 +1512,28 @@
         "reject": "Lisengi eboyami."
       }
     }
+  },
+  "dataHistory": {
+    "title": "Lisolo ya mbongwana",
+    "explain": "Nani akoloba, abongoli to alongoli point to bozali, ntango nini, mpe motuya liboso mpe nsima. Lisolo oyo ebongwanaka te mpe elongolami te.",
+    "empty": "Mbongwana moko te ekomami.",
+    "loadFailed": "Lisolo ekoki kofungwama te.",
+    "action": {
+      "create": "Kokoma",
+      "update": "Kobongola",
+      "delete": "Kolongola"
+    },
+    "before": "Liboso",
+    "after": "Nsima",
+    "by": "Na {{name}}, {{date}}",
+    "unknown": "mokomi eyebani te",
+    "responsible": "mokambi azali na mokumba",
+    "allowedBy": "ndimi na {{name}}",
+    "previous": "Ya liboso",
+    "next": "Oyo elandi"
+  },
+  "inbox": {
+    "director_warning": "Obongoli to olongoli makambo {{total}} na {{campus}}. Nyonso ebombami na lisolo, na nkombo na yo, elongo na motuya ya liboso: ozali na mokumba.",
+    "director_change": "{{actor}}, mokambi, abongoli to alongoli makambo {{total}} na {{campus}}."
   }
 }

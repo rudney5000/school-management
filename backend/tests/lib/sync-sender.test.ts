@@ -80,6 +80,8 @@ async function changes(count: number) {
       status: 'PRESENT' as const,
     })),
   );
+  // The history written with each change is not what these tests are about.
+  await db.delete(syncOutbox).where(eq(syncOutbox.tableName, 'data_history'));
   return (await db.select().from(syncOutbox).orderBy(asc(syncOutbox.seq))).map((e) => e.seq);
 }
 
@@ -148,8 +150,8 @@ describe("sending a school server's changes (ADR-012)", () => {
     expect(await school.runOnce()).toBe('empty');
 
     expect(cloud.changes).toEqual([]);
-    // The corrected attendance and the request's outcome left in this round.
-    expect(cloud.applied).toHaveLength(2);
+    // The corrected attendance, its history and the request's outcome left in this round.
+    expect(cloud.applied).toHaveLength(3);
     expect(await unsent()).toEqual([]);
   });
 

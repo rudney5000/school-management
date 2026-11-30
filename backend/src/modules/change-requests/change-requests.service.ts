@@ -214,7 +214,7 @@ export class ChangeRequestsService {
         if (row.version !== input.currentVersion) {
           throw conflict('La donnée a encore changé : relisez-la avant de décider');
         }
-        await writeRequested(tx, tableName, rowId, changes, request.requestedBy);
+        await writeRequested(tx, tableName, request, decidedByName);
       }
 
       const [decided] = await tx

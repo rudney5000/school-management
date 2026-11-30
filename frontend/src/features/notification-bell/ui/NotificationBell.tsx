@@ -28,6 +28,14 @@ export function NotificationBell() {
 
   const open = (notification: AppNotification) => {
     if (!notification.readAt) markRead.mutate(notification.id);
+    // What a director did is told on the history, not on the documents.
+    if (notification.type === 'director_change' || notification.type === 'director_warning') {
+      void navigate({
+        to: '/$locale/sub-schools/$subSchoolId/history',
+        params: { locale: routeLocale, subSchoolId: notification.subSchoolId },
+      });
+      return;
+    }
     void navigate({
       to: family
         ? '/$locale/sub-schools/$subSchoolId/my-documents'
