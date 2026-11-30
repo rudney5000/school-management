@@ -234,6 +234,9 @@ function Step-DataAndSecrets {
     "STORAGE_DIR=$(Join-Path $DataDir 'files')",
     "API_PUBLIC_URL=http://$($Address):$ApiPort",
     "SERVER_IDENTITY_FILE=$IdentityFile",
+    # Nightly and pre-update backups, made with the package's own pg_dump (ADR-015 D8).
+    "BACKUP_DIR=$(Join-Path $DataDir 'backups')",
+    "PG_BIN_DIR=$(Join-Path $InstallDir 'pgsql\bin')",
     "MIGRATIONS_DIR=$(Join-Path $InstallDir 'app\migrations')"
   )
   Write-TextFile $EnvFile (($lines -join "`n") + "`n")
@@ -312,6 +315,7 @@ function Invoke-Node([string]$What, [string[]]$Arguments) {
 }
 
 function Step-Migrations {
+  # On an update, migrate.js first backs up the database and the files.
   Write-Step '5/8  Mise à jour du schéma'
   Invoke-Node 'La mise à jour du schéma' @('dist\db\migrate.js')
   Write-Done 'Schéma à jour'
