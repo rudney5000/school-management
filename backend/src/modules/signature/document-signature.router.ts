@@ -27,6 +27,7 @@ router.post(
   validate({
     body: bulletinSignSchema,
   }),
+  restrictToDocument('bulletin'),
   controller.signBulletin,
 );
 
@@ -69,6 +70,7 @@ router.post(
   validate({
     body: enrollmentSignSchema,
   }),
+  restrictToDocument('enrollment'),
   controller.signEnrollment,
 );
 router.get(
@@ -89,6 +91,7 @@ router.post(
   validate({
     body: certificateSignSchema,
   }),
+  restrictToDocument('certificate'),
   controller.signCertificate,
 );
 
