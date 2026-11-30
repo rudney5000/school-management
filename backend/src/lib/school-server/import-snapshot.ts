@@ -3,7 +3,10 @@ import { getTableConfig, PgTable, type PgColumn } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { subSchools, syncSettings } from '@/db/schema';
-import type { CampusSnapshot } from '@/modules/school-servers/campus-snapshot';
+import {
+  READABLE_SNAPSHOT_FORMATS,
+  type CampusSnapshot,
+} from '@/modules/school-servers/campus-snapshot';
 
 type Row = Record<string, unknown>;
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -130,7 +133,7 @@ const BATCH = 500;
  * a campus, so setting up again never wipes changes not synced yet.
  */
 export async function importCampusSnapshot(snapshot: CampusSnapshot): Promise<ImportReport> {
-  if (snapshot.format !== 1) {
+  if (!READABLE_SNAPSHOT_FORMATS.includes(snapshot.format)) {
     throw new SnapshotImportError(`Unsupported snapshot format ${String(snapshot.format)}`);
   }
 

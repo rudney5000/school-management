@@ -25,6 +25,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       mode: 'cloud',
       chat: true,
       video: true,
+      templates: true,
       addresses: [],
     });
   });
@@ -34,7 +35,12 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
 
     const response = await request(app).get('/api/capabilities').expect(200);
 
-    expect(response.body.data).toMatchObject({ mode: 'school', chat: false, video: false });
+    expect(response.body.data).toMatchObject({
+      mode: 'school',
+      chat: false,
+      video: false,
+      templates: false,
+    });
     // Its local-network addresses, for the other workstations.
     for (const address of response.body.data.addresses) {
       expect(address).toMatch(/^http:\/\/\d+\.\d+\.\d+\.\d+:\d+$/);

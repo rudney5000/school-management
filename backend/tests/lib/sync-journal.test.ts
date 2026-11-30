@@ -149,7 +149,7 @@ describe("applying the cloud's changes on the school's server", () => {
     await expect(
       applyCloudChanges(c.subSchoolId, [
         ...c.changes,
-        { seq: 999, table: 'grades', row: { id: crypto.randomUUID() } },
+        { seq: 999, table: 'grades', op: 'upsert' as const, row: { id: crypto.randomUUID() } },
       ]),
     ).rejects.toThrow('may not write');
 
@@ -175,6 +175,7 @@ describe("applying the cloud's changes on the school's server", () => {
       {
         seq: 1,
         table: 'countries',
+        op: 'upsert' as const,
         row: {
           id: row.id,
           name: 'Nouveau pays',

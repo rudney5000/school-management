@@ -12,6 +12,8 @@ export type Capabilities = {
   chat: boolean;
   /** Video calls and live classes need LiveKit and the internet (ADR-010 D7). */
   video: boolean;
+  /** Templates, rules and grading scales are designed in the cloud only (ADR-011). */
+  templates: boolean;
   /**
    * On a school's server, the addresses the other workstations reach it at,
    * shown on the server's own screen (ADR-013 D5). Empty in the cloud.
@@ -46,6 +48,7 @@ export function currentCapabilities(): Capabilities {
     mode: env.DEPLOYMENT_MODE,
     chat: inCloud,
     video: inCloud && livekit !== null,
+    templates: inCloud,
     addresses: inCloud ? [] : localNetworkAddresses(env.PORT_BACKEND),
   };
 }

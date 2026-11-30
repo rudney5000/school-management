@@ -1,7 +1,6 @@
 import { index, jsonb, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { schools } from './school';
 import { subSchools } from './subSchool';
-import { users } from './users';
 
 /**
  * The grading scale of a group (subSchoolId null) or of one of its sub-schools.
@@ -18,9 +17,8 @@ export const gradingScales = pgTable(
     subSchoolId: uuid('sub_school_id').references(() => subSchools.id, { onDelete: 'cascade' }),
     /** null: no scale of its own any more, the one above applies. */
     settings: jsonb('settings'),
-    createdBy: uuid('created_by')
-      .notNull()
-      .references(() => users.id),
+    /** No foreign key: the author may be an account that stays in the cloud (ADR-012). */
+    createdBy: uuid('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({

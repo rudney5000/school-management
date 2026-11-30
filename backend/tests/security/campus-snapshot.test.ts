@@ -84,7 +84,7 @@ describe('campus snapshot for its server (ADR-013 D4)', () => {
     const response = await snapshotAs(token).expect(200);
     const { tables, subSchoolId, format } = response.body.data;
 
-    expect(format).toBe(1);
+    expect(format).toBe(2);
     expect(subSchoolId).toBe(tenant.subSchoolId);
     expect(tables.sub_schools.map((s: { id: string }) => s.id)).toEqual([tenant.subSchoolId]);
     expect(tables.schools.map((s: { id: string }) => s.id)).toEqual([tenant.schoolId]);

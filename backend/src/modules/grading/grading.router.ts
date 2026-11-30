@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
@@ -66,6 +67,7 @@ router.put(
   '/',
   authenticate,
   authorize('super_admin', 'director'),
+  cloudOnlyWrites,
   validate({ query: querySchema, body: saveSchema }),
   asyncHandler(async (req, res) => {
     const subSchoolId = await requested(req);
