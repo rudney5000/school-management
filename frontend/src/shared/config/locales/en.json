@@ -2399,5 +2399,18 @@
     "allowedBy": "allowed by {{name}}",
     "previous": "Previous",
     "next": "Next"
+  },
+  "syncBanner": {
+    "serverUnreachable": "The school's server cannot be reached ({{address}}): check that it is on and that this workstation is on the school's network.",
+    "offline_one": "Offline: {{count}} change is waiting for the internet. The school keeps working as usual.",
+    "offline_other": "Offline: {{count}} changes are waiting for the internet. The school keeps working as usual.",
+    "blocked_one": "Sync stopped: the cloud refused a batch ({{count}} change waiting). Tell the administrator.",
+    "blocked_other": "Sync stopped: the cloud refused a batch ({{count}} changes waiting). Tell the administrator.",
+    "receiveBlocked": "Sync stopped: the cloud's changes could not be applied here. Tell the administrator.",
+    "revoked": "This server may no longer sync with the cloud. Tell the administrator.",
+    "sending_one": "Syncing: {{count}} change to send…",
+    "sending_other": "Syncing: {{count}} changes to send…",
+    "synced": "Synced with the cloud {{when}}",
+    "upToDate": "Synced with the cloud"
   }
 }
