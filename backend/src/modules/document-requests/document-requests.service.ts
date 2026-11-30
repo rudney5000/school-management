@@ -14,6 +14,7 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { studentIdsOf } from '@/modules/documents/family-documents.service';
+import { documentStaffOf, familyOf, notify } from '@/modules/notifications/notifications.service';
 
 export type RequestStatus = (typeof documentRequests.$inferSelect)['status'];
 
@@ -150,6 +151,41 @@ async function classOf(studentId: string, academicPeriodId: string | null) {
   return enrolled?.classId ?? null;
 }
 
+/** Tells the school of a new request, or the family of its answer. */
+async function announce(
+  id: string,
+  type: 'document_requested' | 'document_ready' | 'document_refused',
+) {
+  const [row] = await db
+    .select({
+      subSchoolId: documentRequests.subSchoolId,
+      studentId: documentRequests.studentId,
+      firstName: students.firstName,
+      lastName: students.lastName,
+      title: documentTemplates.name,
+      reason: documentRequests.rejectionReason,
+    })
+    .from(documentRequests)
+    .innerJoin(students, eq(students.id, documentRequests.studentId))
+    .innerJoin(documentTemplates, eq(documentTemplates.id, documentRequests.templateId))
+    .where(eq(documentRequests.id, id));
+  if (!row) return;
+
+  await notify(
+    () =>
+      type === 'document_requested' ? documentStaffOf(row.subSchoolId) : familyOf(row.studentId),
+    {
+      subSchoolId: row.subSchoolId,
+      type,
+      params: {
+        studentName: `${row.firstName} ${row.lastName}`,
+        title: row.title,
+        ...(row.reason && { reason: row.reason }),
+      },
+    },
+  );
+}
+
 export class DocumentRequestsService {
   /** What the account may ask for, one entry per student it speaks for. */
   async options(userId: string) {
@@ -215,6 +251,7 @@ export class DocumentRequestsService {
       .onConflictDoNothing()
       .returning({ id: documentRequests.id });
     if (!created) throw new AppError('CONFLICT', 'Cette demande est déjà en attente', 409);
+    await announce(created.id, 'document_requested');
     return created;
   }
 
@@ -279,6 +316,7 @@ export class DocumentRequestsService {
       .where(open(id))
       .returning({ id: documentRequests.id });
     if (!rejected) throw alreadyHandled();
+    await announce(id, 'document_refused');
   }
 
   async requestableTemplates(subSchoolId: string) {
@@ -369,6 +407,7 @@ export class DocumentRequestsService {
         claimedAt: null,
       })
       .where(eq(documentRequests.id, id));
+    await announce(id, 'document_ready');
     return document;
   }
 }

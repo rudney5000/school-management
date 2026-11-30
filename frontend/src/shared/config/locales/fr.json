@@ -2301,5 +2301,14 @@
       "hint": "Cochez les modèles publiés que les élèves et leurs parents peuvent demander.",
       "none": "Publiez d’abord un modèle."
     }
+  },
+  "inbox": {
+    "title": "Notifications",
+    "empty": "Aucune notification.",
+    "readAll": "Tout marquer comme lu",
+    "unread": "{{total}} non lue(s)",
+    "document_requested": "{{studentName}} demande : {{title}}",
+    "document_ready": "Document prêt pour {{studentName}} : {{title}}",
+    "document_refused": "Demande refusée pour {{studentName}} ({{title}}) : {{reason}}"
   }
 }

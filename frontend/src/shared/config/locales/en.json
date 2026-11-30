@@ -2280,5 +2280,14 @@
       "hint": "Tick the published templates students and parents may ask for.",
       "none": "Publish a template first."
     }
+  },
+  "inbox": {
+    "title": "Notifications",
+    "empty": "No notification.",
+    "readAll": "Mark all as read",
+    "unread": "{{total}} unread",
+    "document_requested": "{{studentName}} asks for: {{title}}",
+    "document_ready": "Document ready for {{studentName}}: {{title}}",
+    "document_refused": "Request refused for {{studentName}} ({{title}}): {{reason}}"
   }
 }

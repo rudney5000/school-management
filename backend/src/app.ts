@@ -40,6 +40,7 @@ import { reportsRouter } from '@/modules/reports/reports.router';
 import { documentsRouter } from '@/modules/documents/documents.router';
 import { gradingRouter } from '@/modules/grading/grading.router';
 import { documentRequestsRouter } from '@/modules/document-requests/document-requests.router';
+import { notificationsRouter } from '@/modules/notifications/notifications.router';
 import { curriculaRouter } from '@/modules/curricula/curricula.router';
 import { storageRouter } from '@/modules/storage/storage.router';
 import { capabilitiesRouter } from '@/modules/capabilities/capabilities.router';
@@ -98,6 +99,7 @@ export function createApp(): express.Application {
   app.use('/api/documents', documentsRouter);
   app.use('/api/grading', gradingRouter);
   app.use('/api/document-requests', documentRequestsRouter);
+  app.use('/api/notifications', notificationsRouter);
   app.use('/api/curricula', curriculaRouter);
   app.use('/api/school-servers', schoolServersRouter);
   app.use('/api/sync', syncRouter);
