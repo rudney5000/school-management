@@ -1,4 +1,4 @@
-import { pgTable, uuid, numeric, text, timestamp, uniqueIndex, integer } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, numeric, text, timestamp, unique, integer } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { courses } from '@/db/schema/courses';
@@ -47,13 +47,13 @@ export const grades = pgTable(
     version: integer('version').notNull().default(1),
   },
   (t) => ({
-    uniqueGrade: uniqueIndex('unique_grade_idx').on(
-      t.studentId,
-      t.courseId,
-      t.academicPeriodId,
-      t.examId,
-      t.gradeType,
-    ),
+    // One grade per student, course, period, exam and kind. NULLS NOT DISTINCT:
+    // most grades have no exam, and with plain NULLs two of them never clashed,
+    // so entering a class's grades again added a second grade instead of
+    // correcting the first.
+    uniqueGrade: unique('unique_grade_idx')
+      .on(t.studentId, t.courseId, t.academicPeriodId, t.examId, t.gradeType)
+      .nullsNotDistinct(),
   }),
 );
 

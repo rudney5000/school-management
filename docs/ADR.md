@@ -365,23 +365,23 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 
 ## ADR-012 — File de synchronisation et demandes en attente
 
-**Date** : 2026-11-29  
-**Statut** : 📝 Brouillon — complète ADR-010 et ADR-011 ; rien n'est construit.
+**Date** : 2026-11-29 (révisé le 2026-11-30, voir « Ce que l'implémentation a changé »)  
+**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5) ; 📝 brouillon pour le sens cloud → école (point 2) et les demandes en attente (point 6).
 
 **Contexte** : ADR-011 dit quelles données circulent et dans quel sens. Il reste à dire comment : comment un changement fait à l'école arrive au cloud sans se perdre ni être appliqué deux fois, comment l'envoi reprend après une coupure de plusieurs jours, et comment une modification faite à distance (ADR-010 D3) est appliquée à l'école.
 
 **Décision** :
 
 1. **De l'école vers le cloud : une file d'envoi transactionnelle.**
-   - Une table `sync_outbox` sur le serveur de l'école. Chaque modification d'une donnée du campus y écrit une ligne **dans la même transaction** que la modification : si l'une est enregistrée, l'autre aussi, même si le PC s'éteint brutalement.
+   - Une table `sync_outbox` sur le serveur de l'école. Chaque modification d'une donnée du campus y écrit une ligne **dans la même transaction** que la modification : si l'une est enregistrée, l'autre aussi, même si le PC s'éteint brutalement. Ce sont des **triggers PostgreSQL** qui l'écrivent, pas le code des services (voir la révision).
    - Chaque entrée porte l'**état complet de la ligne** (pas une différence). Le cloud fait un « créer ou remplacer » par UUID : recevoir deux fois la même entrée ne change rien, ce qui rend les renvois sans danger.
-   - Chaque entrée a un numéro croissant. L'envoi se fait par lots (ordre de grandeur : 500 entrées) ; le cloud retient, pour chaque école, le dernier numéro reçu et appliqué, et l'école reprend après une coupure à partir de ce numéro.
+   - Chaque entrée a un numéro croissant, qui fixe l'ordre d'envoi. L'envoi se fait par lots de 500 entrées ; l'école marque comme envoyées **exactement les entrées de chaque lot confirmé**, et renvoie simplement ce qui ne l'est pas après une coupure. Le cloud n'ignore aucune entrée d'après son numéro (voir la révision).
    - Un fichier est envoyé **avant** la ligne `attachments` qui le décrit ; la copie locale reste sur le disque jusqu'à la confirmation du cloud (ADR-010 D8).
-   - L'archivage (ADR-011) est une modification comme une autre : aucune suppression ne circule.
+   - L'archivage (ADR-011) est une modification comme une autre. Les tables où l'on supprime encore vraiment (notes, présences…) envoient la suppression, avec le dernier état de la ligne : sinon le cloud garderait ce qui a été effacé à l'école.
 2. **Du cloud vers l'école : un journal par école.** Les données de référence, les demandes en attente et les mots de passe descendent par le même mécanisme en sens inverse : un journal tenu par le cloud pour chaque école, lu par l'école à partir du dernier numéro qu'elle a appliqué.
 3. **C'est toujours le serveur de l'école qui appelle le cloud**, pour envoyer comme pour récupérer. Le cloud ne se connecte jamais à l'école : aucun port à ouvrir, aucune box à configurer.
 4. **Identité du serveur d'école** : chaque serveur reçoit à l'installation un jeton qui lui est propre, révocable depuis le cloud, et limité à sa sous-école. Il ne réutilise jamais le compte d'un utilisateur.
-5. **Versions plutôt qu'horloges.** On ne se fie pas à l'heure des PC d'école (pile du BIOS morte, mauvais fuseau). Chaque table synchronisée reçoit un compteur `version`, incrémenté à chaque modification ; c'est lui, et jamais `updated_at`, qui sert à détecter un conflit. Pour les mots de passe (ADR-010 D4), « le plus récent » se mesure à l'**heure de réception par le cloud**.
+5. **Versions plutôt qu'horloges.** On ne se fie pas à l'heure des PC d'école (pile du BIOS morte, mauvais fuseau). Les notes et les présences des élèves ont un compteur `version`, incrémenté par un trigger à chaque modification (les autres tables l'auront quand les demandes en attente en auront besoin) ; c'est lui, et jamais `updated_at`, qui sert à détecter un conflit. Pour les mots de passe (ADR-010 D4), « le plus récent » se mesure à l'**heure de réception par le cloud**.
 6. **Les demandes en attente (ADR-010 D3).**
    - Une table `change_requests` dans le cloud : entité et identifiant visés, champs modifiés (valeur avant, valeur demandée), **version de la ligne au moment de la demande**, auteur, motif, statut (`pending`, `applied`, `conflict`, `rejected`), et qui l'a tranchée et quand.
    - Quand l'école la reçoit :
@@ -399,11 +399,19 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 
 **Conséquences** :
 - Nouvelles tables : `sync_outbox` (serveur d'école), journal descendant par école, curseurs de synchronisation et `change_requests` (cloud).
-- Colonne `version` à ajouter aux tables du campus synchronisées (ADR-011), et à incrémenter dans chaque écriture : à centraliser dans un seul point du code plutôt qu'à répéter dans chaque service.
-- Chaque écriture sur une donnée du campus doit passer par un chemin qui écrit aussi dans `sync_outbox` : une écriture qui l'oublierait ne serait jamais synchronisée. C'est la discipline principale à tenir, et elle mérite un test qui la vérifie.
+- Colonne `version` sur les notes et les présences, augmentée par un trigger : aucun service n'a à y penser.
+- Une écriture ne peut plus oublier `sync_outbox` : les triggers couvrent toute écriture d'une table synchronisée, y compris une future ou une correction faite à la main. Une table **ajoutée** au campus doit en revanche recevoir son trigger et sa règle d'appartenance (`SYNCED_TABLES`).
 - La taille d'un lot et le rythme des envois sont à régler sur une vraie connexion d'école.
 - Écran du directeur : liste des demandes en conflit, avec les trois valeurs et le choix.
-- **Non couvert ici** : la première installation d'une école qui a déjà des données dans le cloud (chargement initial du serveur local), et la réinstallation sur un nouveau PC à partir du cloud. À traiter avec l'installateur (ADR-010 D10).
+- Le chargement initial et la réinstallation sur un nouveau PC sont traités par ADR-013 D4 (export du campus, `server:activate`).
+
+**Ce que l'implémentation a changé (2026-11-30)** :
+- **Des triggers plutôt qu'un chemin d'écriture dans le code.** Les notes s'écrivaient à quatre endroits et les présences à cinq : un appel à ajouter dans chacun aurait pu être oublié, aujourd'hui ou plus tard. Un trigger `AFTER INSERT OR UPDATE OR DELETE` sur chaque table du campus enregistre le changement dans la même transaction, quel que soit le code. La file n'est remplie que si `sync_settings.outbox = on`, ce que fait la fin de l'import du campus : le cloud n'en remplit jamais, et les lignes importées n'y entrent pas.
+- **Les suppressions circulent** (entrée `delete` avec le dernier état de la ligne), puisque notes et présences se suppriment encore pour de bon.
+- **Le cloud n'ignore aucune entrée d'après son numéro.** Le numéro est pris au moment de l'écriture, pas à la fin de la transaction : une saisie numérotée 12 peut se terminer après une saisie 15. Ignorer « tout ce qui est en dessous du dernier numéro reçu » l'aurait perdue sans bruit, ce qui arrive dès que plusieurs postes saisissent en même temps. Le cloud applique donc chaque entrée reçue, ce que rend sûr l'état complet de la ligne : pour une même ligne, les numéros suivent toujours l'ordre des changements, PostgreSQL la verrouillant pendant qu'elle change. Le numéro le plus haut reçu (`last_received_seq`) n'est plus qu'une information.
+- **Toutes les tables du campus**, pas seulement notes et présences : une note pointe vers son examen, sa classe, son cours, que le cloud doit avoir. Chaque table dit comment ses lignes appartiennent au campus (par `sub_school_id`, par l'élève, l'examen, la classe, ou la fiche de la personne pour un compte, jamais un super-admin) ; c'est vérifié avant l'écriture du lot (rien d'un autre campus n'est écrasé ni supprimé) et après (ce qui reste est bien au campus).
+- **Une erreur de données répond 409** (un examen inconnu, un doublon) : le serveur s'arrête avec la raison, au lieu de croire à une panne et de réessayer sans fin.
+- **Le cloud garde la version de l'école** : le trigger de version ne fait rien pendant une réception (`SET LOCAL ecolinga.applying_sync = 'on'`), sinon les deux côtés n'auraient jamais la même version et les conflits ne se verraient plus.
 
 ---
 
