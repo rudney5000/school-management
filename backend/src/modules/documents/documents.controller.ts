@@ -1,3 +1,4 @@
+import { assertDocumentsWrittenHere } from '@/lib/sync/direct-edit';
 import type { Request, Response } from 'express';
 import { eq } from 'drizzle-orm';
 import {
@@ -299,6 +300,7 @@ export class DocumentsController {
   issue = asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof issueSchema>;
     const subSchool = await subSchoolOf(req, body.subSchoolId);
+    await assertDocumentsWrittenHere(subSchool.id);
     const signer = await signerOf(req.user!);
     const issue = () =>
       getDocuments().issuing.issue({
@@ -362,6 +364,7 @@ export class DocumentsController {
   revoke = asyncHandler(async (req, res) => {
     const { reason } = req.body as z.infer<typeof revokeSchema>;
     const doc = await ownDocument(req, req.params.id!);
+    await assertDocumentsWrittenHere(doc.subSchoolId);
     const revoked = await getDocuments().issuing.revoke(actorOf(req), doc.id, reason);
     respond(res, await withAccount(revoked));
   });

@@ -58,6 +58,8 @@ export function createApp(): express.Application {
   // A school server's sync batch can hold up to 500 rows (ADR-012): more than
   // the default 100 kB. Parsed here first; the general parser then skips it.
   app.use('/api/school-servers/sync', express.json({ limit: '5mb' }));
+  // The frozen PDFs a school's server sends are the body itself.
+  app.use('/api/school-servers/files', express.raw({ type: 'application/pdf', limit: '25mb' }));
   app.use(express.json());
 
   if (env.NODE_ENV !== 'test') {
