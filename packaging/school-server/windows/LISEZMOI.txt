@@ -59,6 +59,9 @@ Il faut :
      « Synchronisé » et l'appel apparaît dans le cloud.
   f. Désinstaller (voir 4), réinstaller avec la même commande, sans code :
      les données sont toujours là.
+  g. Une minute après le démarrage du service, une première sauvegarde
+     apparaît dans C:\ProgramData\EcoLinga\backups\ (un dossier par
+     sauvegarde, avec database.dump, files\ et manifest.json).
 
 
 3. Où sont les choses
@@ -69,6 +72,9 @@ Il faut :
     db\                              la base (journaux dans db\log\)
     files\                           les fichiers envoyés
     logs\                            les journaux du serveur et des installations
+    backups\                         les sauvegardes : chaque nuit à 2 h (ou au
+                                     démarrage si le PC était éteint), et avant
+                                     chaque mise à jour ; 7 jours et 4 semaines
     server.env                       la configuration et ses secrets
     server-identity.json             le jeton du serveur : à ne jamais copier ailleurs
 

@@ -10,11 +10,18 @@ import path from 'node:path';
 import { startDocumentWorker } from '@/modules/documents/documents.module';
 import { installBaseTemplates } from '@/modules/documents/starters/install-base-templates';
 import { startSchoolSync } from '@/lib/school-server/start-sync';
+import { backupBeforeMigrations } from '@/lib/school-server/backup-scheduler';
+import { appVersion } from '@/lib/app-version';
+import { schoolBackupSettings, startSchoolBackups } from '@/lib/school-server/start-backups';
 
 async function bootstrap(): Promise<void> {
   if (env.NODE_ENV === 'production') {
+    const migrationsFolder = path.join(process.cwd(), 'migrations');
+    // On a school's server, an update's migrations wait for a backup (ADR-015 D9).
+    const backups = schoolBackupSettings();
+    if (backups) await backupBeforeMigrations(backups, migrationsFolder, appVersion());
     console.log('Running migrations...');
-    await migrate(db, { migrationsFolder: path.join(process.cwd(), 'migrations') });
+    await migrate(db, { migrationsFolder });
     console.log('✓ Migrations done');
   }
 
@@ -46,6 +53,8 @@ async function bootstrap(): Promise<void> {
   startDocumentWorker();
   // On a school's server: send its changes to the cloud (ADR-012).
   await startSchoolSync();
+  // On a school's server: back it up every night (ADR-015 D8).
+  startSchoolBackups();
   const port = process.env.PORT || env.PORT_BACKEND;
 
   httpServer.listen(port, () => {

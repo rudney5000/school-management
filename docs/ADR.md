@@ -579,5 +579,6 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
   2. Écrire les étapes de mise en place de D7 côté Tauri, avec l'invite administrateur.
   3. L'écran de contrôle de D10.
   4. Les sauvegardes de D8.
+     Fait côté serveur : l'API les fait elle-même (`BACKUP_DIR`, `pg_dump` du paquet), chaque nuit à 2 h ou au démarrage si le PC était éteint, et avant les migrations d'une mise à jour, qui ne tournent pas sans elle. Les fichiers inchangés sont des liens vers la sauvegarde précédente. `GET` et `POST /api/backups` pour l'écran de contrôle. Restent la clé USB et la restauration guidée, avec cet écran.
   5. Les mises à jour de D9.
   6. Un test réel avec une personne non technique sur une machine de 4 Go (ADR-010 D10).

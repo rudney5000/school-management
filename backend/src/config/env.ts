@@ -16,6 +16,11 @@ const envSchema = z.object({
   // On a school's server: who it is to the cloud, written by server:activate
   // (ADR-013 D4). Its sync starts only once this file exists.
   SERVER_IDENTITY_FILE: z.string().min(1).default('server-identity.json'),
+  // On a school's server: where its nightly and pre-update backups go
+  // (ADR-015 D8). Unset, nothing is backed up (the cloud has its own).
+  BACKUP_DIR: optional(z.string().min(1)),
+  // The folder of pg_dump and pg_restore; unset, they are looked up in PATH.
+  PG_BIN_DIR: optional(z.string().min(1)),
   DATABASE_URL: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),
