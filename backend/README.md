@@ -159,10 +159,8 @@ backend/
 │   │   │   ├── grades.schema.ts
 │   │   │   └── grades.service.ts
 │   │   │
-│   │   ├── notifications/     # Notifications module
-│   │   │   ├── notifications.controller.ts
+│   │   ├── notifications/     # In-app notifications (no SMS)
 │   │   │   ├── notifications.router.ts
-│   │   │   ├── notifications.schema.ts
 │   │   │   └── notifications.service.ts
 │   │   │
 │   │   ├── parents/           # Parents management module
@@ -284,7 +282,7 @@ Defines Express routes with middleware:
 - **districts** - Geographic districts management
 - **enrollments** - Student enrollment management
 - **grades** - Student grades management
-- **notifications** - System notifications
+- **notifications** - In-app notifications (SMS is not built)
 - **parents** - Parents/guardians management
 - **payments** - Payment processing
 - **schedules** - Class schedules and timetables

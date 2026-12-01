@@ -1,6 +1,34 @@
 # Bilan du projet — EcoLinga
 
-*Analysé à partir du dossier `school-management` (backend, frontend, docs, ADR, CI).*
+*Premier audit le 2026-09-12, mis à jour le 2026-12-01 ci-dessous. Analysé à partir du dossier `school-management` (backend, frontend, docs, ADR, CI).*
+
+## Mise à jour du 2026-12-01
+
+Beaucoup de ce que l'audit de septembre listait comme manquant est maintenant construit. Les sections suivantes (« Vision », « État d'avancement »…) sont l'audit **du 12 septembre**, gardé pour l'historique ; les chiffres y sont dépassés (aujourd'hui : 70 tables, 37 migrations, 40 modules backend, 35 entités, 27 features et 23 pages frontend).
+
+**Les six recommandations de septembre :**
+
+| # | Recommandation | État au 2026-12-01 |
+|---|---|---|
+| 1 | Remettre `MEMORY.md` à jour | Fait (ce jour), avec `claude.md`, `STRUCTURE.md` et les statuts des ADR |
+| 2 | Décider du hors-ligne et de Mobile Money | **Hors-ligne tranché et largement construit** : un serveur local par école avec synchronisation (ADR-010 à 015), à la place du cache navigateur d'ADR-003. **Mobile Money : toujours pas construit**, et pas non plus repoussé explicitement dans le PRD |
+| 3 | Ajouter des tests backend | Fait : Vitest + Supertest, 55 fichiers, environ 500 tests, exécutés par la CI (le job `test-backend` ne ment plus). **Le frontend n'a toujours aucun test** |
+| 4 | Le module `notifications` fantôme | Il existe maintenant, pour les notifications **dans l'application** ; les SMS (ADR-005, ADR-007) ne sont pas construits |
+| 5 | Geler React sur une version stable | Non fait : `react` 19.0.0-rc.1, `@types/react` 18 |
+| 6 | Supprimer le lock résiduel | Non fait : `pnpm-lock.yaml.4281548114` est suivi par git |
+
+**Ce qui est nouveau depuis septembre** : serveur d'école (activation par code, premier chargement, synchronisation dans les deux sens), demandes de modification avec accord du directeur, historique non modifiable et avertissements, documents émis avec PDF figés et leur synchronisation, demandes de documents des familles, barème de notation par école, saisie déléguée, bandeau d'état de synchronisation, sauvegardes nocturnes, paquet Windows (non testé sur une machine Windows).
+
+**Points d'attention d'aujourd'hui :**
+- **Le déploiement du backend ne marche pas** : le workflow `Deploy Backend` échoue à chaque exécution (aucune réussie depuis le 1ᵉʳ septembre) ; la cause relevée dans ses derniers journaux est le secret `RENDER_DEPLOY_HOOK_URL` non défini. Rien de ce travail n'est en ligne tant que ce n'est pas réglé ; faire une sauvegarde de la base avant, car les migrations s'appliquent au démarrage.
+- **Le serveur d'école n'a jamais tourné sur un vrai PC Windows** ni chez une vraie école.
+- **L'isolation multi-tenant** repose toujours sur le filtre `sub_school_id` de chaque requête ; je n'ai pas vérifié la présence d'une sécurité au niveau PostgreSQL (RLS).
+- **Données du campus encore modifiables directement depuis le cloud** pour un campus qui a son serveur (élèves, classes, examens, comptes) ; voir `docs/ADR.md`, ADR-012.
+- **Pas d'installateur complet** : une école ne peut pas installer son serveur seule.
+
+---
+
+## Audit initial du 2026-09-12
 
 ## Vision du produit
 
