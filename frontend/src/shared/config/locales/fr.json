@@ -2468,5 +2468,32 @@
     "submit": "Enregistrer le mot de passe",
     "done": "Mot de passe enregistré : connectez-vous.",
     "backToLogin": "Retour à la connexion"
+  },
+  "periodClosing": {
+    "title": "Périodes de notes",
+    "description": "Clôturer une période en fait la base des bulletins officiels : ses notes ne se corrigent plus qu'avec un motif écrit, gardé dans l'historique.",
+    "none": "Aucune période.",
+    "open": "Ouverte",
+    "closed": "Clôturée le {{date}}",
+    "close": "Clôturer",
+    "reopen": "Rouvrir",
+    "closeTitle": "Clôturer {{name}} ?",
+    "closeBody": "Les enseignants ne pourront plus modifier les notes de cette période. Seuls le directeur et l'administration pourront les corriger, avec un motif.",
+    "reopenTitle": "Rouvrir {{name}} ?",
+    "reopenBody": "Les enseignants pourront de nouveau saisir les notes de cette période.",
+    "reason": "Motif (obligatoire)",
+    "remark": "Remarque (facultative)",
+    "reasonRequired": "Un motif de trois caractères au moins est obligatoire.",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "closedDone": "Période clôturée.",
+    "reopenedDone": "Période rouverte.",
+    "log": "Journal des clôtures",
+    "noEvents": "Aucune clôture pour le moment.",
+    "logClose": "{{actor}} a clôturé {{period}}",
+    "logReopen": "{{actor}} a rouvert {{period}}",
+    "gridLocked": "Cette période de notes est clôturée : demandez la correction au directeur.",
+    "gridCorrect": "Cette période de notes est clôturée. Vous pouvez corriger avec un motif écrit, gardé dans l'historique.",
+    "correctionReason": "Motif de la correction"
   }
 }

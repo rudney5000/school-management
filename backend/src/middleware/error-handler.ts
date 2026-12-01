@@ -52,17 +52,19 @@ const DOCUMENT_ERROR_STATUS: Record<DocumentErrorCode, number> = {
 /** SQLSTATE the guard of migration 0037 raises. */
 const CAMPUS_GUARD_CODE = 'EC001';
 
-/** The message of the guard, wherever the driver or the ORM wrapped it. */
-function campusGuardRefusal(error: unknown): string | null {
+/** The message of a database guard, wherever the driver or the ORM wrapped it. */
+function databaseRefusal(error: unknown, code: string): string | null {
   for (
     let e = error as { code?: string; message?: string; cause?: unknown } | undefined;
     e;
     e = e.cause as never
   ) {
-    if (e.code === CAMPUS_GUARD_CODE) return e.message ?? null;
+    if (e.code === code) return e.message ?? null;
   }
   return null;
 }
+
+const campusGuardRefusal = (error: unknown) => databaseRefusal(error, CAMPUS_GUARD_CODE);
 
 export function errorHandler(
   error: unknown,
@@ -89,6 +91,16 @@ export function errorHandler(
     res.status(409).json({
       success: false,
       error: { code: 'AT_SCHOOL', message: refusal },
+    } satisfies ErrorResponse);
+    return;
+  }
+
+  // A grade of a closed period, written without a reason (migration 0040).
+  const closed = databaseRefusal(error, 'EC002');
+  if (closed) {
+    res.status(409).json({
+      success: false,
+      error: { code: 'PERIOD_CLOSED', message: closed },
     } satisfies ErrorResponse);
     return;
   }

@@ -1,6 +1,9 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { asActor } from '@/lib/sync/as-actor';
+import {
+  withPeriodRules,
+  type CorrectionContext,
+} from '@/modules/academic-periods/period-correction';
 import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
 import { grades } from '@/db/schema/grades';
 import { AppError } from '@/shared/errors/app-error';
@@ -157,6 +160,7 @@ export class GradesService {
 
   async create(
     input: Omit<CreateGradeInput, 'teacherId'> & { gradedBy: string; teacherId: string | null },
+    correction?: CorrectionContext,
   ): Promise<GradeRecord> {
     await assertDirectEditAllowed(input.subSchoolId);
     const [period] = await db
@@ -173,24 +177,26 @@ export class GradesService {
       throw new AppError('NOT_FOUND', 'Période académique introuvable', 404);
     }
 
-    const [grade] = await db
-      .insert(grades)
-      .values({
-        subSchoolId: input.subSchoolId,
-        studentId: input.studentId,
-        courseId: input.courseId,
-        classId: input.classId,
-        academicPeriodId: input.academicPeriodId,
-        gradeType: input.gradeType,
-        score: String(input.score),
-        maxScore: String(input.maxScore ?? 20),
-        coefficient: String(input.coefficient ?? 1),
-        comment: input.comment ?? null,
-        gradedBy: input.gradedBy,
-        teacherId: input.teacherId,
-        gradedAt: input.gradedAt ?? new Date(),
-      })
-      .returning();
+    const [grade] = await withPeriodRules(input.academicPeriodId, correction, (exec) =>
+      exec
+        .insert(grades)
+        .values({
+          subSchoolId: input.subSchoolId,
+          studentId: input.studentId,
+          courseId: input.courseId,
+          classId: input.classId,
+          academicPeriodId: input.academicPeriodId,
+          gradeType: input.gradeType,
+          score: String(input.score),
+          maxScore: String(input.maxScore ?? 20),
+          coefficient: String(input.coefficient ?? 1),
+          comment: input.comment ?? null,
+          gradedBy: input.gradedBy,
+          teacherId: input.teacherId,
+          gradedAt: input.gradedAt ?? new Date(),
+        })
+        .returning(),
+    );
 
     return grade;
   }
@@ -200,6 +206,7 @@ export class GradesService {
     subSchoolId: string,
     gradedBy: string,
     teacherId: string | null,
+    correction?: CorrectionContext,
   ): Promise<GradeRecord[]> {
     await assertDirectEditAllowed(subSchoolId);
     const [period] = await db
@@ -233,28 +240,30 @@ export class GradesService {
       gradedAt: new Date(),
     }));
 
-    return db
-      .insert(grades)
-      .values(rows)
-      .onConflictDoUpdate({
-        target: [
-          grades.studentId,
-          grades.courseId,
-          grades.academicPeriodId,
-          grades.examId,
-          grades.gradeType,
-        ],
-        set: {
-          score: sql`excluded.score`,
-          comment: sql`excluded."comment"`,
-          gradedBy: sql`excluded.graded_by`,
-          // Exam results sync without a teacher: keep the one already recorded.
-          teacherId: sql`coalesce(excluded.teacher_id, ${grades.teacherId})`,
-          gradedAt: sql`excluded.graded_at`,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
+    return withPeriodRules(input.academicPeriodId, correction, (exec) =>
+      exec
+        .insert(grades)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [
+            grades.studentId,
+            grades.courseId,
+            grades.academicPeriodId,
+            grades.examId,
+            grades.gradeType,
+          ],
+          set: {
+            score: sql`excluded.score`,
+            comment: sql`excluded."comment"`,
+            gradedBy: sql`excluded.graded_by`,
+            // Exam results sync without a teacher: keep the one already recorded.
+            teacherId: sql`coalesce(excluded.teacher_id, ${grades.teacherId})`,
+            gradedAt: sql`excluded.graded_at`,
+            updatedAt: new Date(),
+          },
+        })
+        .returning(),
+    );
   }
 
   /**
@@ -266,28 +275,41 @@ export class GradesService {
     subSchoolId: string,
     changes: Omit<UpdateGradeInput, 'teacherId'>,
     author: { gradedBy: string; teacherId: string | null | undefined },
+    correction?: CorrectionContext,
   ): Promise<GradeRecord> {
     await assertDirectEditAllowed(subSchoolId);
-    await this.findById(id, subSchoolId);
+    const existing = await this.findById(id, subSchoolId);
 
-    const [grade] = await db
-      .update(grades)
-      .set({
-        ...changes,
-        gradedBy: author.gradedBy,
-        ...(author.teacherId !== undefined ? { teacherId: author.teacherId } : {}),
-        updatedAt: new Date(),
-      })
-      .where(and(eq(grades.id, id), eq(grades.subSchoolId, subSchoolId)))
-      .returning();
+    const [grade] = await withPeriodRules(existing.academicPeriodId, correction, (exec) =>
+      exec
+        .update(grades)
+        .set({
+          ...changes,
+          gradedBy: author.gradedBy,
+          ...(author.teacherId !== undefined ? { teacherId: author.teacherId } : {}),
+          updatedAt: new Date(),
+        })
+        .where(and(eq(grades.id, id), eq(grades.subSchoolId, subSchoolId)))
+        .returning(),
+    );
 
     return grade;
   }
 
-  async delete(id: string, subSchoolId: string, actorId?: string): Promise<void> {
+  async delete(
+    id: string,
+    subSchoolId: string,
+    actorId?: string,
+    correction?: CorrectionContext,
+  ): Promise<void> {
     await assertDirectEditAllowed(subSchoolId);
-    await this.findById(id, subSchoolId);
+    const existing = await this.findById(id, subSchoolId);
 
-    await asActor(actorId, (tx) => tx.delete(grades).where(eq(grades.id, id)));
+    await withPeriodRules(
+      existing.academicPeriodId,
+      correction,
+      (exec) => exec.delete(grades).where(eq(grades.id, id)),
+      { actorId },
+    );
   }
 }

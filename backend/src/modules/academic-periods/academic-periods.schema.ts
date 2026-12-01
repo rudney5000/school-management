@@ -41,3 +41,11 @@ export const academicPeriodsParamsSchema = z.object({
 
 export type CreateAcademicPeriodInput = z.infer<typeof createAcademicPeriodSchema>;
 export type UpdateAcademicPeriodInput = z.infer<typeof updateAcademicPeriodSchema>;
+
+export const closePeriodSchema = z
+  .object({ reason: z.string().trim().max(1000).optional() })
+  .strict();
+
+export const reopenPeriodSchema = z
+  .object({ reason: z.string().trim().min(3, 'A written reason is required').max(1000) })
+  .strict();

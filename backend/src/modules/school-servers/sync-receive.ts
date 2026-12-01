@@ -2,6 +2,7 @@ import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import {
+  academicPeriodEvents,
   academicPeriods,
   changeRequests,
   classCourses,
@@ -106,6 +107,8 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
   },
   // Asked in the cloud: the school only says what it decided (see the receiving).
   document_requests: { table: documentRequests, campus: own },
+  // Closings and reopenings: only added to, like the history.
+  academic_period_events: { table: academicPeriodEvents, campus: own },
   // Only added to: the cloud's copy of an entry is never changed nor removed.
   data_history: { table: dataHistory, campus: own },
 };
@@ -213,7 +216,7 @@ async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<voi
   if (entry.table === 'document_requests') return; // see receiveSync
   const { table } = SYNCED_TABLES[entry.table];
 
-  if (entry.table === 'data_history') {
+  if (entry.table === 'data_history' || entry.table === 'academic_period_events') {
     if (entry.op === 'upsert') await insertOnce(tx, table, entry.row);
     return;
   }

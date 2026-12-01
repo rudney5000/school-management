@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { grades, studentAttendances, users } from '@/db/schema';
+import { academicPeriods, grades, studentAttendances, users } from '@/db/schema';
 import type { RequestedChanges } from '@/db/schema';
 import type { Tx } from '@/lib/sync/rows';
 
@@ -52,6 +52,20 @@ export async function findTarget(
   return (row as TargetRow | undefined) ?? null;
 }
 
+/**
+ * Whether the record belongs to a closed period of grades (ADR-010 D5): a change
+ * asked from outside never goes through by itself there, even a director's, and
+ * is applied only with the reason it was asked with.
+ */
+export async function inClosedPeriod(tx: Tx, name: TargetName, row: TargetRow): Promise<boolean> {
+  if (name !== 'grades') return false;
+  const [period] = await tx
+    .select({ closedAt: academicPeriods.closedAt })
+    .from(academicPeriods)
+    .where(eq(academicPeriods.id, row.academicPeriodId as string));
+  return Boolean(period?.closedAt);
+}
+
 /** Whether every field asked is one this server knows how to write. */
 export const isSupported = (name: string, changes: RequestedChanges): boolean =>
   isTargetName(name) && Object.keys(changes).every((field) => Object.hasOwn(TARGETS[name], field));
@@ -65,7 +79,13 @@ export const isSupported = (name: string, changes: RequestedChanges): boolean =>
 export async function writeRequested(
   tx: Tx,
   name: TargetName,
-  request: { id: string; rowId: string; changes: RequestedChanges; requestedBy: string },
+  request: {
+    id: string;
+    rowId: string;
+    changes: RequestedChanges;
+    requestedBy: string;
+    reason: string;
+  },
   approvedByName = '',
 ): Promise<void> {
   const values = Object.fromEntries(
@@ -76,11 +96,14 @@ export async function writeRequested(
     .from(users)
     .where(eq(users.id, request.requestedBy));
 
-  const tell = (id: string, approver: string) =>
+  // The reason it was asked with travels with the change, into the history: it is
+  // also what lets a correction of a closed period through.
+  const tell = (id: string, approver: string, reason: string) =>
     tx.execute(sql`SELECT set_config('ecolinga.change_request', ${id}, true),
-                          set_config('ecolinga.approver', ${approver}, true)`);
+                          set_config('ecolinga.approver', ${approver}, true),
+                          set_config('ecolinga.correction_reason', ${reason}, true)`);
 
-  await tell(request.id, approvedByName);
+  await tell(request.id, approvedByName, request.reason);
   if (name === 'grades') {
     await tx
       .update(grades)
@@ -93,5 +116,5 @@ export async function writeRequested(
       .where(eq(studentAttendances.id, request.rowId));
   }
   // Several requests may be applied in one transaction.
-  await tell('', '');
+  await tell('', '', '');
 }

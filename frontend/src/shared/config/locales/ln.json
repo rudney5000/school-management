@@ -1570,5 +1570,32 @@
     "submit": "Bomba libanga",
     "done": "Libanga ebombami: kota.",
     "backToLogin": "Lokota lisusu"
+  },
+  "periodClosing": {
+    "title": "Ntango ya ba points",
+    "description": "Kokanga ntango esalaka ba points na yango ezala moboko ya ba bulletin ya sika: bobongisaka yango kaka na ntina ekomami, ebombami na lisolo.",
+    "none": "Ntango moko te.",
+    "open": "Efungwami",
+    "closed": "Ekangami {{date}}",
+    "close": "Kanga",
+    "reopen": "Fungola lisusu",
+    "closeTitle": "Kanga {{name}}?",
+    "closeBody": "Ba nganga-ya-koteya bakoki lisusu kobongola ba points ya ntango oyo te. Kaka mokambi na bokambi ya eteyelo bakoki kobongisa yango, na ntina.",
+    "reopenTitle": "Fungola {{name}} lisusu?",
+    "reopenBody": "Ba nganga-ya-koteya bakoki lisusu kokotisa ba points ya ntango oyo.",
+    "reason": "Ntina (esengeli)",
+    "remark": "Liyebisi (soki olingi)",
+    "reasonRequired": "Esengeli ntina ya mikanda misato soko moke.",
+    "confirm": "Ndima",
+    "cancel": "Boya",
+    "closedDone": "Ntango ekangami.",
+    "reopenedDone": "Ntango efungwami lisusu.",
+    "log": "Mokanda ya ba kokanga",
+    "noEvents": "Kokanga moko te naino.",
+    "logClose": "{{actor}} akangi {{period}}",
+    "logReopen": "{{actor}} afungoli {{period}} lisusu",
+    "gridLocked": "Ntango ya ba points ekangami: senga mokambi abongisa.",
+    "gridCorrect": "Ntango ya ba points ekangami. Okoki kobongisa na ntina ekomami, ebombami na lisolo.",
+    "correctionReason": "Ntina ya bobongisi"
   }
 }

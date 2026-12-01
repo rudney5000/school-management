@@ -1,3 +1,7 @@
+import {
+  withPeriodRules,
+  type CorrectionContext,
+} from '@/modules/academic-periods/period-correction';
 import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
 import { and, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
@@ -258,6 +262,7 @@ export class ExamResultsService {
     subSchoolId: string,
     gradedBy: string,
     userRole: string,
+    correction?: CorrectionContext,
   ): Promise<ExamResultRecord[]> {
     await assertDirectEditAllowed(subSchoolId);
     const [exam] = await db
@@ -304,23 +309,25 @@ export class ExamResultsService {
       gradedAt: new Date(),
     }));
 
-    const results = await db
-      .insert(examResults)
-      .values(rows)
-      .onConflictDoUpdate({
-        target: [examResults.examId, examResults.studentId],
-        set: {
-          score: sql`excluded.score`,
-          comment: sql`excluded."comment"`,
-          gradedBy: sql`excluded.graded_by`,
-          gradedAt: sql`excluded.graded_at`,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
+    const results = await withPeriodRules(exam.academicPeriodId, correction, (exec) =>
+      exec
+        .insert(examResults)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [examResults.examId, examResults.studentId],
+          set: {
+            score: sql`excluded.score`,
+            comment: sql`excluded."comment"`,
+            gradedBy: sql`excluded.graded_by`,
+            gradedAt: sql`excluded.graded_at`,
+            updatedAt: new Date(),
+          },
+        })
+        .returning(),
+    );
 
     await this.syncExamCompletionStatus(exam.id, exam.classId, exam.status);
-    await this.syncToGrades(exam, input.results, subSchoolId, gradedBy);
+    await this.syncToGrades(exam, input.results, subSchoolId, gradedBy, correction);
 
     return results;
   }
@@ -330,6 +337,7 @@ export class ExamResultsService {
     results: BulkUpsertExamResultsInput['results'],
     subSchoolId: string,
     gradedBy: string,
+    correction?: CorrectionContext,
   ): Promise<void> {
     if (!exam.academicPeriodId) {
       return;
@@ -360,6 +368,7 @@ export class ExamResultsService {
       subSchoolId,
       gradedBy,
       course?.teacherId ?? null,
+      correction,
     );
   }
 

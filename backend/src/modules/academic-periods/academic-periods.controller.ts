@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import { AcademicPeriodsService } from './academic-periods.service';
+import { PeriodClosingService } from './period-closing.service';
 import type {
   CreateAcademicPeriodInput,
   UpdateAcademicPeriodInput,
@@ -10,6 +11,12 @@ import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subScho
 
 export class AcademicPeriodsController {
   private readonly service = new AcademicPeriodsService();
+  private readonly closing = new PeriodClosingService();
+
+  private actorOf = (req: Request) => ({
+    id: req.user!.id,
+    label: req.user!.email ?? req.user!.username ?? req.user!.phone ?? req.user!.role,
+  });
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
@@ -46,5 +53,22 @@ export class AcademicPeriodsController {
     const subSchoolId = await resolveSubSchoolId(req);
     await this.service.delete(req.params.id, subSchoolId);
     res.status(204).send();
+  });
+
+  /** A period's grades become the base of the official report cards (ADR-010 D5). */
+  close = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { reason } = req.body as { reason?: string };
+    respond(res, await this.closing.close(req.params.id, subSchoolId, this.actorOf(req), reason));
+  });
+
+  reopen = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { reason } = req.body as { reason: string };
+    respond(res, await this.closing.reopen(req.params.id, subSchoolId, this.actorOf(req), reason));
+  });
+
+  events = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    respond(res, await this.closing.events(await resolveSubSchoolId(req)));
   });
 }

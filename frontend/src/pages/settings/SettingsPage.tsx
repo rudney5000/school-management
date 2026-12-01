@@ -5,6 +5,7 @@ import { useAppSelector } from '@shared/store/hooks';
 import { selectRole } from '@features/auth/model/selectors';
 import { GradingCard } from '@features/grading-settings';
 import { ChangePasswordCard, ResetCodeCard } from '@features/password';
+import { PeriodsCard } from '@features/period-closing';
 import { SchoolServerCard } from '@features/school-server-manage';
 
 /** Setting up a campus's server is the school's administration's call (ADR-013). */
@@ -31,6 +32,7 @@ export default function SettingsPage() {
 
       {readsGrading && <GradingCard subSchoolId={subSchoolId} />}
       {managesServer && <SchoolServerCard subSchoolId={subSchoolId} />}
+      {givesCodes && subSchoolId && <PeriodsCard subSchoolId={subSchoolId} />}
       <ChangePasswordCard />
       {givesCodes && <ResetCodeCard />}
     </div>

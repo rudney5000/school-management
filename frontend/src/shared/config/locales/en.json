@@ -2447,5 +2447,32 @@
     "submit": "Save the password",
     "done": "Password saved: sign in.",
     "backToLogin": "Back to sign in"
+  },
+  "periodClosing": {
+    "title": "Grading periods",
+    "description": "Closing a period makes its grades the base of the official report cards: they are only corrected with a written reason, kept in the history.",
+    "none": "No period.",
+    "open": "Open",
+    "closed": "Closed on {{date}}",
+    "close": "Close",
+    "reopen": "Reopen",
+    "closeTitle": "Close {{name}}?",
+    "closeBody": "Teachers will no longer be able to change the grades of this period. Only the director and the administration can correct them, with a reason.",
+    "reopenTitle": "Reopen {{name}}?",
+    "reopenBody": "Teachers will be able to enter the grades of this period again.",
+    "reason": "Reason (required)",
+    "remark": "Remark (optional)",
+    "reasonRequired": "A reason of at least three characters is required.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "closedDone": "Period closed.",
+    "reopenedDone": "Period reopened.",
+    "log": "Closing log",
+    "noEvents": "No closing yet.",
+    "logClose": "{{actor}} closed {{period}}",
+    "logReopen": "{{actor}} reopened {{period}}",
+    "gridLocked": "This grading period is closed: ask the director for the correction.",
+    "gridCorrect": "This grading period is closed. You can correct with a written reason, kept in the history.",
+    "correctionReason": "Reason for the correction"
   }
 }

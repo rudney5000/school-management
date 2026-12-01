@@ -1,6 +1,7 @@
 import { and, eq, getTableColumns, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import {
+  academicPeriodEvents,
   academicPeriods,
   cities,
   classCourses,
@@ -45,13 +46,13 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 4;
+export const SNAPSHOT_FORMAT = 5;
 /**
  * The formats a school's server can read: 2 added what the cloud writes about
  * documents, 3 the documents already issued with their numbering, 4 the
- * requests for documents already made.
+ * requests for documents already made, 5 the closings of periods of grades.
  */
-export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4];
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4, 5];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -227,6 +228,10 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
       .select()
       .from(documentParentShares)
       .where(inIds(documentParentShares.issuedDocumentId, ids(issued))),
+    academic_period_events: await tx
+      .select()
+      .from(academicPeriodEvents)
+      .where(eq(academicPeriodEvents.subSchoolId, subSchoolId)),
     academic_periods: await tx
       .select()
       .from(academicPeriods)
