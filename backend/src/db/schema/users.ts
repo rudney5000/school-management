@@ -21,6 +21,8 @@ export const users = pgTable(
     parentId: uuid('parent_id').references(() => parents.id, { onDelete: 'cascade' }),
     isActive: varchar('is_active', { length: 10 }).notNull().default('true'),
     lastLoginAt: timestamp('last_login_at'),
+    // Sessions begun before it are over: a refresh token older than this is refused.
+    passwordChangedAt: timestamp('password_changed_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },

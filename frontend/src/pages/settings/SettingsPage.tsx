@@ -4,10 +4,13 @@ import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole } from '@features/auth/model/selectors';
 import { GradingCard } from '@features/grading-settings';
+import { ChangePasswordCard, ResetCodeCard } from '@features/password';
 import { SchoolServerCard } from '@features/school-server-manage';
 
 /** Setting up a campus's server is the school's administration's call (ADR-013). */
 const SERVER_MANAGERS = ['admin', 'super_admin'];
+/** Who gives a one-time code to someone of the school who cannot sign in (ADR-010 D4). */
+const CODE_GIVERS = ['super_admin', 'admin', 'director'];
 /** Who reads the grading scale; the server says who may change it. */
 const GRADING_READERS = ['super_admin', 'admin', 'director', 'secretary', 'teacher'];
 
@@ -17,6 +20,7 @@ export default function SettingsPage() {
   const role = useAppSelector(selectRole);
   const managesServer = !!role && SERVER_MANAGERS.includes(role);
   const readsGrading = !!role && GRADING_READERS.includes(role);
+  const givesCodes = !!role && CODE_GIVERS.includes(role);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -27,9 +31,8 @@ export default function SettingsPage() {
 
       {readsGrading && <GradingCard subSchoolId={subSchoolId} />}
       {managesServer && <SchoolServerCard subSchoolId={subSchoolId} />}
-      {!readsGrading && !managesServer && (
-        <p className="text-sm text-muted-foreground">{t('settingsPage.nothingYet')}</p>
-      )}
+      <ChangePasswordCard />
+      {givesCodes && <ResetCodeCard />}
     </div>
   );
 }

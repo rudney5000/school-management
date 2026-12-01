@@ -112,6 +112,12 @@ const faqRoute = createRoute({
   component: FAQPage,
 });
 
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: 'reset-password',
+  component: lazyRouteComponent(() => import('@/pages/reset-password/ResetPasswordPage')),
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => authLayoutRoute,
   path: 'login',
@@ -289,7 +295,7 @@ const routeTree = rootRoute.addChildren([
   verifyDocumentRoute,
   localeRoute.addChildren([
     homeLayoutRoute.addChildren([homeRoute, faqRoute]),
-    authLayoutRoute.addChildren([loginRoute]),
+    authLayoutRoute.addChildren([loginRoute, resetPasswordRoute]),
     dashboardLayoutRoute.addChildren([
       subSchoolRoute.addChildren([
         dashboardRoute,
