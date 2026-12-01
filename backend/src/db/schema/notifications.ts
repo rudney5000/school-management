@@ -12,6 +12,8 @@ export const NOTIFICATION_TYPES = [
   // A change asked from outside the school waits for the director; and its answer.
   'change_request_waiting',
   'change_request_decided',
+  // A report was made and waits for the director or the administration.
+  'report_received',
 ] as const;
 
 /**

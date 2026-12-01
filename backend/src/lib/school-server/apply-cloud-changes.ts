@@ -11,7 +11,11 @@ import { fileExists, mimeOfKey, syncFiles } from '@/lib/sync/files';
 import { insertOnce, keyOf, rowsNamed, upsertRow, type SyncedRow, type Tx } from '@/lib/sync/rows';
 import { receiveChangeRequest } from '@/modules/change-requests/change-requests.receive';
 import { announce } from '@/modules/document-requests/document-requests.service';
-import { directorsOf, notify } from '@/modules/notifications/notifications.service';
+import {
+  directorsOf,
+  notify,
+  reportHandlersOf,
+} from '@/modules/notifications/notifications.service';
 import { receiveDocumentRequest } from '@/modules/document-requests/document-requests.sync';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
 import { downloadFromCloud } from './cloud-files';
@@ -96,6 +100,8 @@ export async function applyCloudChanges(
   const arrived: string[] = [];
   /** Change requests waiting for the director, who is told once the batch stands. */
   const waiting: SyncedRow[] = [];
+  /** Reports new at this school, whose handlers are told once the batch stands. */
+  const reportsArrived: SyncedRow[] = [];
 
   await db.transaction(async (tx) => {
     for (const change of changes) {
@@ -108,7 +114,8 @@ export async function applyCloudChanges(
         }
         if (table === 'attachments') assertAttachmentOfCampus(row, subSchoolId);
         await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'on', true)`);
-        await insertOnce(tx, table === 'reports' ? reports : attachments, row);
+        const added = await insertOnce(tx, table === 'reports' ? reports : attachments, row);
+        if (added && table === 'reports') reportsArrived.push(row);
         await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'off', true)`);
         continue;
       }
@@ -138,6 +145,14 @@ export async function applyCloudChanges(
   });
 
   for (const id of arrived) await announce(id, 'document_requested');
+  for (const row of reportsArrived) {
+    // Only what kind of report: who made it, and what it says, is read in the report.
+    await notify(() => reportHandlersOf(subSchoolId), {
+      subSchoolId,
+      type: 'report_received',
+      params: { category: String(row.category) },
+    });
+  }
   for (const row of waiting) {
     const subject = row.subject as { studentName?: string } | null;
     await notify(() => directorsOf(subSchoolId), {

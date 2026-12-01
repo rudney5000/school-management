@@ -2305,6 +2305,7 @@
     }
   },
   "inbox": {
+    "report_received": "Un nouveau signalement ({{category}}) attend votre traitement.",
     "change_request_waiting": "{{requester}} demande une modification pour {{studentName}} : elle attend votre décision.",
     "change_request_decided_applied": "Le directeur a appliqué votre demande de modification pour {{studentName}}.",
     "change_request_decided_rejected": "Le directeur a refusé votre demande de modification pour {{studentName}}.",

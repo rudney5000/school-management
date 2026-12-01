@@ -32,6 +32,16 @@ export async function directorsOf(subSchoolId: string): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
+/** Who handles the reports of a school: its director and its administrators. */
+export async function reportHandlersOf(subSchoolId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: users.id })
+    .from(users)
+    .innerJoin(workers, eq(workers.id, users.workerId))
+    .where(and(eq(workers.subSchoolId, subSchoolId), inArray(users.role, ['director', 'admin'])));
+  return rows.map((row) => row.id);
+}
+
 /** The accounts that follow a student: their own and their parents'. */
 export async function familyOf(studentId: string): Promise<string[]> {
   const links = await db
