@@ -34,6 +34,7 @@ import {
 import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/rows';
 import { ChatProvisioningService } from '@/modules/chat/chat-provisioning.service';
 import { AppError } from '@/shared/errors/app-error';
+import { notify } from '@/modules/notifications/notifications.service';
 import { assertDocumentFiles } from './sync-files';
 import { announce as announceRequest } from '@/modules/document-requests/document-requests.service';
 import { applyRequestDecision } from '@/modules/document-requests/document-requests.sync';
@@ -175,19 +176,40 @@ async function assertReferencesWithinCampus(
  * A request is made in the cloud: the school only says what became of it. Its
  * server cannot create one, remove one, or rewrite who asked for what.
  */
-async function applyDecision(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
-  if (entry.op === 'delete') return;
-  await tx.execute(sql`
+type DecidedRequest = {
+  requested_by: string;
+  status: 'applied' | 'rejected';
+  subject: { studentName?: string } | null;
+  table_name: string;
+  decision_note: string | null;
+};
+
+/**
+ * Takes the school's decision on a request. Only a change of status counts, so a
+ * batch sent again changes nothing; returns the request when this decision is
+ * the one that settled it, so whoever asked is told once.
+ */
+async function applyDecision(
+  tx: Tx,
+  subSchoolId: string,
+  entry: SyncEntry,
+): Promise<DecidedRequest | null> {
+  if (entry.op === 'delete') return null;
+  const updated = await tx.execute<DecidedRequest>(sql`
     UPDATE change_requests t
     SET status = s.status, decided_by = s.decided_by, decided_by_name = s.decided_by_name,
         decided_at = s.decided_at, decision_note = s.decision_note
     FROM jsonb_populate_record(NULL::change_requests, ${JSON.stringify(entry.row)}::jsonb) s
-    WHERE t.id = s.id AND t.sub_school_id = ${subSchoolId}`);
+    WHERE t.id = s.id AND t.sub_school_id = ${subSchoolId} AND t.status IS DISTINCT FROM s.status
+    RETURNING t.requested_by, t.status, t.subject, t.table_name, t.decision_note`);
+  const settled = updated[0];
+  return settled && (settled.status === 'applied' || settled.status === 'rejected')
+    ? settled
+    : null;
 }
 
 /** Writes one change as the school made it: the whole row, or its removal. */
 async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
-  if (entry.table === 'change_requests') return applyDecision(tx, subSchoolId, entry);
   if (entry.table === 'document_requests') return; // see receiveSync
   const { table } = SYNCED_TABLES[entry.table];
 
@@ -287,6 +309,8 @@ export async function receiveSync(
       .map((name) => [name, rows.filter((entry) => entry.table === name)] as const)
       .filter(([, ofTable]) => ofTable.length > 0);
 
+  /** Change requests this batch settled, so whoever asked is told once. */
+  const settled: DecidedRequest[] = [];
   /** Requests this batch closed, so their family is told once. */
   const closed: { id: string; status: 'issued' | 'rejected' }[] = [];
 
@@ -311,6 +335,11 @@ export async function receiveSync(
       // The rows keep the school's versions (see migration 0019).
       await tx.execute(sql`SET LOCAL ecolinga.applying_sync = 'on'`);
       for (const entry of entries) {
+        if (entry.table === 'change_requests') {
+          const decided = await applyDecision(tx, server.subSchoolId, entry);
+          if (decided) settled.push(decided);
+          continue;
+        }
         if (entry.table === 'document_requests') {
           const status =
             entry.op === 'upsert'
@@ -338,6 +367,18 @@ export async function receiveSync(
     return { acknowledgedSeq };
   });
   await joinParentsToChat(entries);
+  for (const request of settled) {
+    await notify(async () => [request.requested_by], {
+      subSchoolId: server.subSchoolId,
+      type: 'change_request_decided',
+      params: {
+        studentName: request.subject?.studentName ?? '—',
+        what: request.table_name,
+        status: request.status,
+        ...(request.decision_note && { note: request.decision_note }),
+      },
+    });
+  }
   for (const { id, status } of closed) {
     await announceRequest(id, status === 'issued' ? 'document_ready' : 'document_refused');
   }

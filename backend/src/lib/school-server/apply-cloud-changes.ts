@@ -10,6 +10,7 @@ import {
 import { keyOf, rowsNamed, upsertRow, type SyncedRow, type Tx } from '@/lib/sync/rows';
 import { receiveChangeRequest } from '@/modules/change-requests/change-requests.receive';
 import { announce } from '@/modules/document-requests/document-requests.service';
+import { directorsOf, notify } from '@/modules/notifications/notifications.service';
 import { receiveDocumentRequest } from '@/modules/document-requests/document-requests.sync';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
 
@@ -66,6 +67,8 @@ export async function applyCloudChanges(
 
   /** Requests new at this school, whose staff are told once the batch stands. */
   const arrived: string[] = [];
+  /** Change requests waiting for the director, who is told once the batch stands. */
+  const waiting: SyncedRow[] = [];
 
   await db.transaction(async (tx) => {
     for (const change of changes) {
@@ -84,7 +87,7 @@ export async function applyCloudChanges(
         if (row.sub_school_id !== subSchoolId) {
           throw new CloudChangeRefused('The cloud sent a change request of another campus');
         }
-        await receiveChangeRequest(tx, row);
+        if ((await receiveChangeRequest(tx, row)) === 'waiting') waiting.push(row);
         continue;
       }
       if (!Object.hasOwn(REFERENCE_TABLES, table)) {
@@ -96,4 +99,16 @@ export async function applyCloudChanges(
   });
 
   for (const id of arrived) await announce(id, 'document_requested');
+  for (const row of waiting) {
+    const subject = row.subject as { studentName?: string } | null;
+    await notify(() => directorsOf(subSchoolId), {
+      subSchoolId,
+      type: 'change_request_waiting',
+      params: {
+        studentName: subject?.studentName ?? '—',
+        what: String(row.table_name),
+        requester: String(row.requested_by_name),
+      },
+    });
+  }
 }

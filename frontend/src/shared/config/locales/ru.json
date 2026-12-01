@@ -2203,6 +2203,9 @@
     }
   },
   "inbox": {
+    "change_request_waiting": "{{requester}} просит изменить данные ученика {{studentName}}: запрос ждёт вашего решения.",
+    "change_request_decided_applied": "Директор применил ваш запрос на изменение для {{studentName}}.",
+    "change_request_decided_rejected": "Директор отклонил ваш запрос на изменение для {{studentName}}.",
     "director_warning": "Вы изменили или удалили записей: {{total}} ({{campus}}). Всё сохранено в истории на ваше имя вместе с прежними значениями: ответственность на вас.",
     "director_change": "Директор {{actor}} изменил(а) или удалил(а) записей: {{total}} ({{campus}}).",
     "title": "Уведомления",

@@ -5,7 +5,9 @@ export interface AppNotification {
     | 'document_ready'
     | 'document_refused'
     | 'director_change'
-    | 'director_warning';
+    | 'director_warning'
+    | 'change_request_waiting'
+    | 'change_request_decided';
   /** What happened; the sentence is written here, in the reader's language. */
   params: Record<string, string>;
   subSchoolId: string;

@@ -1533,6 +1533,9 @@
     "next": "Oyo elandi"
   },
   "inbox": {
+    "change_request_waiting": "{{requester}} asengi mbongwana mpo na {{studentName}}: ezali kozela ekateli na yo.",
+    "change_request_decided_applied": "Mokambi asaleli lisengi na yo ya mbongwana mpo na {{studentName}}.",
+    "change_request_decided_rejected": "Mokambi aboyi lisengi na yo ya mbongwana mpo na {{studentName}}.",
     "director_warning": "Obongoli to olongoli makambo {{total}} na {{campus}}. Nyonso ebombami na lisolo, na nkombo na yo, elongo na motuya ya liboso: ozali na mokumba.",
     "director_change": "{{actor}}, mokambi, abongoli to alongoli makambo {{total}} na {{campus}}."
   }

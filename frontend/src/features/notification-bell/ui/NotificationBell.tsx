@@ -28,10 +28,18 @@ export function NotificationBell() {
 
   const open = (notification: AppNotification) => {
     if (!notification.readAt) markRead.mutate(notification.id);
-    // What a director did is told on the history, not on the documents.
-    if (notification.type === 'director_change' || notification.type === 'director_warning') {
+    // What a director did is told on the history, a change asked on its own page,
+    // neither on the documents.
+    const page =
+      notification.type === 'director_change' || notification.type === 'director_warning'
+        ? 'history'
+        : notification.type === 'change_request_waiting' ||
+            notification.type === 'change_request_decided'
+          ? 'change-requests'
+          : null;
+    if (page) {
       void navigate({
-        to: '/$locale/sub-schools/$subSchoolId/history',
+        to: `/$locale/sub-schools/$subSchoolId/${page}`,
         params: { locale: routeLocale, subSchoolId: notification.subSchoolId },
       });
       return;
@@ -83,7 +91,12 @@ export function NotificationBell() {
                 />
                 <span className="min-w-0">
                   <span className={`block text-sm ${n.readAt ? '' : 'font-semibold'}`}>
-                    {t(`inbox.${n.type}`, { ...n.params })}
+                    {t(
+                      n.type === 'change_request_decided'
+                        ? `inbox.change_request_decided_${n.params.status}`
+                        : `inbox.${n.type}`,
+                      { ...n.params },
+                    )}
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {new Intl.DateTimeFormat(locale, {
