@@ -5,6 +5,7 @@ import type {
   AcademicPeriodListQueryDto,
   AcademicPeriodParamsDto,
 } from '@entities/academic-period';
+import type { PeriodEvent } from '@entities/academic-period/model/closing';
 import type {
   CreateAcademicPeriodDto,
   UpdateAcademicPeriodDto,
@@ -40,6 +41,26 @@ export class AcademicPeriodApi extends ApiWrapper {
     return this.handleRequest<AcademicPeriod>(
       this._baseApi.patch(`/academic-periods/${id}`, payload, { subSchoolId }),
       (raw) => raw as AcademicPeriod,
+    );
+  }
+
+  close(id: string, subSchoolId: string, reason?: string) {
+    return this.handleRequest<AcademicPeriod>(
+      this._baseApi.post(`/academic-periods/${id}/close`, reason ? { reason } : {}, {
+        subSchoolId,
+      }),
+    );
+  }
+
+  reopen(id: string, subSchoolId: string, reason: string) {
+    return this.handleRequest<AcademicPeriod>(
+      this._baseApi.post(`/academic-periods/${id}/reopen`, { reason }, { subSchoolId }),
+    );
+  }
+
+  events(subSchoolId: string) {
+    return this.handleRequest<PeriodEvent[]>(
+      this._baseApi.get('/academic-periods/events', { subSchoolId }),
     );
   }
 

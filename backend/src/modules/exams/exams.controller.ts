@@ -1,3 +1,4 @@
+import { correctionOf } from '@/modules/academic-periods/period-correction';
 import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
@@ -84,6 +85,7 @@ export class ExamResultsController {
       subSchoolId,
       req.user!.id,
       req.user!.role,
+      correctionOf(req),
     );
     respond(res, data);
   });

@@ -12,6 +12,9 @@ export interface AcademicPeriod {
   startDate: string;
   endDate: string;
   isCurrent: boolean;
+  /** Set once the period is closed: its grades are then corrected only with a reason (ADR-010 D5). */
+  closedAt: string | null;
+  closedBy: string | null;
   createdAt: string;
   updatedAt: string;
 }

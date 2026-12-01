@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 import type { ChangeSubject } from './changeRequests';
 
 /** The fields of a record that changed, with their values as text. */
@@ -32,6 +32,8 @@ export const dataHistory = pgTable(
     actorRole: varchar('actor_role', { length: 20 }),
     /** The request it came from, when asked from outside the school. */
     changeRequestId: uuid('change_request_id'),
+    /** Why a grade of a closed period was corrected (ADR-010 D5). */
+    reason: text('reason'),
     /** The director who allowed a request that was in conflict. */
     approvedByName: varchar('approved_by_name', { length: 255 }),
     createdAt: timestamp('created_at').notNull().defaultNow(),

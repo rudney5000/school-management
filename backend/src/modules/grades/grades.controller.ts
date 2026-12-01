@@ -1,3 +1,4 @@
+import { correctionOf } from '@/modules/academic-periods/period-correction';
 import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
@@ -31,12 +32,10 @@ export class GradesController {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as CreateGradeInput;
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
-    const data = await this.service.create({
-      ...body,
-      subSchoolId,
-      teacherId,
-      gradedBy: req.user!.id,
-    });
+    const data = await this.service.create(
+      { ...body, subSchoolId, teacherId, gradedBy: req.user!.id },
+      correctionOf(req),
+    );
     respond(res, data, 201);
   });
 
@@ -44,7 +43,13 @@ export class GradesController {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as BulkCreateGradesInput;
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
-    const data = await this.service.bulkCreate(body, subSchoolId, req.user!.id, teacherId);
+    const data = await this.service.bulkCreate(
+      body,
+      subSchoolId,
+      req.user!.id,
+      teacherId,
+      correctionOf(req),
+    );
     respond(res, data, 201);
   });
 
@@ -56,16 +61,19 @@ export class GradesController {
       req.user!.role === 'teacher' || requested
         ? await resolveEntryTeacher(req, subSchoolId, requested)
         : undefined;
-    const data = await this.service.update(req.params.id, subSchoolId, changes, {
-      gradedBy: req.user!.id,
-      teacherId,
-    });
+    const data = await this.service.update(
+      req.params.id,
+      subSchoolId,
+      changes,
+      { gradedBy: req.user!.id, teacherId },
+      correctionOf(req),
+    );
     respond(res, data);
   });
 
   remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    await this.service.delete(req.params.id, subSchoolId, req.user!.id);
+    await this.service.delete(req.params.id, subSchoolId, req.user!.id, correctionOf(req));
     res.status(204).send();
   });
 }

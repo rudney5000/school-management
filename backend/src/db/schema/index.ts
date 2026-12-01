@@ -38,3 +38,4 @@ export * from './notifications';
 export * from './changeRequests';
 export * from './dataHistory';
 export * from './passwordResets';
+export * from './academicPeriodEvents';

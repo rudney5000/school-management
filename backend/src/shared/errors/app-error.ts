@@ -25,7 +25,9 @@ export type ErrorCode =
   | 'ACTIVATION_CODE_INVALID'
   | 'USE_CHANGE_REQUEST'
   | 'CLOUD_ONLY'
-  | 'AT_SCHOOL';
+  | 'AT_SCHOOL'
+  | 'PERIOD_CLOSED'
+  | 'REASON_REQUIRED';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

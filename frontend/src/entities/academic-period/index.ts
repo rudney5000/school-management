@@ -4,6 +4,8 @@ export * from './model/slice';
 export * from './model/selectors';
 export * from './model/types';
 export * from './lib/useAcademicPeriod';
+export * from './lib/usePeriodClosing';
+export * from './model/closing';
 export * from './lib/useAcademicPeriods';
 export * from './lib/useCreateAcademicPeriod';
 export * from './lib/useDeleteAcademicPeriod';

@@ -14,6 +14,13 @@ export const academicPeriods = pgTable('academic_periods', {
   startDate: timestamp('start_date').notNull(),
   endDate: timestamp('end_date').notNull(),
   isCurrent: boolean('is_current').notNull().default(false),
+  /**
+   * Closed, a period's grades are the base of the official report cards: they are
+   * only corrected with a written reason, kept in the history (ADR-010 D5). No
+   * foreign key on who closed it: the account may be one that stays in the cloud.
+   */
+  closedAt: timestamp('closed_at'),
+  closedBy: uuid('closed_by'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

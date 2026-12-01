@@ -1,10 +1,12 @@
 import request from 'supertest';
-import { asc, eq, ne } from 'drizzle-orm';
+import { asc, desc, eq, ne } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
 import {
+  academicPeriods,
   changeRequests,
+  dataHistory,
   grades,
   schoolServers,
   studentAttendances,
@@ -310,6 +312,31 @@ describe("a request on the school's server (ADR-012 point 6)", () => {
       decisionNote: 'La copie fait foi',
     });
     expect((await outbox()).at(-1)?.row).toMatchObject({ id: sent.id, status: 'applied' });
+  });
+
+  it("never goes through by itself on a closed period, even a director's", async () => {
+    const sent = await sentToSchool(c, scoreRequest(c, 12));
+    await db
+      .update(academicPeriods)
+      .set({ closedAt: new Date() })
+      .where(eq(academicPeriods.id, c.grade.academicPeriodId));
+
+    await applyCloudChanges(c.subSchoolId, sent.changes);
+
+    expect((await gradeNow(c.grade.id)).score).toBe('9.00');
+    expect((await requestNow(sent.id)).status).toBe('pending');
+
+    // The director allows it: the reason it was asked with is the correction's.
+    await decide(c.director.token, sent.id, { decision: 'apply', currentVersion: 1 }).expect(200);
+
+    expect((await gradeNow(c.grade.id)).score).toBe('12.00');
+    const [entry] = await db
+      .select()
+      .from(dataHistory)
+      .where(eq(dataHistory.rowId, c.grade.id))
+      .orderBy(desc(dataHistory.createdAt))
+      .limit(1);
+    expect(entry).toMatchObject({ reason: 'Erreur de report', action: 'update' });
   });
 
   it("keeps the school's value when the director rejects the request", async () => {

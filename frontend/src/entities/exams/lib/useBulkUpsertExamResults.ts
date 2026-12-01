@@ -7,7 +7,9 @@ export const useBulkUpsertExamResults = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (dto: BulkUpsertExamResultsDto): Promise<ExamResult[]> => {
+    mutationFn: async (
+      dto: BulkUpsertExamResultsDto & { correctionReason?: string },
+    ): Promise<ExamResult[]> => {
       const response = await examApi.bulkUpsertResults(dto);
 
       if (!response.IsSuccess) {

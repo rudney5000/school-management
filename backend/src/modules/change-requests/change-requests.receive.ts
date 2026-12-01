@@ -1,7 +1,13 @@
 import { eq, sql } from 'drizzle-orm';
 import { changeRequests } from '@/db/schema';
 import type { SyncedRow, Tx } from '@/lib/sync/rows';
-import { findTarget, isSupported, isTargetName, writeRequested } from './change-requests.targets';
+import {
+  findTarget,
+  inClosedPeriod,
+  isSupported,
+  isTargetName,
+  writeRequested,
+} from './change-requests.targets';
 
 /**
  * Takes in a request on the school's server (ADR-012 point 6). A director's,
@@ -33,6 +39,8 @@ export async function receiveChangeRequest(
   if (isTargetName(tableName) && isSupported(tableName, changes)) {
     const target = await findTarget(tx, tableName, rowId, true);
     if (target?.subSchoolId === request.subSchoolId && target.version === request.baseVersion) {
+      // A closed period's grades are never changed by themselves (ADR-010 D5).
+      if (await inClosedPeriod(tx, tableName, target)) return 'waiting';
       // Untouched since it was asked. Only a director's change goes through by
       // itself, under their responsibility (ADR-014): anyone else's waits for the
       // director's permission, as it is.

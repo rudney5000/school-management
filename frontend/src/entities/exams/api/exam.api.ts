@@ -63,9 +63,15 @@ export class ExamApi extends ApiWrapper {
     );
   }
 
-  bulkUpsertResults(payload: BulkUpsertExamResultsDto) {
+  bulkUpsertResults(payload: BulkUpsertExamResultsDto & { correctionReason?: string }) {
+    // The reason of a correction of a closed period travels in the address (ADR-010 D5).
+    const { correctionReason, ...body } = payload;
     return this.handleRequest<ExamResult[]>(
-      this._baseApi.post('/exams/results/bulk', payload),
+      this._baseApi.post(
+        '/exams/results/bulk',
+        body,
+        correctionReason ? { correctionReason } : undefined,
+      ),
       (raw) => raw as ExamResult[],
     );
   }

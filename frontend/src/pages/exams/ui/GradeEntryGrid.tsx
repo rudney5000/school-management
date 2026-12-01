@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Save, Check, X, AlertCircle, RefreshCw, PenLine } from 'lucide-react';
+import { Save, Check, X, AlertCircle, RefreshCw, PenLine, Lock } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
-import { selectUserId } from '@features/auth/model/selectors';
+import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import {
   Button,
   Badge,
@@ -12,7 +12,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Alert,
+  AlertDescription,
   Input,
+  Label,
   Textarea,
   Spinner,
 } from '@/shared/ui';
@@ -25,6 +28,11 @@ import {
 import { useStudents } from '@entities/student';
 import { useCourses } from '@entities/courses';
 import { useClasses } from '@entities/class';
+import { useAcademicPeriods } from '@entities/academic-period';
+
+/** Who may correct the grades of a closed period, with a written reason (ADR-010 D5). */
+const CORRECTORS = ['director', 'admin', 'super_admin'];
+const MIN_REASON = 3;
 
 /**
  * When a result was entered, and by whom when it was not the current user: a
@@ -86,6 +94,9 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
   const { data: classes } = useClasses(subSchoolId);
   const bulkUpsert = useBulkUpsertExamResults();
   const currentUserId = useAppSelector(selectUserId);
+  const role = useAppSelector(selectRole);
+  const { data: periods } = useAcademicPeriods(subSchoolId ? { subSchoolId } : undefined);
+  const [reason, setReason] = useState('');
 
   const [rows, setRows] = useState<StudentResultRow[]>([]);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -125,6 +136,12 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
     setHasUnsavedChanges(true);
   };
 
+  // A closed period: only the director or the administration corrects, with a reason.
+  const locked = !!periods?.find((p) => p.id === exam?.academicPeriodId)?.closedAt;
+  const canCorrect = !!role && CORRECTORS.includes(role);
+  const readOnly = locked && !canCorrect;
+  const needsReason = locked && canCorrect && reason.trim().length < MIN_REASON;
+
   const handleSave = () => {
     const results = rows
       .filter((r) => r.isDirty)
@@ -137,7 +154,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
     if (results.length === 0) return;
 
     bulkUpsert.mutate(
-      { examId, results },
+      { examId, results, ...(locked && canCorrect ? { correctionReason: reason.trim() } : {}) },
       {
         onSuccess: () => {
           setHasUnsavedChanges(false);
@@ -241,7 +258,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
               <div className="flex gap-2 w-full sm:w-auto">
                 <Button
                   onClick={handleSave}
-                  disabled={!hasUnsavedChanges || bulkUpsert.isPending}
+                  disabled={!hasUnsavedChanges || bulkUpsert.isPending || readOnly || needsReason}
                   className="flex-1 sm:flex-none"
                 >
                   <Save className="w-4 h-4 mr-2" />
@@ -257,6 +274,26 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
           </div>
         </CardHeader>
       </Card>
+
+      {locked && (
+        <Alert>
+          <Lock className="h-4 w-4" />
+          <AlertDescription className="space-y-2">
+            <p>{t(canCorrect ? 'periodClosing.gridCorrect' : 'periodClosing.gridLocked')}</p>
+            {canCorrect && (
+              <div className="max-w-md space-y-1.5">
+                <Label htmlFor="correction-reason">{t('periodClosing.correctionReason')}</Label>
+                <Input
+                  id="correction-reason"
+                  maxLength={1000}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card>
         <CardContent className="p-3 sm:p-6">
@@ -299,6 +336,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
                       min="0"
                       max={exam.maxScore}
                       value={row.score}
+                      disabled={readOnly}
                       onChange={(e) => handleScoreChange(row.studentId, e.target.value)}
                       className={`text-sm w-full md:w-24 ${getScoreColor(row.score, exam.maxScore)}`}
                       placeholder="—"
@@ -326,6 +364,7 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
                   </label>
                   <Textarea
                     value={row.comment}
+                    disabled={readOnly}
                     onChange={(e) => handleCommentChange(row.studentId, e.target.value)}
                     placeholder={t('dashboard.exams.gradeEntry.addComment')}
                     className="text-sm min-h-[60px] resize-none"
