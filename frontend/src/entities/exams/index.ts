@@ -10,6 +10,8 @@ export * from './lib/useDeleteExam';
 export * from './lib/useExamResultsByStudent';
 export * from './lib/useExamResults';
 export * from './lib/useBulkUpsertExamResults';
+export * from './lib/useExamSheet';
+export * from './model/sheet';
 export * from './lib/useMyChildrenExams';
 export * from './lib/examHelpers';
 export * from './model/selectors';

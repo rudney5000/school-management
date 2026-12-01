@@ -2496,5 +2496,22 @@
     "gridLocked": "Cette période de notes est clôturée : demandez la correction au directeur.",
     "gridCorrect": "Cette période de notes est clôturée. Vous pouvez corriger avec un motif écrit, gardé dans l'historique.",
     "correctionReason": "Motif de la correction"
+  },
+  "gradeSheet": {
+    "print": "Feuille imprimable",
+    "enter": "Saisir une feuille",
+    "printFailed": "Impossible de préparer la feuille.",
+    "applied": "Notes reportées dans la grille : vérifiez, puis sauvegardez.",
+    "importTitle": "Saisir une feuille de notes",
+    "importHelp": "Recopiez ce que l'enseignant a écrit sur la feuille imprimée. Rien n'est enregistré avant que vous sauvegardiez la grille.",
+    "code": "Code de la feuille (en bas de chaque page)",
+    "text": "Notes, une par ligne, dans l'ordre de la feuille",
+    "textHelp": "Une note par élève (12 ; 14,5 ; abs pour absent ; - pour vide), ou « numéro ; note » par ligne pour ne saisir que certains élèves.",
+    "read": "Lire",
+    "apply": "Reporter dans la grille",
+    "cancel": "Annuler",
+    "errors": "À corriger avant de continuer :",
+    "line": "ligne {{line}}",
+    "absent": "Absent"
   }
 }

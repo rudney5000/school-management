@@ -1,5 +1,6 @@
 import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
+import type { ExamRoster, SheetReading } from '@entities/exams/model/sheet';
 import type {
   BulkUpsertExamResultsDto,
   CreateExamDto,
@@ -61,6 +62,27 @@ export class ExamApi extends ApiWrapper {
       this._baseApi.get(`/exams/students/${studentId}/results`, { subSchoolId }),
       (raw) => raw as ExamResultWithExam[],
     );
+  }
+
+  roster(examId: string, subSchoolId?: string) {
+    return this.handleRequest<ExamRoster>(
+      this._baseApi.get(`/exams/${examId}/roster`, subSchoolId ? { subSchoolId } : undefined),
+    );
+  }
+
+  readSheet(examId: string, code: string, text: string) {
+    return this.handleRequest<SheetReading>(
+      this._baseApi.post(`/exams/${examId}/sheet/read`, { code, text }),
+    );
+  }
+
+  /** The sheet to print, as the server makes it: nothing is stored. */
+  async downloadSheet(examId: string, locale: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get(`/exams/${examId}/sheet`, {
+      params: { locale },
+      responseType: 'blob',
+    });
+    return response.data as Blob;
   }
 
   bulkUpsertResults(payload: BulkUpsertExamResultsDto & { correctionReason?: string }) {

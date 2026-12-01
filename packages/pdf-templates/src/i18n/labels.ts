@@ -10,6 +10,18 @@ export type CertificateTypeKey =
 
 interface PdfLabels {
   signedElectronically: string;
+  sheetTitle: string;
+  sheetNumber: string;
+  sheetAbsent: string;
+  sheetRemarks: string;
+  sheetExam: string;
+  sheetDate: string;
+  sheetPeriod: string;
+  sheetMaxScore: string;
+  sheetTeacherSignature: string;
+  sheetCode: string;
+  sheetPage: string;
+  sheetHint: string;
   bulletinTitle: string;
   course: string;
   score: string;
@@ -77,6 +89,18 @@ interface PdfLabels {
 const labels: Record<PdfLocale, PdfLabels> = {
   fr: {
     signedElectronically: 'Signé électroniquement',
+    sheetTitle: 'Feuille de notes',
+    sheetNumber: 'N°',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Observations',
+    sheetExam: 'Évaluation',
+    sheetDate: 'Date',
+    sheetPeriod: 'Période',
+    sheetMaxScore: 'Barème',
+    sheetTeacherSignature: "Signature de l'enseignant",
+    sheetCode: 'Code de la feuille',
+    sheetPage: 'Page',
+    sheetHint: "Écrire la note à l'encre ; cocher « Abs. » si l'élève était absent.",
     bulletinTitle: 'Bulletin de notes',
     course: 'Cours',
     score: 'Note',
@@ -154,6 +178,18 @@ const labels: Record<PdfLocale, PdfLabels> = {
   },
   en: {
     signedElectronically: 'Electronically signed',
+    sheetTitle: 'Grade sheet',
+    sheetNumber: 'No.',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Remarks',
+    sheetExam: 'Assessment',
+    sheetDate: 'Date',
+    sheetPeriod: 'Period',
+    sheetMaxScore: 'Out of',
+    sheetTeacherSignature: "Teacher's signature",
+    sheetCode: 'Sheet code',
+    sheetPage: 'Page',
+    sheetHint: 'Write the grade in ink; tick "Abs." if the student was absent.',
     bulletinTitle: 'Report Card',
     course: 'Course',
     score: 'Score',
@@ -230,6 +266,18 @@ const labels: Record<PdfLocale, PdfLabels> = {
   },
   ru: {
     signedElectronically: 'Подписано электронно',
+    sheetTitle: 'Ведомость оценок',
+    sheetNumber: '№',
+    sheetAbsent: 'Отс.',
+    sheetRemarks: 'Примечания',
+    sheetExam: 'Оценивание',
+    sheetDate: 'Дата',
+    sheetPeriod: 'Период',
+    sheetMaxScore: 'Максимум',
+    sheetTeacherSignature: 'Подпись учителя',
+    sheetCode: 'Код ведомости',
+    sheetPage: 'Страница',
+    sheetHint: 'Пишите оценку чернилами; отметьте «Отс.», если ученика не было.',
     bulletinTitle: 'Табель успеваемости',
     course: 'Предмет',
     score: 'Оценка',
@@ -306,6 +354,18 @@ const labels: Record<PdfLocale, PdfLabels> = {
   },
   ln: {
     signedElectronically: 'Esignami na motindo ya elektroniki',
+    sheetTitle: 'Lisolo ya ba points',
+    sheetNumber: 'Nɔ.',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Bamɔtɔ',
+    sheetExam: 'Bosaleli',
+    sheetDate: 'Mokolo',
+    sheetPeriod: 'Ntango',
+    sheetMaxScore: 'Na kati ya',
+    sheetTeacherSignature: 'Elembo ya molakisi',
+    sheetCode: 'Nkombo ya lisolo',
+    sheetPage: 'Lokasa',
+    sheetHint: 'Koma point na encre; tia elembo na «Abs.» soki moyekoli azalaki te.',
     bulletinTitle: 'Mokanda ya bopimi',
     course: 'Kelasi',
     score: 'Point',

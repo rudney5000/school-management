@@ -234,8 +234,8 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 
 **Date** : 2026-11 (décisions prises avec le fondateur le 23 novembre)  
 **Statut** : 🚧 En grande partie construit (état au 2026-12-01). Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
-- **Construit** : D1 (serveur d'école qui fait autorité, ADR-013), D2 (le cloud reçoit, ADR-012), D3 (modifier depuis l'extérieur par demande, avec l'accord du directeur ; ADR-012 point 6 et ADR-014), D4 (la saisie déléguée : le directeur saisit notes et présences au nom d'un professeur ; le code à usage unique et le changement de mot de passe), D5 pour la clôture des périodes de notes, D6 (état de la synchronisation à l'écran ; PDF figés à l'émission), D7 (le serveur d'école tourne sans Redis, sans LiveKit, sans chat), D8 (fichiers sur disque), D9 pour le développement (SeaweedFS), D10 précisé et commencé par ADR-015 (paquet Windows, sauvegardes).
-- **Pas construit** : D5 pour la feuille de notes imprimable (générée par classe, puis importée), le déploiement cloud de SeaweedFS (D9), l'application de bureau qui met en place le serveur, l'écran de contrôle et les mises à jour (ADR-015).
+- **Construit** : D1 (serveur d'école qui fait autorité, ADR-013), D2 (le cloud reçoit, ADR-012), D3 (modifier depuis l'extérieur par demande, avec l'accord du directeur ; ADR-012 point 6 et ADR-014), D4 (la saisie déléguée : le directeur saisit notes et présences au nom d'un professeur ; le code à usage unique et le changement de mot de passe), D5 (clôture des périodes de notes ; feuille de notes imprimable), D6 (état de la synchronisation à l'écran ; PDF figés à l'émission), D7 (le serveur d'école tourne sans Redis, sans LiveKit, sans chat), D8 (fichiers sur disque), D9 pour le développement (SeaweedFS), D10 précisé et commencé par ADR-015 (paquet Windows, sauvegardes).
+- **Pas construit** : le déploiement cloud de SeaweedFS (D9), l'application de bureau qui met en place le serveur, l'écran de contrôle et les mises à jour (ADR-015).
 
 **Contexte** :
 - Les écoles visées ont une connexion instable. On ignore encore si les coupures durent quelques minutes ou plusieurs jours (question ouverte).
@@ -264,6 +264,11 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **D5 — Périodes et notes** (décidé).
   - Une période de notes se clôt. Après clôture, une correction demande un motif écrit et reste dans l'historique : c'est la base des bulletins officiels.
   - Une feuille de notes imprimable est générée par classe, puis importée par l'administration : le professeur n'a besoin ni de réseau ni d'écran.
+  - **Construit** : une feuille par examen (`GET /api/exams/:id/sheet`, PDF généré à la demande). Elle liste les élèves inscrits de la classe, dans l'ordre alphabétique, avec un numéro, une case « absent » et une colonne d'observations. Son pied de page porte un code calculé sur l'examen et la liste des élèves.
+  - **Saisie** : l'administration recopie les notes écrites à la main (`POST /api/exams/:id/sheet/read`), soit une note par ligne dans l'ordre de la feuille, soit « numéro ; note ». Le serveur lit, signale chaque ligne fautive (note au-dessus du maximum, numéro inconnu ou répété, ligne en trop ou manquante) et ne retient rien : les notes sont reportées dans la grille de saisie, qui s'enregistre comme d'habitude, avec les règles de clôture de période et de saisie déléguée.
+  - **Le code protège contre une classe qui change** : si un élève est inscrit ou retiré après l'impression, la lecture est refusée (`SHEET_OUTDATED`) plutôt que de mettre une note sur le mauvais élève ; il faut réimprimer.
+  - Même droit que la saisie des notes ; pour un rattrapage, personnel de l'école seulement.
+  - **Écarté pour l'instant** : la lecture automatique d'une feuille scannée (OCR), trop fragile pour des notes écrites à la main.
 - **D6 — Le mode hors ligne sert à saisir et à imprimer** (décidé).
   - Il n'existe que dans la version desktop ; la version web n'a pas de mode hors ligne.
   - L'application prévient quand la connexion tombe et quand elle revient, et affiche l'état réel : serveur de l'école joignable ou non, cloud joignable ou non, nombre de changements en attente.
