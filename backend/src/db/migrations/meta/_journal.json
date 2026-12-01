@@ -260,6 +260,13 @@
       "when": 1796109410754,
       "tag": "0036_document_requests_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796115910980,
+      "tag": "0037_guard_cloud_campus_writes",
+      "breakpoints": true
     }
   ]
 }

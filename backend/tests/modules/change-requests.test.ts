@@ -186,8 +186,9 @@ describe('asking for a change from outside the school (ADR-010 D3)', () => {
   });
 
   it('is not for a teacher', async () => {
-    await c.activate();
+    // Made before the campus has its own server: the cloud no longer writes accounts then.
     const teacher = await signedIn(c, 'teacher');
+    await c.activate();
 
     await ask(teacher.token, scoreRequest(c, 12)).expect(403);
   });
