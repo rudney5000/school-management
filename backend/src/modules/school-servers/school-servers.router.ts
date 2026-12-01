@@ -11,6 +11,7 @@ import { SchoolServersService } from './school-servers.service';
 import { exportCampusSnapshot } from './campus-snapshot';
 import { receiveSync, syncCursor, SYNCED_TABLES, type SyncEntry } from './sync-receive';
 import { CHANGES_BATCH, confirmChanges, pendingChanges } from './sync-journal';
+import { mimeOfKey } from '@/lib/sync/files';
 import { readCampusFile, writeCampusFile } from './sync-files';
 
 const service = new SchoolServersService();
@@ -185,7 +186,10 @@ router.get(
   validate({ query: fileQuery }),
   asyncHandler(async (req: Request, res: Response) => {
     const bytes = await readCampusFile(req.schoolServer!, req.query.key as string);
-    res.set('Cache-Control', 'no-store').type('application/pdf').send(Buffer.from(bytes));
+    res
+      .set('Cache-Control', 'no-store')
+      .type(mimeOfKey(req.query.key as string))
+      .send(Buffer.from(bytes));
   }),
 );
 

@@ -21,7 +21,9 @@ export const reports = pgTable(
     subSchoolId: uuid('sub_school_id')
       .notNull()
       .references(() => subSchools.id),
-    reporterId: uuid('reporter_id').references(() => users.id),
+    // No foreign key: a family's account may exist in the cloud only, and a report
+    // made there travels to the school's server (ADR-012).
+    reporterId: uuid('reporter_id'),
     reporterRole: reporterRoleEnum('reporter_role').notNull(),
     isAnonymous: boolean('is_anonymous').notNull().default(false),
     trackingToken: uuid('tracking_token').notNull().defaultRandom(),

@@ -1,4 +1,13 @@
-import { pgTable, uuid, varchar, text, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  index,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { courses } from './courses';
@@ -49,6 +58,8 @@ export const curriculumClasses = pgTable(
       .references(() => classes.id, { onDelete: 'cascade' }),
   },
   (table) => ({
+    // Its key: the pair, which the unique index below already enforced.
+    pk: primaryKey({ columns: [table.curriculumId, table.classId] }),
     idx_curriculum_classes_unique: uniqueIndex('idx_curriculum_classes_unique').on(
       table.curriculumId,
       table.classId,

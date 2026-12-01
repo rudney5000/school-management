@@ -1,23 +1,39 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { subSchools } from '@/db/schema';
+import { attachments, reports, subSchools } from '@/db/schema';
 import {
   CAMPUS_TABLES,
   GROUP_TABLES,
   REFERENCE_TABLES,
   VERSION_TABLES,
 } from '@/lib/sync/reference-tables';
-import { keyOf, rowsNamed, upsertRow, type SyncedRow, type Tx } from '@/lib/sync/rows';
+import { fileExists, mimeOfKey, syncFiles } from '@/lib/sync/files';
+import { insertOnce, keyOf, rowsNamed, upsertRow, type SyncedRow, type Tx } from '@/lib/sync/rows';
 import { receiveChangeRequest } from '@/modules/change-requests/change-requests.receive';
 import { announce } from '@/modules/document-requests/document-requests.service';
 import { directorsOf, notify } from '@/modules/notifications/notifications.service';
 import { receiveDocumentRequest } from '@/modules/document-requests/document-requests.sync';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
+import { downloadFromCloud } from './cloud-files';
 
 export class CloudChangeRefused extends Error {}
 
 /** Whose rows this server may take in: its campus, and the group it belongs to. */
 type Owner = { subSchoolId: string; schoolId: string };
+
+/** The evidence of a report made in the cloud: of this campus, and only that. */
+function assertAttachmentOfCampus(row: SyncedRow, subSchoolId: string): void {
+  const key = row.key;
+  if (
+    row.attachable_type !== 'report' ||
+    typeof key !== 'string' ||
+    !key.startsWith(`schools/${subSchoolId}/`)
+  ) {
+    throw new CloudChangeRefused(
+      "The cloud sent an attachment that is not a report's of this campus",
+    );
+  }
+}
 
 /** Refuses a row of another campus or another group: the cloud only sends this campus's. */
 function assertOwned(table: string, row: SyncedRow, owner: Owner): void {
@@ -58,12 +74,23 @@ async function apply(tx: Tx, change: CloudChange): Promise<void> {
 export async function applyCloudChanges(
   subSchoolId: string,
   changes: CloudChange[],
+  options: { fetchImpl?: typeof fetch } = {},
 ): Promise<void> {
   const [campus] = await db
     .select({ schoolId: subSchools.schoolId })
     .from(subSchools)
     .where(eq(subSchools.id, subSchoolId));
   const owner: Owner = { subSchoolId, schoolId: campus?.schoolId ?? '' };
+
+  // The files of the evidence a family attached to a report come first: a row never
+  // names a file this server does not have (ADR-012 point 1).
+  for (const { table, op, row } of changes) {
+    if (table !== 'attachments' || op !== 'upsert') continue;
+    assertAttachmentOfCampus(row, subSchoolId);
+    const key = row.key as string;
+    if (await fileExists(syncFiles(), key)) continue;
+    await syncFiles().put(key, await downloadFromCloud(key, options.fetchImpl), mimeOfKey(key));
+  }
 
   /** Requests new at this school, whose staff are told once the batch stands. */
   const arrived: string[] = [];
@@ -73,6 +100,18 @@ export async function applyCloudChanges(
   await db.transaction(async (tx) => {
     for (const change of changes) {
       const { table, row } = change;
+      if (table === 'reports' || table === 'attachments') {
+        // A report made in the cloud, and its evidence: added once, never rewritten
+        // by the cloud, and not sent back up as if the school had made them.
+        if (table === 'reports' && row.sub_school_id !== subSchoolId) {
+          throw new CloudChangeRefused('The cloud sent a report of another campus');
+        }
+        if (table === 'attachments') assertAttachmentOfCampus(row, subSchoolId);
+        await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'on', true)`);
+        await insertOnce(tx, table === 'reports' ? reports : attachments, row);
+        await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'off', true)`);
+        continue;
+      }
       if (table === 'document_requests') {
         if (row.sub_school_id !== subSchoolId) {
           throw new CloudChangeRefused('The cloud sent a document request of another campus');

@@ -2,6 +2,8 @@ import express, { Router, type Request, type Response } from 'express';
 import { storage, storageTokens, UPLOAD_EXTENSIONS } from '@/config/storage';
 import { InvalidStorageToken } from '@/lib/storage/signed-token';
 import { StorageKeyError } from '@/lib/storage/disk-object-storage';
+import { env } from '@/config/env';
+import { downloadFromCloud } from '@/lib/school-server/cloud-files';
 import { asyncHandler } from '@/shared/utils/async-handler';
 
 /** The largest file any upload accepts (curricula and documents). */
@@ -73,19 +75,30 @@ storageRouter.get(
       throw error;
     }
 
-    let bytes: Uint8Array;
+    let bytes: Uint8Array | undefined;
     try {
       bytes = await storage.get(grant.key);
     } catch (error) {
       if (error instanceof StorageKeyError) return refuse(res);
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
+      // A school's server keeps the files it made. One made before it existed (a
+      // programme of the cloud, an old attachment) is fetched once, then kept.
+      if (missing && env.DEPLOYMENT_MODE === 'school') {
+        try {
+          bytes = await downloadFromCloud(grant.key);
+          await storage.put(grant.key, bytes, contentTypeOf(grant.key));
+        } catch {
+          bytes = undefined;
+        }
+      }
+      if (!bytes) {
+        if (!missing) throw error;
         res.status(404).json({
           success: false,
           error: { code: 'NOT_FOUND', message: 'Fichier introuvable' },
         });
         return;
       }
-      throw error;
     }
 
     res.set({

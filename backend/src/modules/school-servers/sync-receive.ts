@@ -3,11 +3,14 @@ import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { db } from '@/db';
 import {
   academicPeriodEvents,
+  attachments,
   academicPeriods,
   changeRequests,
   classCourses,
   classes,
   courses,
+  curricula,
+  curriculumClasses,
   dataHistory,
   documentNumberSequences,
   documentRequests,
@@ -21,6 +24,8 @@ import {
   grades,
   parentStudents,
   parents,
+  reports,
+  reportStatusHistory,
   schedules,
   schoolServers,
   studentAttendances,
@@ -36,7 +41,7 @@ import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/row
 import { ChatProvisioningService } from '@/modules/chat/chat-provisioning.service';
 import { AppError } from '@/shared/errors/app-error';
 import { notify } from '@/modules/notifications/notifications.service';
-import { assertDocumentFiles } from './sync-files';
+import { assertRowFiles } from './sync-files';
 import { announce as announceRequest } from '@/modules/document-requests/document-requests.service';
 import { applyRequestDecision } from '@/modules/document-requests/document-requests.sync';
 
@@ -107,6 +112,18 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
   },
   // Asked in the cloud: the school only says what it decided (see the receiving).
   document_requests: { table: documentRequests, campus: own },
+  // The programmes and the files the school keeps (ADR-011); an attachment belongs
+  // to the campus its key names, as every upload is made under it.
+  curricula: { table: curricula, campus: own },
+  curriculum_classes: { table: curriculumClasses, campus: through('curricula', 'curriculum_id') },
+  attachments: {
+    table: attachments,
+    campus: (a, c) => sql`${sql.raw(a)}.key LIKE ${`schools/${c}/%`}`,
+  },
+  // A report is made in the cloud or at the school and handled at the school: the
+  // school may add it, and say how it was handled, never rewrite what was reported.
+  reports: { table: reports, campus: own },
+  report_status_history: { table: reportStatusHistory, campus: through('reports', 'report_id') },
   // Closings and reopenings: only added to, like the history.
   academic_period_events: { table: academicPeriodEvents, campus: own },
   // Only added to: the cloud's copy of an entry is never changed nor removed.
@@ -212,11 +229,29 @@ async function applyDecision(
 }
 
 /** Writes one change as the school made it: the whole row, or its removal. */
+/** Only added to: the cloud's copy of an entry is never changed nor removed. */
+const APPEND_ONLY = new Set(['data_history', 'academic_period_events', 'report_status_history']);
+
 async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
   if (entry.table === 'document_requests') return; // see receiveSync
   const { table } = SYNCED_TABLES[entry.table];
 
-  if (entry.table === 'data_history' || entry.table === 'academic_period_events') {
+  if (entry.table === 'reports') {
+    // How a report was handled; a new one is added whole. What was reported stays.
+    if (entry.op === 'upsert') {
+      await tx.execute(sql`
+        INSERT INTO reports
+        SELECT * FROM jsonb_populate_record(NULL::reports, ${JSON.stringify(entry.row)}::jsonb)
+        ON CONFLICT (id) DO UPDATE
+        SET status = EXCLUDED.status, assigned_to_id = EXCLUDED.assigned_to_id,
+            resolution_note = EXCLUDED.resolution_note, resolved_at = EXCLUDED.resolved_at,
+            resolved_by_id = EXCLUDED.resolved_by_id, updated_at = EXCLUDED.updated_at
+        WHERE reports.sub_school_id = ${subSchoolId}`);
+    }
+    return;
+  }
+
+  if (APPEND_ONLY.has(entry.table)) {
     if (entry.op === 'upsert') await insertOnce(tx, table, entry.row);
     return;
   }
@@ -305,7 +340,7 @@ export async function receiveSync(
     }
   }
 
-  await assertDocumentFiles(server, entries);
+  await assertRowFiles(server, entries);
 
   const byTable = (rows: SyncEntry[]) =>
     Object.keys(SYNCED_TABLES)
