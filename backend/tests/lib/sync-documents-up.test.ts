@@ -50,11 +50,14 @@ afterAll(() => configureDocuments({}));
 async function campus() {
   const tenant: Tenant = await createTenant();
   const director = await directorOf(tenant);
+  // The school's people and classes exist before its server does: afterwards the
+  // cloud no longer writes them.
+  const data = await classWithGrades(tenant);
   const { user: admin } = await createAdminIn(tenant.subSchoolId);
   const { code } = await servers.generateCode(tenant.subSchoolId, admin.id);
   const server = await servers.activate({ code });
   await publishedStarter(director).catch(() => null);
-  return { tenant, director, admin, server };
+  return { tenant, director, admin, server, data };
 }
 
 const issue = (director: string, data: Awaited<ReturnType<typeof classWithGrades>>) =>
@@ -63,7 +66,7 @@ const issue = (director: string, data: Awaited<ReturnType<typeof classWithGrades
 describe('where documents are issued (ADR-011)', () => {
   it('is the school: the cloud refuses to issue for a campus that has a server', async () => {
     const c = await campus();
-    const data = await classWithGrades(c.tenant);
+    const data = c.data;
 
     const res = await issue(c.director, data).expect(409);
 
@@ -81,7 +84,7 @@ describe('where documents are issued (ADR-011)', () => {
 
   it('lets the school issue, and records the document, its numbering and its signature', async () => {
     const c = await campus();
-    const data = await classWithGrades(c.tenant);
+    const data = c.data;
     await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
 
     const doc = (await issue(c.director, data).expect(201)).body.data;
@@ -110,7 +113,7 @@ describe("a school's documents reach the cloud with their PDF (ADR-012 point 1)"
   /** A document issued at the school, then the cloud's copy of everything removed. */
   async function issuedAtSchool() {
     const c = await campus();
-    const data = await classWithGrades(c.tenant);
+    const data = c.data;
     await db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
     const doc = (await issue(c.director, data).expect(201)).body.data as {
       id: string;

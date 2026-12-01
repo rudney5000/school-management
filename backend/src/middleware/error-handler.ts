@@ -49,6 +49,21 @@ const DOCUMENT_ERROR_STATUS: Record<DocumentErrorCode, number> = {
   ROLE_NOT_ALLOWED: 422,
 };
 
+/** SQLSTATE the guard of migration 0037 raises. */
+const CAMPUS_GUARD_CODE = 'EC001';
+
+/** The message of the guard, wherever the driver or the ORM wrapped it. */
+function campusGuardRefusal(error: unknown): string | null {
+  for (
+    let e = error as { code?: string; message?: string; cause?: unknown } | undefined;
+    e;
+    e = e.cause as never
+  ) {
+    if (e.code === CAMPUS_GUARD_CODE) return e.message ?? null;
+  }
+  return null;
+}
+
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -63,6 +78,17 @@ export function errorHandler(
         message: error.message,
         ...(error.details ? { details: error.details } : {}),
       },
+    } satisfies ErrorResponse);
+    return;
+  }
+
+  // The database refuses to let the cloud write a campus that has its own
+  // server (migration 0037): said as a conflict, in the database's own words.
+  const refusal = campusGuardRefusal(error);
+  if (refusal) {
+    res.status(409).json({
+      success: false,
+      error: { code: 'AT_SCHOOL', message: refusal },
     } satisfies ErrorResponse);
     return;
   }

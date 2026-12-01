@@ -49,6 +49,13 @@ async function campus() {
   return { subSchoolId, admin, worker, student, klass, course, period, token };
 }
 
+/**
+ * What is made "at the school" in these tests is made on this one database,
+ * which the cloud now refuses to write for a campus with a server: the marker of
+ * a school's own database lets the fixtures through.
+ */
+const asSchool = () => db.insert(syncSettings).values({ key: 'outbox', value: 'on' });
+
 /** Rows as the school's outbox records them: to_jsonb, under their column names. */
 async function rowsOf(table: string, where: ReturnType<typeof sql>) {
   const found = await db.execute<{ row: Record<string, unknown> }>(
@@ -99,6 +106,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
   });
 
   it('takes an exam made at the school with its results and grades, in one batch', async () => {
+    await asSchool();
     const [exam] = await db
       .insert(exams)
       .values({
@@ -169,6 +177,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
   });
 
   it("takes a new student, their family and the parent's account", async () => {
+    await asSchool();
     const student = await createStudent(c.subSchoolId);
     const parent = await createParent(c.subSchoolId);
     await linkParentToStudent(parent.id, student.id);
@@ -197,6 +206,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
   });
 
   it("joins a parent sent by the school to their child's class chats, once", async () => {
+    await asSchool();
     // The chat is cloud-only (ADR-011): the school's server made none for them.
     const student = await createStudent(c.subSchoolId);
     await createEnrollment(student.id, c.klass.id);
@@ -230,6 +240,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
   });
 
   it('takes a teacher made at the school along with their place at the campus', async () => {
+    await asSchool();
     const { teacher } = await createTeacherIn(c.subSchoolId);
     const batch = [
       entry('teachers', (await rowsOf('teachers', sql`id = ${teacher.id}`))[0]),
@@ -249,6 +260,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
 
   describe('refuses, and applies nothing of the batch', () => {
     it("enrolling another campus's student", async () => {
+      await asSchool();
       const other = await campus();
       const enrollment = await createEnrollment(other.student.id, c.klass.id);
       const [row] = await rowsOf('enrollments', sql`id = ${enrollment.id}`);
@@ -260,6 +272,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
     });
 
     it('a super-admin, even tied to the campus, and another campus’s account', async () => {
+      await asSchool();
       const worker = await createWorker(c.subSchoolId);
       const superAdmin = await createUser('super_admin', { workerId: worker.id });
       const [superRow] = await rowsOf('users', sql`id = ${superAdmin.id}`);
@@ -279,6 +292,7 @@ describe("the campus's other tables in sync (ADR-011, family 1)", () => {
     });
 
     it('a teacher with no place at the campus', async () => {
+      await asSchool();
       const other = await campus();
       const { teacher } = await createTeacherIn(other.subSchoolId);
       const [row] = await rowsOf('teachers', sql`id = ${teacher.id}`);
