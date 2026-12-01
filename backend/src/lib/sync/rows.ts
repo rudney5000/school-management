@@ -58,11 +58,13 @@ export async function upsertRow(tx: Tx, table: PgTable, row: SyncedRow): Promise
     ON CONFLICT (${keyList}) ${update}`);
 }
 
-/** Adds the row, and leaves one already there as it is. */
-export async function insertOnce(tx: Tx, table: PgTable, row: SyncedRow): Promise<void> {
+/** Adds the row, and leaves one already there as it is. Says whether it was added. */
+export async function insertOnce(tx: Tx, table: PgTable, row: SyncedRow): Promise<boolean> {
   const ident = sql.identifier(getTableConfig(table).name);
-  await tx.execute(sql`
+  const added = await tx.execute(sql`
     INSERT INTO ${ident}
     SELECT * FROM jsonb_populate_record(NULL::${ident}, ${JSON.stringify(row)}::jsonb)
-    ON CONFLICT DO NOTHING`);
+    ON CONFLICT DO NOTHING
+    RETURNING 1`);
+  return added.length > 0;
 }

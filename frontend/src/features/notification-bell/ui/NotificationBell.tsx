@@ -36,7 +36,9 @@ export function NotificationBell() {
         : notification.type === 'change_request_waiting' ||
             notification.type === 'change_request_decided'
           ? 'change-requests'
-          : null;
+          : notification.type === 'report_received'
+            ? 'reports'
+            : null;
     if (page) {
       void navigate({
         to: `/$locale/sub-schools/$subSchoolId/${page}`,
@@ -95,7 +97,13 @@ export function NotificationBell() {
                       n.type === 'change_request_decided'
                         ? `inbox.change_request_decided_${n.params.status}`
                         : `inbox.${n.type}`,
-                      { ...n.params },
+                      {
+                        ...n.params,
+                        // The kind of report, in the reader's language.
+                        ...(n.type === 'report_received' && n.params.category
+                          ? { category: t(`dashboard.reports.category.${n.params.category}`) }
+                          : {}),
+                      },
                     )}
                   </span>
                   <span className="block text-xs text-muted-foreground">

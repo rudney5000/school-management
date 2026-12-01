@@ -2284,6 +2284,7 @@
     }
   },
   "inbox": {
+    "report_received": "A new report ({{category}}) is waiting to be handled.",
     "change_request_waiting": "{{requester}} asks for a change for {{studentName}}: it waits for your decision.",
     "change_request_decided_applied": "The director applied your change request for {{studentName}}.",
     "change_request_decided_rejected": "The director refused your change request for {{studentName}}.",

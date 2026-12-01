@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import path from 'path';
 import request from 'supertest';
-import { asc, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { env } from '@/config/env';
@@ -11,6 +11,7 @@ import {
   attachments,
   curricula,
   curriculumClasses,
+  notifications,
   reports,
   reportStatusHistory,
   syncJournal,
@@ -313,6 +314,24 @@ describe('a report made in the cloud is handled at the school (ADR-012)', () => 
     };
   }
 
+  const inboxOf = (userId: string) =>
+    db.select().from(notifications).where(eq(notifications.userId, userId));
+
+  it('tells its director and its administrators when it is made, and nobody else', async () => {
+    const stranger = await campus();
+
+    await report(c.family, { isAnonymous: true }).expect(201);
+
+    for (const handler of [c.director, c.admin]) {
+      const told = await inboxOf(handler.user.id);
+      expect(told).toHaveLength(1);
+      // Only the kind: nothing of who made it, or what it says.
+      expect(told[0]).toMatchObject({ type: 'report_received', params: { category: 'security' } });
+    }
+    expect(await inboxOf(c.parentUser.id)).toEqual([]);
+    expect(await inboxOf(stranger.director.user.id)).toEqual([]);
+  });
+
   it('arrives at the school once, and is not sent back as if the school had made it', async () => {
     const { id, changes } = await atSchool();
 
@@ -323,6 +342,18 @@ describe('a report made in the cloud is handled at the school (ADR-012)', () => 
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ id, status: 'new', reporterId: c.parentUser.id });
     expect(await outbox()).toEqual([]);
+  });
+
+  it('tells the school’s director when it arrives, once, however many times it is sent', async () => {
+    const { changes } = await atSchool();
+    await db.delete(notifications);
+
+    await applyCloudChanges(c.tenant.subSchoolId, changes);
+    await applyCloudChanges(c.tenant.subSchoolId, changes);
+
+    for (const handler of [c.director, c.admin]) {
+      expect((await inboxOf(handler.user.id)).map((n) => n.type)).toEqual(['report_received']);
+    }
   });
 
   it('is refused to be handled in the cloud, and handled at the school', async () => {

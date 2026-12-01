@@ -42,7 +42,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [x] Notes : barème par école, saisie déléguée par le directeur, une note ressaisie est corrigée et non ajoutée
 - [x] Programmes, pièces jointes (avec leurs fichiers) et signalements synchronisés dans les deux sens où il le faut (ADR-012)
 - [x] Mots de passe : code à usage unique donné par le directeur, changement du sien, sessions fermées (ADR-010 D4)
-- [x] Notifications dans l'application (pas de SMS) : demandes de documents, avertissements du directeur, demandes de modification en attente et leur réponse
+- [x] Notifications dans l'application (pas de SMS) : demandes de documents, avertissements du directeur, demandes de modification en attente et leur réponse, signalements reçus
 - [x] Le cloud n'écrit plus les données d'un campus qui a son serveur (garde dans la base, migration 0037) ; seule exception : la date de dernière connexion
 - [x] Chat temps réel (Socket.IO) et visio (LiveKit), dans le cloud uniquement
 - [x] **Serveur d'école** (ADR-010 à 015) : activation par code, premier chargement, synchronisation dans les deux sens (notes, présences, élèves, documents et PDF, demandes), demandes de modification, historique et avertissements, bandeau d'état, sauvegardes, paquet Windows (non testé sur Windows)
@@ -58,7 +58,6 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [ ] Feuille de notes imprimable remplie à la main puis importée (ADR-010 D5)
 - [ ] Réserver le bulletin officiel aux périodes clôturées (non décidé)
 - [ ] Fichiers des images de modèle (aucun code de l'application n'en crée)
-- [ ] Prévenir le directeur d'un signalement qui arrive à l'école
 - [ ] **Déploiement du backend** : le workflow `Deploy Backend` échoue (`RENDER_DEPLOY_HOOK_URL` non défini) ; à régler côté Render et GitHub, avec une sauvegarde de la base avant (les migrations s'appliquent au démarrage)
 - [ ] React 19 stable (le frontend est en 19.0.0-rc.1, `@types/react` en 18) ; fichier `pnpm-lock.yaml.4281548114` résiduel dans le dépôt
 

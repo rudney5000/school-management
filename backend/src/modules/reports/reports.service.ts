@@ -10,6 +10,7 @@ import {
 } from '@/modules/reports/reports.schema';
 import { emitToReportRoom, emitToUserRoom } from '@/socket/middleware/reports.socket';
 import { parentStudents, users } from '@/db/schema';
+import { notify, reportHandlersOf } from '@/modules/notifications/notifications.service';
 
 export type ReportRecord = typeof reports.$inferSelect;
 
@@ -45,6 +46,14 @@ export class ReportsService {
         relatedStudentId: input.relatedStudentId,
       })
       .returning();
+
+    // Said in the application too, for those who are not looking at the reports.
+    // Only the category: who reported, and what, is read in the report itself.
+    await notify(() => reportHandlersOf(ctx.subSchoolId), {
+      subSchoolId: ctx.subSchoolId,
+      type: 'report_received',
+      params: { category: report.category },
+    });
 
     emitToReportRoom(ctx.subSchoolId, 'report:new', {
       id: report.id,
