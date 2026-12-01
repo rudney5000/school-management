@@ -2415,5 +2415,37 @@
     "sending_other": "Syncing: {{count}} changes to send…",
     "synced": "Synced with the cloud {{when}}",
     "upToDate": "Synced with the cloud"
+  },
+  "password": {
+    "title": "My password",
+    "description": "Choose a new password. Your other sessions will end.",
+    "current": "Current password",
+    "new": "New password",
+    "again": "Repeat the new password",
+    "minLength": "At least {{min}} characters.",
+    "mismatch": "The two passwords differ.",
+    "change": "Change password",
+    "changed": "Password changed."
+  },
+  "passwordReset": {
+    "title": "Reset code",
+    "description": "For someone of your school who can no longer sign in: hand them this code in person and they choose their own password. You will never know it.",
+    "identifier": "The person's identifier",
+    "identifierHint": "email, phone or username",
+    "generate": "Generate a code",
+    "codeFor": "Code for {{who}}",
+    "copy": "Copy",
+    "copied": "Code copied.",
+    "copyFailed": "The code could not be copied.",
+    "expires": "Valid until {{time}} (15 minutes), single use.",
+    "once": "It will not be shown again: write it down before leaving this page.",
+    "haveCode": "I have a reset code",
+    "pageTitle": "Choose a new password",
+    "pageHelp": "Enter your identifier, the code the school's director gave you, then your new password.",
+    "yourIdentifier": "Your identifier (email, phone or username)",
+    "code": "Code from the school's director",
+    "submit": "Save the password",
+    "done": "Password saved: sign in.",
+    "backToLogin": "Back to sign in"
   }
 }

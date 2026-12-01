@@ -2436,5 +2436,37 @@
     "sending_other": "Synchronisation : {{count}} changements à envoyer…",
     "synced": "Synchronisé avec le cloud {{when}}",
     "upToDate": "Synchronisé avec le cloud"
+  },
+  "password": {
+    "title": "Mon mot de passe",
+    "description": "Choisissez un nouveau mot de passe. Vos autres sessions se fermeront.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "again": "Répéter le nouveau mot de passe",
+    "minLength": "Au moins {{min}} caractères.",
+    "mismatch": "Les deux mots de passe sont différents.",
+    "change": "Changer le mot de passe",
+    "changed": "Mot de passe changé."
+  },
+  "passwordReset": {
+    "title": "Code de réinitialisation",
+    "description": "Pour quelqu'un de votre école qui ne peut plus se connecter : remettez-lui ce code en main propre, il choisira lui-même son mot de passe. Vous ne le connaîtrez jamais.",
+    "identifier": "Identifiant de la personne",
+    "identifierHint": "e-mail, téléphone ou nom d'utilisateur",
+    "generate": "Générer un code",
+    "codeFor": "Code pour {{who}}",
+    "copy": "Copier",
+    "copied": "Code copié.",
+    "copyFailed": "Impossible de copier le code.",
+    "expires": "Valable jusqu'à {{time}} (15 minutes), pour un seul usage.",
+    "once": "Il ne sera plus affiché : notez-le avant de quitter cette page.",
+    "haveCode": "J'ai un code de réinitialisation",
+    "pageTitle": "Choisir un nouveau mot de passe",
+    "pageHelp": "Saisissez l'identifiant, le code remis par la direction de l'école, puis votre nouveau mot de passe.",
+    "yourIdentifier": "Votre identifiant (e-mail, téléphone ou nom d'utilisateur)",
+    "code": "Code remis par la direction",
+    "submit": "Enregistrer le mot de passe",
+    "done": "Mot de passe enregistré : connectez-vous.",
+    "backToLogin": "Retour à la connexion"
   }
 }

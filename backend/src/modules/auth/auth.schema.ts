@@ -34,6 +34,23 @@ export const refreshSchema = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required'),
 });
 
+const newPasswordSchema = z.string().min(8, 'Password must be at least 8 characters').max(200);
+
+export const passwordResetCodeSchema = z.object({
+  identifier: z.string().min(1, 'Identifier is required').max(255),
+});
+
+export const resetPasswordSchema = z.object({
+  identifier: z.string().min(1, 'Identifier is required').max(255),
+  code: z.string().min(1, 'Code is required').max(30),
+  password: newPasswordSchema,
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  password: newPasswordSchema,
+});
+
 export const registerSchema = z
   .object({
     email: emailSchema.optional(),

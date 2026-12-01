@@ -1538,5 +1538,37 @@
     "change_request_decided_rejected": "Mokambi aboyi lisengi na yo ya mbongwana mpo na {{studentName}}.",
     "director_warning": "Obongoli to olongoli makambo {{total}} na {{campus}}. Nyonso ebombami na lisolo, na nkombo na yo, elongo na motuya ya liboso: ozali na mokumba.",
     "director_change": "{{actor}}, mokambi, abongoli to alongoli makambo {{total}} na {{campus}}."
+  },
+  "password": {
+    "title": "Libanga na ngai",
+    "description": "Pona libanga ya sika. Bisika mosusu oyo ofungwami ekokangama.",
+    "current": "Libanga ya sikoyo",
+    "new": "Libanga ya sika",
+    "again": "Lobela lisusu libanga ya sika",
+    "minLength": "Bonsomi {{min}} ya mikanda.",
+    "mismatch": "Milobi mibale ekeseni.",
+    "change": "Bongola libanga",
+    "changed": "Libanga ebongwani."
+  },
+  "passwordReset": {
+    "title": "Nkombo ya kobongola libanga",
+    "description": "Mpo na moto ya eteyelo na yo oyo akoki kokota lisusu te: pesa ye yango na lobɔkɔ, akopona libanga na ye moko. Okoyeba yango soko moke te.",
+    "identifier": "Nkombo ya moto",
+    "identifierHint": "e-mail, téléphone to nkombo ya mosaleli",
+    "generate": "Salela nkombo",
+    "codeFor": "Nkombo mpo na {{who}}",
+    "copy": "Kopi",
+    "copied": "Nkombo ekopamaki.",
+    "copyFailed": "Nkombo ekokaki kokopama te.",
+    "expires": "Ezali kosala tii {{time}} (miniti 15), mbala moko.",
+    "once": "Ekomonana lisusu te: koma yango liboso ya kokende.",
+    "haveCode": "Nazali na nkombo ya kobongola",
+    "pageTitle": "Pona libanga ya sika",
+    "pageHelp": "Koma nkombo na yo, nkombo oyo mokambi apesi yo, mpe libanga ya sika.",
+    "yourIdentifier": "Nkombo na yo (e-mail, téléphone to nkombo ya mosaleli)",
+    "code": "Nkombo ya mokambi",
+    "submit": "Bomba libanga",
+    "done": "Libanga ebombami: kota.",
+    "backToLogin": "Lokota lisusu"
   }
 }

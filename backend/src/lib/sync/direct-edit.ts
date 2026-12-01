@@ -46,3 +46,19 @@ export async function assertDocumentsWrittenHere(subSchoolId: string): Promise<v
     409,
   );
 }
+
+/**
+ * Accounts of a campus with its own server are written at the school
+ * (ADR-010 D4): a password changed in the cloud would be overwritten by the
+ * school's next send. Called with every campus an account belongs to.
+ */
+export async function assertAccountsWrittenHere(subSchoolIds: string[]): Promise<void> {
+  for (const id of subSchoolIds) {
+    if (!(await ownedBySchoolServer(id))) continue;
+    throw new AppError(
+      'AT_SCHOOL',
+      "Ce campus a son propre serveur : les comptes et leurs mots de passe se gèrent à l'école.",
+      409,
+    );
+  }
+}

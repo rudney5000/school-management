@@ -171,9 +171,25 @@ export class AuthService {
       throw new AppError('UNAUTHORIZED', 'User not found', 401);
     }
     assertActive(user);
+    // A new password ends the sessions begun before it. (Their access token, short
+    // as it is, runs out by itself.)
+    const issuedAt = ((payload as { iat?: number }).iat ?? 0) * 1000;
+    if (
+      user.passwordChangedAt &&
+      issuedAt < Math.floor(user.passwordChangedAt.getTime() / 1000) * 1000
+    ) {
+      throw new AppError('UNAUTHORIZED', 'Session ended: the password was changed', 401);
+    }
 
     // The refresh token only carries the user id: the new access token is
     // rebuilt from the database, so a changed role or school applies at once.
+    return this.generateTokens(await this.buildPayload(user));
+  }
+
+  /** Fresh tokens for an account, read from the database as a login does. */
+  async issueTokensFor(userId: string): Promise<AuthTokens> {
+    const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    if (!user) throw new AppError('NOT_FOUND', 'User not found', 404);
     return this.generateTokens(await this.buildPayload(user));
   }
 
