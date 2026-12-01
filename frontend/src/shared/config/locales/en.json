@@ -2475,5 +2475,22 @@
     "gridLocked": "This grading period is closed: ask the director for the correction.",
     "gridCorrect": "This grading period is closed. You can correct with a written reason, kept in the history.",
     "correctionReason": "Reason for the correction"
+  },
+  "gradeSheet": {
+    "print": "Printable sheet",
+    "enter": "Enter a sheet",
+    "printFailed": "The sheet could not be prepared.",
+    "applied": "Grades put in the grid: check them, then save.",
+    "importTitle": "Enter a grade sheet",
+    "importHelp": "Copy what the teacher wrote on the printed sheet. Nothing is saved until you save the grid.",
+    "code": "Sheet code (at the bottom of each page)",
+    "text": "Grades, one per line, in the order of the sheet",
+    "textHelp": "One grade per student (12; 14,5; abs for absent; - for empty), or \"number; grade\" per line to enter only some students.",
+    "read": "Read",
+    "apply": "Put in the grid",
+    "cancel": "Cancel",
+    "errors": "To fix before going on:",
+    "line": "line {{line}}",
+    "absent": "Absent"
   }
 }

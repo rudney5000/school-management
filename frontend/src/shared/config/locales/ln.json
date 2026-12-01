@@ -1598,5 +1598,22 @@
     "gridLocked": "Ntango ya ba points ekangami: senga mokambi abongisa.",
     "gridCorrect": "Ntango ya ba points ekangami. Okoki kobongisa na ntina ekomami, ebombami na lisolo.",
     "correctionReason": "Ntina ya bobongisi"
+  },
+  "gradeSheet": {
+    "print": "Lisolo ya kobimisa",
+    "enter": "Kotisa lisolo",
+    "printFailed": "Lisolo ekoki kobongisama te.",
+    "applied": "Ba points etiami na tableau: tala, sima bomba.",
+    "importTitle": "Kotisa lisolo ya ba points",
+    "importHelp": "Kopi oyo molakisi akomaki na lisolo oyo ebimisami. Eloko ebombami te tii okobomba tableau.",
+    "code": "Nkombo ya lisolo (na nse ya lokasa nyonso)",
+    "text": "Ba points, moko na molongo, na ordre ya lisolo",
+    "textHelp": "Point moko mpo na moyekoli moko (12; 14,5; abs mpo na azalaki te; - mpo na eloko te), to « nɔ.; point » na molongo.",
+    "read": "Kotanga",
+    "apply": "Tia na tableau",
+    "cancel": "Boya",
+    "errors": "Bobongisa liboso ya kokoba:",
+    "line": "molongo {{line}}",
+    "absent": "Azalaki te"
   }
 }

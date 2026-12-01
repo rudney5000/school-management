@@ -1,5 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Save, Check, X, AlertCircle, RefreshCw, PenLine, Lock } from 'lucide-react';
+import {
+  Save,
+  Check,
+  X,
+  AlertCircle,
+  RefreshCw,
+  PenLine,
+  Lock,
+  Printer,
+  ClipboardPaste,
+} from 'lucide-react';
+import { toast } from 'sonner';
 import { useParams } from '@tanstack/react-router';
 import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
@@ -21,6 +32,9 @@ import {
 } from '@/shared/ui';
 import {
   type ExamResult,
+  type SheetEntry,
+  downloadExamSheet,
+  useExamRoster,
   useExam,
   useBulkUpsertExamResults,
   useExamResults,
@@ -29,6 +43,7 @@ import { useStudents } from '@entities/student';
 import { useCourses } from '@entities/courses';
 import { useClasses } from '@entities/class';
 import { useAcademicPeriods } from '@entities/academic-period';
+import { SheetImportDialog } from './SheetImportDialog';
 
 /** Who may correct the grades of a closed period, with a written reason (ADR-010 D5). */
 const CORRECTORS = ['director', 'admin', 'super_admin'];
@@ -84,12 +99,16 @@ interface StudentResultRow {
 }
 
 export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { subSchoolId } = useParams({ strict: false });
 
   const { data: exam, isLoading: examLoading } = useExam(examId, subSchoolId);
   const { data: existingResults, isLoading: resultsLoading } = useExamResults(examId, subSchoolId);
   const { data: students, isLoading: studentsLoading } = useStudents(subSchoolId);
+  // The class of the exam, in the order of its printed sheet. Until it is known (or
+  // if it cannot be read), the campus's students are shown as before.
+  const { data: roster } = useExamRoster(examId, subSchoolId);
+  const [importOpen, setImportOpen] = useState(false);
   const { data: courses } = useCourses(subSchoolId);
   const { data: classes } = useClasses(subSchoolId);
   const bulkUpsert = useBulkUpsertExamResults();
@@ -102,16 +121,22 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   useEffect(() => {
-    if (!students || students.length === 0) return;
+    const people = roster
+      ? roster.students.map((student) => ({ id: student.id, name: student.name }))
+      : (students ?? []).map((student) => ({
+          id: student.id,
+          name: `${student.firstName} ${student.lastName}`,
+        }));
+    if (people.length === 0) return;
 
     const resultsMap = new Map((existingResults ?? []).map((r) => [r.studentId, r]));
 
     setRows(
-      students.map((student) => {
+      people.map((student) => {
         const existing = resultsMap.get(student.id);
         return {
           studentId: student.id,
-          studentName: `${student.firstName} ${student.lastName}`,
+          studentName: student.name,
           result: existing,
           score: existing?.score ?? '',
           comment: existing?.comment ?? '',
@@ -120,7 +145,36 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
       }),
     );
     setHasUnsavedChanges(false);
-  }, [students, existingResults]);
+  }, [students, roster, existingResults]);
+
+  /** What was typed from a printed sheet goes into the grid, to be saved as usual. */
+  const applySheet = (entries: SheetEntry[]) => {
+    const byStudent = new Map(entries.map((entry) => [entry.studentId, entry]));
+    setRows((prev) =>
+      prev.map((row) => {
+        const entry = byStudent.get(row.studentId);
+        if (!entry || entry.status === 'blank') return row;
+        return entry.status === 'absent'
+          ? {
+              ...row,
+              score: '',
+              comment: row.comment || t('gradeSheet.absent'),
+              isDirty: true,
+            }
+          : { ...row, score: String(entry.score), isDirty: true };
+      }),
+    );
+    setHasUnsavedChanges(true);
+    toast.success(t('gradeSheet.applied'));
+  };
+
+  const printSheet = async () => {
+    try {
+      await downloadExamSheet(examId, locale, `feuille-${exam?.title ?? examId}.pdf`);
+    } catch {
+      toast.error(t('gradeSheet.printFailed'));
+    }
+  };
 
   const handleScoreChange = (studentId: string, value: string) => {
     setRows((prev) =>
@@ -255,7 +309,20 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
                   <span className="sm:hidden">{t('common.unsaved')}</span>
                 </Badge>
               )}
-              <div className="flex gap-2 w-full sm:w-auto">
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                <Button variant="outline" onClick={printSheet} className="flex-1 sm:flex-none">
+                  <Printer className="w-4 h-4 mr-2" />
+                  {t('gradeSheet.print')}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setImportOpen(true)}
+                  disabled={readOnly}
+                  className="flex-1 sm:flex-none"
+                >
+                  <ClipboardPaste className="w-4 h-4 mr-2" />
+                  {t('gradeSheet.enter')}
+                </Button>
                 <Button
                   onClick={handleSave}
                   disabled={!hasUnsavedChanges || bulkUpsert.isPending || readOnly || needsReason}
@@ -395,6 +462,12 @@ export function GradeEntryGrid({ examId, onClose }: GradeEntryGridProps) {
           </div>
         </CardContent>
       </Card>
+      <SheetImportDialog
+        examId={examId}
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onApply={applySheet}
+      />
     </div>
   );
 }

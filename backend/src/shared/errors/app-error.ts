@@ -27,7 +27,8 @@ export type ErrorCode =
   | 'CLOUD_ONLY'
   | 'AT_SCHOOL'
   | 'PERIOD_CLOSED'
-  | 'REASON_REQUIRED';
+  | 'REASON_REQUIRED'
+  | 'SHEET_OUTDATED';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

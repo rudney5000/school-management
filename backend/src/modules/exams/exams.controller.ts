@@ -1,3 +1,4 @@
+import { ExamSheetService } from './exam-sheet.service';
 import { correctionOf } from '@/modules/academic-periods/period-correction';
 import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
@@ -60,6 +61,40 @@ export class ExamsController {
     const subSchoolId = await resolveSubSchoolId(req);
     await this.service.delete(req.params.id, subSchoolId);
     res.status(204).send();
+  });
+}
+
+export class ExamSheetController {
+  private readonly service = new ExamSheetService();
+
+  private who = async (req: Request) => ({
+    userId: req.user!.id,
+    role: req.user!.role,
+    subSchoolId: await resolveSubSchoolId(req),
+  });
+
+  roster = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    respond(res, await this.service.roster(req.params.id, await this.who(req)));
+  });
+
+  pdf = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const { bytes, filename } = await this.service.pdf(
+      req.params.id,
+      await this.who(req),
+      String(req.query.locale ?? 'fr'),
+    );
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Length': String(bytes.length),
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Cache-Control': 'no-store',
+    });
+    res.status(200).end(bytes);
+  });
+
+  read = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const { code, text } = req.body as { code: string; text: string };
+    respond(res, await this.service.read(req.params.id, await this.who(req), code, text));
   });
 }
 

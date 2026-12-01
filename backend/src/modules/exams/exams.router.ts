@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { ExamsController, ExamResultsController } from './exams.controller';
+import { z } from 'zod';
+import { ExamsController, ExamResultsController, ExamSheetController } from './exams.controller';
 import {
   bulkUpsertExamResultsSchema,
   createExamSchema,
@@ -17,6 +18,8 @@ import { restrictToOwnChild } from '@/middleware/restrict-to-own-child';
 const examsController = new ExamsController();
 const examResultsController = new ExamResultsController();
 
+const sheetController = new ExamSheetController();
+
 const router = Router();
 
 router.get(
@@ -27,6 +30,35 @@ router.get(
     query: examListQuerySchema,
   }),
   examsController.getAll,
+);
+
+// The sheet a teacher fills in by hand, and its reading back (ADR-010 D5). Whoever
+// may enter the exam's results; the service checks it is theirs.
+const sheetRoles = authorize('admin', 'director', 'teacher', 'super_admin', 'worker', 'secretary');
+const sheetBody = z
+  .object({ code: z.string().min(1).max(30), text: z.string().max(20_000) })
+  .strict();
+
+router.get(
+  '/:id/roster',
+  authenticate,
+  sheetRoles,
+  validate({ params: examParamsSchema, query: subSchoolQuerySchema }),
+  sheetController.roster,
+);
+router.get(
+  '/:id/sheet',
+  authenticate,
+  sheetRoles,
+  validate({ params: examParamsSchema }),
+  sheetController.pdf,
+);
+router.post(
+  '/:id/sheet/read',
+  authenticate,
+  sheetRoles,
+  validate({ params: examParamsSchema, body: sheetBody }),
+  sheetController.read,
 );
 
 router.get(

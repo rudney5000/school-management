@@ -33,7 +33,7 @@ const DELEGATE_ROLES = ['admin', 'director', 'super_admin'];
  * school's management for them (delegated entry). A course with no teacher
  * assigned stays open to any teacher of the sub-school, so nobody is blocked.
  */
-async function assertMayEnterResults(
+export async function assertMayEnterResults(
   courseId: string,
   subSchoolId: string,
   userId: string,
