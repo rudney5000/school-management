@@ -2284,6 +2284,9 @@
     }
   },
   "inbox": {
+    "change_request_waiting": "{{requester}} asks for a change for {{studentName}}: it waits for your decision.",
+    "change_request_decided_applied": "The director applied your change request for {{studentName}}.",
+    "change_request_decided_rejected": "The director refused your change request for {{studentName}}.",
     "director_warning": "You changed or removed {{total}} record(s) at {{campus}}. Everything is kept in the history, in your name, with the previous values: you are responsible for it.",
     "director_change": "{{actor}}, director, changed or removed {{total}} record(s) at {{campus}}.",
     "title": "Notifications",

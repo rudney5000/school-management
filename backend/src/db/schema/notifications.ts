@@ -9,6 +9,9 @@ export const NOTIFICATION_TYPES = [
   // Written by the database (migration 0030).
   'director_change',
   'director_warning',
+  // A change asked from outside the school waits for the director; and its answer.
+  'change_request_waiting',
+  'change_request_decided',
 ] as const;
 
 /**

@@ -2305,6 +2305,9 @@
     }
   },
   "inbox": {
+    "change_request_waiting": "{{requester}} demande une modification pour {{studentName}} : elle attend votre décision.",
+    "change_request_decided_applied": "Le directeur a appliqué votre demande de modification pour {{studentName}}.",
+    "change_request_decided_rejected": "Le directeur a refusé votre demande de modification pour {{studentName}}.",
     "director_warning": "Vous avez modifié ou supprimé {{total}} donnée(s) à {{campus}}. Tout est conservé dans l'historique, à votre nom, avec les anciennes valeurs : vous en êtes responsable.",
     "director_change": "{{actor}}, directeur, a modifié ou supprimé {{total}} donnée(s) à {{campus}}.",
     "title": "Notifications",
