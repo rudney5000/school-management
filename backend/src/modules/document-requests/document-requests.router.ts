@@ -53,6 +53,7 @@ router.get(
 );
 router.post(
   '/mine',
+  cloudOnlyWrites,
   family,
   validate({ body: createBody }),
   asyncHandler(async (req, res) => {
@@ -61,6 +62,7 @@ router.post(
 );
 router.post(
   '/mine/:id/cancel',
+  cloudOnlyWrites,
   family,
   validate({ params: idParams }),
   asyncHandler(async (req, res) => {

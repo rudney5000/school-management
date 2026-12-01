@@ -13,7 +13,6 @@ import { academicPeriods } from './academicPeriod';
 import { documentTemplates, issuedDocuments } from './documents';
 import { students } from './students';
 import { subSchools } from './subSchool';
-import { users } from './users';
 
 /** The templates a school lets students and parents ask for. None by default. */
 export const documentRequestableTemplates = pgTable(
@@ -53,13 +52,15 @@ export const documentRequests = pgTable(
     status: varchar('status', { length: 16, enum: DOCUMENT_REQUEST_STATUSES })
       .notNull()
       .default('pending'),
-    requestedBy: uuid('requested_by')
-      .notNull()
-      .references(() => users.id),
+    /**
+     * No foreign key on who asked or who handled it: a family's account may exist
+     * in the cloud only, and the request travels to the school's server (ADR-012).
+     */
+    requestedBy: uuid('requested_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     /** Set while a document is being issued for it, so two people do not answer it twice. */
     claimedAt: timestamp('claimed_at', { withTimezone: true }),
-    handledBy: uuid('handled_by').references(() => users.id),
+    handledBy: uuid('handled_by'),
     handledAt: timestamp('handled_at', { withTimezone: true }),
     rejectionReason: text('rejection_reason'),
     issuedDocumentId: uuid('issued_document_id').references(() => issuedDocuments.id, {

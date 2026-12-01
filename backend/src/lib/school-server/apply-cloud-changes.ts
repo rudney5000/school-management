@@ -9,6 +9,8 @@ import {
 } from '@/lib/sync/reference-tables';
 import { keyOf, rowsNamed, upsertRow, type SyncedRow, type Tx } from '@/lib/sync/rows';
 import { receiveChangeRequest } from '@/modules/change-requests/change-requests.receive';
+import { announce } from '@/modules/document-requests/document-requests.service';
+import { receiveDocumentRequest } from '@/modules/document-requests/document-requests.sync';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
 
 export class CloudChangeRefused extends Error {}
@@ -62,9 +64,22 @@ export async function applyCloudChanges(
     .where(eq(subSchools.id, subSchoolId));
   const owner: Owner = { subSchoolId, schoolId: campus?.schoolId ?? '' };
 
+  /** Requests new at this school, whose staff are told once the batch stands. */
+  const arrived: string[] = [];
+
   await db.transaction(async (tx) => {
     for (const change of changes) {
       const { table, row } = change;
+      if (table === 'document_requests') {
+        if (row.sub_school_id !== subSchoolId) {
+          throw new CloudChangeRefused('The cloud sent a document request of another campus');
+        }
+        // Not a change of the school's own: it must not go back up.
+        await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'on', true)`);
+        if (await receiveDocumentRequest(tx, row)) arrived.push(row.id as string);
+        await tx.execute(sql`SELECT set_config('ecolinga.applying_sync', 'off', true)`);
+        continue;
+      }
       if (table === 'change_requests') {
         if (row.sub_school_id !== subSchoolId) {
           throw new CloudChangeRefused('The cloud sent a change request of another campus');
@@ -79,4 +94,6 @@ export async function applyCloudChanges(
       await apply(tx, change);
     }
   });
+
+  for (const id of arrived) await announce(id, 'document_requested');
 }

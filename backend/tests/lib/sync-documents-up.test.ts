@@ -28,37 +28,11 @@ import {
   issueBody,
   publishedStarter,
 } from '../setup/documents';
+import { cloudFetch } from '../setup/cloud-fetch';
 import { createAdminIn, createTenant, createUser, type Tenant } from '../setup/factories';
 
 const app = createApp();
 const servers = new SchoolServersService();
-
-/** Plays the cloud for a sender: each call goes through the real routes. */
-function cloudFetch(): typeof fetch {
-  return (async (url: string, init: RequestInit = {}) => {
-    const { pathname, search } = new URL(url);
-    // Nothing for the school to take in: this one database is both sides here.
-    if (pathname.endsWith('/changes')) return Response.json({ data: { changes: [] } });
-    const method = (init.method ?? 'GET').toLowerCase() as 'get' | 'put' | 'post';
-    let call = request(app)[method](`${pathname}${search}`);
-    for (const [name, value] of Object.entries((init.headers ?? {}) as Record<string, string>)) {
-      call = call.set(name, value);
-    }
-    const res = await call
-      .send(init.body as string | Buffer | undefined)
-      .buffer(true)
-      .parse((r, done) => {
-        const chunks: Buffer[] = [];
-        r.on('data', (chunk: Buffer) => chunks.push(chunk));
-        r.on('end', () => done(null, Buffer.concat(chunks)));
-      });
-    const body = res.status === 204 ? null : new Uint8Array(res.body as Buffer);
-    return new Response(body, {
-      status: res.status,
-      headers: { 'content-type': res.headers['content-type'] ?? 'application/json' },
-    });
-  }) as typeof fetch;
-}
 
 let schoolFiles: MemoryFiles;
 let cloudFiles: MemoryFiles;
@@ -160,7 +134,7 @@ describe("a school's documents reach the cloud with their PDF (ADR-012 point 1)"
         token: c.server.token,
         activatedAt: '2026-11-30T00:00:00.000Z',
       },
-      cloudFetch(),
+      cloudFetch(app),
       schoolFiles,
     );
 

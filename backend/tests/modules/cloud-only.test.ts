@@ -28,6 +28,9 @@ const WRITES = [
   ['post', '/api/documents/policies'],
   ['put', `/api/document-requests/templates/${some}`],
   ['put', '/api/grading'],
+  // A family asks and cancels from home, in the cloud.
+  ['post', '/api/document-requests/mine'],
+  ['post', `/api/document-requests/mine/${some}/cancel`],
 ] as const;
 
 // Each test imports the whole app afresh: slow when cold.
