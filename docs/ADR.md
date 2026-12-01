@@ -49,7 +49,7 @@
 ## ADR-003 — Offline-first avec IndexedDB + Sync Queue
 
 **Date** : 2025-01  
-**Statut** : ✅ Accepté — précisé par ADR-010 (serveur local par école, hors ligne en desktop uniquement)
+**Statut** : ⚠️ Remplacé dans les faits par ADR-010 — l'approche décrite ici (cache du navigateur en IndexedDB, file RTK des mutations) n'a pas été construite et n'est plus prévue : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
 
 **Contexte** : Les écoles en RDC ont des coupures internet fréquentes. L'appli doit fonctionner sans réseau.
 
@@ -233,7 +233,9 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-010 — Serveur local par école, avec synchronisation vers le cloud
 
 **Date** : 2026-11 (décisions prises avec le fondateur le 23 novembre)  
-**Statut** : 📝 Brouillon — D1 à D10 décidés ; le serveur local n'est pas construit. Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
+**Statut** : 🚧 En grande partie construit (état au 2026-12-01). Précise ADR-003 : le hors-ligne passe par un serveur local à l'école, et seule la version desktop fonctionne hors ligne.
+- **Construit** : D1 (serveur d'école qui fait autorité, ADR-013), D2 (le cloud reçoit, ADR-012), D3 (modifier depuis l'extérieur par demande, avec l'accord du directeur ; ADR-012 point 6 et ADR-014), D4 pour la saisie déléguée (le directeur saisit notes et présences au nom d'un professeur), D6 (état de la synchronisation à l'écran ; PDF figés à l'émission), D7 (le serveur d'école tourne sans Redis, sans LiveKit, sans chat), D8 (fichiers sur disque), D9 pour le développement (SeaweedFS), D10 précisé et commencé par ADR-015 (paquet Windows, sauvegardes).
+- **Pas construit** : D5 (clôture des périodes de notes, feuille de notes imprimable), le code à usage unique de D4 pour réinitialiser un mot de passe (aucune fonction de changement de mot de passe n'existe), le déploiement cloud de SeaweedFS (D9), l'application de bureau qui met en place le serveur, l'écran de contrôle et les mises à jour (ADR-015).
 
 **Contexte** :
 - Les écoles visées ont une connexion instable. On ignore encore si les coupures durent quelques minutes ou plusieurs jours (question ouverte).
@@ -321,7 +323,10 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-011 — Modèle de synchronisation : données, sens et règles de conflit
 
 **Date** : 2026-11-29  
-**Statut** : 📝 Brouillon — étape 1 de l'ordre de construction d'ADR-010 ; rien n'est construit.
+**Statut** : ✅ Construit (état au 2026-12-01), sauf ce qui est listé ci-dessous.
+- **Famille 1 (l'école écrit, le cloud reçoit)** : synchronisées aujourd'hui `workers`, `teachers`, `teacher_schools`, `parents`, `students`, `parent_students`, `users` et `user_identifiers`, `academic_periods`, `courses`, `classes`, `class_courses`, `enrollments`, `schedules`, `events`, `exams`, `exam_results`, `grades`, les présences des élèves et des enseignants, les documents émis avec leurs PDF, la numérotation, les signatures, les partages aux parents. **Pas encore** : `attachments` et leurs fichiers, `curricula`, les signalements (`reports`).
+- **Famille 2 (le cloud écrit, l'école reçoit)** : les lieux (pays, départements, villes, quartiers), `schools`, `sub_schools`, les modèles de documents avec leurs dossiers, versions, règles et barèmes de notation.
+- **Famille 3 (cloud uniquement)** : le chat, la visio et les cours en direct sont refusés sur un serveur d'école (`CLOUD_ONLY`).
 
 **Contexte** : ADR-010 fixe l'architecture (un serveur local par école qui fait autorité, un cloud qui reçoit). Il reste à dire, pour chaque donnée, si elle existe sur le serveur local, dans quel sens elle circule et ce qui se passe en cas de conflit.
 
@@ -367,7 +372,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-012 — File de synchronisation et demandes en attente
 
 **Date** : 2026-11-29 (révisé le 2026-11-30, voir « Ce que l'implémentation a changé »)  
-**Statut** : ✅ Construit pour le sens école → cloud (points 1, 3, 4, 5). 🚧 Sens cloud → école (point 2) et demandes en attente (point 6) construits en partie, API et écrans : voir « Ce qui reste ».
+**Statut** : ✅ Construit, API et écrans (état au 2026-12-01) : l'envoi de l'école au cloud (points 1, 3, 4, 5), le journal cloud → école (point 2) et les demandes en attente (point 6). Reste ce qui est listé dans « Ce qui reste ».
 
 **Contexte** : ADR-011 dit quelles données circulent et dans quel sens. Il reste à dire comment : comment un changement fait à l'école arrive au cloud sans se perdre ni être appliqué deux fois, comment l'envoi reprend après une coupure de plusieurs jours, et comment une modification faite à distance (ADR-010 D3) est appliquée à l'école.
 
@@ -431,7 +436,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Seul un directeur s'applique sans permission** (`requested_by_role`) : celle d'un autre rôle attend toujours l'accord du directeur, même si la donnée n'a pas changé. Le directeur autorise ou refuse aussi bien une demande `pending` qu'une demande en `conflict`. Les demandes d'avant ce changement comptent comme n'étant pas d'un directeur.
 - **Écran « Modifications demandées »** (super-admin, admin, directeur), affiché dans le menu seulement pour un campus concerné : nouvelle demande dans le cloud ; sur le serveur de l'école, les conflits avec les trois valeurs et le choix du directeur. Chaque demande garde en clair l'élève et la donnée visée, lisibles même après sa suppression.
 
-**Ce qui reste** (points 2 et 6) :
+**Ce qui reste** :
 - Périodes clôturées (ADR-010 D5) : la clôture n'existe pas encore, donc la règle « jamais d'application automatique » non plus.
 - Mots de passe : aucune fonction ne permet encore de changer un mot de passe ; leur descente reste à faire avec elle.
 - Images des modèles (`template_assets`) : les lignes descendent, mais leurs fichiers pas encore. Aucun code n'en crée aujourd'hui ; quand l'envoi existera, le fichier devra précéder sa ligne (point 1).
@@ -443,7 +448,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 ## ADR-013 — Serveur d'école : mise en service, adresse et capacités
 
 **Date** : 2026-11-29  
-**Statut** : 📝 Brouillon — D1 à D6 décidés le 2026-11-29 ; rien n'est construit. Complète ADR-010 et traite le chargement initial laissé ouvert par ADR-012.
+**Statut** : ✅ Construit pour D1 à D6 (état au 2026-12-01) : serveur optionnel, un par campus, code d'activation à usage unique, export du campus et chargement initial (format versionné), adresse saisie sur les autres postes, capacités annoncées par l'API (`/api/capabilities`). Le suivi complet du serveur par le cloud (D4.4) n'est fait qu'en partie : le cloud connaît sa dernière connexion et sa version, pas les changements en attente. La mise en service par un installateur relève d'ADR-015. Complète ADR-010 et traite le chargement initial laissé ouvert par ADR-012.
 
 **Contexte** : l'API sait désormais tourner sans Redis, sans stockage objet et sans LiveKit (ADR-010 D7, D8), donc sur un simple PC d'école. Il reste à dire quelles écoles ont un serveur, comment un PC devient le serveur d'un campus précis, comment les autres postes le trouvent, et ce que l'interface montre quand elle parle à un serveur d'école plutôt qu'au cloud.
 

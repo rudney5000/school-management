@@ -100,7 +100,9 @@ school-management/
     │   │   ├── payments/, reports/, attachments/, document-pdf/, signature/
     │   │   ├── chat/, liveSessions/, videoCalls/, events/, academic-periods/
     │   │   ├── countries/, cities/, districts/, departments/
-    │   │   └── notifications/       ← ⚠️ PAS ENCORE créé (mentionné ici et dans backend/README.md mais absent de src/modules)
+    │   │   ├── notifications/       ← notifications dans l'application (pas de SMS)
+│   │   ├── school-servers/, sync/, change-requests/, data-history/  ← serveur d'école et synchronisation (ADR-010 à 014)
+│   │   └── document-requests/, documents/, grading/, capabilities/, storage/, curricula/
     │   ├── middleware/
     │   │   ├── authenticate.ts      ← (nommé auth.middleware.ts dans ce plan initial)
     │   │   ├── authorize.ts         ← (nommé rbac.middleware.ts dans ce plan initial)

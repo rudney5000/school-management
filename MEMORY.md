@@ -10,41 +10,54 @@
 | Date | Décision | Raison |
 |------|----------|--------|
 | 2025-01 | Drizzle ORM choisi sur Prisma | Perf, type-safety native SQL, meilleur pour connexions lentes |
-| 2025-01 | TanStack Query + IndexedDB pour offline | Sync queue RTK + persistance locale critique pour RDC |
+| 2025-01 | ~~TanStack Query + IndexedDB pour offline~~ | **Remplacé** par un serveur local par école (2026-11, ADR-010) : le hors-ligne passe par le PC de l'école, pas par le navigateur |
 | 2025-01 | Hébergement Hetzner (ZA) ou VPS local | Latence réduite vs Europe |
-| 2025-01 | Mobile Money (Airtel, M-Pesa, Orange) prioritaire | Pas de carte bancaire dans le marché cible |
+| 2025-01 | Mobile Money (Airtel, M-Pesa, Orange) prioritaire | Pas de carte bancaire dans le marché cible (pas encore construit) |
+| 2026-11 | Un serveur local par école, qui fait autorité pour son campus ; le cloud reçoit (ADR-010, 011, 012, 013) | Coupures de connexion ; l'école continue de saisir et d'imprimer |
+| 2026-11 | Synchronisation par triggers PostgreSQL (file d'envoi dans la même transaction), toujours à l'initiative de l'école (ADR-012) | Aucun changement perdu, aucun port à ouvrir |
+| 2026-11 | Modifier une école depuis l'extérieur passe par une demande ; seul le directeur s'applique sans permission, et il en répond (ADR-010 D3, ADR-014) | Personne ne modifie une école sans sa permission |
+| 2026-11 | Pas de sanction : historique non modifiable et avertissements (ADR-014) | Le directeur voit les conséquences de ses actes |
+| 2026-11 | Installation Windows : un installateur, l'API et PostgreSQL en services (ADR-015) | Des PC d'école que personne ne surveille |
 
 ## Conventions établies
 
 - Langue du code : **anglais** (variables, fonctions, commentaires)
-- Langue UI : **français** (par défaut), i18n prévu (Lingala, Swahili)
+- Langue UI : **français** (par défaut) ; fr, en, ru, ln présents, le swahili n'est pas fait
 - Nommage DB : `snake_case`
 - Nommage TS : `camelCase` variables, `PascalCase` types/classes
 - Branches git : `feat/`, `fix/`, `chore/`, `refactor/`
 
 ## Rôles utilisateurs (RBAC)
 
-```
-super_admin → admin_school → director → teacher → parent → student
-```
+Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `teacher`, `worker`, `parent`, `student`. Le directeur fait autorité dans son école ; `super_admin` et `admin` agissent sur le cloud et par demande (ADR-010 D3).
 
-## Ce qui est fait (mis à jour 2026-09-12)
+## Ce qui est fait (mis à jour 2026-12-01)
 
-- [x] Schéma Drizzle complet (29 tables)
-- [x] Setup monorepo pnpm
-- [x] Auth JWT multi-rôle (RBAC, 6 rôles)
-- [x] 27 modules backend (router/controller/service/schema Zod)
-- [x] Signature électronique de documents + génération PDF (bulletins, certificats, contrats)
-- [x] Chat temps réel (Socket.IO) + visioconférence (LiveKit)
+- [x] Schéma Drizzle : 70 tables, 37 migrations
+- [x] Monorepo pnpm (frontend, backend, `packages/documents`, `packages/pdf-templates`)
+- [x] Auth JWT multi-rôle (8 rôles), identifiants e-mail / téléphone / nom d'utilisateur
+- [x] 40 modules backend ; 35 entités, 27 features, 23 pages côté frontend (FSD)
+- [x] Moteur de documents : modèles versionnés, règles, émission avec PDF figé, signature, vérification publique, délégation de signature, demandes des familles
+- [x] Notes : barème par école, saisie déléguée par le directeur, une note ressaisie est corrigée et non ajoutée
+- [x] Notifications dans l'application (pas de SMS)
+- [x] Chat temps réel (Socket.IO) et visio (LiveKit), dans le cloud uniquement
+- [x] **Serveur d'école** (ADR-010 à 015) : activation par code, premier chargement, synchronisation dans les deux sens (notes, présences, élèves, documents et PDF, demandes), demandes de modification, historique et avertissements, bandeau d'état, sauvegardes, paquet Windows (non testé sur Windows)
+- [x] **Tests automatisés** : Vitest + Supertest côté backend (55 fichiers, environ 500 tests) et dans `packages/documents` ; la CI les exécute
 
 ## Ce qui N'est PAS encore fait
 
-- [ ] Mode offline sync queue (IndexedDB) — ADR-003 non implémenté (pas de feature `offline-sync`, pas de dépendance IndexedDB)
-- [ ] Intégration Mobile Money (Airtel/M-Pesa/Orange) — module `payments` reste un CRUD simple
-- [ ] Module notifications / SMS (Africa's Talking, ADR-005) — absent de `backend/src/modules` malgré sa mention dans STRUCTURE.md et backend/README.md
-- [ ] i18n Swahili (fr/en/ru/ln déjà présents)
-- [ ] Tests automatisés — aucun script `test` ni framework installé, backend comme frontend (le job CI `test-backend` est vert mais ne teste rien)
-- [ ] Table `sync_log` (liée à l'offline queue, non créée)
+- [ ] Intégration Mobile Money (Airtel/M-Pesa/Orange) — le module `payments` reste un CRUD simple
+- [ ] SMS (ADR-005, ADR-007) — seules les notifications dans l'application existent
+- [ ] i18n swahili (fr/en/ru/ln présents)
+- [ ] Tests du frontend (aucun)
+- [ ] Application de bureau qui met en place le serveur d'école, écran de contrôle, mises à jour, signature du code, test sur un vrai PC Windows (ADR-015)
+- [ ] Clôture des périodes de notes (ADR-010 D5)
+- [ ] Changement de mot de passe (donc sa synchronisation)
+- [ ] Synchronisation des pièces jointes, des programmes et des signalements ; fichiers des images de modèle
+- [ ] Fermer dans le cloud les modifications directes des autres données d'un campus qui a son serveur (élèves, classes, examens, comptes)
+- [ ] Notifier le directeur d'un conflit de demande
+- [ ] **Déploiement du backend** : le workflow `Deploy Backend` échoue (`RENDER_DEPLOY_HOOK_URL` non défini) ; à régler côté Render et GitHub, avec une sauvegarde de la base avant (les migrations s'appliquent au démarrage)
+- [ ] React 19 stable (le frontend est en 19.0.0-rc.1, `@types/react` en 18) ; fichier `pnpm-lock.yaml.4281548114` résiduel dans le dépôt
 
 ## Sessions récentes
 
@@ -53,3 +66,7 @@ super_admin → admin_school → director → teacher → parent → student
 
 ### 2026-09-12 — Audit complet du projet (via Claude/Cowork)
 Constat : le projet était bien plus avancé que ce fichier ne le laissait penser (schéma, auth, 27 modules déjà faits) — ce fichier n'avait pas été mis à jour depuis le démarrage. Correction de ce fichier + `claude.md` + `STRUCTURE.md` + `.claude/handoff/README.md` + `.claude/commands/new-endpoint.md` pour refléter l'état réel. Bilan détaillé : `docs/BILAN.md`. Gaps confirmés à trancher : offline-first, Mobile Money, notifications SMS, tests automatisés.
+
+### 2026-12-01 — Mise à jour de la documentation
+Ce fichier, `claude.md`, `docs/BILAN.md`, `STRUCTURE.md` et les statuts des ADR 003, 010, 011, 012, 013 remis à l'état réel du code (le hors-ligne par serveur d'école est largement construit ; les tests existent ; le module de notifications existe). Les chiffres viennent du dépôt au 2026-12-01 ; à recompter si un document les cite. Restent des écarts hors documentation : voir « Ce qui N'est PAS encore fait ».
+
