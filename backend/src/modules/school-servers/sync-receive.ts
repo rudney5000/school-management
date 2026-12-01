@@ -9,6 +9,7 @@ import {
   courses,
   dataHistory,
   documentNumberSequences,
+  documentRequests,
   documentParentShares,
   documentSignatures,
   issuedDocuments,
@@ -34,6 +35,8 @@ import { insertOnce, keyOf, rowsNamed, upsertRow, type Tx } from '@/lib/sync/row
 import { ChatProvisioningService } from '@/modules/chat/chat-provisioning.service';
 import { AppError } from '@/shared/errors/app-error';
 import { assertDocumentFiles } from './sync-files';
+import { announce as announceRequest } from '@/modules/document-requests/document-requests.service';
+import { applyRequestDecision } from '@/modules/document-requests/document-requests.sync';
 
 /** A row of the table `alias` belongs to the campus `c`: how to tell, per table. */
 type CampusRule = (alias: string, c: string) => SQL;
@@ -100,6 +103,8 @@ export const SYNCED_TABLES: Record<string, { table: PgTable; campus: CampusRule 
     table: documentParentShares,
     campus: through('issued_documents', 'issued_document_id'),
   },
+  // Asked in the cloud: the school only says what it decided (see the receiving).
+  document_requests: { table: documentRequests, campus: own },
   // Only added to: the cloud's copy of an entry is never changed nor removed.
   data_history: { table: dataHistory, campus: own },
 };
@@ -183,6 +188,7 @@ async function applyDecision(tx: Tx, subSchoolId: string, entry: SyncEntry): Pro
 /** Writes one change as the school made it: the whole row, or its removal. */
 async function apply(tx: Tx, subSchoolId: string, entry: SyncEntry): Promise<void> {
   if (entry.table === 'change_requests') return applyDecision(tx, subSchoolId, entry);
+  if (entry.table === 'document_requests') return; // see receiveSync
   const { table } = SYNCED_TABLES[entry.table];
 
   if (entry.table === 'data_history') {
@@ -281,6 +287,9 @@ export async function receiveSync(
       .map((name) => [name, rows.filter((entry) => entry.table === name)] as const)
       .filter(([, ofTable]) => ofTable.length > 0);
 
+  /** Requests this batch closed, so their family is told once. */
+  const closed: { id: string; status: 'issued' | 'rejected' }[] = [];
+
   const received = await db.transaction(async (tx) => {
     // Locked: two batches of one server are applied one after the other.
     const [current] = await tx
@@ -301,7 +310,17 @@ export async function receiveSync(
     try {
       // The rows keep the school's versions (see migration 0019).
       await tx.execute(sql`SET LOCAL ecolinga.applying_sync = 'on'`);
-      for (const entry of entries) await apply(tx, server.subSchoolId, entry);
+      for (const entry of entries) {
+        if (entry.table === 'document_requests') {
+          const status =
+            entry.op === 'upsert'
+              ? await applyRequestDecision(tx, server.subSchoolId, entry.row)
+              : null;
+          if (status) closed.push({ id: entry.row.id as string, status });
+          continue;
+        }
+        await apply(tx, server.subSchoolId, entry);
+      }
     } catch (error) {
       throw asRefusal(error);
     }
@@ -319,6 +338,9 @@ export async function receiveSync(
     return { acknowledgedSeq };
   });
   await joinParentsToChat(entries);
+  for (const { id, status } of closed) {
+    await announceRequest(id, status === 'issued' ? 'document_ready' : 'document_refused');
+  }
   return received;
 }
 

@@ -246,6 +246,20 @@
       "when": 1796048777294,
       "tag": "0034_document_up_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796109407151,
+      "tag": "0035_document_request_authors",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796109410754,
+      "tag": "0036_document_requests_sync",
+      "breakpoints": true
     }
   ]
 }

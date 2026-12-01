@@ -12,6 +12,7 @@ import {
   students,
   subSchools,
 } from '@/db/schema';
+import { assertDocumentsWrittenHere } from '@/lib/sync/direct-edit';
 import { AppError } from '@/shared/errors/app-error';
 import { studentIdsOf } from '@/modules/documents/family-documents.service';
 import { documentStaffOf, familyOf, notify } from '@/modules/notifications/notifications.service';
@@ -152,7 +153,7 @@ async function classOf(studentId: string, academicPeriodId: string | null) {
 }
 
 /** Tells the school of a new request, or the family of its answer. */
-async function announce(
+export async function announce(
   id: string,
   type: 'document_requested' | 'document_ready' | 'document_refused',
 ) {
@@ -305,6 +306,9 @@ export class DocumentRequestsService {
   }
 
   async reject(userId: string, id: string, reason: string) {
+    // Answered where the campus's server is, like issuing (ADR-011).
+    const existing = await this.find(id);
+    if (existing) await assertDocumentsWrittenHere(existing.subSchoolId);
     const [rejected] = await db
       .update(documentRequests)
       .set({

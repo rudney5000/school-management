@@ -11,6 +11,7 @@ import {
   districts,
   documentFolders,
   documentNumberSequences,
+  documentRequests,
   documentParentShares,
   documentSignatures,
   documentPolicies,
@@ -44,12 +45,13 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 3;
+export const SNAPSHOT_FORMAT = 4;
 /**
  * The formats a school's server can read: 2 added what the cloud writes about
- * documents, 3 the documents already issued with their numbering.
+ * documents, 3 the documents already issued with their numbering, 4 the
+ * requests for documents already made.
  */
-export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3];
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -213,6 +215,10 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
       .from(documentNumberSequences)
       .where(eq(documentNumberSequences.subSchoolId, subSchoolId)),
     issued_documents: issued,
+    document_requests: await tx
+      .select()
+      .from(documentRequests)
+      .where(eq(documentRequests.subSchoolId, subSchoolId)),
     document_signatures: await tx
       .select()
       .from(documentSignatures)
