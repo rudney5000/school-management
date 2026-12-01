@@ -1,4 +1,4 @@
-import { storage } from '@/config/storage';
+import { storage, UPLOAD_EXTENSIONS } from '@/config/storage';
 import type { ObjectStorage } from '@/lib/storage/object-storage';
 
 /** The part of the storage that sync uses: read and write a file by key. */
@@ -22,12 +22,26 @@ export async function fileExists(store: FileBytes, key: string): Promise<boolean
   }
 }
 
+const MIME_BY_EXTENSION: Record<string, string> = Object.fromEntries(
+  Object.entries(UPLOAD_EXTENSIONS).map(([mime, extension]) => [extension, mime]),
+);
+
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 /**
- * The frozen PDFs a campus's documents are kept in, as the engine names them
- * (`documents/<school>/<campus>/<type>/<id>.pdf`): the only files a server may
- * send or fetch, and only its own.
+ * The files a campus's server may send to the cloud or fetch from it, and only
+ * its own: the frozen PDFs of its documents, as the engine names them
+ * (`documents/<school>/<campus>/<type>/<id>.pdf`), and the files of its
+ * attachments, as the upload names them (`schools/<campus>/<type>s/<record>/<id>.<ext>`).
  */
-export const documentKeyPattern = (schoolId: string, subSchoolId: string): RegExp =>
-  new RegExp(`^documents/${schoolId}/${subSchoolId}/[a-z]+/${UUID}\\.pdf$`, 'i');
+export const campusKeyPattern = (schoolId: string, subSchoolId: string): RegExp =>
+  new RegExp(
+    `^(documents/${schoolId}/${subSchoolId}/[a-z]+/${UUID}\\.pdf|schools/${subSchoolId}/[a-z]+/${UUID}/${UUID}\\.[a-z0-9]{2,5})$`,
+    'i',
+  );
+
+/** The type a file is stored under, from its extension: the same list every upload uses. */
+export function mimeOfKey(key: string): string {
+  const extension = key.split('.').pop()?.toLowerCase() ?? '';
+  return MIME_BY_EXTENSION[extension] ?? 'application/octet-stream';
+}

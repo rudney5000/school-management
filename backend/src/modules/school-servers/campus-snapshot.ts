@@ -3,6 +3,7 @@ import { db } from '@/db';
 import {
   academicPeriodEvents,
   academicPeriods,
+  attachments,
   cities,
   classCourses,
   classes,
@@ -10,6 +11,8 @@ import {
   courses,
   departments,
   districts,
+  curricula,
+  curriculumClasses,
   documentFolders,
   documentNumberSequences,
   documentRequests,
@@ -29,6 +32,8 @@ import {
   issuedDocuments,
   parentStudents,
   parents,
+  reports,
+  reportStatusHistory,
   schoolServerExports,
   schools,
   schedules,
@@ -46,13 +51,14 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 5;
+export const SNAPSHOT_FORMAT = 6;
 /**
  * The formats a school's server can read: 2 added what the cloud writes about
  * documents, 3 the documents already issued with their numbering, 4 the
- * requests for documents already made, 5 the closings of periods of grades.
+ * requests for documents already made, 5 the closings of periods of grades,
+ * 6 the programmes, reports and attachments (their files come on demand).
  */
-export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4, 5];
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -170,6 +176,12 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
     .from(issuedDocuments)
     .where(eq(issuedDocuments.subSchoolId, subSchoolId));
 
+  const campusCurricula = await tx
+    .select()
+    .from(curricula)
+    .where(eq(curricula.subSchoolId, subSchoolId));
+  const campusReports = await tx.select().from(reports).where(eq(reports.subSchoolId, subSchoolId));
+
   // School life.
   const campusClasses = await tx.select().from(classes).where(eq(classes.subSchoolId, subSchoolId));
   const campusExams = await tx.select().from(exams).where(eq(exams.subSchoolId, subSchoolId));
@@ -228,6 +240,27 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
       .select()
       .from(documentParentShares)
       .where(inIds(documentParentShares.issuedDocumentId, ids(issued))),
+    curricula: campusCurricula,
+    curriculum_classes: await tx
+      .select()
+      .from(curriculumClasses)
+      .where(inIds(curriculumClasses.curriculumId, ids(campusCurricula))),
+    reports: campusReports,
+    report_status_history: await tx
+      .select()
+      .from(reportStatusHistory)
+      .where(inIds(reportStatusHistory.reportId, ids(campusReports))),
+    // Of the school's own records only: a chat's or a payment's attachment stays
+    // where it is. The files come when first opened, then stay.
+    attachments: await tx
+      .select()
+      .from(attachments)
+      .where(
+        and(
+          sql`${attachments.key} LIKE ${`schools/${subSchoolId}/%`}`,
+          inArray(attachments.attachableType, ['enrollment', 'teacher', 'curriculum', 'report']),
+        ),
+      ),
     academic_period_events: await tx
       .select()
       .from(academicPeriodEvents)

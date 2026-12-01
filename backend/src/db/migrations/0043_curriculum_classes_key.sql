@@ -1,0 +1,1 @@
+ALTER TABLE "curriculum_classes" ADD CONSTRAINT "curriculum_classes_curriculum_id_class_id_pk" PRIMARY KEY("curriculum_id","class_id");

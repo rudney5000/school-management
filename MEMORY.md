@@ -40,6 +40,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [x] Moteur de documents : modèles versionnés, règles, émission avec PDF figé, signature, vérification publique, délégation de signature, demandes des familles
 - [x] Périodes de notes : clôture et réouverture par le directeur ou l'admin, corrections avec motif dans l'historique (ADR-010 D5)
 - [x] Notes : barème par école, saisie déléguée par le directeur, une note ressaisie est corrigée et non ajoutée
+- [x] Programmes, pièces jointes (avec leurs fichiers) et signalements synchronisés dans les deux sens où il le faut (ADR-012)
 - [x] Mots de passe : code à usage unique donné par le directeur, changement du sien, sessions fermées (ADR-010 D4)
 - [x] Notifications dans l'application (pas de SMS) : demandes de documents, avertissements du directeur, demandes de modification en attente et leur réponse
 - [x] Le cloud n'écrit plus les données d'un campus qui a son serveur (garde dans la base, migration 0037) ; seule exception : la date de dernière connexion
@@ -56,7 +57,8 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [ ] Application de bureau qui met en place le serveur d'école, écran de contrôle, mises à jour, signature du code, test sur un vrai PC Windows (ADR-015)
 - [ ] Feuille de notes imprimable remplie à la main puis importée (ADR-010 D5)
 - [ ] Réserver le bulletin officiel aux périodes clôturées (non décidé)
-- [ ] Synchronisation des pièces jointes, des programmes et des signalements ; fichiers des images de modèle
+- [ ] Fichiers des images de modèle (aucun code de l'application n'en crée)
+- [ ] Prévenir le directeur d'un signalement qui arrive à l'école
 - [ ] **Déploiement du backend** : le workflow `Deploy Backend` échoue (`RENDER_DEPLOY_HOOK_URL` non défini) ; à régler côté Render et GitHub, avec une sauvegarde de la base avant (les migrations s'appliquent au démarrage)
 - [ ] React 19 stable (le frontend est en 19.0.0-rc.1, `@types/react` en 18) ; fichier `pnpm-lock.yaml.4281548114` résiduel dans le dépôt
 

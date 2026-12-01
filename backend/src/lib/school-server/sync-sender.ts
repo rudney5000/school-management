@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { syncOutbox } from '@/db/schema';
 import type { CloudChange } from '@/modules/school-servers/sync-journal';
 import { storage } from '@/config/storage';
-import type { FileBytes } from '@/lib/sync/files';
+import { mimeOfKey, type FileBytes } from '@/lib/sync/files';
 import { applyCloudChanges } from './apply-cloud-changes';
 import type { ServerIdentity } from './identity';
 
@@ -107,16 +107,22 @@ export class SyncSender {
   }
 
   /**
-   * Sends the frozen PDFs a batch names, before the rows that name them
-   * (ADR-012 point 1): the cloud refuses a document without its file. The local
-   * copy stays. Sending one again changes nothing.
+   * Sends the files a batch names, before the rows that name them (ADR-012 point
+   * 1): a document's frozen PDF, an attachment's file. The cloud refuses a row
+   * without its file. The local copy stays. Sending one again changes nothing.
    */
   private async uploadFiles(
     batch: { tableName: string; op: string; row: unknown }[],
   ): Promise<void> {
     for (const entry of batch) {
-      if (entry.tableName !== 'issued_documents' || entry.op !== 'upsert') continue;
-      const key = (entry.row as { pdf_key?: string }).pdf_key;
+      if (entry.op !== 'upsert') continue;
+      const row = entry.row as { pdf_key?: string; key?: string };
+      const key =
+        entry.tableName === 'issued_documents'
+          ? row.pdf_key
+          : entry.tableName === 'attachments'
+            ? row.key
+            : undefined;
       if (!key) continue;
 
       let bytes: Uint8Array;
@@ -125,7 +131,7 @@ export class SyncSender {
       } catch {
         throw new CloudRefused(
           0,
-          `Le PDF ${key} manque sur ce serveur : le document ne peut pas partir`,
+          `Le fichier ${key} manque sur ce serveur : la ligne ne peut pas partir`,
         );
       }
       let response: Response;
@@ -136,7 +142,7 @@ export class SyncSender {
             method: 'PUT',
             headers: {
               Authorization: `Server ${this.identity.token}`,
-              'Content-Type': 'application/pdf',
+              'Content-Type': mimeOfKey(key),
             },
             body: Buffer.from(bytes),
           },
@@ -144,8 +150,9 @@ export class SyncSender {
       } catch (error) {
         throw new CloudUnreachable((error as Error).message);
       }
-      if (response.status >= 500)
+      if (response.status >= 500) {
         throw new CloudUnreachable(`The cloud answered ${response.status}`);
+      }
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as {
           error?: { message?: string };

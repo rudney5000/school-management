@@ -23,7 +23,7 @@ Beaucoup de ce que l'audit de septembre listait comme manquant est maintenant co
 - **Le déploiement du backend ne marche pas** : le workflow `Deploy Backend` échoue à chaque exécution (aucune réussie depuis le 1ᵉʳ septembre) ; la cause relevée dans ses derniers journaux est le secret `RENDER_DEPLOY_HOOK_URL` non défini. Rien de ce travail n'est en ligne tant que ce n'est pas réglé ; faire une sauvegarde de la base avant, car les migrations s'appliquent au démarrage.
 - **Le serveur d'école n'a jamais tourné sur un vrai PC Windows** ni chez une vraie école.
 - **L'isolation multi-tenant** repose toujours sur le filtre `sub_school_id` de chaque requête ; je n'ai pas vérifié la présence d'une sécurité au niveau PostgreSQL (RLS).
-- **Les données d'un campus qui a son serveur** ne sont plus modifiables directement depuis le cloud (garde dans la base, ADR-012). Restent ouvertes les tables qui ne sont pas synchronisées (pièces jointes, programmes, signalements, paiements, chat).
+- **Les données d'un campus qui a son serveur** ne sont plus modifiables directement depuis le cloud (garde dans la base, ADR-012). Restent ouvertes les tables qui ne sont pas synchronisées (paiements, chat), qu'aucun envoi n'écrase.
 - **Aucun SMS ni e-mail pour un mot de passe oublié** : la personne passe par un code donné en main propre par le directeur.
 - **Pas d'installateur complet** : une école ne peut pas installer son serveur seule.
 
