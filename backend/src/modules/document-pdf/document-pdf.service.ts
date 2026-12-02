@@ -1,4 +1,3 @@
-import { renderToBuffer } from '@react-pdf/renderer';
 import QRCode from 'qrcode';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
@@ -10,7 +9,7 @@ import {
 } from '@/modules/signature/document-signature.schema';
 import { DocumentSignaturesService } from '@/modules/signature/document-signature.service';
 import { getPdfStrategy } from '@/modules/document-pdf/document-pdf.registry';
-import { PdfLocale } from '@school-hub/pdf-templates';
+import { PdfLocale, renderToBuffer } from '@school-hub/pdf-templates';
 import { getAttachmentUrl } from '@/config/storage';
 
 const APP_BASE_URL =
@@ -19,6 +18,33 @@ const APP_BASE_URL =
 export class DocumentPdfService {
   private readonly signatures = new DocumentSignaturesService();
 
+  /** Whether the document is of a period still open, so it cannot be official yet. */
+  async isAwaitingClosure<T extends DocumentType>(
+    documentType: T,
+    params: DocumentParamsMap[T],
+  ): Promise<boolean> {
+    return (await this.signatures.getStatus(documentType, params)).awaitingClosure;
+  }
+
+  /** The document as it stands, marked as provisional: no signature, no QR code. */
+  async generateProvisional<T extends DocumentType>(
+    documentType: T,
+    params: DocumentParamsMap[T],
+    locale: PdfLocale,
+  ): Promise<Buffer> {
+    const element = await getPdfStrategy(documentType).buildDocument(params, locale, {
+      locale,
+      signerName: '',
+      signerRole: '',
+      signedAt: null,
+      verificationQrDataUrl: null,
+      signatureImageUrl: null,
+      isStale: false,
+      provisional: true,
+    });
+    return renderToBuffer(element);
+  }
+
   async generate<T extends DocumentType>(
     documentType: T,
     params: DocumentParamsMap[T],
@@ -26,6 +52,14 @@ export class DocumentPdfService {
     preview = false,
   ): Promise<Buffer> {
     const status = await this.signatures.getStatus(documentType, params);
+
+    if (status.awaitingClosure) {
+      throw new AppError(
+        'PERIOD_OPEN',
+        "La période n'est pas clôturée : le bulletin officiel n'existe qu'après la clôture",
+        409,
+      );
+    }
 
     if (!preview) {
       if (!status.isSigned) {

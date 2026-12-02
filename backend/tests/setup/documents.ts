@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { FileStore } from '@school-hub/documents';
 import { createApp } from '@/app';
@@ -32,8 +33,15 @@ export async function directorOf(tenant: Tenant) {
   });
 }
 
-/** A class of three students, two courses, every grade entered. */
-export async function classWithGrades(tenant: Tenant) {
+/**
+ * A class of three students, two courses, every grade entered, and the period
+ * closed: only then does a report card become official (ADR-010 D5). Pass
+ * `{ closed: false }` for a period still open.
+ */
+export async function classWithGrades(
+  tenant: Tenant,
+  { closed = true }: { closed?: boolean } = {},
+) {
   const klass = await createClass(tenant.subSchoolId);
   const [period] = await db
     .insert(academicPeriods)
@@ -92,8 +100,13 @@ export async function classWithGrades(tenant: Tenant) {
     ]);
     students.push(student);
   }
-  return { klass, period: period!, students };
+  if (closed) await closePeriod(period!.id);
+  return { klass, period: { ...period!, closedAt: new Date() }, students };
 }
+
+/** Closes a period directly, after its grades were entered. */
+export const closePeriod = (periodId: string) =>
+  db.update(academicPeriods).set({ closedAt: new Date() }).where(eq(academicPeriods.id, periodId));
 
 export async function publishedStarter(token: string) {
   const created = await request(app)

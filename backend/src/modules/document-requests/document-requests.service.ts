@@ -14,6 +14,7 @@ import {
 } from '@/db/schema';
 import { assertDocumentsWrittenHere } from '@/lib/sync/direct-edit';
 import { AppError } from '@/shared/errors/app-error';
+import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { studentIdsOf } from '@/modules/documents/family-documents.service';
 import { documentStaffOf, familyOf, notify } from '@/modules/notifications/notifications.service';
 
@@ -197,7 +198,13 @@ export class DocumentRequestsService {
         const periods = await db
           .select({ id: academicPeriods.id, name: academicPeriods.name })
           .from(academicPeriods)
-          .where(eq(academicPeriods.subSchoolId, child.subSchoolId))
+          // Only a closed period has an official report card to ask for (ADR-010 D5).
+          .where(
+            and(
+              eq(academicPeriods.subSchoolId, child.subSchoolId),
+              isNotNull(academicPeriods.closedAt),
+            ),
+          )
           .orderBy(asc(academicPeriods.startDate));
         return {
           studentId: child.id,
@@ -235,6 +242,8 @@ export class DocumentRequestsService {
           ),
         );
       if (!period) throw notFound('Période');
+      // A family only receives what is official (ADR-010 D5).
+      await assertPeriodClosed(period.id);
       academicPeriodId = period.id;
     }
 

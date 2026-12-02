@@ -129,10 +129,14 @@ export class DocumentSignaturesService {
     const strategy = getSignatureStrategy(documentType);
     const scope = await strategy.resolveScope(params);
 
+    // A report card of a period still open is not official, whatever was signed before.
+    const awaitingClosure = strategy.awaitingClosure ? await strategy.awaitingClosure(scope) : false;
+    if (awaitingClosure) return { isSigned: false as const, awaitingClosure: true as const };
+
     const [signature] = await db.select().from(documentSignatures).where(activeSignatureOf(scope));
 
     if (!signature) {
-      return { isSigned: false as const };
+      return { isSigned: false as const, awaitingClosure: false as const };
     }
 
     const currentHash = await strategy.computeContentHash(scope);
@@ -140,6 +144,7 @@ export class DocumentSignaturesService {
       isSigned: true as const,
       signature,
       isStale: currentHash !== signature.contentHash,
+      awaitingClosure: false as const,
     };
   }
 

@@ -959,7 +959,10 @@
           "signed": "Signed",
           "notSigned": "Not signed",
           "expired": "Expired"
-        }
+        },
+        "provisional": "Provisional",
+        "provisionalHint": "Period not closed: provisional report card, with no official value",
+        "periodOpenNotice": "This period is not closed: report cards are provisional and grades may still change. Close the period to sign them and hand them to families."
       },
       "statistics": {
         "title": "Results Statistics",
@@ -2264,7 +2267,8 @@
       "period": "Period",
       "note": "Message to the school (optional)",
       "submit": "Send request",
-      "none": "The school offers no document on request yet."
+      "none": "The school offers no document on request yet.",
+      "noClosedPeriod": "No period is closed yet: the report card will be available once the school has closed the period."
     },
     "pending": {
       "title": "Requests to answer ({{total}})",

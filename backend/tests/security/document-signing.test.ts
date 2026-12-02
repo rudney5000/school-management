@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
 import { academicPeriods, certificates, grades } from '@/db/schema';
-import { classWithGrades, directorOf } from '../setup/documents';
+import { classWithGrades, closePeriod, directorOf } from '../setup/documents';
 import { createEnrollment, createTenant, createUser, type Tenant } from '../setup/factories';
 
 const app = createApp();
@@ -43,7 +43,7 @@ describe('signing documents', () => {
   describe('report cards', () => {
     it('keeps the signature of each student of a class', async () => {
       await post('bulletin', bulletin(0)).expect(201);
-      expect(await status(bulletin(1))).toEqual({ isSigned: false });
+      expect(await status(bulletin(1))).toEqual({ isSigned: false, awaitingClosure: false });
 
       await post('bulletin', bulletin(1)).expect(201);
 
@@ -79,6 +79,7 @@ describe('signing documents', () => {
             .filter((g) => g.studentId === data.students[0]!.id)
             .map(({ id: _id, ...g }) => ({ ...g, academicPeriodId: second!.id })),
         );
+      await closePeriod(second!.id);
 
       await post('bulletin', bulletin(0)).expect(201);
       await post('bulletin', bulletin(0, second!.id)).expect(201);

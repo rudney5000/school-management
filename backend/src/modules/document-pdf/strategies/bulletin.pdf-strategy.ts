@@ -92,7 +92,8 @@ export const bulletinPdfStrategy: DocumentPdfStrategy<'bulletin'> = {
         coefficient: g.coefficient,
       })),
       summary: await bulletinSummary(params),
-      signature,
+      provisional: signature.provisional === true,
+      signature: signature.provisional ? null : signature,
     });
   },
 };

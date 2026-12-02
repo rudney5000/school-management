@@ -19,6 +19,8 @@ export interface ResolvedSignature {
   verificationQrDataUrl: string | null;
   signatureImageUrl?: string | null;
   isStale: boolean;
+  /** A report card of a period still open: shown for checking, never official. */
+  provisional?: boolean;
 }
 
 export interface DocumentPdfStrategy<T extends DocumentType> {

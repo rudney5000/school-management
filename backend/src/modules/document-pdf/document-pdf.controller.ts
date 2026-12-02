@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import type {
   BulletinPdfQueryDto,
@@ -19,7 +20,21 @@ export class DocumentPdfController {
   private readonly service = new DocumentPdfService();
 
   getBulletinPdf = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const { locale, ...params } = req.query as unknown as BulletinPdfQueryDto;
+    const { locale, preview: _preview, ...params } = req.query as unknown as BulletinPdfQueryDto;
+    // A period still open has no official report card (ADR-010 D5): the school's staff
+    // may check where the grades stand, families wait for the closing.
+    if (await this.service.isAwaitingClosure('bulletin', params)) {
+      if (req.user!.role === 'student' || req.user!.role === 'parent') {
+        throw new AppError(
+          'PERIOD_OPEN',
+          "Le bulletin sera disponible quand l'école aura clôturé la période",
+          409,
+        );
+      }
+      const provisional = await this.service.generateProvisional('bulletin', params, locale);
+      sendPdf(res, provisional, 'bulletin-provisoire.pdf');
+      return;
+    }
     const buffer = await this.service.generate('bulletin', params, locale);
     sendPdf(res, buffer, 'bulletin.pdf');
   });

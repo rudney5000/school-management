@@ -12,6 +12,8 @@ export interface BulletinDocumentProps {
   rows: Array<{ course: string; score: string; maxScore: string; coefficient: string }>;
   /** The result under the school's grading scale; absent when it chose none. */
   summary?: { result: string; mention: string | null } | null;
+  /** The period is still open: the grades can change, and nothing here is official. */
+  provisional?: boolean;
   signature: SignatureBlockProps | null;
 }
 
@@ -43,6 +45,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     borderBottom: `1px solid ${theme.colors.border}`,
   },
+  notice: {
+    backgroundColor: '#fff4e5',
+    paddingVertical: 6,
+    paddingHorizontal: 32,
+    borderBottom: '1px solid #f0c27b',
+  },
+  noticeText: { fontSize: 9, color: '#8a5a00' },
   studentName: { fontSize: 13, fontWeight: 'bold' },
   studentMeta: { fontSize: 9, color: theme.colors.muted, marginTop: 2 },
   content: { paddingHorizontal: 32, paddingTop: 20 },
@@ -83,6 +92,7 @@ export function BulletinDocument({
   academicPeriodLabel,
   rows,
   summary,
+  provisional = false,
   signature,
 }: BulletinDocumentProps) {
   const t = getPdfLabels(locale);
@@ -90,10 +100,42 @@ export function BulletinDocument({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        {provisional && (
+          <View
+            fixed
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 64,
+                fontWeight: 'bold',
+                color: theme.colors.primary,
+                opacity: 0.1,
+                transform: 'rotate(-35deg)',
+              }}
+            >
+              {t.provisionalMark}
+            </Text>
+          </View>
+        )}
         <View style={styles.header}>
           <Text style={styles.schoolName}>{schoolName}</Text>
           <Text style={styles.docTitle}>{t.bulletinTitle}</Text>
         </View>
+
+        {provisional && (
+          <View style={styles.notice}>
+            <Text style={styles.noticeText}>{t.provisionalNote}</Text>
+          </View>
+        )}
 
         <View style={styles.studentBand}>
           <Text style={styles.studentName}>{studentFullName}</Text>

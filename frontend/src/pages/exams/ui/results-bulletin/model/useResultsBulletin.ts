@@ -182,6 +182,8 @@ export function useResultsBulletin() {
   });
 
   const canGeneratePdf = isPeriodSelected && !!subSchoolId;
+  /** Only a closed period has an official report card; until then it is provisional. */
+  const periodClosed = academicPeriods.find((p) => p.id === selectedPeriod)?.closedAt != null;
 
   const handleOpenPdf = (result: StudentBulletin) => {
     if (!canGeneratePdf) return;
@@ -234,6 +236,7 @@ export function useResultsBulletin() {
     sortedResults: resultsWithSignature,
     classStats,
     canGeneratePdf,
+    periodClosed,
     gradesLoading: gradesLoading || scaleLoading,
     scale,
     handleOpenPdf,

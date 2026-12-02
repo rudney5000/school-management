@@ -28,7 +28,8 @@ export type ErrorCode =
   | 'AT_SCHOOL'
   | 'PERIOD_CLOSED'
   | 'REASON_REQUIRED'
-  | 'SHEET_OUTDATED';
+  | 'SHEET_OUTDATED'
+  | 'PERIOD_OPEN';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

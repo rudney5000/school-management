@@ -38,6 +38,8 @@ type ResultsTableLabels = {
   sign: string;
   reSign: string;
   notSigned: string;
+  provisional: string;
+  provisionalHint: string;
 };
 
 type ResultsTableProps = {
@@ -47,6 +49,8 @@ type ResultsTableProps = {
   sortBy: SortBy;
   onSortChange: (value: SortBy) => void;
   canGeneratePdf: boolean;
+  /** The selected period is closed: its report cards can be official. */
+  periodClosed: boolean;
   labels: ResultsTableLabels;
   onOpenPdf: (result: StudentBulletin) => void;
   onDownloadPdf: (result: StudentBulletin) => void;
@@ -70,6 +74,7 @@ export function ResultsTable({
   sortBy,
   onSortChange,
   canGeneratePdf,
+  periodClosed,
   labels,
   onOpenPdf,
   onDownloadPdf,
@@ -132,7 +137,9 @@ export function ResultsTable({
               const status = result.signatureStatus;
               const isSigned = !!status?.isSigned;
               const isStale = isSigned && status.isSigned && status.isStale;
-              const canDownloadRow = canGeneratePdf && isSigned && !isStale;
+              // A period still open gives a provisional report card, signed by no one.
+              const provisional = canGeneratePdf && !periodClosed;
+              const canDownloadRow = canGeneratePdf && (provisional || (isSigned && !isStale));
               const isOpening = isOpeningPdfForStudent(result.studentId);
               const isDownloading = isDownloadingPdfForStudent(result.studentId);
 
@@ -188,12 +195,16 @@ export function ResultsTable({
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-col items-center gap-1">
-                      {status ? (
+                      {provisional ? (
+                        <Badge variant="outline" title={labels.provisionalHint}>
+                          {labels.provisional}
+                        </Badge>
+                      ) : status ? (
                         <SignatureBadge status={status} labels={signatureBadgeLabels} />
                       ) : (
                         <Badge variant="outline">…</Badge>
                       )}
-                      {canSign && (!isSigned || isStale) && (
+                      {canSign && !provisional && (!isSigned || isStale) && (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -219,11 +230,13 @@ export function ResultsTable({
                         className="size-7"
                         onClick={() => onOpenPdf(result)}
                         title={
-                          canDownloadRow
-                            ? labels.preview
-                            : isSigned
-                              ? labels.pdfUnavailable
-                              : labels.notSigned
+                          provisional
+                            ? labels.provisionalHint
+                            : canDownloadRow
+                              ? labels.preview
+                              : isSigned
+                                ? labels.pdfUnavailable
+                                : labels.notSigned
                         }
                         disabled={!canDownloadRow || isOpening}
                       >
@@ -239,11 +252,13 @@ export function ResultsTable({
                         className="size-7"
                         onClick={() => onDownloadPdf(result)}
                         title={
-                          canDownloadRow
-                            ? labels.download
-                            : isSigned
-                              ? labels.pdfUnavailable
-                              : labels.notSigned
+                          provisional
+                            ? labels.provisionalHint
+                            : canDownloadRow
+                              ? labels.download
+                              : isSigned
+                                ? labels.pdfUnavailable
+                                : labels.notSigned
                         }
                         disabled={!canDownloadRow || isDownloading}
                       >

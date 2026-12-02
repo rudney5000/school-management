@@ -7,6 +7,7 @@ import type {
 import { classes, enrollments, isActiveEnrollment } from '@/db/schema';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
+import { assertPeriodClosed, isPeriodClosed } from '@/modules/academic-periods/period-state';
 
 const gradesService = new GradesService();
 
@@ -23,7 +24,12 @@ export const bulletinSignatureStrategy: DocumentSignatureStrategy<'bulletin'> = 
     };
   },
 
+  async awaitingClosure({ documentRef }) {
+    return !(await isPeriodClosed(documentRef!.academicPeriodId));
+  },
+
   async assertReadyToSign({ classId, studentId, documentRef }) {
+    await assertPeriodClosed(documentRef!.academicPeriodId);
     await gradesService.ensureBulletinCanBeSigned(
       studentId!,
       classId!,
