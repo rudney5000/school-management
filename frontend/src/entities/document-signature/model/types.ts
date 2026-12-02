@@ -34,8 +34,9 @@ export type DocumentSignature = {
 };
 
 export type SignatureStatusResult =
-  | { isSigned: false }
-  | { isSigned: true; signature: DocumentSignature; isStale: boolean };
+  // `awaitingClosure`: a report card of a period still open, which cannot be official yet.
+  | { isSigned: false; awaitingClosure?: boolean }
+  | { isSigned: true; signature: DocumentSignature; isStale: boolean; awaitingClosure?: boolean };
 
 export type BulletinSignParams = {
   subSchoolId: string;

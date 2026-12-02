@@ -26,7 +26,8 @@ describe('documents: filling the fields from the student record', () => {
   beforeEach(async () => {
     tenant = await createTenant();
     director = await directorOf(tenant);
-    data = await classWithGrades(tenant);
+    // Open: these tests change grades, which a closed period would refuse.
+    data = await classWithGrades(tenant, { closed: false });
     studentId = data.students[0]!.id;
     // The prefill reads the school year in progress.
     await db

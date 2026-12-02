@@ -32,6 +32,11 @@ export interface DocumentSignatureStrategy<T extends DocumentType> {
   resolveScope(params: DocumentParamsMap[T]): Promise<SignatureScope>;
   assertReadyToSign(scope: SignatureScope): Promise<void>;
   computeContentHash(scope: SignatureScope): Promise<string>;
+  /**
+   * Whether the document cannot be official yet (a report card of a period still
+   * open). A signature given before does not count while this is true.
+   */
+  awaitingClosure?(scope: SignatureScope): Promise<boolean>;
   resolveBatchTargets?(batchParams: Partial<DocumentParamsMap[T]>): Promise<DocumentParamsMap[T][]>;
 }
 

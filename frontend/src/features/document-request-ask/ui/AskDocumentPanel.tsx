@@ -137,6 +137,11 @@ export function AskDocumentPanel({ account }: { account: string | null }) {
               {needsPeriod &&
                 choice(t('documentRequests.ask.period'), periodId, setPeriodId, option.periods)}
             </div>
+            {needsPeriod && option.periods.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {t('documentRequests.ask.noClosedPeriod')}
+              </p>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="request-note">{t('documentRequests.ask.note')}</Label>
               <Textarea

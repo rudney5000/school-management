@@ -11,6 +11,7 @@ import {
 import { createApp } from '@/app';
 import { db } from '@/db';
 import {
+  academicPeriods,
   documentNumberSequences,
   documentOutbox,
   documentParentShares,
@@ -256,6 +257,10 @@ describe('document policies', () => {
 
     it('requireAllGrades refuses while a course of the class has no grade in the period', async () => {
       const student = data.students[0]!;
+      await db
+        .update(academicPeriods)
+        .set({ closedAt: null })
+        .where(eq(academicPeriods.id, data.period.id));
       const run = () =>
         db.transaction((tx) =>
           policyFunctions.requireAllGrades!({

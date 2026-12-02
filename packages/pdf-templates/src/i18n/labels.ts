@@ -45,6 +45,8 @@ interface PdfLabels {
   studentInformation: string;
   enrollmentInformation: string;
   draftWatermark: string;
+  provisionalMark: string;
+  provisionalNote: string;
   contractTitle: string;
   teacherInformation: string;
   contractInformation: string;
@@ -131,6 +133,9 @@ const labels: Record<PdfLocale, PdfLabels> = {
     studentInformation: "Informations de l'élève",
     enrollmentInformation: "Informations d'inscription",
     draftWatermark: 'BROUILLON — Document non signé, à titre de vérification uniquement',
+    provisionalMark: 'PROVISOIRE',
+    provisionalNote:
+      "Bulletin provisoire : la période n'est pas clôturée et les notes peuvent encore changer. Il n'a aucune valeur officielle.",
     contractTitle: 'Contrat de travail',
     teacherInformation: "Informations de l'enseignant",
     contractInformation: 'Informations contractuelles',
@@ -219,6 +224,9 @@ const labels: Record<PdfLocale, PdfLabels> = {
     studentInformation: 'Student Information',
     enrollmentInformation: 'Enrollment Information',
     draftWatermark: 'DRAFT — Unsigned document, for verification purposes only',
+    provisionalMark: 'PROVISIONAL',
+    provisionalNote:
+      'Provisional report card: the period is not closed and grades may still change. It has no official value.',
     contractTitle: 'Employment Contract',
     teacherInformation: 'Teacher Information',
     contractInformation: 'Contract Information',
@@ -307,6 +315,9 @@ const labels: Record<PdfLocale, PdfLabels> = {
     studentInformation: 'Информация об учащемся',
     enrollmentInformation: 'Информация о зачислении',
     draftWatermark: 'ЧЕРНОВИК — Документ не подписан, только для проверки',
+    provisionalMark: 'ПРЕДВАРИТЕЛЬНЫЙ',
+    provisionalNote:
+      'Предварительный табель: период не закрыт, оценки ещё могут измениться. Он не имеет официальной силы.',
     contractTitle: 'Трудовой договор',
     teacherInformation: 'Информация об учителе',
     contractInformation: 'Условия договора',
@@ -395,6 +406,9 @@ const labels: Record<PdfLocale, PdfLabels> = {
     studentInformation: 'Nsango ya moyekoli',
     enrollmentInformation: 'Nsango ya kokɔtisama',
     draftWatermark: 'MOKANDA YA LIBOSO — Esignami te, mpo na kotala kaka',
+    provisionalMark: 'MPO NA SIKA TE',
+    provisionalNote:
+      'Bulletin ya mwa tango: periode ekangami naino te, ba points ekoki naino kobongwana. Ezali na ntina ya mobeko te.',
     contractTitle: 'Boyokani ya mosala',
     teacherInformation: 'Nsango ya molakisi',
     contractInformation: 'Makambo ya boyokani',

@@ -15,6 +15,7 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 import { GradesService } from '@/modules/grades/grades.service';
 import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
+import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
 
 interface BulletinParams {
@@ -91,6 +92,8 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         and(eq(academicPeriods.id, academicPeriodId), eq(academicPeriods.subSchoolId, subSchoolId)),
       );
     if (!period) throw notFound('Période');
+    // What is issued is official, and an open period's grades can still change.
+    await assertPeriodClosed(period.id);
 
     // Enrolled in the class, and a grade for every course of its curriculum.
     await this.grades.ensureBulletinCanBeSigned(studentId, classId, academicPeriodId);

@@ -905,7 +905,10 @@
           "signed": "Signé",
           "notSigned": "Non signé",
           "expired": "Périmé"
-        }
+        },
+        "provisional": "Provisoire",
+        "provisionalHint": "Période non clôturée : bulletin provisoire, sans valeur officielle",
+        "periodOpenNotice": "Cette période n'est pas clôturée : les bulletins sont provisoires et les notes peuvent encore changer. Clôturez la période pour les signer et les remettre aux familles."
       },
       "statistics": {
         "title": "Statistiques des résultats",
@@ -2285,7 +2288,8 @@
       "period": "Période",
       "note": "Message à l’école (facultatif)",
       "submit": "Envoyer la demande",
-      "none": "L’école ne propose encore aucun document à la demande."
+      "none": "L’école ne propose encore aucun document à la demande.",
+      "noClosedPeriod": "Aucune période n'est encore clôturée : le bulletin sera disponible quand l'école aura clôturé la période."
     },
     "pending": {
       "title": "Demandes à traiter ({{total}})",

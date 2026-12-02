@@ -1,6 +1,6 @@
 import { PenLine } from 'lucide-react';
 import { useTranslation } from '@shared/lib';
-import { Button, Spinner } from '@/shared/ui';
+import { Alert, AlertDescription, Button, Spinner } from '@/shared/ui';
 import { useResultsBulletin } from './model/useResultsBulletin';
 import { ResultsFilterBar } from './ResultsFilterBar';
 import { ResultsStatsCards } from './ResultsStatsCards';
@@ -19,6 +19,8 @@ export function ResultsBulletin() {
     sign: t('dashboard.exams.results.sign'),
     reSign: t('dashboard.exams.results.reSign'),
     notSigned: t('dashboard.exams.results.notSigned'),
+    provisional: t('dashboard.exams.results.provisional'),
+    provisionalHint: t('dashboard.exams.results.provisionalHint'),
   };
   const {
     classes,
@@ -32,6 +34,7 @@ export function ResultsBulletin() {
     sortedResults,
     classStats,
     canGeneratePdf,
+    periodClosed,
     gradesLoading,
     scale,
     handleOpenPdf,
@@ -88,7 +91,7 @@ export function ResultsBulletin() {
               <Button
                 variant="outline"
                 onClick={handleSignBatch}
-                disabled={!isPeriodSelected || signBatchMutation.isPending}
+                disabled={!isPeriodSelected || !periodClosed || signBatchMutation.isPending}
               >
                 <PenLine className="size-4 mr-2" />
                 Signer les bulletins de la classe
@@ -105,6 +108,12 @@ export function ResultsBulletin() {
           </div>
         </div>
       </div>
+
+      {isPeriodSelected && !periodClosed && (
+        <Alert>
+          <AlertDescription>{t('dashboard.exams.results.periodOpenNotice')}</AlertDescription>
+        </Alert>
+      )}
 
       {classStats && (
         <ResultsStatsCards
@@ -123,6 +132,7 @@ export function ResultsBulletin() {
         sortBy={sortBy}
         onSortChange={setSortBy}
         canGeneratePdf={canGeneratePdf}
+        periodClosed={periodClosed}
         labels={resultsLabels}
         onOpenPdf={handleOpenPdf}
         onDownloadPdf={handleDownloadPdf}
