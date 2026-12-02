@@ -160,7 +160,7 @@ export class ExamSheetService {
     if (normalizeSheetCode(code) !== normalizeSheetCode(current)) {
       throw new AppError(
         'SHEET_OUTDATED',
-        "Le code ne correspond pas à la liste actuelle de la classe : la feuille a été imprimée avant un changement d'élèves. Réimprimez-la.",
+        'The code does not match the current class list: the sheet was printed before the students changed. Print it again.',
         409,
       );
     }

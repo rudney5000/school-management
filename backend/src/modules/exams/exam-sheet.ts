@@ -41,7 +41,7 @@ function readToken(
   if (BLANK.has(token)) return { status: 'blank', score: null };
   if (!/^\d+([.,]\d{1,2})?$/.test(token)) return `« ${raw.trim()} » n'est pas une note`;
   const score = Number(token.replace(',', '.'));
-  if (score > max) return `${score} dépasse le maximum (${max})`;
+  if (score > max) return `${score} is above the maximum (${max})`;
   return { status: 'score', score };
 }
 
@@ -70,11 +70,11 @@ export function readSheet(
       const [, digits, rest] = /^(\d+)\s*[;:\t]\s*(.*)$/.exec(value)!;
       const number = Number(digits);
       if (number < 1 || number > students.length) {
-        errors.push({ line, message: `Le numéro ${number} n'est pas sur la feuille` });
+        errors.push({ line, message: `Number ${number} is not on the sheet` });
         continue;
       }
       if (found.has(number)) {
-        errors.push({ line, message: `Le numéro ${number} est donné deux fois` });
+        errors.push({ line, message: `Number ${number} is given twice` });
         continue;
       }
       const read = readToken(rest, max);
@@ -85,7 +85,7 @@ export function readSheet(
     if (lines.length !== students.length) {
       errors.push({
         line: 0,
-        message: `${lines.length} lignes pour ${students.length} élèves : une note par élève, dans l'ordre de la feuille`,
+        message: `${lines.length} lines for ${students.length} students: one grade per student, in the order of the sheet`,
       });
     } else {
       lines.forEach(({ line, text: value }, index) => {
