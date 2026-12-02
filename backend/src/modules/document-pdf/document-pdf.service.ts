@@ -56,7 +56,7 @@ export class DocumentPdfService {
     if (status.awaitingClosure) {
       throw new AppError(
         'PERIOD_OPEN',
-        "La période n'est pas clôturée : le bulletin officiel n'existe qu'après la clôture",
+        'The period is not closed: the official report card only exists once it is',
         409,
       );
     }

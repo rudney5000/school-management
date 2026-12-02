@@ -27,7 +27,7 @@ export class DocumentPdfController {
       if (req.user!.role === 'student' || req.user!.role === 'parent') {
         throw new AppError(
           'PERIOD_OPEN',
-          "Le bulletin sera disponible quand l'école aura clôturé la période",
+          'The report card will be available once the school has closed the period',
           409,
         );
       }

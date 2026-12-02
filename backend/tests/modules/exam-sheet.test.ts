@@ -41,7 +41,7 @@ describe('reading a filled sheet', () => {
     const { entries, errors } = readSheet('abs\n\n  -  ', people.slice(0, 3), 20);
 
     // Empty lines are skipped, so a blank is written as a dash.
-    expect(errors).toEqual([{ line: 0, message: expect.stringContaining('2 lignes pour 3') }]);
+    expect(errors).toEqual([{ line: 0, message: expect.stringContaining('2 lines for 3') }]);
     const ok = readSheet('Abs\nA\n-', people, 20);
     expect(ok.errors).toEqual([]);
     expect(ok.entries.map((e) => e.status)).toEqual(['absent', 'absent', 'blank']);
@@ -63,14 +63,14 @@ describe('reading a filled sheet', () => {
     const { errors } = readSheet('12\n13', people, 20);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0].message).toContain('2 lignes pour 3 élèves');
+    expect(errors[0].message).toContain('2 lines for 3 students');
   });
 
   it('flags a grade over the maximum, or that is not one, by its line', () => {
     const { errors } = readSheet('12\n25\ndouze', people, 20);
 
     expect(errors.map((e) => e.line)).toEqual([2, 3]);
-    expect(errors[0].message).toContain('dépasse le maximum');
+    expect(errors[0].message).toContain('is above the maximum');
     expect(errors[1].message).toContain("n'est pas une note");
   });
 
@@ -78,8 +78,8 @@ describe('reading a filled sheet', () => {
     const { errors } = readSheet('4; 10\n2; 11\n2; 12', people, 20);
 
     expect(errors.map((e) => e.message)).toEqual([
-      expect.stringContaining("numéro 4 n'est pas sur la feuille"),
-      expect.stringContaining('numéro 2 est donné deux fois'),
+      expect.stringContaining('Number 4 is not on the sheet'),
+      expect.stringContaining('Number 2 is given twice'),
     ]);
   });
 
