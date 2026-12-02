@@ -130,7 +130,9 @@ export class DocumentSignaturesService {
     const scope = await strategy.resolveScope(params);
 
     // A report card of a period still open is not official, whatever was signed before.
-    const awaitingClosure = strategy.awaitingClosure ? await strategy.awaitingClosure(scope) : false;
+    const awaitingClosure = strategy.awaitingClosure
+      ? await strategy.awaitingClosure(scope)
+      : false;
     if (awaitingClosure) return { isSigned: false as const, awaitingClosure: true as const };
 
     const [signature] = await db.select().from(documentSignatures).where(activeSignatureOf(scope));

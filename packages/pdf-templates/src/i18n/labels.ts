@@ -134,7 +134,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     enrollmentInformation: "Informations d'inscription",
     draftWatermark: 'BROUILLON — Document non signé, à titre de vérification uniquement',
     provisionalMark: 'PROVISOIRE',
-    provisionalNote: "Bulletin provisoire : la période n'est pas clôturée et les notes peuvent encore changer. Il n'a aucune valeur officielle.",
+    provisionalNote:
+      "Bulletin provisoire : la période n'est pas clôturée et les notes peuvent encore changer. Il n'a aucune valeur officielle.",
     contractTitle: 'Contrat de travail',
     teacherInformation: "Informations de l'enseignant",
     contractInformation: 'Informations contractuelles',
@@ -224,7 +225,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     enrollmentInformation: 'Enrollment Information',
     draftWatermark: 'DRAFT — Unsigned document, for verification purposes only',
     provisionalMark: 'PROVISIONAL',
-    provisionalNote: "Provisional report card: the period is not closed and grades may still change. It has no official value.",
+    provisionalNote:
+      'Provisional report card: the period is not closed and grades may still change. It has no official value.',
     contractTitle: 'Employment Contract',
     teacherInformation: 'Teacher Information',
     contractInformation: 'Contract Information',
@@ -314,7 +316,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     enrollmentInformation: 'Информация о зачислении',
     draftWatermark: 'ЧЕРНОВИК — Документ не подписан, только для проверки',
     provisionalMark: 'ПРЕДВАРИТЕЛЬНЫЙ',
-    provisionalNote: "Предварительный табель: период не закрыт, оценки ещё могут измениться. Он не имеет официальной силы.",
+    provisionalNote:
+      'Предварительный табель: период не закрыт, оценки ещё могут измениться. Он не имеет официальной силы.',
     contractTitle: 'Трудовой договор',
     teacherInformation: 'Информация об учителе',
     contractInformation: 'Условия договора',
@@ -404,7 +407,8 @@ const labels: Record<PdfLocale, PdfLabels> = {
     enrollmentInformation: 'Nsango ya kokɔtisama',
     draftWatermark: 'MOKANDA YA LIBOSO — Esignami te, mpo na kotala kaka',
     provisionalMark: 'MPO NA SIKA TE',
-    provisionalNote: "Bulletin ya mwa tango: periode ekangami naino te, ba points ekoki naino kobongwana. Ezali na ntina ya mobeko te.",
+    provisionalNote:
+      'Bulletin ya mwa tango: periode ekangami naino te, ba points ekoki naino kobongwana. Ezali na ntina ya mobeko te.',
     contractTitle: 'Boyokani ya mosala',
     teacherInformation: 'Nsango ya molakisi',
     contractInformation: 'Makambo ya boyokani',
