@@ -18,6 +18,8 @@ function fakeCloud() {
     lastReceived: 0,
     applied: [] as number[],
     posts: 0,
+    /** What the server said of its backlog. */
+    reports: [] as { pending: number; oldestAt: string | null; byTable: Record<string, number> }[],
     /** Waiting for the school, until it confirms them. */
     changes: [] as {
       seq: number;
@@ -42,6 +44,10 @@ function fakeCloud() {
       const { seqs } = JSON.parse(String(init?.body)) as { seqs: number[] };
       cloud.changes = cloud.changes.filter((change) => !seqs.includes(change.seq));
       return Response.json({ data: { confirmed: seqs.length } });
+    }
+    if (url.endsWith('/report')) {
+      cloud.reports.push(JSON.parse(String(init?.body)));
+      return Response.json({ data: { recorded: true } });
     }
     cloud.posts += 1;
     if (cloud.mode === 'refuse') {
@@ -173,6 +179,49 @@ describe("sending a school server's changes (ADR-012)", () => {
     expect(await unsent()).toEqual([]);
     expect((await sender.status()).state).toBe('blocked');
     expect(nextDelay('stuck', 30_000)).toBe(60_000);
+  });
+
+  it('tells the cloud what waits here before sending, and that nothing waits after', async () => {
+    await changes(3);
+
+    await sender.runOnce();
+
+    const [before, after] = cloud.reports;
+    expect(before).toMatchObject({ pending: 3, byTable: { student_attendances: 3 } });
+    expect(new Date(before!.oldestAt!).getTime()).toBeLessThanOrEqual(Date.now());
+    expect(after).toEqual({ pending: 0, oldestAt: null, byTable: {} });
+  });
+
+  it('does not say the same thing again and again', async () => {
+    await sender.runOnce();
+    await sender.runOnce();
+    await sender.runOnce();
+
+    expect(cloud.reports).toEqual([{ pending: 0, oldestAt: null, byTable: {} }]);
+  });
+
+  it('says nothing while the cloud is out of reach, and its backlog once it is back', async () => {
+    await changes(2);
+    cloud.mode = 'down';
+
+    expect(await sender.runOnce()).toBe('offline');
+    expect(cloud.reports).toEqual([]);
+
+    cloud.mode = 'up';
+    await sender.runOnce();
+    expect(cloud.reports[0]).toMatchObject({ pending: 2 });
+  });
+
+  it('is not held up by a cloud that cannot take the report', async () => {
+    await changes(2);
+    const failing = (async (url: string, init?: RequestInit) =>
+      url.endsWith('/report')
+        ? Response.json({ error: { message: 'no' } }, { status: 500 })
+        : fakeFetch(url, init)) as typeof fetch;
+
+    expect(await new SyncSender(identity, failing).runOnce()).toBe('empty');
+
+    expect(cloud.applied).toHaveLength(2);
   });
 
   it('sends a batch again when its answer was lost', async () => {

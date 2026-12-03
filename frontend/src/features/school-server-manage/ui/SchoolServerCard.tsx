@@ -29,6 +29,9 @@ import {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
+/** A report older than this may no longer be true: the server may have lost the cloud since. */
+const STALE_REPORT_MS = 15 * 60_000;
+
 /**
  * A campus's own server (ADR-013 D4): its state, a one-time activation code to
  * set one up, and revoking it when the PC is stolen or replaced.
@@ -68,6 +71,14 @@ export function SchoolServerCard({ subSchoolId }: { subSchoolId?: string }) {
 
   const server = data?.server;
   const status = data?.status ?? 'none';
+  const backlog = server && !server.revokedAt ? server.backlog : null;
+  const reportIsStale =
+    !!backlog && Date.now() - new Date(backlog.reportedAt).getTime() > STALE_REPORT_MS;
+  const tableLabel = (table: string) => {
+    const key = `schoolServer.tables.${table}`;
+    const label = t(key);
+    return label === key ? table : label;
+  };
 
   return (
     <Card>
@@ -114,6 +125,49 @@ export function SchoolServerCard({ subSchoolId }: { subSchoolId?: string }) {
               </dd>
             </div>
           </dl>
+        )}
+
+        {server && !server.revokedAt && (
+          <div className="rounded-lg border bg-muted/30 p-3 text-sm" data-testid="server-backlog">
+            <p className="text-muted-foreground">{t('schoolServer.backlog.title')}</p>
+            {!backlog ? (
+              <p className="mt-1">{t('schoolServer.backlog.unknown')}</p>
+            ) : (
+              <>
+                <p className="mt-1 font-medium">
+                  {backlog.pending === 0
+                    ? t('schoolServer.backlog.none')
+                    : t('schoolServer.backlog.count', { count: backlog.pending })}
+                  {backlog.pending > 0 && backlog.oldestAt && (
+                    <span className="ml-2 font-normal text-muted-foreground">
+                      {t('schoolServer.backlog.oldest', { date: formatDate(backlog.oldestAt) })}
+                    </span>
+                  )}
+                </p>
+                {backlog.pending > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {Object.entries(backlog.byTable)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([table, count]) => (
+                        <li key={table}>
+                          <Badge variant="outline">
+                            {tableLabel(table)} · {count}
+                          </Badge>
+                        </li>
+                      ))}
+                  </ul>
+                )}
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t('schoolServer.backlog.reportedAt', { date: formatDate(backlog.reportedAt) })}
+                </p>
+                {reportIsStale && (
+                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    {t('schoolServer.backlog.stale')}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         )}
 
         {freshCode && (

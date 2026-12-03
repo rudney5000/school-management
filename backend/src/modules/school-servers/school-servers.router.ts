@@ -193,6 +193,36 @@ router.get(
   }),
 );
 
+const reportBody = z
+  .object({
+    pending: z.number().int().min(0),
+    oldestAt: z.string().datetime().nullable(),
+    byTable: z.record(
+      z.enum(Object.keys(SYNCED_TABLES) as [string, ...string[]]),
+      z.number().int().min(0),
+    ),
+  })
+  .strict();
+
+/**
+ * How many changes the server still has to send (ADR-012). The server says it,
+ * the cloud only keeps the last word and when it came.
+ */
+router.post(
+  '/report',
+  authenticateServer,
+  validate({ body: reportBody }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const body = req.body as z.infer<typeof reportBody>;
+    await service.recordBacklog(req.schoolServer!.id, {
+      pending: body.pending,
+      oldestAt: body.oldestAt ? new Date(body.oldestAt) : null,
+      byTable: body.byTable,
+    });
+    respond(res, { recorded: true });
+  }),
+);
+
 /** Lets a server check its token, and tells the cloud it is alive. */
 router.get(
   '/me',
