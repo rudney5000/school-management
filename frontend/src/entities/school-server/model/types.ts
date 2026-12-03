@@ -1,3 +1,14 @@
+/**
+ * Changes made at the school that the cloud has not received, as the server
+ * said it at `reportedAt`: a report, as old as that date, not a live count.
+ */
+export interface SchoolServerBacklog {
+  pending: number;
+  oldestAt: string | null;
+  byTable: Record<string, number>;
+  reportedAt: string;
+}
+
 /** A campus's own server, as the cloud sees it (backend: GET /api/school-servers). */
 export interface SchoolServerStatus {
   status: 'none' | 'active' | 'revoked';
@@ -8,6 +19,8 @@ export interface SchoolServerStatus {
     activatedAt: string;
     lastSeenAt: string | null;
     revokedAt: string | null;
+    /** What the server last said of its backlog; null until it first reports. */
+    backlog: SchoolServerBacklog | null;
   } | null;
   /** A code generated and not yet used: it is never shown again. */
   pendingCode: { expiresAt: string } | null;

@@ -1,5 +1,6 @@
 import {
   bigint,
+  integer,
   pgTable,
   uuid,
   varchar,
@@ -34,6 +35,17 @@ export const schoolServers = pgTable(
      * below it was received already, so a batch sent twice changes nothing.
      */
     lastReceivedSeq: bigint('last_received_seq', { mode: 'number' }).notNull().default(0),
+    /**
+     * What the server last said about its own backlog (ADR-012): changes made at
+     * the school that the cloud has not received yet. A report, not a count the
+     * cloud makes: it is as old as `reportedAt`, and nothing while the server is
+     * out of reach.
+     */
+    pendingChanges: integer('pending_changes'),
+    pendingOldestAt: timestamp('pending_oldest_at'),
+    /** Pending changes per table: `{ "grades": 180, "student_attendances": 25 }`. */
+    pendingByTable: jsonb('pending_by_table').$type<Record<string, number>>(),
+    reportedAt: timestamp('reported_at'),
     revokedAt: timestamp('revoked_at'),
     revokedBy: uuid('revoked_by').references(() => users.id, { onDelete: 'set null' }),
   },

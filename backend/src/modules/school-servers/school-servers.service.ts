@@ -13,6 +13,20 @@ import { queueOpenRequests } from './sync-journal';
 /** How long a code stays usable: time to install the software at the school. */
 export const ACTIVATION_CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Changes made at the school that the cloud had not received, as the server reported them. */
+export type Backlog = {
+  pending: number;
+  oldestAt: Date | null;
+  byTable: Record<string, number>;
+  reportedAt: Date;
+};
+
+export type BacklogReport = {
+  pending: number;
+  oldestAt: Date | null;
+  byTable: Record<string, number>;
+};
+
 export type ServerStatus = {
   status: 'none' | 'active' | 'revoked';
   server: {
@@ -22,6 +36,8 @@ export type ServerStatus = {
     activatedAt: Date;
     lastSeenAt: Date | null;
     revokedAt: Date | null;
+    /** What the server said of its backlog, and when; null until it first reports. */
+    backlog: Backlog | null;
   } | null;
   pendingCode: { expiresAt: Date } | null;
 };
@@ -68,6 +84,15 @@ export class SchoolServersService {
             activatedAt: server.activatedAt,
             lastSeenAt: server.lastSeenAt,
             revokedAt: server.revokedAt,
+            backlog:
+              server.reportedAt && server.pendingChanges !== null
+                ? {
+                    pending: server.pendingChanges,
+                    oldestAt: server.pendingOldestAt,
+                    byTable: server.pendingByTable ?? {},
+                    reportedAt: server.reportedAt,
+                  }
+                : null,
           }
         : null,
       pendingCode: pending ?? null,
@@ -148,6 +173,22 @@ export class SchoolServersService {
 
       return { serverId: server.id, subSchoolId: code.subSchoolId, token };
     });
+  }
+
+  /**
+   * What a server says of its own backlog. The cloud keeps the last report and
+   * when it came, and never counts it itself: it cannot see the school's database.
+   */
+  async recordBacklog(serverId: string, report: BacklogReport, now = new Date()): Promise<void> {
+    await db
+      .update(schoolServers)
+      .set({
+        pendingChanges: report.pending,
+        pendingOldestAt: report.oldestAt,
+        pendingByTable: report.byTable,
+        reportedAt: now,
+      })
+      .where(and(eq(schoolServers.id, serverId), isNull(schoolServers.revokedAt)));
   }
 
   /** Stops the campus's server from reaching the cloud: a stolen or replaced PC. */

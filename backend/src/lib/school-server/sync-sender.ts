@@ -29,6 +29,8 @@ const BATCH_SIZE = 500;
 const IDLE_MS = 30_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
 const KEEP_SENT_MS = 30 * 24 * 60 * 60_000;
+/** An unchanged report is sent again after this long, so the cloud sees it is still true. */
+const REPORT_REFRESH_MS = 10 * 60_000;
 
 /**
  * When to try again: soon when all went well, later and later while the cloud
@@ -70,6 +72,7 @@ export class SyncSender {
   private lastError: string | null = null;
   private timer: NodeJS.Timeout | null = null;
   private delayMs = 0;
+  private lastReport: { key: string; at: number } | null = null;
 
   constructor(
     private readonly identity: ServerIdentity,
@@ -170,6 +173,50 @@ export class SyncSender {
     await db.update(syncOutbox).set({ sentAt: new Date() }).where(inArray(syncOutbox.seq, seqs));
   }
 
+  /**
+   * Tells the cloud how many changes wait here, which tables they are in and
+   * how old the oldest is (ADR-012). Best effort: it never holds up or fails a
+   * round, since the cloud may be the very thing out of reach. Not repeated while
+   * it says the same thing.
+   */
+  private async report(): Promise<void> {
+    try {
+      const rows = await db
+        .select({
+          table: syncOutbox.tableName,
+          count: sql<number>`count(*)::int`,
+          oldest: sql<Date | null>`min(${syncOutbox.createdAt})`,
+        })
+        .from(syncOutbox)
+        .where(isNull(syncOutbox.sentAt))
+        .groupBy(syncOutbox.tableName);
+      const byTable = Object.fromEntries(rows.map((r) => [r.table, r.count]));
+      const pending = rows.reduce((sum, r) => sum + r.count, 0);
+      const oldest = rows
+        .map((r) => (r.oldest ? new Date(r.oldest).getTime() : null))
+        .filter((t): t is number => t !== null)
+        .sort((a, b) => a - b)[0];
+      const oldestAt = oldest === undefined ? null : new Date(oldest).toISOString();
+
+      const key = JSON.stringify({ pending, byTable, oldestAt });
+      const now = Date.now();
+      if (
+        this.lastReport &&
+        this.lastReport.key === key &&
+        now - this.lastReport.at < REPORT_REFRESH_MS
+      ) {
+        return;
+      }
+      await this.call('/api/school-servers/report', {
+        method: 'POST',
+        body: JSON.stringify({ pending, oldestAt, byTable }),
+      });
+      this.lastReport = { key, at: now };
+    } catch {
+      // Told again next round.
+    }
+  }
+
   /** Sends batches until the outbox is empty. */
   private async sendOutbox(): Promise<void> {
     for (;;) {
@@ -229,6 +276,15 @@ export class SyncSender {
    * back; what applying the cloud's changes wrote leaves in the same round.
    */
   async runOnce(): Promise<RoundResult> {
+    // Said first, while the backlog is still there: a round that fails halfway
+    // must not leave the cloud believing there is nothing waiting.
+    await this.report();
+    const result = await this.round();
+    if (result !== 'offline' && result !== 'revoked') await this.report();
+    return result;
+  }
+
+  private async round(): Promise<RoundResult> {
     try {
       await this.sendOutbox();
       try {

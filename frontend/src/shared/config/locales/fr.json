@@ -2202,7 +2202,28 @@
     "revokeTitle": "Révoquer le serveur de ce campus ?",
     "revokeBody": "Ce PC ne pourra plus se synchroniser avec le cloud. Les changements qu'il n'a pas encore envoyés y resteront. Faites-le si le PC est perdu, volé ou remplacé.",
     "revoked": "Serveur révoqué",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "backlog": {
+      "title": "Changements en attente d'envoi",
+      "unknown": "Pas encore de relevé : le serveur n'a pas encore indiqué son retard.",
+      "none": "Aucun : tout est envoyé",
+      "count": "{{count}} changement(s) pas encore reçu(s) par le cloud",
+      "oldest": "le plus ancien date du {{date}}",
+      "reportedAt": "Relevé du {{date}}",
+      "stale": "Ce relevé est ancien : si le serveur n'a pas pu joindre le cloud depuis, le retard est plus grand."
+    },
+    "tables": {
+      "grades": "Notes",
+      "student_attendances": "Présences élèves",
+      "teacher_attendances": "Présences professeurs",
+      "students": "Élèves",
+      "enrollments": "Inscriptions",
+      "exam_results": "Résultats d'examen",
+      "exams": "Examens",
+      "issued_documents": "Documents émis",
+      "data_history": "Historique",
+      "users": "Comptes"
+    }
   },
   "grading": {
     "levels": {

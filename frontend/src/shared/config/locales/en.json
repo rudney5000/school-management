@@ -2181,7 +2181,28 @@
     "revokeTitle": "Revoke this campus's server?",
     "revokeBody": "This PC will no longer sync with the cloud. Changes it has not sent yet stay on it. Do it if the PC is lost, stolen or replaced.",
     "revoked": "Server revoked",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "backlog": {
+      "title": "Changes waiting to be sent",
+      "unknown": "No report yet: the server has not said how far behind it is.",
+      "none": "None: everything was sent",
+      "count": "{{count}} change(s) the cloud has not received yet",
+      "oldest": "the oldest dates from {{date}}",
+      "reportedAt": "Reported on {{date}}",
+      "stale": "This report is old: if the server has not been able to reach the cloud since, the backlog is bigger."
+    },
+    "tables": {
+      "grades": "Grades",
+      "student_attendances": "Student attendance",
+      "teacher_attendances": "Teacher attendance",
+      "students": "Students",
+      "enrollments": "Enrollments",
+      "exam_results": "Exam results",
+      "exams": "Exams",
+      "issued_documents": "Issued documents",
+      "data_history": "History",
+      "users": "Accounts"
+    }
   },
   "grading": {
     "levels": {
