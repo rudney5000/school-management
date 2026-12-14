@@ -1,3 +1,4 @@
+import { LocaleLink } from '@/shared/ui/locale-link/localeLink';
 import {
   Badge,
   Card,
@@ -40,8 +41,8 @@ export function HeroSection() {
           </div>
 
           <div className="flex flex-wrap gap-4">
-            <Button size="lg" className="rounded-full px-8">
-              {t('home.hero_section.start_free')}
+            <Button asChild size="lg" className="rounded-full px-8">
+              <LocaleLink to="/register-school">{t('home.hero_section.start_free')}</LocaleLink>
             </Button>
             <Button size="lg" variant="outline" className="rounded-full px-8">
               {t('home.hero_section.view_demo')}

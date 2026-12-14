@@ -50,6 +50,7 @@ import { dataHistoryRouter } from '@/modules/data-history/data-history.router';
 import { changeRequestsRouter } from '@/modules/change-requests/change-requests.router';
 import { cloudOnly } from '@/middleware/cloud-only';
 import { backupsRouter } from '@/modules/backups/backups.router';
+import { schoolSignupsRouter } from '@/modules/school-signups/school-signups.router';
 
 export function createApp(): express.Application {
   const app = express();
@@ -110,6 +111,7 @@ export function createApp(): express.Application {
   app.use('/api/school-servers', schoolServersRouter);
   app.use('/api/sync', syncRouter);
   app.use('/api/backups', backupsRouter);
+  app.use('/api/school-signups', cloudOnly, schoolSignupsRouter);
   app.use('/api/change-requests', changeRequestsRouter);
   app.use('/api/data-history', dataHistoryRouter);
   // Files on a school's local server go through the API (ADR-010 D8).

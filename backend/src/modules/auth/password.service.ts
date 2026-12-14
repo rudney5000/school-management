@@ -51,6 +51,38 @@ async function newPassword(password: string) {
   return { password: await bcrypt.hash(password, 10), passwordChangedAt: new Date() };
 }
 
+type Tx = Parameters<Parameters<(typeof db)['transaction']>[0]>[0];
+
+/**
+ * A new one-time code for an account, cancelling the one still waiting. Who may
+ * ask for one, and how long it lasts, is the caller's to decide.
+ */
+export async function issueResetCode(
+  tx: Tx,
+  {
+    userId,
+    createdBy,
+    expiresAt,
+    now,
+  }: { userId: string; createdBy: string; expiresAt: Date; now: Date },
+): Promise<string> {
+  const code = newResetCode();
+  await tx
+    .update(passwordResetCodes)
+    .set({ cancelledAt: now })
+    .where(
+      and(
+        eq(passwordResetCodes.userId, userId),
+        isNull(passwordResetCodes.usedAt),
+        isNull(passwordResetCodes.cancelledAt),
+      ),
+    );
+  await tx
+    .insert(passwordResetCodes)
+    .values({ userId, codeHash: hashOf(userId, code), createdBy, expiresAt });
+  return code;
+}
+
 export class PasswordService {
   /**
    * A one-time code for an account of the actor's school, to be handed over in
@@ -73,26 +105,10 @@ export class PasswordService {
     }
     await assertAccountsWrittenHere(campuses);
 
-    const code = newResetCode();
     const expiresAt = new Date(now.getTime() + RESET_CODE_TTL_MS);
-    await db.transaction(async (tx) => {
-      await tx
-        .update(passwordResetCodes)
-        .set({ cancelledAt: now })
-        .where(
-          and(
-            eq(passwordResetCodes.userId, target.id),
-            isNull(passwordResetCodes.usedAt),
-            isNull(passwordResetCodes.cancelledAt),
-          ),
-        );
-      await tx.insert(passwordResetCodes).values({
-        userId: target.id,
-        codeHash: hashOf(target.id, code),
-        createdBy: actor.id,
-        expiresAt,
-      });
-    });
+    const code = await db.transaction((tx) =>
+      issueResetCode(tx, { userId: target.id, createdBy: actor.id, expiresAt, now }),
+    );
     return { code, expiresAt };
   }
 

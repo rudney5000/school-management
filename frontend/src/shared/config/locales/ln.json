@@ -1618,5 +1618,74 @@
     "errors": "Bobongisa liboso ya kokoba:",
     "line": "molongo {{line}}",
     "absent": "Azalaki te"
+  },
+  "schoolSignup": {
+    "step": "Etape {{current}} na {{total}}",
+    "titles": {
+      "name": "Nkombo ya eteyelo na yo nini?",
+      "you": "Ba coordonnées na yo"
+    },
+    "choose": "Pona…",
+    "otherCountry": "Mboka mosusu",
+    "types": {
+      "school": "Eteyelo (maternelle, primaire, secondaire)",
+      "higher": "Kelasi ya likolo (université)"
+    },
+    "higherNotice": "Kelasi ya likolo ezali naino te. Okoki kotikela biso demande na yo, mpo tobenga yo lisusu.",
+    "fields": {
+      "type": "Lolenge ya eteyelo",
+      "schoolName": "Nkombo ya eteyelo",
+      "countryCode": "Mboka",
+      "city": "Engumba",
+      "district": "Quartier",
+      "address": "Adresse (soki olingi)",
+      "phone": "Telefone ya eteyelo",
+      "email": "E-mail ya eteyelo (soki olingi)",
+      "studentCount": "Motango ya bayekoli (soki olingi)",
+      "levels": "Ba niveaux",
+      "grading": "Bopesaka ba points ndenge nini?",
+      "gradingOther": "Limbola ndenge bopesaka ba points",
+      "requesterFirstName": "Nkombo ya liboso",
+      "requesterLastName": "Nkombo ya libota",
+      "requesterRole": "Mosala na yo",
+      "requesterPhone": "Telefone na yo",
+      "requesterEmail": "E-mail na yo"
+    },
+    "levels": {
+      "preschool": "Maternelle",
+      "primary": "Primaire",
+      "secondary": "Secondaire"
+    },
+    "gradings": {
+      "french": "Na 20",
+      "percent": "Na pourcentage",
+      "other": "Mosusu"
+    },
+    "roles": {
+      "director": "Directeur",
+      "promoter": "Nkolo eteyelo",
+      "other": "Mosusu"
+    },
+    "consent": "Nandimi ete ba informations oyo esalelama mpo na demande na ngai.",
+    "back": "Zonga",
+    "next": "Koba",
+    "send": "Tinda demande",
+    "errors": {
+      "required": "Esengeli kotondisa",
+      "phone": "Nimero ya telefone ezali mabe",
+      "email": "E-mail ezali mabe",
+      "number": "Motango ezali mabe",
+      "levels": "Pona ata niveau moko",
+      "consent": "Esengeli ondima mpo na kotinda demande",
+      "duplicate": "Demande na telefone to e-mail oyo ezali kozela.",
+      "busy": "Ba demandes ebele ezali kozela. Meka lisusu na nsima.",
+      "generic": "Demande etindamaki te. Tala ba champs mpe connexion, sima meka lisusu."
+    },
+    "done": {
+      "title": "Demande ekomi",
+      "body": "Tokobenga yo mpo na kondima yango.",
+      "keep": "Bomba nimero oyo.",
+      "home": "Zonga na ebandeli"
+    }
   }
 }

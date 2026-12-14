@@ -2517,5 +2517,74 @@
     "errors": "To fix before going on:",
     "line": "line {{line}}",
     "absent": "Absent"
+  },
+  "schoolSignup": {
+    "step": "Step {{current}} of {{total}}",
+    "titles": {
+      "name": "What is your school called?",
+      "you": "Your contact details"
+    },
+    "choose": "Choose…",
+    "otherCountry": "Another country",
+    "types": {
+      "school": "School (preschool, primary, secondary)",
+      "higher": "Higher education"
+    },
+    "higherNotice": "Higher education is not supported yet. You can still leave your request, so we can contact you again.",
+    "fields": {
+      "type": "Type of institution",
+      "schoolName": "Name of the institution",
+      "countryCode": "Country",
+      "city": "City",
+      "district": "District",
+      "address": "Address (optional)",
+      "phone": "Phone of the institution",
+      "email": "Email of the institution (optional)",
+      "studentCount": "Number of students (optional)",
+      "levels": "Levels",
+      "grading": "How do you grade?",
+      "gradingOther": "Describe your grading",
+      "requesterFirstName": "First name",
+      "requesterLastName": "Last name",
+      "requesterRole": "Your position",
+      "requesterPhone": "Your phone",
+      "requesterEmail": "Your email"
+    },
+    "levels": {
+      "preschool": "Preschool",
+      "primary": "Primary",
+      "secondary": "Secondary"
+    },
+    "gradings": {
+      "french": "Out of 20",
+      "percent": "Percentage",
+      "other": "Other"
+    },
+    "roles": {
+      "director": "Head of school",
+      "promoter": "Founder or owner",
+      "other": "Other"
+    },
+    "consent": "I agree that this information is used to handle my request.",
+    "back": "Back",
+    "next": "Continue",
+    "send": "Send the request",
+    "errors": {
+      "required": "This field is required",
+      "phone": "Invalid phone number",
+      "email": "Invalid email address",
+      "number": "Invalid number",
+      "levels": "Choose at least one level",
+      "consent": "Your agreement is needed to send the request",
+      "duplicate": "A request with this phone or email is already waiting.",
+      "busy": "Too many requests are waiting. Try again later.",
+      "generic": "The request could not be sent. Check the fields and your connection, then try again."
+    },
+    "done": {
+      "title": "Request received",
+      "body": "We will contact you to confirm it.",
+      "keep": "Keep this reference number.",
+      "home": "Back to the home page"
+    }
   }
 }
