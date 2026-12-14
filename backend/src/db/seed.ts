@@ -42,6 +42,7 @@ import {
 } from './schema';
 import { seedDocumentTemplates } from './seed-documents';
 import { seedCurricula } from './seed-curricula';
+import { PLATFORM_ADMIN_EMAIL, seedPlatform } from './seed-platform';
 import { and, eq, inArray } from 'drizzle-orm';
 import { examResults, exams } from '@/db/schema/exam';
 import { DocumentSignaturesService } from '@/modules/signature/document-signature.service';
@@ -2891,6 +2892,7 @@ async function seed() {
 
   await seedDocumentTemplates();
   await seedCurricula(subSchool.id);
+  await seedPlatform(hashedPassword);
 
   console.log('\n✓ Seed completed. Test credentials (password: password123):');
   console.log('  Admin   → admin@saintjoseph.cd');
@@ -2899,6 +2901,7 @@ async function seed() {
   console.log('  Student → marie.kabila@saintjoseph.cd');
   console.log('  Teacher → jean.muamba@saintjoseph.cd');
   console.log('  Parent  → sophie.kabila@saintjoseph.cd');
+  console.log(`  Super-admin → ${PLATFORM_ADMIN_EMAIL} (sign-up requests, /platform/signups)`);
 
   process.exit(0);
 }
