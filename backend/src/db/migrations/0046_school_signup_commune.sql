@@ -1,0 +1,1 @@
+ALTER TABLE "school_signup_requests" ADD COLUMN "commune" varchar(100);

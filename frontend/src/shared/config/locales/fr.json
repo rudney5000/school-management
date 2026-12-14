@@ -2569,7 +2569,8 @@
       "requesterLastName": "Nom",
       "requesterRole": "Votre fonction",
       "requesterPhone": "Votre téléphone",
-      "requesterEmail": "Votre e-mail"
+      "requesterEmail": "Votre e-mail",
+      "commune": "Arrondissement ou commune (facultatif)"
     },
     "levels": {
       "preschool": "Maternelle",
@@ -2606,6 +2607,10 @@
       "body": "Nous vous contacterons pour la confirmer.",
       "keep": "Gardez ce numéro de référence.",
       "home": "Retour à l'accueil"
-    }
+    },
+    "placesHelp": "Choisissez dans la liste. S'il n'y est pas, écrivez le nom puis « Ajouter ».",
+    "placesCredit": "Lieux proposés : © les contributeurs d'OpenStreetMap",
+    "placeSearch": "Rechercher ou écrire…",
+    "placeAdd": "Ajouter « {{name}} »"
   }
 }

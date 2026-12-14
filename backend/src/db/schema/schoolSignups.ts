@@ -33,6 +33,8 @@ export const schoolSignupRequests = pgTable(
     /** ISO 3166-1 alpha-3, or `OTHER`. */
     countryCode: varchar('country_code', { length: 5 }).notNull(),
     city: varchar('city', { length: 100 }).notNull(),
+    /** Arrondissement or commune, where the city has them. */
+    commune: varchar('commune', { length: 100 }),
     district: varchar('district', { length: 100 }).notNull(),
     address: text('address'),
     phone: varchar('phone', { length: 20 }).notNull(),

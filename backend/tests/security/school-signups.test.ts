@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import path from 'path';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { eq } from 'drizzle-orm';
@@ -13,6 +15,7 @@ import {
   users,
   workers,
 } from '@/db/schema';
+import { COUNTRY_CODES } from '@/modules/school-signups/countries';
 import { MAX_PENDING_REQUESTS } from '@/modules/school-signups/school-signups.service';
 import { createIdentifiers } from '@/modules/auth/user-identifiers.service';
 import { bearer } from '../setup/auth';
@@ -59,6 +62,50 @@ describe('asking to open a school', () => {
     });
     expect(await db.select().from(schools)).toEqual([]);
     expect(await db.select().from(users)).toEqual([]);
+  });
+
+  it('keeps the commune with the school’s address once accepted', async () => {
+    await submit(
+      form({ commune: 'Bacongo (arrondissement 2)', address: '12 avenue Matsoua' }),
+    ).expect(201);
+    const admin = await createUser('super_admin');
+
+    await request(app)
+      .post(`/api/school-signups/${(await only()).id}/accept`)
+      .set('Authorization', bearer({ id: admin.id, role: 'super_admin', schoolId: '' }))
+      .send({})
+      .expect(201);
+
+    const [school] = await db.select().from(schools);
+    expect(school!.address).toBe('12 avenue Matsoua, Bacongo (arrondissement 2)');
+  });
+
+  it('offers the places a school added once it is accepted, names only', async () => {
+    const places = async () =>
+      (await request(app).get('/api/school-signups/places?country=COG').expect(200)).body.data;
+    await submit(form({ commune: 'Bacongo', district: 'Quartier Neuf' })).expect(201);
+    expect(await places()).toEqual([]);
+
+    const admin = await createUser('super_admin');
+    await request(app)
+      .post(`/api/school-signups/${(await only()).id}/accept`)
+      .set('Authorization', bearer({ id: admin.id, role: 'super_admin', schoolId: '' }))
+      .send({ district: 'Quartier neuf' })
+      .expect(201);
+
+    // As the platform spelled it.
+    expect(await places()).toEqual([
+      { name: 'Brazzaville', communes: ['Bacongo'], quarters: ['Quartier neuf'] },
+    ]);
+    await request(app).get('/api/school-signups/places?country=XXX').expect(400);
+  });
+
+  it('knows every African country the form offers', () => {
+    const file = path.resolve(__dirname, '../../../scripts/geo/african-countries.json');
+    const african = Object.keys(JSON.parse(readFileSync(file, 'utf8')) as object);
+
+    expect(african).toHaveLength(54);
+    expect(COUNTRY_CODES).toEqual(expect.arrayContaining(african));
   });
 
   it('refuses an incomplete request', async () => {
