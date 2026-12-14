@@ -1,15 +1,10 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
-import { db } from '@/db';
-import { certificates } from '@/db/schema';
 import { bearer } from '../setup/auth';
 import { classWithGrades, directorOf } from '../setup/documents';
 import {
-  createEnrollment,
   createParent,
-  createPayment,
-  createTeacherIn,
   createTenant,
   createUser,
   linkParentToStudent,
@@ -20,8 +15,8 @@ const app = createApp();
 
 type Query = Record<string, string>;
 
-/** The older documents (document-pdf and their signature status): who may read whose. */
-describe('access to the signed PDF documents', () => {
+/** The report card (document-pdf and its signature status): who may read whose. */
+describe('access to the signed report card', () => {
   let tenant: Tenant;
   let elsewhere: Tenant;
   let director: string;
@@ -75,20 +70,6 @@ describe('access to the signed PDF documents', () => {
       ['the director of another school', outsider],
     ];
 
-    const enrollment = await createEnrollment(first!.id, (await classWithGrades(tenant)).klass.id);
-    const payment = await createPayment(first!.id);
-    const issuer = await createUser('director');
-    const [certificate] = await db
-      .insert(certificates)
-      .values({
-        studentId: first!.id,
-        subSchoolId,
-        type: 'enrollment',
-        content: 'Fréquente notre école.',
-        issuedBy: issuer.id,
-      })
-      .returning();
-
     const studentId = first!.id;
     documents = [
       {
@@ -102,28 +83,12 @@ describe('access to the signed PDF documents', () => {
           academicPeriodId: data.period.id,
         },
       },
-      {
-        name: 'enrollment',
-        pdf: 'enrollment',
-        status: 'enrollment',
-        query: { subSchoolId, studentId, enrollmentId: enrollment!.id },
-      },
-      {
-        name: 'certificate',
-        pdf: 'certificate',
-        status: 'certificate',
-        query: { subSchoolId, studentId, certificateId: certificate!.id },
-      },
-      {
-        name: 'payment-receipt',
-        pdf: 'payment-receipt',
-        status: 'payment-receipt',
-        query: { subSchoolId, studentId, paymentId: payment!.id },
-      },
     ];
   });
 
-  describe.each(['bulletin', 'enrollment', 'certificate'])('the %s', (name) => {
+  describe('the bulletin', () => {
+    const name = 'bulletin';
+
     it('is refused to anyone it does not concern', async () => {
       for (const [who, token] of strangers) {
         const res = await pdf(name, of(name).query, token);
@@ -142,60 +107,24 @@ describe('access to the signed PDF documents', () => {
     });
   });
 
-  it('refuses the payment receipt to the parent of another child', async () => {
-    const guardian = await createParent(tenant.subSchoolId);
-    const stranger = await tokenFor(tenant, 'parent', { parentId: guardian.id });
-    const { query } = of('payment-receipt');
+  it("refuses the bulletin when the student named is not the document's", async () => {
+    // Their own id, with the document of someone else.
+    const mine = { ...of('bulletin').query };
+    const theirs = await classWithGrades(tenant);
+    const stolen = { ...mine, studentId: theirs.students[0]!.id };
 
-    await pdf('payment-receipt', query, stranger).expect(403);
-    await pdf('payment-receipt', query, parent).expect(422);
+    await pdf('bulletin', stolen, director).expect(403);
   });
 
-  it.each(['bulletin', 'enrollment', 'certificate', 'payment-receipt'])(
-    "refuses the %s when the student named is not the document's",
-    async (name) => {
-      // Their own id, with the document of someone else.
-      const mine = { ...of(name).query };
-      const theirs = await classWithGrades(tenant);
-      const stolen = { ...mine, studentId: theirs.students[0]!.id };
-
-      await pdf(name, stolen, director).expect(403);
-    },
-  );
-
   it('keeps the signature status from those the document does not concern', async () => {
-    for (const name of ['bulletin', 'certificate']) {
-      const path = `document-signatures/${name}/status`;
-      await get(path, of(name).query, other).expect(403);
-      await get(path, of(name).query, child).expect(200);
-    }
+    const path = 'document-signatures/bulletin/status';
+    await get(path, of('bulletin').query, other).expect(403);
+    await get(path, of('bulletin').query, child).expect(200);
   });
 
   it('still lets the school read the documents of its students', async () => {
-    for (const { name, query } of documents.filter((d) => d.name !== 'payment-receipt')) {
+    for (const { name, query } of documents) {
       await pdf(name, query, director).expect(422);
     }
-  });
-
-  it('shows a teacher their own contract only', async () => {
-    const mine = await createTeacherIn(tenant.subSchoolId);
-    const colleague = await createTeacherIn(tenant.subSchoolId);
-    const token = bearer({
-      id: mine.user.id,
-      role: 'teacher',
-      schoolId: tenant.schoolId,
-      subSchoolId: tenant.subSchoolId,
-    });
-    const contract = (teacherId: string) => ({ subSchoolId: tenant.subSchoolId, teacherId });
-
-    await pdf('teacher-contract', contract(colleague.teacher.id), token).expect(403);
-    await get(
-      'document-signatures/teacher-contract/status',
-      contract(colleague.teacher.id),
-      token,
-    ).expect(403);
-    await pdf('teacher-contract', contract(mine.teacher.id), token).expect(422);
-    await pdf('teacher-contract', contract(mine.teacher.id), director).expect(422);
-    await pdf('teacher-contract', contract(mine.teacher.id), outsider).expect(403);
   });
 });

@@ -1,11 +1,7 @@
 import { Request, Response } from 'express';
 import type {
   BulletinSignDto,
-  CertificateSignDto,
-  EnrollmentSignDto,
-  PaymentReceiptSignDto,
   RevokeSignatureDto,
-  TeacherContractSignDto,
 } from '@/modules/signature/document-signature.schema';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
@@ -62,74 +58,6 @@ export class DocumentSignaturesController {
     const data = await this.service.getStatus(
       'bulletin',
       await scoped(req, req.query as unknown as BulletinSignDto),
-    );
-    respond(res, data);
-  });
-
-  getCertificateStatus = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.getStatus(
-      'certificate',
-      await scoped(req, req.query as unknown as CertificateSignDto),
-    );
-    respond(res, data);
-  });
-
-  signEnrollment = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.sign(
-      'enrollment',
-      await scoped(req, req.body as EnrollmentSignDto),
-      signContext(req),
-    );
-    respond(res, data, 201);
-  });
-
-  getEnrollmentStatus = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.getStatus(
-      'enrollment',
-      await scoped(req, req.query as unknown as EnrollmentSignDto),
-    );
-    respond(res, data);
-  });
-
-  signCertificate = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.sign(
-      'certificate',
-      await scoped(req, req.body as CertificateSignDto),
-      signContext(req),
-    );
-    respond(res, data, 201);
-  });
-
-  signTeacherContract = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.sign(
-      'teacher_contract',
-      await scoped(req, req.body as TeacherContractSignDto),
-      signContext(req),
-    );
-    respond(res, data, 201);
-  });
-
-  getTeacherContractStatus = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.getStatus(
-      'teacher_contract',
-      await scoped(req, req.query as unknown as TeacherContractSignDto),
-    );
-    respond(res, data);
-  });
-
-  signPaymentReceipt = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.sign(
-      'payment_receipt',
-      await scoped(req, req.body as PaymentReceiptSignDto),
-      signContext(req),
-    );
-    respond(res, data, 201);
-  });
-
-  getPaymentReceiptStatus = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.getStatus(
-      'payment_receipt',
-      await scoped(req, req.query as unknown as PaymentReceiptSignDto),
     );
     respond(res, data);
   });

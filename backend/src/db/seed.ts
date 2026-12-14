@@ -1712,52 +1712,6 @@ async function seed() {
         `⏭ Signature bulletin Marie échouée: ${err instanceof Error ? err.message : err}`,
       );
     }
-
-    if (enrollmentMarie) {
-      try {
-        await documentSignaturesService.sign(
-          'enrollment',
-          {
-            subSchoolId: subSchool.id,
-            enrollmentId: enrollmentMarie.id,
-            studentId: student.id,
-          },
-          {
-            signerRole: 'director',
-            signedByUserId: directorUser.id,
-          },
-        );
-        console.log('✓ Inscription signée pour Marie Kabila');
-      } catch (err) {
-        console.log(
-          `⏭ Signature inscription Marie échouée: ${err instanceof Error ? err.message : err}`,
-        );
-      }
-    }
-
-    if (enrollmentPaul) {
-      try {
-        await documentSignaturesService.sign(
-          'enrollment',
-          {
-            subSchoolId: subSchool.id,
-            enrollmentId: enrollmentPaul.id,
-            studentId: student2.id,
-          },
-          {
-            signerRole: 'director',
-            signedByUserId: directorUser.id,
-          },
-        );
-        console.log(
-          "⚠ Inscription Paul signée alors qu'elle devrait échouer — vérifier ensureEnrollmentCanBeSigned",
-        );
-      } catch (err) {
-        console.log(
-          `✓ Signature inscription Paul refusée comme attendu: ${err instanceof Error ? err.message : err}`,
-        );
-      }
-    }
   }
 
   const [frCourseForGrade] = await db

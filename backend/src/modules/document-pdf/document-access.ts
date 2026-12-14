@@ -1,16 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import {
-  academicPeriods,
-  certificates,
-  classes,
-  enrollments,
-  grades,
-  payments,
-  students,
-  teacherSchools,
-  users,
-} from '@/db/schema';
+import { academicPeriods, classes, enrollments, grades, students } from '@/db/schema';
 import { studentIdsOf } from '@/modules/documents/family-documents.service';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
@@ -55,51 +45,11 @@ const belongsTogether: Record<DocumentType, (query: Query) => Promise<boolean>> 
         .limit(1),
     );
   },
-  enrollment: async ({ enrollmentId, studentId }) =>
-    found(
-      await db
-        .select({ id: enrollments.id })
-        .from(enrollments)
-        .where(and(eq(enrollments.id, enrollmentId!), eq(enrollments.studentId, studentId!))),
-    ),
-  certificate: async ({ certificateId, studentId, subSchoolId }) =>
-    found(
-      await db
-        .select({ id: certificates.id })
-        .from(certificates)
-        .where(
-          and(
-            eq(certificates.id, certificateId!),
-            eq(certificates.studentId, studentId!),
-            eq(certificates.subSchoolId, subSchoolId!),
-          ),
-        ),
-    ),
-  payment_receipt: async ({ paymentId, studentId }) =>
-    found(
-      await db
-        .select({ id: payments.id })
-        .from(payments)
-        .where(and(eq(payments.id, paymentId!), eq(payments.studentId, studentId!))),
-    ),
-  teacher_contract: async ({ teacherId, subSchoolId }) =>
-    found(
-      await db
-        .select({ id: teacherSchools.teacherId })
-        .from(teacherSchools)
-        .where(
-          and(
-            eq(teacherSchools.teacherId, teacherId!),
-            eq(teacherSchools.subSchoolId, subSchoolId!),
-          ),
-        ),
-    ),
 };
 
 /**
  * Who may read a signed document, know whether it is signed, or sign it:
- * students and parents their own only, a teacher no contract but theirs, and
- * everyone else only within their school. Goes after `validate`, which checks
+ * students and parents their own only, and everyone else only within their school. Goes after `validate`, which checks
  * the ids.
  */
 export const restrictToDocument = (documentType: DocumentType) =>
@@ -121,19 +71,11 @@ export const restrictToDocument = (documentType: DocumentType) =>
       await assertSubSchoolAllowed(req, subSchoolId!);
     }
 
-    if (documentType !== 'teacher_contract') {
-      const [student] = await db
-        .select({ id: students.id })
-        .from(students)
-        .where(and(eq(students.id, studentId!), eq(students.subSchoolId, subSchoolId!)));
-      if (!student) throw refused();
-    } else if (user.role === 'teacher') {
-      const [account] = await db
-        .select({ teacherId: users.teacherId })
-        .from(users)
-        .where(eq(users.id, user.id));
-      if (account?.teacherId !== query.teacherId) throw refused();
-    }
+    const [student] = await db
+      .select({ id: students.id })
+      .from(students)
+      .where(and(eq(students.id, studentId!), eq(students.subSchoolId, subSchoolId!)));
+    if (!student) throw refused();
 
     if (!(await belongsTogether[documentType](query))) throw refused();
     next();
