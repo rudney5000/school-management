@@ -38,6 +38,7 @@ import type {
   createTemplateSchema,
   delegationSchema,
   issueSchema,
+  previewIssueSchema,
   listIssuedQuerySchema,
   previewSchema,
   publishSchema,
@@ -333,6 +334,24 @@ export class DocumentsController {
         )
       : await issue();
     respond(res, await withAccount(doc), 201);
+  });
+
+  /** The document as it would print now, with its real data: no number, no issue. */
+  previewIssue = asyncHandler(async (req, res) => {
+    const body = req.body as z.infer<typeof previewIssueSchema>;
+    const subSchool = await subSchoolOf(req, body.subSchoolId);
+    const signer = await signerOf(req.user!);
+    const pdf = await getDocuments().issuing.preview({
+      type: body.type,
+      scope: { schoolId: subSchool.schoolId, subSchoolId: subSchool.id },
+      params: body.params,
+      actor: actorOf(req),
+      locale: body.locale,
+      templateId: body.templateId,
+      fields: body.fields,
+      signer,
+    });
+    sendPdf(res, pdf, `apercu-${body.type}.pdf`, true);
   });
 
   listIssued = asyncHandler(async (req, res) => {

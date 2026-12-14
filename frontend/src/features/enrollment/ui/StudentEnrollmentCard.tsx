@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FileCheck2 } from 'lucide-react';
 import { useStudentEnrollment } from '@entities/enrollment';
-import { useEnrollmentSignatureStatus } from '@entities/document-signature';
+import { useIssuedDocuments } from '@entities/issued-document';
 import { Badge, Button, Spinner } from '@shared/ui';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { EnrollmentDocumentsPanel } from '@features/enrollment';
@@ -22,9 +22,10 @@ export function StudentEnrollmentCard({
   const { t } = useTranslation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { enrollment, isLoading } = useStudentEnrollment(studentId);
-  const { data: signatureStatus } = useEnrollmentSignatureStatus(
-    enrollment ? { subSchoolId, enrollmentId: enrollment.id, studentId } : undefined,
-  );
+  const { data: enrollmentDocuments = [] } = useIssuedDocuments(subSchoolId, {
+    documentType: 'enrollment',
+    subjectId: studentId,
+  });
 
   if (isLoading) {
     return (
@@ -35,8 +36,9 @@ export function StudentEnrollmentCard({
     );
   }
 
-  const isSigned = signatureStatus?.isSigned === true;
-  const isStale = isSigned && signatureStatus.isStale;
+  const isSigned = enrollmentDocuments.some(
+    (doc) => doc.status === 'issued' && doc.payload.enrollment?.id === enrollment?.id,
+  );
 
   return (
     <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-4">
@@ -48,11 +50,9 @@ export function StudentEnrollmentCard({
           </h4>
         </div>
         {enrollment ? (
-          <Badge variant={isSigned ? (isStale ? 'outline' : 'success') : 'outline'}>
+          <Badge variant={isSigned ? 'success' : 'outline'}>
             {isSigned
-              ? isStale
-                ? t('dashboard.enrollment.students.signedStale')
-                : t('dashboard.enrollment.students.signed')
+              ? t('dashboard.enrollment.students.signed')
               : enrollment.status === 'complete'
                 ? t('dashboard.enrollment.students.complete')
                 : t('dashboard.enrollment.students.draft')}

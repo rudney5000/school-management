@@ -38,7 +38,7 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { selectRole } from '@features/auth/model/selectors';
-import { blankBulletinLayout } from '@features/template-editor/model/blocks';
+import { blankBulletinLayout, blankEnrollmentLayout } from '@features/template-editor/model/blocks';
 import {
   templateActions,
   TemplateError,
@@ -90,32 +90,42 @@ const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, ''
 
 type NewTemplateChoice = {
   name: string;
-  documentType: 'free' | 'bulletin';
+  documentType: 'free' | 'bulletin' | 'enrollment';
   /** A ready-made design to copy; absent to start from an empty page. */
   starter?: string;
 };
 
 /**
  * A new template: its name and its kind. A free document is written by hand
- * and filled at issue time; a bulletin prints the grades of the modules. A
- * school has one bulletin: when it exists, the dialog says so.
+ * and filled at issue time; a bulletin prints the grades of the modules; a
+ * fiche d'inscription prints one enrollment. A school has one bulletin and
+ * one fiche d'inscription: when they exist, the dialog says so.
  */
 function NewTemplateDialog({
   existingBulletin,
+  existingEnrollment,
   onClose,
   onSubmit,
 }: {
   existingBulletin: DocumentTemplate | null;
+  existingEnrollment: DocumentTemplate | null;
   onClose: () => void;
   onSubmit: (choice: NewTemplateChoice) => void;
 }) {
   const { t } = useTranslation();
   const { data: starters = [] } = useTemplateStarters();
   const [name, setName] = useState('');
-  const [documentType, setDocumentType] = useState<'free' | 'bulletin'>('free');
+  const [documentType, setDocumentType] = useState<'free' | 'bulletin' | 'enrollment'>('free');
   const [start, setStart] = useState('blank');
-  const bulletinStarters = starters.filter((s) => s.documentType === 'bulletin');
-  const blocked = documentType === 'bulletin' && !!existingBulletin;
+  const startable = documentType === 'bulletin' || documentType === 'enrollment';
+  const typeStarters = starters.filter((s) => s.documentType === documentType);
+  const existing =
+    documentType === 'bulletin'
+      ? existingBulletin
+      : documentType === 'enrollment'
+        ? existingEnrollment
+        : null;
+  const blocked = startable && !!existing;
 
   const kinds = [
     {
@@ -127,6 +137,11 @@ function NewTemplateDialog({
       value: 'bulletin' as const,
       title: t('templatesPage.newTemplate.bulletin'),
       help: t('templatesPage.newTemplate.bulletinHelp'),
+    },
+    {
+      value: 'enrollment' as const,
+      title: t('templatesPage.newTemplate.enrollment'),
+      help: t('templatesPage.newTemplate.enrollmentHelp'),
     },
   ];
 
@@ -141,7 +156,7 @@ function NewTemplateDialog({
             onSubmit({
               name: name.trim(),
               documentType,
-              starter: documentType === 'bulletin' && start !== 'blank' ? start : undefined,
+              starter: typeStarters.find((s) => s.key === start)?.key,
             });
           }}
         >
@@ -160,14 +175,17 @@ function NewTemplateDialog({
           </div>
           <div className="space-y-1.5">
             <Label>{t('templatesPage.newTemplate.kind')}</Label>
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
               {kinds.map((kind) => (
                 <button
                   key={kind.value}
                   type="button"
                   role="radio"
                   aria-checked={documentType === kind.value}
-                  onClick={() => setDocumentType(kind.value)}
+                  onClick={() => {
+                    setDocumentType(kind.value);
+                    setStart('blank');
+                  }}
                   className={cn(
                     'rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
                     documentType === kind.value &&
@@ -180,18 +198,24 @@ function NewTemplateDialog({
               ))}
             </div>
           </div>
-          {documentType === 'bulletin' &&
-            (existingBulletin ? (
+          {startable &&
+            (existing ? (
               <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                {t('templatesPage.newTemplate.bulletinExists', { name: existingBulletin.name })}
+                {t('templatesPage.newTemplate.singleExists', { name: existing.name })}
               </p>
             ) : (
               <div className="space-y-1.5">
                 <Label>{t('templatesPage.newTemplate.start')}</Label>
                 <div className="space-y-1.5">
                   {[
-                    { value: 'blank', label: t('templatesPage.newTemplate.blank') },
-                    ...bulletinStarters.map((s) => ({
+                    {
+                      value: 'blank',
+                      label:
+                        documentType === 'enrollment'
+                          ? t('templatesPage.newTemplate.blankEnrollment')
+                          : t('templatesPage.newTemplate.blank'),
+                    },
+                    ...typeStarters.map((s) => ({
                       value: s.key,
                       label: t('templatesPage.newTemplate.fromStarter', { name: s.name }),
                     })),
@@ -199,7 +223,7 @@ function NewTemplateDialog({
                     <label key={option.value} className="flex items-center gap-2 text-sm">
                       <input
                         type="radio"
-                        name="bulletin-start"
+                        name={`${documentType}-start`}
                         className="accent-primary"
                         checked={start === option.value}
                         onChange={() => setStart(option.value)}
@@ -374,9 +398,13 @@ export default function DocumentTemplatesPage() {
   const askNewTemplate = (folderId: string | null) =>
     setDialog(
       <NewTemplateDialog
-        // Templates of the whole group; a bulletin for one sub-school is set elsewhere.
+        // Templates of the whole group; one for a single sub-school is set elsewhere.
         existingBulletin={
           templates.find((tpl) => tpl.documentType === 'bulletin' && tpl.subSchoolId === null) ??
+          null
+        }
+        existingEnrollment={
+          templates.find((tpl) => tpl.documentType === 'enrollment' && tpl.subSchoolId === null) ??
           null
         }
         onClose={close}
@@ -394,7 +422,11 @@ export default function DocumentTemplatesPage() {
                   ? { starter }
                   : {
                       layout:
-                        documentType === 'bulletin' ? blankBulletinLayout() : blankLayout(name),
+                        documentType === 'bulletin'
+                          ? blankBulletinLayout()
+                          : documentType === 'enrollment'
+                            ? blankEnrollmentLayout()
+                            : blankLayout(name),
                     }),
               },
             ],
@@ -769,9 +801,9 @@ export default function DocumentTemplatesPage() {
               {grip}
               <FileText className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{tpl.name}</span>
-              {tpl.documentType === 'bulletin' && (
+              {(tpl.documentType === 'bulletin' || tpl.documentType === 'enrollment') && (
                 <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-                  {t('templateEditor.types.bulletin')}
+                  {t(`templateEditor.types.${tpl.documentType}`)}
                 </span>
               )}
             </div>

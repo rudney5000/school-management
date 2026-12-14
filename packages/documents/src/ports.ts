@@ -207,7 +207,7 @@ export interface Actor {
   role?: string;
 }
 
-export type Locale = 'fr' | 'en';
+export type Locale = 'fr' | 'en' | 'ru' | 'ln';
 
 /** Implemented by the backend for each document type: reads the data and does the maths. */
 export interface Collector<P = unknown, D = unknown> {

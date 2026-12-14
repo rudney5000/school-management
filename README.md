@@ -186,6 +186,11 @@ pnpm --filter @school-hub/documents test  # document engine tests
 pnpm lint && pnpm typecheck && pnpm format:check
 ```
 
+Backend tests wipe every table of their own database before each test and never touch the
+development database. They only use a database whose name ends with `_test`
+(`TEST_DATABASE_URL`, by default `school_hub_test`, which `pnpm dev:up` creates); a
+`DATABASE_URL` left in the shell is ignored.
+
 The same checks run on every pull request.
 
 ## Deployment

@@ -3,6 +3,8 @@ import {
   bulletin,
   bulletinOfficielRdc,
   DocumentError,
+  enrollment,
+  enrollmentFiche,
   renderDocument,
   type LayoutInput,
 } from '../src';
@@ -40,6 +42,18 @@ describe('renderDocument', () => {
     expect(Buffer.from(pdf.subarray(0, 5)).toString()).toBe('%PDF-');
     expect(pageCount(pdf)).toBe(1);
     expect(Buffer.from(pdf).toString('latin1')).toContain(document.number);
+  });
+
+  it('renders the starter fiche d’inscription from the enrollment data', async () => {
+    const pdf = await renderDocument({
+      type: enrollment,
+      layout: enrollmentFiche.layout,
+      payload: enrollment.sample,
+      document: { ...document, number: 'SJG-INS-2025-2026-000001' },
+    });
+    expect(Buffer.from(pdf.subarray(0, 5)).toString()).toBe('%PDF-');
+    expect(pageCount(pdf)).toBe(1);
+    expect(Buffer.from(pdf).toString('latin1')).toContain('SJG-INS-2025-2026-000001');
   });
 
   it('refuses a payload that does not match the type', async () => {

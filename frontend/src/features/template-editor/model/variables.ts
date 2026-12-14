@@ -81,7 +81,9 @@ export const variableLabelKey = (path: string) =>
 /** The groups shown in the "Insert data" menu, in this order. */
 export const VARIABLE_GROUPS = [
   'student',
+  'parent',
   'class',
+  'enrollment',
   'period',
   'totals',
   'rank',

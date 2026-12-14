@@ -5,8 +5,10 @@ import type {
   FamilyDocument,
   IssueContext,
   IssueBulletinDto,
+  IssueEnrollmentDto,
   IssuedDocument,
   IssuedDocumentType,
+  PreviewIssueDto,
 } from '@entities/issued-document/model/types';
 
 export class IssuedDocumentApi extends ApiWrapper {
@@ -28,6 +30,25 @@ export class IssuedDocumentApi extends ApiWrapper {
         requestId,
       }),
     );
+  }
+
+  /** The fiche d'inscription of one enrollment, signed by whoever issues it. */
+  issueEnrollment({ subSchoolId, studentId, enrollmentId }: IssueEnrollmentDto) {
+    return this.handleRequest<IssuedDocument>(
+      this._baseApi.post('/documents/issued', {
+        type: 'enrollment',
+        subSchoolId,
+        params: { studentId, enrollmentId },
+      }),
+    );
+  }
+
+  /** The document rendered with its real data, marked as a draft. */
+  async previewIssue(dto: PreviewIssueDto): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.post('/documents/preview', dto, {
+      responseType: 'blob',
+    });
+    return response.data as Blob;
   }
 
   /**

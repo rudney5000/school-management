@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { useValidateAttachment, useRejectAttachment } from '@entities/attachment';
 import {
-  useEnrollmentSignatureStatus,
-  useSignEnrollment,
-  useDownloadDocumentPdf,
-  usePreviewDocumentPdf,
-} from '@entities/document-signature';
+  downloadIssuedDocument,
+  useIssueEnrollment,
+  useIssuedDocuments,
+  usePreviewIssuedDocument,
+} from '@entities/issued-document';
 import { AttachmentCard } from '@entities/attachment/ui';
 import type { Attachment, AttachmentCategory } from '@entities/attachment/model/types';
 import { Badge, Button, Label, Textarea } from '@shared/ui';
@@ -42,19 +43,21 @@ export function EnrollmentDocumentsValidation({
 
   const [previewDrawerOpen, setPreviewDrawerOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   const pendingAttachments = attachments.filter((a) => a.status === 'pending');
 
   const validateMutation = useValidateAttachment();
   const rejectMutation = useRejectAttachment();
-  const { data: signatureStatus } = useEnrollmentSignatureStatus({
-    subSchoolId,
-    enrollmentId,
-    studentId,
+  const { data: enrollmentDocuments = [] } = useIssuedDocuments(subSchoolId, {
+    documentType: 'enrollment',
+    subjectId: studentId,
   });
-  const signMutation = useSignEnrollment();
-  const downloadPdf = useDownloadDocumentPdf();
-  const previewPdf = usePreviewDocumentPdf();
+  const issuedDocument = enrollmentDocuments.find(
+    (doc) => doc.status === 'issued' && doc.payload.enrollment?.id === enrollmentId,
+  );
+  const signMutation = useIssueEnrollment();
+  const previewPdf = usePreviewIssuedDocument();
 
   const handleValidate = (attachmentId: string) => {
     validateMutation.mutate({ id: attachmentId });
@@ -82,26 +85,26 @@ export function EnrollmentDocumentsValidation({
   };
 
   const handleSignEnrollment = () => {
-    signMutation.mutate({ subSchoolId, enrollmentId, studentId });
+    signMutation.mutate(
+      { subSchoolId, enrollmentId, studentId },
+      { onError: (error) => toast.error(error.message || t('documentsPage.errors.unknown')) },
+    );
   };
 
   const handlePreviewPdf = () => {
     previewPdf.mutate(
       {
-        documentType: 'enrollment',
-        params: {
-          subSchoolId,
-          enrollmentId,
-          studentId,
-          locale: toPdfLocale(i18n.language),
-          preview: true,
-        },
+        type: 'enrollment',
+        subSchoolId,
+        params: { enrollmentId, studentId },
+        locale: toPdfLocale(i18n.language),
       },
       {
         onSuccess: (url) => {
           setPreviewUrl(url);
           setPreviewDrawerOpen(true);
         },
+        onError: (error) => toast.error(error.message || t('documentsPage.errors.unknown')),
       },
     );
   };
@@ -117,12 +120,16 @@ export function EnrollmentDocumentsValidation({
     }
   }, [previewDrawerOpen]);
 
-  const handleDownloadPdf = () => {
-    downloadPdf.mutate({
-      documentType: 'enrollment',
-      params: { subSchoolId, enrollmentId, studentId, locale: toPdfLocale(i18n.language) },
-      filename: `inscription-${studentId}.pdf`,
-    });
+  const handleDownloadPdf = async () => {
+    if (!issuedDocument) return;
+    setDownloading(true);
+    try {
+      await downloadIssuedDocument(issuedDocument);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('documentsPage.errors.unknown'));
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const validatedCategories = new Set(
@@ -130,9 +137,8 @@ export function EnrollmentDocumentsValidation({
   );
   const allRequiredValidated = REQUIRED_CATEGORIES.every((c) => validatedCategories.has(c));
 
-  const isSigned = signatureStatus?.isSigned === true;
-  const isStale = isSigned && signatureStatus.isStale;
-  const canSign = allRequiredValidated && (!isSigned || isStale);
+  const isSigned = !!issuedDocument;
+  const canSign = allRequiredValidated && !isSigned;
 
   return (
     <div className="space-y-6">
@@ -145,9 +151,7 @@ export function EnrollmentDocumentsValidation({
             <Button onClick={handleSignEnrollment} disabled={signMutation.isPending}>
               {signMutation.isPending
                 ? t('dashboard.enrollment.documents.signing')
-                : isStale
-                  ? t('dashboard.enrollment.documents.resigning')
-                  : t('dashboard.enrollment.documents.signEnrollment')}
+                : t('dashboard.enrollment.documents.signEnrollment')}
             </Button>
           )}
 
@@ -168,10 +172,10 @@ export function EnrollmentDocumentsValidation({
           <Button
             variant="outline"
             onClick={handleDownloadPdf}
-            disabled={!isSigned || downloadPdf.isPending}
-            title={!isSigned ? t('dashboard.enrollment.documents.pdfUnavailable') : undefined}
+            disabled={!issuedDocument || downloading}
+            title={!issuedDocument ? t('dashboard.enrollment.documents.pdfUnavailable') : undefined}
           >
-            {downloadPdf.isPending
+            {downloading
               ? t('dashboard.enrollment.documents.downloading')
               : t('dashboard.enrollment.documents.downloadPdf')}
           </Button>
@@ -190,10 +194,8 @@ export function EnrollmentDocumentsValidation({
           </p>
 
           {isSigned && (
-            <Badge variant={isStale ? 'outline' : 'success'} className="mt-2">
-              {isStale
-                ? t('dashboard.enrollment.documents.signedStale')
-                : t('dashboard.enrollment.documents.signed')}
+            <Badge variant="success" className="mt-2">
+              {t('dashboard.enrollment.documents.signed')}
             </Badge>
           )}
         </div>
