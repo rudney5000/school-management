@@ -10,6 +10,7 @@ import { S3FileStore } from './adapters/s3-file-store';
 import { BulletinCollector } from './collectors/bulletin.collector';
 import { EnrollmentCollector } from './collectors/enrollment.collector';
 import { FreeDocumentCollector } from './collectors/free.collector';
+import { TeacherContractCollector } from './collectors/teacher-contract.collector';
 import { policyFunctions } from './policies/policy-functions';
 
 type BackendDocuments = Documents<DrizzleIssuingTx>;
@@ -54,6 +55,7 @@ export function getDocuments(): BackendDocuments {
       bulletin: new BulletinCollector(),
       enrollment: new EnrollmentCollector(),
       free: new FreeDocumentCollector(),
+      teacher_contract: new TeacherContractCollector(),
     },
     ...overrides,
     verifyBaseUrl,

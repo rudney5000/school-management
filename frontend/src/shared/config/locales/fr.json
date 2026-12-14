@@ -1616,7 +1616,8 @@
       "diploma": "Diplôme",
       "enrollment": "Fiche d'inscription",
       "reenrollment": "Fiche de réinscription",
-      "supplies": "Liste de fournitures"
+      "supplies": "Liste de fournitures",
+      "teacher_contract": "Contrat d'enseignant"
     },
     "privacy": "Comparez ces informations avec le document papier. Le nom du titulaire est en partie masqué pour protéger sa vie privée, et aucune note ni aucun montant n'est affiché ici."
   },
@@ -1708,7 +1709,10 @@
       "enrollment": "Fiche d'inscription",
       "enrollmentHelp": "Imprime l'inscription d'un élève : ses informations, son parent et l'année scolaire.",
       "singleExists": "Votre école a déjà « {{name}} ». Ouvrez-le pour le modifier, ou archivez-le pour en créer un nouveau.",
-      "blankEnrollment": "Une page simple (en-tête, infos de l'élève, signatures)"
+      "blankEnrollment": "Une page simple (en-tête, infos de l'élève, signatures)",
+      "teacherContract": "Contrat d'enseignant",
+      "teacherContractHelp": "Imprime le contrat d'un enseignant : son identité, son poste, sa durée, ses horaires et sa rémunération.",
+      "blankTeacherContract": "Une page simple (en-tête, informations de l'enseignant, signatures)"
     },
     "library": {
       "issue": "Émettre un document",
@@ -1828,7 +1832,8 @@
     "types": {
       "free": "Document libre",
       "bulletin": "Bulletin",
-      "enrollment": "Fiche d'inscription"
+      "enrollment": "Fiche d'inscription",
+      "teacher_contract": "Contrat d'enseignant"
     },
     "blockDialog": {
       "apply": "Appliquer",
@@ -1943,7 +1948,9 @@
       "document": "Document",
       "other": "Autres",
       "parent": "Parent",
-      "enrollment": "Inscription"
+      "enrollment": "Inscription",
+      "teacher": "Enseignant",
+      "contract": "Contrat"
     },
     "variables": {
       "school_name": "Nom de l'école",
@@ -1977,7 +1984,24 @@
       "parent_address": "Adresse du parent",
       "enrollment_date": "Date d'inscription",
       "enrollment_schoolYear": "Année scolaire",
-      "enrollment_id": "Identifiant de l'inscription"
+      "enrollment_id": "Identifiant de l'inscription",
+      "teacher_id": "Identifiant de l'enseignant",
+      "teacher_fullName": "Nom de l'enseignant",
+      "teacher_birthDate": "Date de naissance",
+      "teacher_gender": "Sexe",
+      "teacher_qualification": "Qualification",
+      "teacher_specialization": "Spécialisation",
+      "teacher_yearsOfExperience": "Années d'expérience",
+      "contract_id": "Identifiant du contrat",
+      "contract_type": "Type de contrat",
+      "contract_typeLabel": "Type de contrat (en toutes lettres)",
+      "contract_hireDate": "Date d'embauche",
+      "contract_endDate": "Date de fin",
+      "contract_salary": "Salaire mensuel",
+      "contract_weeklyHours": "Heures par semaine",
+      "contract_subjects": "Cours enseignés",
+      "contract_clauses": "Clauses particulières",
+      "contract_schoolYear": "Année scolaire"
     },
     "header": {
       "published": "Publié en v{{version}}",

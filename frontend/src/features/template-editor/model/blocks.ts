@@ -21,9 +21,16 @@ export type InsertableBlock = (typeof INSERTABLE_BLOCKS)[number];
  * A new block, ready to print. Its texts are the wording of school papers,
  * in French: the school rewords them in the block's settings.
  */
+/** The types a school keeps one template of: the person issuing names no template. */
+export const SINGLE_TEMPLATE_TYPES = ['bulletin', 'enrollment', 'teacher_contract'] as const;
+export type SingleTemplateType = (typeof SINGLE_TEMPLATE_TYPES)[number];
+export const isSingleTemplateType = (type: string): type is SingleTemplateType =>
+  (SINGLE_TEMPLATE_TYPES as readonly string[]).includes(type);
+
 export function newBlock(type: InsertableBlock, documentType: string): LayoutBlock {
   const bulletin = documentType === 'bulletin';
   const enrollment = documentType === 'enrollment';
+  const contract = documentType === 'teacher_contract';
   switch (type) {
     case 'header':
       return {
@@ -44,13 +51,27 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
                     color: 'accent',
                   },
                 ]
-              : []),
+              : contract
+                ? [
+                    {
+                      text: "CONTRAT D'ENSEIGNANT — {{contract.schoolYear}}",
+                      size: 10,
+                      color: 'accent',
+                    },
+                  ]
+                : []),
         ],
       };
     case 'title':
       return {
         type: 'title',
-        text: bulletin ? 'BULLETIN SCOLAIRE' : enrollment ? "FICHE D'INSCRIPTION" : 'TITRE',
+        text: bulletin
+          ? 'BULLETIN SCOLAIRE'
+          : enrollment
+            ? "FICHE D'INSCRIPTION"
+            : contract
+              ? "CONTRAT D'ENGAGEMENT D'ENSEIGNANT"
+              : 'TITRE',
         size: 16,
         align: 'center',
       };
@@ -79,15 +100,27 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
                 { label: 'Date d’inscription', value: '{{enrollment.date|date}}' },
               ],
             }
-          : {
-              type: 'infoGrid',
-              columns: 2,
-              band: false,
-              items: [
-                { label: 'École', value: '{{school.name}}' },
-                { label: 'N°', value: '{{document.number}}' },
-              ],
-            };
+          : contract
+            ? {
+                type: 'infoGrid',
+                columns: 2,
+                band: false,
+                items: [
+                  { label: 'Enseignant', value: '{{teacher.fullName}}' },
+                  { label: 'Type de contrat', value: '{{contract.typeLabel}}' },
+                  { label: 'Début', value: '{{contract.hireDate|date}}' },
+                  { label: 'Fin', value: '{{contract.endDate|date|default:—}}' },
+                ],
+              }
+            : {
+                type: 'infoGrid',
+                columns: 2,
+                band: false,
+                items: [
+                  { label: 'École', value: '{{school.name}}' },
+                  { label: 'N°', value: '{{document.number}}' },
+                ],
+              };
     case 'gradesTable':
       return {
         type: 'gradesTable',
@@ -103,7 +136,12 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
           ? [{ role: 'Le Titulaire' }, { role: "Le Chef d'établissement" }]
           : enrollment
             ? [{ role: '{{document.signerTitle}}', name: '{{document.signerName}}' }]
-            : [{ role: "Le Chef d'établissement" }],
+            : contract
+              ? [
+                  { role: '{{document.signerTitle}}', name: '{{document.signerName}}' },
+                  { role: "L'enseignant(e)" },
+                ]
+              : [{ role: "Le Chef d'établissement" }],
       };
     case 'qrVerify':
       return { type: 'qrVerify', position: 'bottom-left', size: 22 };
@@ -136,5 +174,17 @@ export const blankEnrollmentLayout = () => ({
     newBlock('header', 'enrollment'),
     newBlock('infoGrid', 'enrollment'),
     newBlock('signatures', 'enrollment'),
+  ],
+});
+
+/** A teacher contract started from an empty page: the blocks it cannot be published without. */
+export const blankTeacherContractLayout = () => ({
+  format: 1,
+  page: { size: 'A4', orientation: 'portrait' },
+  theme: { font: 'NotoSans', fontSize: 10 },
+  blocks: [
+    newBlock('header', 'teacher_contract'),
+    newBlock('infoGrid', 'teacher_contract'),
+    newBlock('signatures', 'teacher_contract'),
   ],
 });

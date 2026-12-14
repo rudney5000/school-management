@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import {
   useValidateAttachment,
   useRejectAttachment,
@@ -10,12 +11,11 @@ import { Badge, Button, Label, Textarea } from '@shared/ui';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
 import {
-  type TeacherContractPdfParams,
-  useDownloadDocumentPdf,
-  usePreviewDocumentPdf,
-  useSignTeacherContract,
-  useTeacherContractSignatureStatus,
-} from '@entities/document-signature';
+  downloadIssuedDocument,
+  useIssueTeacherContract,
+  useIssuedDocuments,
+  usePreviewIssuedDocument,
+} from '@entities/issued-document';
 import { Eye } from 'lucide-react';
 import { toPdfLocale } from '@shared/config/i18n/locale-config';
 import i18n from '@app/i18n/i18n';
@@ -47,15 +47,19 @@ export function TeacherDocumentsValidation({
 
   const [previewDrawerOpen, setPreviewDrawerOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   const pendingAttachments = attachments.filter((a) => a.status === 'pending');
 
   const validateMutation = useValidateAttachment();
   const rejectMutation = useRejectAttachment();
-  const { data: signatureStatus } = useTeacherContractSignatureStatus({ subSchoolId, teacherId });
-  const signMutation = useSignTeacherContract();
-  const downloadPdf = useDownloadDocumentPdf();
-  const previewPdf = usePreviewDocumentPdf();
+  const { data: contracts = [] } = useIssuedDocuments(subSchoolId, {
+    documentType: 'teacher_contract',
+    subjectId: teacherId,
+  });
+  const issuedContract = contracts.find((doc) => doc.status === 'issued');
+  const signMutation = useIssueTeacherContract();
+  const previewPdf = usePreviewIssuedDocument();
 
   const handleValidate = (attachmentId: string) => {
     validateMutation.mutate({ id: attachmentId });
@@ -82,23 +86,26 @@ export function TeacherDocumentsValidation({
   };
 
   const handleSignContract = () => {
-    signMutation.mutate({ subSchoolId, teacherId });
+    signMutation.mutate(
+      { subSchoolId, teacherId },
+      { onError: (error) => toast.error(error.message || t('documentsPage.errors.unknown')) },
+    );
   };
 
   const handlePreviewPdf = () => {
-    const params: TeacherContractPdfParams = {
-      subSchoolId,
-      teacherId,
-      locale: toPdfLocale(i18n.language),
-      preview: true,
-    };
     previewPdf.mutate(
-      { documentType: 'teacher_contract', params },
+      {
+        type: 'teacher_contract',
+        subSchoolId,
+        params: { teacherId },
+        locale: toPdfLocale(i18n.language),
+      },
       {
         onSuccess: (url) => {
           setPreviewUrl(url);
           setPreviewDrawerOpen(true);
         },
+        onError: (error) => toast.error(error.message || t('documentsPage.errors.unknown')),
       },
     );
   };
@@ -110,12 +117,16 @@ export function TeacherDocumentsValidation({
     }
   }, [previewDrawerOpen]);
 
-  const handleDownloadPdf = () => {
-    downloadPdf.mutate({
-      documentType: 'teacher_contract',
-      params: { subSchoolId, teacherId, locale: toPdfLocale(i18n.language) },
-      filename: `contrat-${teacherId}.pdf`,
-    });
+  const handleDownloadPdf = async () => {
+    if (!issuedContract) return;
+    setDownloading(true);
+    try {
+      await downloadIssuedDocument(issuedContract);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('documentsPage.errors.unknown'));
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const validatedCategories = new Set(
@@ -123,9 +134,8 @@ export function TeacherDocumentsValidation({
   );
   const allRequiredValidated = REQUIRED_CATEGORIES.every((c) => validatedCategories.has(c));
 
-  const isSigned = signatureStatus?.isSigned === true;
-  const isStale = isSigned && signatureStatus.isStale;
-  const canSign = allRequiredValidated && (!isSigned || isStale);
+  const isSigned = !!issuedContract;
+  const canSign = allRequiredValidated && !isSigned;
 
   return (
     <div className="space-y-6">
@@ -139,9 +149,7 @@ export function TeacherDocumentsValidation({
             <Button onClick={handleSignContract} disabled={signMutation.isPending}>
               {signMutation.isPending
                 ? t('dashboard.teachers.documents.validation.signingInProgress')
-                : isStale
-                  ? t('dashboard.teachers.documents.validation.resignContract')
-                  : t('dashboard.teachers.documents.validation.signContract')}
+                : t('dashboard.teachers.documents.validation.signContract')}
             </Button>
           )}
           <Button
@@ -160,12 +168,12 @@ export function TeacherDocumentsValidation({
           <Button
             variant="outline"
             onClick={handleDownloadPdf}
-            disabled={!isSigned || downloadPdf.isPending}
+            disabled={!isSigned || downloading}
             title={
               !isSigned ? t('dashboard.teachers.documents.validation.downloadDisabled') : undefined
             }
           >
-            {downloadPdf.isPending
+            {downloading
               ? t('dashboard.teachers.documents.validation.downloading')
               : t('dashboard.teachers.documents.validation.downloadContract')}
           </Button>

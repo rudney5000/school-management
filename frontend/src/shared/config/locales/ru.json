@@ -1496,7 +1496,8 @@
       "diploma": "Диплом",
       "enrollment": "Заявление о зачислении",
       "reenrollment": "Заявление о перезачислении",
-      "supplies": "Список принадлежностей"
+      "supplies": "Список принадлежностей",
+      "teacher_contract": "Трудовой договор учителя"
     },
     "privacy": "Сравните эти данные с бумажным документом. Имя владельца частично скрыто для защиты его личных данных; оценки и суммы здесь не показываются."
   },
@@ -1588,7 +1589,10 @@
       "enrollment": "Форма зачисления",
       "enrollmentHelp": "Печатает зачисление ученика: его данные, родителя и учебный год.",
       "singleExists": "У вашей школы уже есть «{{name}}». Откройте его, чтобы изменить, или архивируйте, чтобы создать новый.",
-      "blankEnrollment": "Простая страница (шапка, данные ученика, подписи)"
+      "blankEnrollment": "Простая страница (шапка, данные ученика, подписи)",
+      "teacherContract": "Трудовой договор учителя",
+      "teacherContractHelp": "Печатает договор учителя: личные данные, должность, срок, часы и оплату.",
+      "blankTeacherContract": "Простая страница (шапка, данные учителя, подписи)"
     },
     "library": {
       "issue": "Выдать документ",
@@ -1710,7 +1714,8 @@
     "types": {
       "free": "Свободный документ",
       "bulletin": "Табель",
-      "enrollment": "Форма зачисления"
+      "enrollment": "Форма зачисления",
+      "teacher_contract": "Трудовой договор учителя"
     },
     "blockDialog": {
       "apply": "Применить",
@@ -1825,7 +1830,9 @@
       "document": "Документ",
       "other": "Другое",
       "parent": "Родитель",
-      "enrollment": "Зачисление"
+      "enrollment": "Зачисление",
+      "teacher": "Учитель",
+      "contract": "Договор"
     },
     "variables": {
       "school_name": "Название школы",
@@ -1859,7 +1866,24 @@
       "parent_address": "Адрес родителя",
       "enrollment_date": "Дата зачисления",
       "enrollment_schoolYear": "Учебный год",
-      "enrollment_id": "Идентификатор зачисления"
+      "enrollment_id": "Идентификатор зачисления",
+      "teacher_id": "Идентификатор учителя",
+      "teacher_fullName": "Имя учителя",
+      "teacher_birthDate": "Дата рождения",
+      "teacher_gender": "Пол",
+      "teacher_qualification": "Квалификация",
+      "teacher_specialization": "Специализация",
+      "teacher_yearsOfExperience": "Стаж, лет",
+      "contract_id": "Идентификатор договора",
+      "contract_type": "Тип договора",
+      "contract_typeLabel": "Тип договора (словами)",
+      "contract_hireDate": "Дата приёма",
+      "contract_endDate": "Дата окончания",
+      "contract_salary": "Месячная зарплата",
+      "contract_weeklyHours": "Часов в неделю",
+      "contract_subjects": "Преподаваемые предметы",
+      "contract_clauses": "Особые условия",
+      "contract_schoolYear": "Учебный год"
     },
     "header": {
       "published": "Опубликован, v{{version}}",

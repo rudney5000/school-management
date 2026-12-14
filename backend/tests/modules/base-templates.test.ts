@@ -98,7 +98,12 @@ describe('installBaseTemplates', () => {
       .map((t) => t.name)
       .sort();
 
-    expect(reserved).toEqual(["Contrat d'enseignant", "Diplôme de fin d'études", 'Officiel RDC']);
+    expect(reserved).toEqual([
+      "Contrat d'enseignant",
+      "Contrat d'enseignant (fiche de l'enseignant)",
+      "Diplôme de fin d'études",
+      'Officiel RDC',
+    ]);
   });
 
   it('updates a template still as installed, never one the school changed', async () => {

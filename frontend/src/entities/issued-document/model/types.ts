@@ -4,6 +4,7 @@ export type IssuedDocumentType =
   | 'certificate'
   | 'diploma'
   | 'enrollment'
+  | 'teacher_contract'
   | 'reenrollment'
   | 'supplies'
   | 'free';
@@ -47,6 +48,9 @@ export interface IssuedDocument {
     totals?: { percent: number };
     /** The enrollment a fiche d'inscription was issued for. */
     enrollment?: { id: string; date: string; schoolYear: string };
+    /** The teacher a contract was issued for, and the assignment it covers. */
+    teacher?: { id: string; fullName: string };
+    contract?: { id: string; type: string; schoolYear: string };
   };
   status: 'issued' | 'revoked';
   revokedAt: string | null;
@@ -90,6 +94,12 @@ export interface IssueEnrollmentDto {
   subSchoolId: string;
   studentId: string;
   enrollmentId: string;
+}
+
+/** The contract of one teacher at one campus. */
+export interface IssueTeacherContractDto {
+  subSchoolId: string;
+  teacherId: string;
 }
 
 export interface IssuedDocumentFilters {
