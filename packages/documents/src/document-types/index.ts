@@ -1,15 +1,18 @@
 import { DocumentError } from '../errors';
 import { bulletin } from './bulletin';
+import { enrollment } from './enrollment';
 import { freeDocument } from './free';
 import type { DocumentTypeDefinition, DocumentTypeKey } from './define';
 
 export * from './define';
 export { bulletin, bulletinPayload, type BulletinPayload } from './bulletin';
+export { enrollment, enrollmentPayload, type EnrollmentPayload } from './enrollment';
 export { freeDocument, freePayload, type FreePayload } from './free';
 
 /** The types the engine knows today; the others arrive with their collectors. */
 export const DOCUMENT_TYPES: Partial<Record<DocumentTypeKey, DocumentTypeDefinition>> = {
   bulletin,
+  enrollment,
   free: freeDocument,
 };
 

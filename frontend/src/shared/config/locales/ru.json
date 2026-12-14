@@ -1584,7 +1584,11 @@
       "bulletinExists": "У вашей школы уже есть табель «{{name}}». Откройте его, чтобы изменить, или архивируйте, чтобы создать новый.",
       "start": "Начать с",
       "blank": "Простая страница (шапка, данные ученика, таблица оценок, подписи)",
-      "fromStarter": "Шаблон «{{name}}»"
+      "fromStarter": "Шаблон «{{name}}»",
+      "enrollment": "Форма зачисления",
+      "enrollmentHelp": "Печатает зачисление ученика: его данные, родителя и учебный год.",
+      "singleExists": "У вашей школы уже есть «{{name}}». Откройте его, чтобы изменить, или архивируйте, чтобы создать новый.",
+      "blankEnrollment": "Простая страница (шапка, данные ученика, подписи)"
     },
     "library": {
       "issue": "Выдать документ",
@@ -1705,7 +1709,8 @@
   "templateEditor": {
     "types": {
       "free": "Свободный документ",
-      "bulletin": "Табель"
+      "bulletin": "Табель",
+      "enrollment": "Форма зачисления"
     },
     "blockDialog": {
       "apply": "Применить",
@@ -1818,7 +1823,9 @@
       "rank": "Место",
       "school": "Школа",
       "document": "Документ",
-      "other": "Другое"
+      "other": "Другое",
+      "parent": "Родитель",
+      "enrollment": "Зачисление"
     },
     "variables": {
       "school_name": "Название школы",
@@ -1843,7 +1850,16 @@
       "document_number": "Номер документа",
       "document_issuedAt": "Дата выдачи",
       "document_signerName": "Имя подписанта",
-      "document_signerTitle": "Должность подписанта"
+      "document_signerTitle": "Должность подписанта",
+      "student_birthPlace": "Место рождения",
+      "student_age": "Возраст",
+      "parent_fullName": "Имя родителя",
+      "parent_phone": "Телефон родителя",
+      "parent_email": "Эл. почта родителя",
+      "parent_address": "Адрес родителя",
+      "enrollment_date": "Дата зачисления",
+      "enrollment_schoolYear": "Учебный год",
+      "enrollment_id": "Идентификатор зачисления"
     },
     "header": {
       "published": "Опубликован, v{{version}}",

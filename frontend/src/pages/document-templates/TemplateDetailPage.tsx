@@ -139,16 +139,22 @@ export default function TemplateDetailPage() {
         ? t('templatesPage.scope.thisSubSchool')
         : t('templatesPage.scope.otherSubSchool');
 
-  /** For a bulletin, the template this sub-school issues with: its own, else the group's. */
+  /** For a single-template type (bulletin, fiche d'inscription), the one this sub-school issues with. */
   const inUseId = useMemo(() => {
+    if (
+      !selected ||
+      (selected.documentType !== 'bulletin' && selected.documentType !== 'enrollment')
+    ) {
+      return undefined;
+    }
     const usable = live.filter(
-      (tpl) => tpl.activeVersion !== null && tpl.documentType === 'bulletin',
+      (tpl) => tpl.activeVersion !== null && tpl.documentType === selected.documentType,
     );
     return (
       usable.find((tpl) => tpl.subSchoolId === subSchoolId)?.id ??
       usable.find((tpl) => tpl.subSchoolId === null)?.id
     );
-  }, [live, subSchoolId]);
+  }, [live, selected, subSchoolId]);
 
   const handleSaveDraft = () => {
     if (!selected) return;

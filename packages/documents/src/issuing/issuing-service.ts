@@ -47,6 +47,19 @@ export interface IssueInput {
   byDelegation?: boolean;
 }
 
+/** The document as it would print now, without taking a number or storing anything. */
+export interface PreviewInput {
+  type: DocumentTypeKey;
+  scope: { schoolId: string; subSchoolId: string };
+  params: unknown;
+  actor: Actor;
+  locale?: Locale;
+  /** Required for types with several templates per school (free documents). */
+  templateId?: string;
+  fields?: Record<string, unknown>;
+  signer?: { title: string; name: string };
+}
+
 /** What anyone holding the QR code may see. No grades, no amounts. */
 export interface PublicVerification {
   id: string;
@@ -284,6 +297,80 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         ...this.deps.runner.actions(steps, 'afterIssue', doc, at),
       ]);
       return doc;
+    });
+  }
+
+  /**
+   * Template + data → a PDF marked as a draft, with no number taken, no row
+   * and no stored file. Used by the issue screen to check the document with
+   * the real data before it is issued.
+   */
+  async preview(input: PreviewInput): Promise<Uint8Array> {
+    const { scope, actor } = input;
+    if (!canAccess(actor, scope.schoolId)) throw new DocumentError('NOT_FOUND', 'School not found');
+    const type = getDocumentType(input.type);
+    const collector = this.deps.collectors[input.type];
+    if (!collector) throw new DocumentError('NO_COLLECTOR', `No collector for ${input.type}`);
+
+    const params = type.params.safeParse(input.params);
+    if (!params.success) {
+      throw new DocumentError(
+        'INVALID_PARAMS',
+        `Invalid ${input.type} parameters`,
+        params.error.issues.map((i) => ({
+          code: 'INVALID_PARAMS' as const,
+          path: i.path.join('.'),
+          message: i.message,
+        })),
+      );
+    }
+
+    const templateScope = { schoolId: scope.schoolId, subSchoolId: scope.subSchoolId };
+    const resolved = type.oneTemplatePerScope
+      ? await this.deps.templates.resolve(templateScope, input.type)
+      : input.templateId
+        ? await this.deps.templates.resolveChosen(templateScope, input.type, input.templateId)
+        : (() => {
+            throw new DocumentError('INVALID_PARAMS', `Choose the ${input.type} template to use`);
+          })();
+
+    const fields = checkFieldValues(resolved.version.layout, input.fields ?? {});
+    const collected = await collector.collect(params.data, {
+      schoolId: scope.schoolId,
+      subSchoolId: scope.subSchoolId,
+      locale: input.locale ?? 'fr',
+    });
+    const payload = type.payload.safeParse(
+      fields === null ? collected : { ...(collected as object), fields },
+    );
+    if (!payload.success) {
+      throw new DocumentError(
+        'INVALID_PAYLOAD',
+        `The ${input.type} data is incomplete or wrong`,
+        payload.error.issues.map((i) => ({
+          code: 'INVALID_PAYLOAD' as const,
+          path: i.path.join('.'),
+          message: i.message,
+        })),
+      );
+    }
+
+    return this.deps.renderer({
+      type,
+      layout: resolved.version.layout,
+      payload: payload.data,
+      document: {
+        number: 'APERÇU',
+        issuedAt: this.localDate(this.deps.now()),
+        verifyUrl: `${this.deps.verifyBaseUrl}/verify/apercu`,
+        ...(input.signer ? { signerTitle: input.signer.title, signerName: input.signer.name } : {}),
+      },
+      assets: await loadLayoutAssets(
+        this.deps.assets,
+        resolved.template.schoolId,
+        resolved.version.layout,
+      ),
+      draft: true,
     });
   }
 

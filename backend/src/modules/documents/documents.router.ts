@@ -17,6 +17,7 @@ import {
   renameSchema,
   idParamsSchema,
   issueSchema,
+  previewIssueSchema,
   listIssuedQuerySchema,
   previewSchema,
   publishSchema,
@@ -53,6 +54,7 @@ router.get('/context', staff, controller.context);
 // What the student record can fill in a document's fields.
 router.get('/prefill/:id', staff, byId, controller.prefill);
 router.get('/types/:type', staff, validate({ params: typeParamsSchema }), controller.describeType);
+router.post('/preview', staff, validate({ body: previewIssueSchema }), controller.previewIssue);
 
 router.get('/templates', staff, controller.listTemplates);
 // Before /templates/:id, so "library" is not read as an id.

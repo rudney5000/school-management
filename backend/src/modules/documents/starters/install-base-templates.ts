@@ -1,4 +1,5 @@
 import {
+  getDocumentType,
   STARTERS,
   type DocumentTemplate,
   type DocumentTypeKey,
@@ -24,10 +25,18 @@ interface BaseTemplate {
   layout: LayoutInput;
 }
 
-/** The engine's own starters (the bulletin), then the free documents of the JSON file. */
+/**
+ * The engine's own starters (the bulletin and the fiche d'inscription), then
+ * the free documents of the JSON file. A report card is signed by the head of
+ * the school only; the fiche d'inscription is open to delegation, as it was.
+ */
 const BASE_TEMPLATES: BaseTemplate[] = [
-  // A report card is signed by the head of the school.
-  ...STARTERS.map((starter) => ({ ...starter, folder: null, delegable: false, revision: 2 })),
+  ...STARTERS.map((starter) => ({
+    ...starter,
+    folder: null,
+    delegable: starter.delegable ?? false,
+    revision: 2,
+  })),
   ...baseTemplates.map((template) => ({
     ...template,
     documentType: 'free' as const,
@@ -123,8 +132,8 @@ async function installForSchool(schoolId: string, userId: string) {
       !existing.some(
         (t) =>
           t.documentType === base.documentType &&
-          // A school has a single bulletin, whatever its name.
-          (base.documentType === 'bulletin' || t.name === base.name),
+          // A school has a single bulletin or fiche d'inscription, whatever its name.
+          (getDocumentType(base.documentType).oneTemplatePerScope || t.name === base.name),
       ),
   );
   if (missing.length === 0) return { installed: 0, upgraded };

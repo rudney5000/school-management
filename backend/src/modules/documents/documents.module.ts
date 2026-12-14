@@ -8,6 +8,7 @@ import { DrizzlePolicyStore } from './adapters/drizzle-policy-store';
 import { DrizzleTemplateStore } from './adapters/drizzle-template-store';
 import { S3FileStore } from './adapters/s3-file-store';
 import { BulletinCollector } from './collectors/bulletin.collector';
+import { EnrollmentCollector } from './collectors/enrollment.collector';
 import { FreeDocumentCollector } from './collectors/free.collector';
 import { policyFunctions } from './policies/policy-functions';
 
@@ -49,7 +50,11 @@ export function getDocuments(): BackendDocuments {
       ),
     files,
     assets: new DrizzleAssetStore(files),
-    collectors: { bulletin: new BulletinCollector(), free: new FreeDocumentCollector() },
+    collectors: {
+      bulletin: new BulletinCollector(),
+      enrollment: new EnrollmentCollector(),
+      free: new FreeDocumentCollector(),
+    },
     ...overrides,
     verifyBaseUrl,
   });

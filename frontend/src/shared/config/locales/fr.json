@@ -1704,7 +1704,11 @@
       "bulletinExists": "Votre école a déjà un bulletin, « {{name}} ». Ouvrez-le pour le modifier, ou archivez-le pour en créer un nouveau.",
       "start": "Partir de",
       "blank": "Une page simple (en-tête, infos de l’élève, tableau des notes, signatures)",
-      "fromStarter": "Le modèle « {{name}} »"
+      "fromStarter": "Le modèle « {{name}} »",
+      "enrollment": "Fiche d'inscription",
+      "enrollmentHelp": "Imprime l'inscription d'un élève : ses informations, son parent et l'année scolaire.",
+      "singleExists": "Votre école a déjà « {{name}} ». Ouvrez-le pour le modifier, ou archivez-le pour en créer un nouveau.",
+      "blankEnrollment": "Une page simple (en-tête, infos de l'élève, signatures)"
     },
     "library": {
       "issue": "Émettre un document",
@@ -1823,7 +1827,8 @@
   "templateEditor": {
     "types": {
       "free": "Document libre",
-      "bulletin": "Bulletin"
+      "bulletin": "Bulletin",
+      "enrollment": "Fiche d'inscription"
     },
     "blockDialog": {
       "apply": "Appliquer",
@@ -1936,7 +1941,9 @@
       "rank": "Rang",
       "school": "École",
       "document": "Document",
-      "other": "Autres"
+      "other": "Autres",
+      "parent": "Parent",
+      "enrollment": "Inscription"
     },
     "variables": {
       "school_name": "Nom de l'école",
@@ -1961,7 +1968,16 @@
       "document_number": "Numéro du document",
       "document_issuedAt": "Date d'émission",
       "document_signerName": "Nom du signataire",
-      "document_signerTitle": "Titre du signataire"
+      "document_signerTitle": "Titre du signataire",
+      "student_birthPlace": "Lieu de naissance",
+      "student_age": "Âge",
+      "parent_fullName": "Nom du parent",
+      "parent_phone": "Téléphone du parent",
+      "parent_email": "E-mail du parent",
+      "parent_address": "Adresse du parent",
+      "enrollment_date": "Date d'inscription",
+      "enrollment_schoolYear": "Année scolaire",
+      "enrollment_id": "Identifiant de l'inscription"
     },
     "header": {
       "published": "Publié en v{{version}}",

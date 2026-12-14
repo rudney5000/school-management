@@ -31,13 +31,14 @@
 
 Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `teacher`, `worker`, `parent`, `student`. Le directeur fait autorité dans son école ; `super_admin` et `admin` agissent sur le cloud et par demande (ADR-010 D3).
 
-## Ce qui est fait (mis à jour 2026-12-01)
+## Ce qui est fait (mis à jour 2026-12-14)
 
 - [x] Schéma Drizzle : 70 tables, 37 migrations
 - [x] Monorepo pnpm (frontend, backend, `packages/documents`, `packages/pdf-templates`)
 - [x] Auth JWT multi-rôle (8 rôles), identifiants e-mail / téléphone / nom d'utilisateur
 - [x] 40 modules backend ; 35 entités, 27 features, 23 pages côté frontend (FSD)
 - [x] Moteur de documents : modèles versionnés, règles, émission avec PDF figé, signature, vérification publique, délégation de signature, demandes des familles
+- [x] Fiche d'inscription : type de modèle dédié, émise par le moteur de documents (numérotée, QR de vérification, PDF figé) et visible par la famille
 - [x] Périodes de notes : clôture et réouverture par le directeur ou l'admin, corrections avec motif dans l'historique (ADR-010 D5)
 - [x] Notes : barème par école, saisie déléguée par le directeur, une note ressaisie est corrigée et non ajoutée
 - [x] Programmes, pièces jointes (avec leurs fichiers) et signalements synchronisés dans les deux sens où il le faut (ADR-012)
@@ -68,6 +69,9 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 
 ### 2026-09-12 — Audit complet du projet (via Claude/Cowork)
 Constat : le projet était bien plus avancé que ce fichier ne le laissait penser (schéma, auth, 27 modules déjà faits) — ce fichier n'avait pas été mis à jour depuis le démarrage. Correction de ce fichier + `claude.md` + `STRUCTURE.md` + `.claude/handoff/README.md` + `.claude/commands/new-endpoint.md` pour refléter l'état réel. Bilan détaillé : `docs/BILAN.md`. Gaps confirmés à trancher : offline-first, Mobile Money, notifications SMS, tests automatisés.
+
+### 2026-12-14 — Fiche d'inscription générée depuis un modèle
+La fiche d'inscription n'est plus un PDF codé en dur : elle devient le type de document `enrollment` du moteur, avec un modèle de base « Fiche d'inscription » installé par école et modifiable dans « Modèles de documents ». « Signer l'inscription » émet le document (numéro INS, QR, PDF figé), l'aperçu utilise les données réelles, et la famille le retrouve dans ses documents. Les anciens endpoints de signature et de PDF d'inscription restent en place pour compatibilité.
 
 ### 2026-12-01 — Mise à jour de la documentation
 Ce fichier, `claude.md`, `docs/BILAN.md`, `STRUCTURE.md` et les statuts des ADR 003, 010, 011, 012, 013 remis à l'état réel du code (le hors-ligne par serveur d'école est largement construit ; les tests existent ; le module de notifications existe). Les chiffres viennent du dépôt au 2026-12-01 ; à recompter si un document les cite. Restent des écarts hors documentation : voir « Ce qui N'est PAS encore fait ».

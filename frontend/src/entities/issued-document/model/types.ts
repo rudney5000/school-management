@@ -45,6 +45,8 @@ export interface IssuedDocument {
     class?: { name: string };
     period?: { name: string; schoolYear: string };
     totals?: { percent: number };
+    /** The enrollment a fiche d'inscription was issued for. */
+    enrollment?: { id: string; date: string; schoolYear: string };
   };
   status: 'issued' | 'revoked';
   revokedAt: string | null;
@@ -81,6 +83,30 @@ export interface IssueBulletinDto {
   classId: string;
   academicPeriodId: string;
   replaces?: { id: string; reason: string };
+}
+
+/** The fiche d'inscription issued for one enrollment of one student. */
+export interface IssueEnrollmentDto {
+  subSchoolId: string;
+  studentId: string;
+  enrollmentId: string;
+}
+
+export interface IssuedDocumentFilters {
+  documentType?: IssuedDocumentType;
+  subjectId?: string;
+}
+
+export type IssuedDocumentLocale = 'fr' | 'en' | 'ru' | 'ln';
+
+/** The same document rendered without issuing it. */
+export interface PreviewIssueDto {
+  type: IssuedDocumentType;
+  subSchoolId: string;
+  params: Record<string, unknown>;
+  templateId?: string;
+  fields?: Record<string, string>;
+  locale?: IssuedDocumentLocale;
 }
 
 export interface DocumentTemplate {

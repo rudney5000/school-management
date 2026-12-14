@@ -23,6 +23,7 @@ export type InsertableBlock = (typeof INSERTABLE_BLOCKS)[number];
  */
 export function newBlock(type: InsertableBlock, documentType: string): LayoutBlock {
   const bulletin = documentType === 'bulletin';
+  const enrollment = documentType === 'enrollment';
   switch (type) {
     case 'header':
       return {
@@ -35,13 +36,21 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
           { text: '{{school.name|upper}}', size: 14, bold: true },
           ...(bulletin
             ? [{ text: '{{period.name}} — {{period.schoolYear}}', size: 10, color: 'accent' }]
-            : []),
+            : enrollment
+              ? [
+                  {
+                    text: "FICHE D'INSCRIPTION — {{enrollment.schoolYear}}",
+                    size: 10,
+                    color: 'accent',
+                  },
+                ]
+              : []),
         ],
       };
     case 'title':
       return {
         type: 'title',
-        text: bulletin ? 'BULLETIN SCOLAIRE' : 'TITRE',
+        text: bulletin ? 'BULLETIN SCOLAIRE' : enrollment ? "FICHE D'INSCRIPTION" : 'TITRE',
         size: 16,
         align: 'center',
       };
@@ -58,15 +67,27 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
               { label: 'Matricule', value: '{{student.matricule|default:—}}' },
             ],
           }
-        : {
-            type: 'infoGrid',
-            columns: 2,
-            band: false,
-            items: [
-              { label: 'École', value: '{{school.name}}' },
-              { label: 'N°', value: '{{document.number}}' },
-            ],
-          };
+        : enrollment
+          ? {
+              type: 'infoGrid',
+              columns: 2,
+              band: false,
+              items: [
+                { label: 'Élève', value: '{{student.fullName}}' },
+                { label: 'Classe', value: '{{class.name}}' },
+                { label: 'Né(e) le', value: '{{student.birthDate|date|default:—}}' },
+                { label: 'Date d’inscription', value: '{{enrollment.date|date}}' },
+              ],
+            }
+          : {
+              type: 'infoGrid',
+              columns: 2,
+              band: false,
+              items: [
+                { label: 'École', value: '{{school.name}}' },
+                { label: 'N°', value: '{{document.number}}' },
+              ],
+            };
     case 'gradesTable':
       return {
         type: 'gradesTable',
@@ -80,7 +101,9 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
         place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
         slots: bulletin
           ? [{ role: 'Le Titulaire' }, { role: "Le Chef d'établissement" }]
-          : [{ role: "Le Chef d'établissement" }],
+          : enrollment
+            ? [{ role: '{{document.signerTitle}}', name: '{{document.signerName}}' }]
+            : [{ role: "Le Chef d'établissement" }],
       };
     case 'qrVerify':
       return { type: 'qrVerify', position: 'bottom-left', size: 22 };
@@ -101,5 +124,17 @@ export const blankBulletinLayout = () => ({
     newBlock('infoGrid', 'bulletin'),
     newBlock('gradesTable', 'bulletin'),
     newBlock('signatures', 'bulletin'),
+  ],
+});
+
+/** A fiche d'inscription started from an empty page: the blocks it cannot be published without. */
+export const blankEnrollmentLayout = () => ({
+  format: 1,
+  page: { size: 'A4', orientation: 'portrait' },
+  theme: { font: 'NotoSans', fontSize: 10 },
+  blocks: [
+    newBlock('header', 'enrollment'),
+    newBlock('infoGrid', 'enrollment'),
+    newBlock('signatures', 'enrollment'),
   ],
 });

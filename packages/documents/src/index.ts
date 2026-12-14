@@ -38,7 +38,7 @@ export {
 } from './engine/validate';
 export { renderDocument, type RenderInput, type PdfRenderer } from './engine/render';
 export type { AssetFile } from './blocks/context';
-export { STARTERS, bulletinOfficielRdc, type Starter } from './starters';
+export { STARTERS, bulletinOfficielRdc, enrollmentFiche, type Starter } from './starters';
 export { createDocuments, type Documents, type DocumentsConfig } from './create-documents';
 export {
   TemplateService,
@@ -50,6 +50,7 @@ export {
   IssuingService,
   maskName,
   type IssueInput,
+  type PreviewInput,
   type PublicVerification,
 } from './issuing/issuing-service';
 export { canonicalJson, sha256 } from './issuing/hash';

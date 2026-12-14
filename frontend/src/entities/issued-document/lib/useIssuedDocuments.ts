@@ -5,12 +5,16 @@ import type {
   FamilyDocument,
   IssueContext,
   IssueBulletinDto,
+  IssueEnrollmentDto,
   IssuedDocument,
+  IssuedDocumentFilters,
+  PreviewIssueDto,
 } from '@entities/issued-document/model/types';
 
 export const issuedDocumentKeys = {
   all: ['issued-document'] as const,
-  list: (subSchoolId: string | undefined) => ['issued-document', 'list', subSchoolId] as const,
+  list: (subSchoolId: string | undefined, filters?: IssuedDocumentFilters) =>
+    ['issued-document', 'list', subSchoolId, filters ?? {}] as const,
 };
 
 /** Thrown by the hooks below, so the page can explain the backend's code. */
@@ -32,12 +36,15 @@ const fail = (result: unknown): never => {
   throw new IssuedDocumentError(error.Code, error.Message, details);
 };
 
-export const useIssuedDocuments = (subSchoolId: string | undefined) =>
+export const useIssuedDocuments = (
+  subSchoolId: string | undefined,
+  filters?: IssuedDocumentFilters,
+) =>
   useQuery<IssuedDocument[], Error>({
-    queryKey: issuedDocumentKeys.list(subSchoolId),
+    queryKey: issuedDocumentKeys.list(subSchoolId, filters),
     enabled: !!subSchoolId,
     queryFn: async () => {
-      const response = await issuedDocumentApi.list({ subSchoolId: subSchoolId! });
+      const response = await issuedDocumentApi.list({ subSchoolId: subSchoolId!, ...filters });
       return response.IsSuccess ? (response.result as IssuedDocument[]) : fail(response.result);
     },
   });
@@ -54,6 +61,30 @@ export const useIssueBulletin = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['document-request'] }),
   });
 };
+
+/** The fiche d'inscription of one enrollment: it takes a number and is stored. */
+export const useIssueEnrollment = () => {
+  const queryClient = useQueryClient();
+  return useMutation<IssuedDocument, Error, IssueEnrollmentDto>({
+    mutationFn: async (dto) => {
+      const response = await issuedDocumentApi.issueEnrollment(dto);
+      return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+  });
+};
+
+/** The document as it would print now, as an object URL for the preview drawer. */
+export const usePreviewIssuedDocument = () =>
+  useMutation<string, Error, PreviewIssueDto>({
+    mutationFn: async (dto) => {
+      try {
+        return URL.createObjectURL(await issuedDocumentApi.previewIssue(dto));
+      } catch (error) {
+        throw new IssuedDocumentError(new CommonError(error).Code, new CommonError(error).Message);
+      }
+    },
+  });
 
 /** `details` holds the field problems sent back by the engine, by field key. */
 export const useIssueFreeDocument = () => {

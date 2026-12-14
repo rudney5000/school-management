@@ -56,12 +56,22 @@ export const issueSchema = z.object({
   templateId: z.string().uuid().optional(),
   /** Values of the template's fields, by key. */
   fields: z.record(z.union([z.string(), z.number()])).optional(),
-  locale: z.enum(['fr', 'en']).optional(),
+  locale: z.enum(['fr', 'en', 'ru', 'ln']).optional(),
   /** The family's request this document answers. */
   requestId: z.string().uuid().optional(),
   replaces: z
     .object({ id: z.string().uuid(), reason: z.string().trim().min(1).max(500) })
     .optional(),
+});
+
+/** The same document without issuing it: no number, no row, no stored file. */
+export const previewIssueSchema = z.object({
+  type: documentType,
+  subSchoolId: z.string().uuid().optional(),
+  params: z.record(z.unknown()).default({}),
+  templateId: z.string().uuid().optional(),
+  fields: z.record(z.union([z.string(), z.number()])).optional(),
+  locale: z.enum(['fr', 'en', 'ru', 'ln']).optional(),
 });
 
 export const listIssuedQuerySchema = z.object({
