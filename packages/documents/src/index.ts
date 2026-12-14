@@ -38,7 +38,13 @@ export {
 } from './engine/validate';
 export { renderDocument, type RenderInput, type PdfRenderer } from './engine/render';
 export type { AssetFile } from './blocks/context';
-export { STARTERS, bulletinOfficielRdc, enrollmentFiche, type Starter } from './starters';
+export {
+  STARTERS,
+  bulletinOfficielRdc,
+  enrollmentFiche,
+  teacherContractStarter,
+  type Starter,
+} from './starters';
 export { createDocuments, type Documents, type DocumentsConfig } from './create-documents';
 export {
   TemplateService,

@@ -6,6 +6,7 @@ import type {
   IssueContext,
   IssueBulletinDto,
   IssueEnrollmentDto,
+  IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentType,
   PreviewIssueDto,
@@ -39,6 +40,17 @@ export class IssuedDocumentApi extends ApiWrapper {
         type: 'enrollment',
         subSchoolId,
         params: { studentId, enrollmentId },
+      }),
+    );
+  }
+
+  /** The contract of one teacher, signed by whoever issues it. */
+  issueTeacherContract({ subSchoolId, teacherId }: IssueTeacherContractDto) {
+    return this.handleRequest<IssuedDocument>(
+      this._baseApi.post('/documents/issued', {
+        type: 'teacher_contract',
+        subSchoolId,
+        params: { teacherId },
       }),
     );
   }

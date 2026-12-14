@@ -84,6 +84,8 @@ export const VARIABLE_GROUPS = [
   'parent',
   'class',
   'enrollment',
+  'teacher',
+  'contract',
   'period',
   'totals',
   'rank',

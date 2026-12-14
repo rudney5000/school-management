@@ -39,6 +39,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [x] 40 modules backend ; 35 entités, 27 features, 23 pages côté frontend (FSD)
 - [x] Moteur de documents : modèles versionnés, règles, émission avec PDF figé, signature, vérification publique, délégation de signature, demandes des familles
 - [x] Fiche d'inscription : type de modèle dédié, émise par le moteur de documents (numérotée, QR de vérification, PDF figé) et visible par la famille
+- [x] Contrat d'enseignant : type de modèle dédié `teacher_contract`, rempli depuis la fiche et l'affectation de l'enseignant, émis par le moteur (numéro CTR, QR, PDF figé), réservé à la direction
 - [x] Périodes de notes : clôture et réouverture par le directeur ou l'admin, corrections avec motif dans l'historique (ADR-010 D5)
 - [x] Notes : barème par école, saisie déléguée par le directeur, une note ressaisie est corrigée et non ajoutée
 - [x] Programmes, pièces jointes (avec leurs fichiers) et signalements synchronisés dans les deux sens où il le faut (ADR-012)
@@ -72,6 +73,9 @@ Constat : le projet était bien plus avancé que ce fichier ne le laissait pense
 
 ### 2026-12-14 — Fiche d'inscription générée depuis un modèle
 La fiche d'inscription n'est plus un PDF codé en dur : elle devient le type de document `enrollment` du moteur, avec un modèle de base « Fiche d'inscription » installé par école et modifiable dans « Modèles de documents ». « Signer l'inscription » émet le document (numéro INS, QR, PDF figé), l'aperçu utilise les données réelles, et la famille le retrouve dans ses documents. Les anciens endpoints de signature et de PDF d'inscription restent en place pour compatibilité.
+
+### 2026-12-14 — Contrat d'enseignant généré depuis un modèle
+Même système que la fiche d'inscription : le contrat devient le type `teacher_contract` du moteur, avec un modèle de base « Contrat d'enseignant (fiche de l'enseignant) » installé par école (migration 0047 pour la valeur d'enum). « Signer le contrat » émet le document (numéro CTR, QR, PDF figé), à partir du dossier complet de l'enseignant (six pièces validées) et de son affectation au campus. Le salaire est imprimé en « FC » dans le modèle : l'école le modifie. L'ancien modèle libre « Contrat d'enseignant » reste installé, ainsi que les anciens endpoints de signature et de PDF.
 
 ### 2026-12-01 — Mise à jour de la documentation
 Ce fichier, `claude.md`, `docs/BILAN.md`, `STRUCTURE.md` et les statuts des ADR 003, 010, 011, 012, 013 remis à l'état réel du code (le hors-ligne par serveur d'école est largement construit ; les tests existent ; le module de notifications existe). Les chiffres viennent du dépôt au 2026-12-01 ; à recompter si un document les cite. Restent des écarts hors documentation : voir « Ce qui N'est PAS encore fait ».

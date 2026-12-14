@@ -38,7 +38,13 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { selectRole } from '@features/auth/model/selectors';
-import { blankBulletinLayout, blankEnrollmentLayout } from '@features/template-editor/model/blocks';
+import {
+  blankBulletinLayout,
+  blankEnrollmentLayout,
+  blankTeacherContractLayout,
+  isSingleTemplateType,
+  type SingleTemplateType,
+} from '@features/template-editor/model/blocks';
 import {
   templateActions,
   TemplateError,
@@ -90,7 +96,7 @@ const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, ''
 
 type NewTemplateChoice = {
   name: string;
-  documentType: 'free' | 'bulletin' | 'enrollment';
+  documentType: 'free' | SingleTemplateType;
   /** A ready-made design to copy; absent to start from an empty page. */
   starter?: string;
 };
@@ -98,33 +104,27 @@ type NewTemplateChoice = {
 /**
  * A new template: its name and its kind. A free document is written by hand
  * and filled at issue time; a bulletin prints the grades of the modules; a
- * fiche d'inscription prints one enrollment. A school has one bulletin and
- * one fiche d'inscription: when they exist, the dialog says so.
+ * fiche d'inscription prints one enrollment; a teacher contract prints one
+ * teacher's assignment. A school has one of each of those three: when it
+ * exists, the dialog says so.
  */
 function NewTemplateDialog({
-  existingBulletin,
-  existingEnrollment,
+  existingByType,
   onClose,
   onSubmit,
 }: {
-  existingBulletin: DocumentTemplate | null;
-  existingEnrollment: DocumentTemplate | null;
+  existingByType: Record<SingleTemplateType, DocumentTemplate | null>;
   onClose: () => void;
   onSubmit: (choice: NewTemplateChoice) => void;
 }) {
   const { t } = useTranslation();
   const { data: starters = [] } = useTemplateStarters();
   const [name, setName] = useState('');
-  const [documentType, setDocumentType] = useState<'free' | 'bulletin' | 'enrollment'>('free');
+  const [documentType, setDocumentType] = useState<'free' | SingleTemplateType>('free');
   const [start, setStart] = useState('blank');
-  const startable = documentType === 'bulletin' || documentType === 'enrollment';
+  const startable = documentType !== 'free';
   const typeStarters = starters.filter((s) => s.documentType === documentType);
-  const existing =
-    documentType === 'bulletin'
-      ? existingBulletin
-      : documentType === 'enrollment'
-        ? existingEnrollment
-        : null;
+  const existing = documentType === 'free' ? null : existingByType[documentType];
   const blocked = startable && !!existing;
 
   const kinds = [
@@ -142,6 +142,11 @@ function NewTemplateDialog({
       value: 'enrollment' as const,
       title: t('templatesPage.newTemplate.enrollment'),
       help: t('templatesPage.newTemplate.enrollmentHelp'),
+    },
+    {
+      value: 'teacher_contract' as const,
+      title: t('templatesPage.newTemplate.teacherContract'),
+      help: t('templatesPage.newTemplate.teacherContractHelp'),
     },
   ];
 
@@ -175,7 +180,7 @@ function NewTemplateDialog({
           </div>
           <div className="space-y-1.5">
             <Label>{t('templatesPage.newTemplate.kind')}</Label>
-            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
+            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
               {kinds.map((kind) => (
                 <button
                   key={kind.value}
@@ -213,7 +218,9 @@ function NewTemplateDialog({
                       label:
                         documentType === 'enrollment'
                           ? t('templatesPage.newTemplate.blankEnrollment')
-                          : t('templatesPage.newTemplate.blank'),
+                          : documentType === 'teacher_contract'
+                            ? t('templatesPage.newTemplate.blankTeacherContract')
+                            : t('templatesPage.newTemplate.blank'),
                     },
                     ...typeStarters.map((s) => ({
                       value: s.key,
@@ -395,18 +402,18 @@ export default function DocumentTemplatesPage() {
       params: { locale, subSchoolId: subSchoolId ?? '', templateId: template.id },
     });
 
+  const groupTemplateOf = (type: SingleTemplateType) =>
+    templates.find((tpl) => tpl.documentType === type && tpl.subSchoolId === null) ?? null;
+
   const askNewTemplate = (folderId: string | null) =>
     setDialog(
       <NewTemplateDialog
         // Templates of the whole group; one for a single sub-school is set elsewhere.
-        existingBulletin={
-          templates.find((tpl) => tpl.documentType === 'bulletin' && tpl.subSchoolId === null) ??
-          null
-        }
-        existingEnrollment={
-          templates.find((tpl) => tpl.documentType === 'enrollment' && tpl.subSchoolId === null) ??
-          null
-        }
+        existingByType={{
+          bulletin: groupTemplateOf('bulletin'),
+          enrollment: groupTemplateOf('enrollment'),
+          teacher_contract: groupTemplateOf('teacher_contract'),
+        }}
         onClose={close}
         onSubmit={({ name, documentType, starter }) =>
           subSchoolId &&
@@ -426,7 +433,9 @@ export default function DocumentTemplatesPage() {
                           ? blankBulletinLayout()
                           : documentType === 'enrollment'
                             ? blankEnrollmentLayout()
-                            : blankLayout(name),
+                            : documentType === 'teacher_contract'
+                              ? blankTeacherContractLayout()
+                              : blankLayout(name),
                     }),
               },
             ],
@@ -801,7 +810,7 @@ export default function DocumentTemplatesPage() {
               {grip}
               <FileText className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{tpl.name}</span>
-              {(tpl.documentType === 'bulletin' || tpl.documentType === 'enrollment') && (
+              {isSingleTemplateType(tpl.documentType) && (
                 <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
                   {t(`templateEditor.types.${tpl.documentType}`)}
                 </span>
