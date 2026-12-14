@@ -320,7 +320,7 @@ export function SchoolSignupForm() {
               <SelectTrigger id="countryCode" className="w-full">
                 <SelectValue placeholder={t('schoolSignup.choose')} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper" className="max-h-72">
                 {sortedCountries(locale).map((code) => (
                   <SelectItem key={code} value={code}>
                     {countryName(code, locale)}
@@ -411,7 +411,7 @@ export function SchoolSignupForm() {
               <SelectTrigger id="requesterRole" className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper">
                 {ROLES.map((role) => (
                   <SelectItem key={role} value={role}>
                     {t(`schoolSignup.roles.${role}`)}

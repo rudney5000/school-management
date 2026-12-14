@@ -103,7 +103,6 @@ const dashboardLayoutRoute = createRoute({
 
 const platformLayoutRoute = createRoute({
   getParentRoute: () => localeRoute,
-  id: 'platform-layout',
   path: 'platform',
   component: PlatformLayout,
   beforeLoad: requireSuperAdmin,
