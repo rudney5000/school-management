@@ -1,8 +1,10 @@
 # Opening a school: the sign-up request and the platform API
 
 Anyone can ask to open a school from the public site. Nothing is created until the
-platform's super-admin accepts the request. The platform administration interface is
-built separately from this repository; this page describes what it calls.
+platform's super-admin accepts the request. The super-admin does it in this frontend, at
+`/{locale}/platform/signups`: signing in as `super_admin` lands there, and any other role is
+sent back to its campus. The same routes can serve another interface; this page describes
+them.
 
 ## The journey
 

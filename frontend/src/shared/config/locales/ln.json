@@ -1692,5 +1692,55 @@
     "placesCredit": "Bisika: © bato basalaka OpenStreetMap",
     "placeSearch": "Luka to koma…",
     "placeAdd": "Bakisa « {{name}} »"
+  },
+  "platform": {
+    "brand": "Plateforme · Bobondeli ya kobanda",
+    "title": "Bobondeli ya kofungola eteyelo",
+    "loadFailed": "Tokoki te kozwa bobondeli.",
+    "requester": "Moto abondeli",
+    "reason": "Ntina ya koboya",
+    "accepted": "Eteyelo esalemi.",
+    "rejected": "Bobondeli eboyami.",
+    "newCode": "Kode ya sika ya kokɔta",
+    "accept": "Kondima mpe kosala eteyelo",
+    "reject": "Koboya",
+    "rejectReason": "Ntina ya koboya",
+    "rejectHint": "Yebisa moto abondeli yo moko: eloko ewutaka te ye moko.",
+    "status": {
+      "pending": "Ezali kozela",
+      "accepted": "Endimami",
+      "rejected": "Eboyami"
+    },
+    "empty": {
+      "pending": "Bobondeli moko te ezali kozela.",
+      "accepted": "Bobondeli moko te endimami.",
+      "rejected": "Bobondeli moko te eboyami."
+    },
+    "checks": {
+      "title": "Tala liboso ya kondima",
+      "higher": "Boyekoli ya likolo ezali te: bobondeli oyo ekoki kondimama te.",
+      "emailInUse": "E-mail ya moto abondeli ezali na konti mpe.",
+      "phoneInUse": "Nimero ya moto abondeli esalelami mpe: e-mail kaka nde ekosalisa ye kokɔta.",
+      "similarSchool": "Eteyelo na nkombo ya lisusu ezali: {{name}}",
+      "similarRequests": "Bobondeli mosusu na nkombo moko: {{list}}"
+    },
+    "correct": {
+      "title": "Bongisa liboso ya kondima",
+      "hint": "Tika yango boye soki ezali malamu. Esika na nkombo moko esalelami lisusu, soki te esalemi.",
+      "countryName": "Nkombo ya mboka",
+      "countryCode": "Kode ya mboka (mokanda 3)",
+      "grading": "Ndenge ya kopesa mbɔngɔ"
+    },
+    "code": {
+      "title": "Kode ya director ya kokɔta",
+      "explain": "Pesa director kode oyo na telefone to na message. Akopona mot de passe na ye na lokasa ya kobongola mot de passe na e-mail na ye mpe kode oyo.",
+      "identifier": "Nkombo ya kokɔta (e-mail)",
+      "code": "Kode",
+      "copy": "Kokopi",
+      "copied": "Ekopami",
+      "expires": "Ekosala tii",
+      "once": "Kode oyo emonani awa kaka: soki ofungi, ekobungana. Okoki kosenga ya sika tii director aponi mot de passe.",
+      "done": "Napesi kode"
+    }
   }
 }

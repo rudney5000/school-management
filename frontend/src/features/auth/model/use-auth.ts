@@ -25,6 +25,11 @@ export function useAuth() {
     dispatch(setCredentials(credentials));
 
     const locale = i18n.language;
+    // The platform's super-admin has no campus: their home is the sign-up requests.
+    if (credentials.role === 'super_admin') {
+      navigate({ to: '/$locale/platform/signups', params: { locale } });
+      return;
+    }
     const subSchoolId =
       credentials.subSchoolId ??
       store.getState().subSchool?.selectedSubSchoolId ??

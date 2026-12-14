@@ -12,7 +12,8 @@ import { HomePage } from '@/pages/home/HomePage';
 import { NotFoundPage } from '@/pages/404/NotFoundPage';
 import { FAQPage } from '@/pages/faq/FAQPage';
 import { AuthLayout } from '@app/router/layouts/AuthLayout';
-import { requireGuest } from '@app/router/guards';
+import { requireGuest, requireSuperAdmin } from '@app/router/guards';
+import { PlatformLayout } from '@app/router/layouts/PlatformLayout';
 import { LoginPage } from '@/pages/login/LoginPage';
 import i18n from '@app/i18n/i18n';
 import { DashboardLayout } from '@app/router/layouts/DashboardLayout';
@@ -98,6 +99,21 @@ const dashboardLayoutRoute = createRoute({
     }
   },
   notFoundComponent: NotFoundPage,
+});
+
+const platformLayoutRoute = createRoute({
+  getParentRoute: () => localeRoute,
+  id: 'platform-layout',
+  path: 'platform',
+  component: PlatformLayout,
+  beforeLoad: requireSuperAdmin,
+  notFoundComponent: NotFoundPage,
+});
+
+const platformSignupsRoute = createRoute({
+  getParentRoute: () => platformLayoutRoute,
+  path: 'signups',
+  component: lazyRouteComponent(() => import('@/pages/platform/PlatformSignupsPage')),
 });
 
 const homeRoute = createRoute({
@@ -302,6 +318,7 @@ const routeTree = rootRoute.addChildren([
   localeRoute.addChildren([
     homeLayoutRoute.addChildren([homeRoute, faqRoute, registerSchoolRoute]),
     authLayoutRoute.addChildren([loginRoute, resetPasswordRoute]),
+    platformLayoutRoute.addChildren([platformSignupsRoute]),
     dashboardLayoutRoute.addChildren([
       subSchoolRoute.addChildren([
         dashboardRoute,
