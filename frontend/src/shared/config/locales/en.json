@@ -2591,5 +2591,55 @@
     "placesCredit": "Suggested places: © OpenStreetMap contributors",
     "placeSearch": "Search or type…",
     "placeAdd": "Add “{{name}}”"
+  },
+  "platform": {
+    "brand": "Platform · Opening requests",
+    "title": "School opening requests",
+    "loadFailed": "The requests could not be loaded.",
+    "requester": "Requester",
+    "reason": "Reason for refusal",
+    "accepted": "School created.",
+    "rejected": "Request rejected.",
+    "newCode": "New access code",
+    "accept": "Accept and create the school",
+    "reject": "Reject",
+    "rejectReason": "Reason for refusal",
+    "rejectHint": "Tell the requester yourself: nothing is sent automatically.",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "empty": {
+      "pending": "No request is waiting.",
+      "accepted": "No accepted request.",
+      "rejected": "No rejected request."
+    },
+    "checks": {
+      "title": "To check before accepting",
+      "higher": "Higher education is not supported: this request cannot be accepted.",
+      "emailInUse": "The requester's email already has an account.",
+      "phoneInUse": "The requester's phone is already in use: only the email will sign them in.",
+      "similarSchool": "A school with a similar name already exists: {{name}}",
+      "similarRequests": "Other requests with the same name: {{list}}"
+    },
+    "correct": {
+      "title": "Correct before accepting",
+      "hint": "Leave as is if right. An existing place of the same name is reused, otherwise it is created.",
+      "countryName": "Country name",
+      "countryCode": "Country code (3 letters)",
+      "grading": "The school's grading"
+    },
+    "code": {
+      "title": "The director's access code",
+      "explain": "Give this code to the director by phone or messaging. They choose their password on the reset-password page with their email and this code.",
+      "identifier": "Identifier (email)",
+      "code": "Code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "expires": "Valid until",
+      "once": "This code is shown here only: once closed, it is lost. You can ask for a new one until the director has chosen a password.",
+      "done": "I handed over the code"
+    }
   }
 }

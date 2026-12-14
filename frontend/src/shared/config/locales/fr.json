@@ -2612,5 +2612,55 @@
     "placesCredit": "Lieux proposés : © les contributeurs d'OpenStreetMap",
     "placeSearch": "Rechercher ou écrire…",
     "placeAdd": "Ajouter « {{name}} »"
+  },
+  "platform": {
+    "brand": "Plateforme · Demandes d'ouverture",
+    "title": "Demandes d'ouverture d'école",
+    "loadFailed": "Impossible de charger les demandes.",
+    "requester": "Demandeur",
+    "reason": "Motif du refus",
+    "accepted": "École créée.",
+    "rejected": "Demande refusée.",
+    "newCode": "Nouveau code d'accès",
+    "accept": "Accepter et créer l'école",
+    "reject": "Refuser",
+    "rejectReason": "Motif du refus",
+    "rejectHint": "Prévenez vous-même le demandeur : rien n'est envoyé automatiquement.",
+    "status": {
+      "pending": "En attente",
+      "accepted": "Acceptées",
+      "rejected": "Refusées"
+    },
+    "empty": {
+      "pending": "Aucune demande en attente.",
+      "accepted": "Aucune demande acceptée.",
+      "rejected": "Aucune demande refusée."
+    },
+    "checks": {
+      "title": "À vérifier avant d'accepter",
+      "higher": "Enseignement supérieur : non pris en charge, la demande ne peut pas être acceptée.",
+      "emailInUse": "L'e-mail du demandeur a déjà un compte.",
+      "phoneInUse": "Le téléphone du demandeur est déjà utilisé : seul l'e-mail servira à se connecter.",
+      "similarSchool": "École au nom proche déjà créée : {{name}}",
+      "similarRequests": "Autres demandes au même nom : {{list}}"
+    },
+    "correct": {
+      "title": "Corriger avant d'accepter",
+      "hint": "Laissez tel quel si c'est juste. Un lieu existant du même nom est réutilisé, sinon il est créé.",
+      "countryName": "Nom du pays",
+      "countryCode": "Code du pays (3 lettres)",
+      "grading": "Notation de l'école"
+    },
+    "code": {
+      "title": "Code d'accès du directeur",
+      "explain": "Transmettez ce code au directeur par téléphone ou messagerie. Il choisira son mot de passe sur la page « Mot de passe oublié » avec son e-mail et ce code.",
+      "identifier": "Identifiant (e-mail)",
+      "code": "Code",
+      "copy": "Copier",
+      "copied": "Copié",
+      "expires": "Valable jusqu'au",
+      "once": "Ce code n'est affiché qu'ici : fermé, il est perdu. Vous pourrez en demander un nouveau tant que le directeur n'a pas choisi son mot de passe.",
+      "done": "J'ai transmis le code"
+    }
   }
 }
