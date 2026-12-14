@@ -31,6 +31,7 @@ export const documentTypeEnum = pgEnum('document_type', [
   'reenrollment',
   'supplies',
   'free',
+  'teacher_contract',
 ]);
 export const subjectTypeEnum = pgEnum('document_subject_type', [
   'student',

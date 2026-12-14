@@ -139,4 +139,126 @@ export const enrollmentFiche: Starter = {
   },
 };
 
-export const STARTERS: readonly Starter[] = [bulletinOfficielRdc, enrollmentFiche];
+const words = (text: string) => ({ type: 'text' as const, text });
+const data = (path: string, bold = false) => ({
+  type: 'variable' as const,
+  attrs: { path },
+  ...(bold ? { marks: [{ type: 'bold' as const }] } : {}),
+});
+const heading = (text: string) => ({
+  type: 'heading' as const,
+  attrs: { level: 3 as const, textAlign: 'left' as const },
+  content: [words(text)],
+});
+const paragraph = (...content: (ReturnType<typeof words> | ReturnType<typeof data>)[]) => ({
+  type: 'paragraph' as const,
+  attrs: { textAlign: 'justify' as const },
+  content,
+});
+
+/**
+ * The same wording as the free "Contrat d'enseignant", but filled from the
+ * teacher's record and assignment instead of typed in. The currency is the
+ * school's: it is written here, and the school edits it.
+ */
+export const teacherContractStarter: Starter = {
+  key: 'teacher-contract',
+  name: "Contrat d'enseignant (fiche de l'enseignant)",
+  documentType: 'teacher_contract',
+  // The salary is in it: the head of the school signs, nobody by delegation.
+  delegable: false,
+  layout: {
+    format: 1,
+    page: {
+      size: 'A4',
+      orientation: 'portrait',
+      margins: { top: 12, right: 16, bottom: 14, left: 16 },
+    },
+    theme: { primary: '#1e3a5f', accent: '#c9a227', font: 'NotoSans', fontSize: 10 },
+    blocks: [
+      {
+        type: 'header',
+        band: true,
+        align: 'center',
+        lines: [
+          { text: 'RÉPUBLIQUE DÉMOCRATIQUE DU CONGO', size: 8 },
+          { text: "Ministère de l'Enseignement Primaire, Secondaire et Technique", size: 7.5 },
+          { text: '{{school.name|upper}}', size: 15, bold: true },
+        ],
+      },
+      { type: 'spacer', height: 8 },
+      {
+        type: 'title',
+        text: "CONTRAT D'ENGAGEMENT D'ENSEIGNANT",
+        subtitle: 'N° {{document.number}}',
+        size: 16,
+        color: 'primary',
+        align: 'center',
+      },
+      { type: 'spacer', height: 6 },
+      {
+        type: 'richText',
+        content: [
+          paragraph(
+            words('Entre '),
+            data('school.name', true),
+            words(', représenté(e) par '),
+            data('document.signerName'),
+            words(", ci-après « l'employeur »,"),
+          ),
+          paragraph(
+            words('et '),
+            data('teacher.fullName', true),
+            words(', né(e) le '),
+            data('teacher.birthDate'),
+            words(', qualification : '),
+            data('teacher.qualification'),
+            words(", ci-après « l'enseignant(e) », il est convenu ce qui suit."),
+          ),
+          heading('1. Fonction'),
+          paragraph(
+            words("L'enseignant(e) est engagé(e) pour enseigner : "),
+            data('contract.subjects'),
+            words('.'),
+          ),
+          heading('2. Durée'),
+          paragraph(
+            words('Contrat '),
+            data('contract.typeLabel'),
+            words('. Début : '),
+            data('contract.hireDate'),
+            words('. Fin : '),
+            data('contract.endDate'),
+            words('.'),
+          ),
+          heading('3. Horaire et rémunération'),
+          paragraph(
+            words('Horaire : '),
+            data('contract.weeklyHours'),
+            words(' heures par semaine. Salaire mensuel : '),
+            data('contract.salary', true),
+            words(' FC.'),
+          ),
+          heading('4. Clauses particulières'),
+          paragraph(data('contract.clauses')),
+        ],
+      },
+      { type: 'spacer', height: 8 },
+      {
+        type: 'signatures',
+        place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
+        slots: [
+          { role: '{{document.signerTitle}}', name: '{{document.signerName}}' },
+          { role: "L'enseignant(e)" },
+        ],
+      },
+      { type: 'qrVerify', position: 'bottom-left', size: 22 },
+    ],
+  },
+};
+
+export const STARTERS: readonly Starter[] = [
+  bulletinOfficielRdc,
+  enrollmentFiche,
+  teacherContractStarter,
+];

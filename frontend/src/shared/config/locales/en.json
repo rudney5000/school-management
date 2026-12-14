@@ -1595,7 +1595,8 @@
       "diploma": "Diploma",
       "enrollment": "Enrollment form",
       "reenrollment": "Re-enrollment form",
-      "supplies": "Supplies list"
+      "supplies": "Supplies list",
+      "teacher_contract": "Teacher contract"
     },
     "privacy": "Compare these details with the paper document. The holder's name is partly hidden to protect their privacy, and no grades or amounts are shown here."
   },
@@ -1687,7 +1688,10 @@
       "enrollment": "Enrollment form",
       "enrollmentHelp": "Prints a student's enrollment: their details, their parent and the school year.",
       "singleExists": "Your school already has “{{name}}”. Open it to change it, or archive it to create a new one.",
-      "blankEnrollment": "A simple page (header, student details, signatures)"
+      "blankEnrollment": "A simple page (header, student details, signatures)",
+      "teacherContract": "Teacher contract",
+      "teacherContractHelp": "Prints a teacher's contract: their identity, position, term, hours and pay.",
+      "blankTeacherContract": "A simple page (header, teacher details, signatures)"
     },
     "library": {
       "issue": "Issue a document",
@@ -1807,7 +1811,8 @@
     "types": {
       "free": "Free document",
       "bulletin": "School report",
-      "enrollment": "Enrollment form"
+      "enrollment": "Enrollment form",
+      "teacher_contract": "Teacher contract"
     },
     "blockDialog": {
       "apply": "Apply",
@@ -1922,7 +1927,9 @@
       "document": "Document",
       "other": "Other",
       "parent": "Parent",
-      "enrollment": "Enrollment"
+      "enrollment": "Enrollment",
+      "teacher": "Teacher",
+      "contract": "Contract"
     },
     "variables": {
       "school_name": "School name",
@@ -1956,7 +1963,24 @@
       "parent_address": "Parent address",
       "enrollment_date": "Enrollment date",
       "enrollment_schoolYear": "School year",
-      "enrollment_id": "Enrollment ID"
+      "enrollment_id": "Enrollment ID",
+      "teacher_id": "Teacher's ID",
+      "teacher_fullName": "Teacher's name",
+      "teacher_birthDate": "Date of birth",
+      "teacher_gender": "Gender",
+      "teacher_qualification": "Qualification",
+      "teacher_specialization": "Specialization",
+      "teacher_yearsOfExperience": "Years of experience",
+      "contract_id": "Contract ID",
+      "contract_type": "Contract type",
+      "contract_typeLabel": "Contract type (as a phrase)",
+      "contract_hireDate": "Hire date",
+      "contract_endDate": "End date",
+      "contract_salary": "Monthly salary",
+      "contract_weeklyHours": "Hours per week",
+      "contract_subjects": "Subjects taught",
+      "contract_clauses": "Special clauses",
+      "contract_schoolYear": "School year"
     },
     "header": {
       "published": "Published as v{{version}}",

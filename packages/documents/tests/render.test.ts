@@ -6,6 +6,8 @@ import {
   enrollment,
   enrollmentFiche,
   renderDocument,
+  teacherContract,
+  teacherContractStarter,
   type LayoutInput,
 } from '../src';
 
@@ -54,6 +56,18 @@ describe('renderDocument', () => {
     expect(Buffer.from(pdf.subarray(0, 5)).toString()).toBe('%PDF-');
     expect(pageCount(pdf)).toBe(1);
     expect(Buffer.from(pdf).toString('latin1')).toContain('SJG-INS-2025-2026-000001');
+  });
+
+  it('renders the starter teacher contract from the teacher and assignment data', async () => {
+    const pdf = await renderDocument({
+      type: teacherContract,
+      layout: teacherContractStarter.layout,
+      payload: teacherContract.sample,
+      document: { ...document, number: 'SJG-CTR-2025-2026-000001' },
+    });
+    expect(Buffer.from(pdf.subarray(0, 5)).toString()).toBe('%PDF-');
+    expect(pageCount(pdf)).toBe(1);
+    expect(Buffer.from(pdf).toString('latin1')).toContain('SJG-CTR-2025-2026-000001');
   });
 
   it('refuses a payload that does not match the type', async () => {

@@ -6,6 +6,7 @@ import type {
   IssueContext,
   IssueBulletinDto,
   IssueEnrollmentDto,
+  IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentFilters,
   PreviewIssueDto,
@@ -68,6 +69,18 @@ export const useIssueEnrollment = () => {
   return useMutation<IssuedDocument, Error, IssueEnrollmentDto>({
     mutationFn: async (dto) => {
       const response = await issuedDocumentApi.issueEnrollment(dto);
+      return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+  });
+};
+
+/** The contract of one teacher: it takes a number and is stored. */
+export const useIssueTeacherContract = () => {
+  const queryClient = useQueryClient();
+  return useMutation<IssuedDocument, Error, IssueTeacherContractDto>({
+    mutationFn: async (dto) => {
+      const response = await issuedDocumentApi.issueTeacherContract(dto);
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),

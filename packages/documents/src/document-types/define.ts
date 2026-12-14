@@ -7,6 +7,7 @@ export type DocumentTypeKey =
   | 'certificate'
   | 'diploma'
   | 'enrollment'
+  | 'teacher_contract'
   | 'reenrollment'
   | 'supplies'
   | 'free';

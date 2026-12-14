@@ -29,6 +29,7 @@ import {
   Textarea,
 } from '@/shared/ui';
 import { selectRole } from '@features/auth/model/selectors';
+import { isSingleTemplateType } from '@features/template-editor/model/blocks';
 import {
   documentTemplateApi,
   TemplateError,
@@ -139,14 +140,9 @@ export default function TemplateDetailPage() {
         ? t('templatesPage.scope.thisSubSchool')
         : t('templatesPage.scope.otherSubSchool');
 
-  /** For a single-template type (bulletin, fiche d'inscription), the one this sub-school issues with. */
+  /** For a single-template type (bulletin, fiche d'inscription, contract), the one this sub-school issues with. */
   const inUseId = useMemo(() => {
-    if (
-      !selected ||
-      (selected.documentType !== 'bulletin' && selected.documentType !== 'enrollment')
-    ) {
-      return undefined;
-    }
+    if (!selected || !isSingleTemplateType(selected.documentType)) return undefined;
     const usable = live.filter(
       (tpl) => tpl.activeVersion !== null && tpl.documentType === selected.documentType,
     );
