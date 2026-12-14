@@ -1,10 +1,16 @@
 import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
-import type { SchoolSignupInput } from '@entities/school-signup/model/types';
+import type { AddedPlace, SchoolSignupInput } from '@entities/school-signup/model/types';
 
 export class SchoolSignupApi extends ApiWrapper {
   constructor() {
     super(baseApi);
+  }
+
+  places(country: string) {
+    return this.handleRequest<AddedPlace[]>(
+      this._baseApi.get('/school-signups/places', { country }),
+    );
   }
 
   submit(input: SchoolSignupInput) {

@@ -37,7 +37,9 @@ Sign in with `POST /api/auth/login` `{ "identifier": "...", "password": "..." }`
 `{ "refreshToken": "..." }`. Answers are `{ "data": ... }`, errors
 `{ "error": { "code": "...", "message": "..." } }`.
 
-Every route below needs the `super_admin` role. They exist in the cloud only.
+Every route below needs the `super_admin` role. They exist in the cloud only. The form also
+uses two public ones: `POST /api/school-signups` and
+`GET /api/school-signups/places?country=COG` (the place names of accepted requests).
 
 | Route | What it does |
 |---|---|
@@ -54,7 +56,7 @@ The body may be `{}`. Each field corrects or completes the request:
 
 | Field | When |
 |---|---|
-| `district`, `city`, `department` | To fix the spelling, or to name the department (the city's name otherwise). An existing place of the same name is reused, whatever its case; a new one is created otherwise. |
+| `district`, `commune`, `city`, `department` | To fix the spelling, or to name the department (the city's name otherwise). An existing place of the same name is reused, whatever its case; a new one is created otherwise. |
 | `countryName`, `countryCode` (3 letters) | Required when the request says `countryCode: "OTHER"`. |
 | `grading` (`percent` or `french`) | Required when the request says `gradingChoice: "other"`. |
 
@@ -66,7 +68,7 @@ its email already has an account; `400 BAD_REQUEST` when the country or grading 
 ### A request
 
 `reference`, `status`, `establishmentType` (`school`, `higher`), `schoolName`,
-`countryCode` (ISO 3166-1 alpha-3 or `OTHER`), `city`, `district`, `address`, `phone`,
+`countryCode` (ISO 3166-1 alpha-3 or `OTHER`), `city`, `commune`, `district`, `address`, `phone`,
 `email`, `studentCount`, `levels` (`preschool`, `primary`, `secondary`), `gradingChoice`
 (`percent`, `french` for out of 20, `other`), `gradingOther`, `requesterFirstName`,
 `requesterLastName`, `requesterRole` (`director`, `promoter`, `other`), `requesterPhone`,
@@ -74,6 +76,14 @@ its email already has an account; `400 BAD_REQUEST` when the country or grading 
 `schoolId`, `subSchoolId`.
 
 ## Choices and limits
+
+- **Places are suggestions.** The form offers the cities, communes and quarters of the African
+  countries built so far (5 of 54) from OpenStreetMap (see `scripts/geo/README.md`) and accepts anything
+  else: "Add …" writes a missing name. Coverage is uneven. The commune is kept with the
+  school's address. A name a school added is suggested to the next ones once its request is
+  accepted, spelled as accepted.
+- **Phone numbers** are masked and checked for the chosen country, and sent in
+  international form (`+242061112233`).
 
 - **Higher education is not supported.** Its requests are recorded, to see who asks, and
   cannot be accepted.

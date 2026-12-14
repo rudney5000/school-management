@@ -159,6 +159,7 @@ export class SchoolSignupsService {
         schoolName: input.schoolName,
         countryCode: input.countryCode,
         city: input.city,
+        commune: input.commune,
         district: input.district,
         address: input.address,
         phone: input.phone,
@@ -183,6 +184,39 @@ export class SchoolSignupsService {
       throw error;
     }
     return { reference };
+  }
+
+  /**
+   * The places of the accepted requests of a country, offered to the next school
+   * that signs up: what a school added is shared only once the platform let it
+   * in. Names only, nothing about who asked.
+   */
+  async addedPlaces(countryCode: string) {
+    const rows = await db
+      .selectDistinct({
+        city: schoolSignupRequests.city,
+        commune: schoolSignupRequests.commune,
+        district: schoolSignupRequests.district,
+      })
+      .from(schoolSignupRequests)
+      .where(
+        and(
+          eq(schoolSignupRequests.status, 'accepted'),
+          eq(schoolSignupRequests.countryCode, countryCode),
+        ),
+      );
+    const cities = new Map<string, { communes: Set<string>; quarters: Set<string> }>();
+    for (const row of rows) {
+      const city = cities.get(row.city) ?? { communes: new Set(), quarters: new Set() };
+      if (row.commune) city.communes.add(row.commune);
+      city.quarters.add(row.district);
+      cities.set(row.city, city);
+    }
+    return [...cities].map(([name, { communes, quarters }]) => ({
+      name,
+      communes: [...communes],
+      quarters: [...quarters],
+    }));
   }
 
   list(status?: string): Promise<SignupRequest[]> {
@@ -277,6 +311,9 @@ export class SchoolSignupsService {
           district: input.district ?? request.district,
         });
 
+        // A school has no field for its commune: it is kept with the address.
+        const address =
+          [request.address, input.commune ?? request.commune].filter(Boolean).join(', ') || null;
         const code = schoolCode(request.schoolName);
         // A school's email is unique, and nobody can edit a request: an address
         // another school holds is left out rather than blocking this one forever.
@@ -294,7 +331,7 @@ export class SchoolSignupsService {
             code,
             email: emailHolder ? null : request.email,
             phone: request.phone,
-            address: request.address,
+            address,
             districtId,
           })
           .returning({ id: schools.id });
@@ -304,7 +341,7 @@ export class SchoolSignupsService {
             name: request.schoolName,
             code: `${code}-1`,
             phone: request.phone,
-            address: request.address,
+            address,
             schoolId: school!.id,
           })
           .returning({ id: subSchools.id });
@@ -344,6 +381,11 @@ export class SchoolSignupsService {
           .update(schoolSignupRequests)
           .set({
             status: 'accepted',
+            // As the platform spelled them: these are what the next school is offered.
+            countryCode,
+            city,
+            district: input.district ?? request.district,
+            commune: input.commune ?? request.commune,
             decidedAt: now,
             decidedBy: actorId,
             schoolId: school!.id,

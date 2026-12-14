@@ -16,18 +16,29 @@ import {
   SelectValue,
   Textarea,
 } from '@/shared/ui';
+import type { CountryCode } from 'libphonenumber-js';
 import {
   type GradingChoice,
   type SchoolLevel,
   type SchoolSignupInput,
   useSubmitSchoolSignup,
 } from '@entities/school-signup';
-import { COUNTRIES, OTHER_COUNTRY, SUGGESTED_GRADING, countryName } from '../countries';
+import {
+  COUNTRIES,
+  OTHER_COUNTRY,
+  SUGGESTED_GRADING,
+  countryName,
+  sortedCountries,
+} from '../countries';
+import { toE164 } from '../phone';
+import { usePlaces } from '../usePlaces';
+import { fold } from '../places';
+import { PhoneInput } from './PhoneInput';
+import { PlaceInput } from './PlaceInput';
 
 const LEVELS: SchoolLevel[] = ['preschool', 'primary', 'secondary'];
 const GRADINGS: GradingChoice[] = ['french', 'percent', 'other'];
 const ROLES = ['director', 'promoter', 'other'] as const;
-const PHONE = /^\+?\d[\d\s().-]*$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const empty = {
@@ -35,6 +46,7 @@ const empty = {
   schoolName: '',
   countryCode: '',
   city: '',
+  commune: '',
   district: '',
   address: '',
   phone: '',
@@ -54,9 +66,6 @@ const empty = {
 
 type Values = typeof empty;
 type Errors = Partial<Record<keyof Values, string>>;
-
-const validPhone = (value: string) =>
-  PHONE.test(value.trim()) && value.replace(/\D/g, '').length >= 6 && value.trim().length <= 20;
 
 function Field({
   id,
@@ -95,6 +104,9 @@ export function SchoolSignupForm() {
   /** Once the school chose a scale itself, changing the country keeps it. */
   const [scaleChosen, setScaleChosen] = useState(false);
   const isSchool = values.establishmentType === 'school';
+  const country = COUNTRIES[values.countryCode] as CountryCode | undefined;
+  const places = usePlaces(values.countryCode);
+  const city = places.find((p) => fold(p.name) === fold(values.city));
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -119,6 +131,46 @@ export function SchoolSignupForm() {
     </Field>
   );
 
+  /** A name among those suggested, or one the school adds. */
+  const place = (key: 'city' | 'commune' | 'district', names: string[] = []) => (
+    <Field id={key} label={t(`schoolSignup.fields.${key}`)} error={errors[key]}>
+      <PlaceInput
+        id={key}
+        names={names}
+        value={values[key]}
+        onChange={(value) => {
+          set(key, value);
+          // Another city has other communes and quarters.
+          if (key === 'city' && fold(value) !== fold(values.city)) {
+            set('commune', '');
+            set('district', '');
+          }
+        }}
+        labels={{
+          choose: t('schoolSignup.choose'),
+          search: t('schoolSignup.placeSearch'),
+          add: (name) => t('schoolSignup.placeAdd', { name }),
+        }}
+        aria-invalid={!!errors[key]}
+        aria-describedby={errors[key] ? `${key}-error` : undefined}
+      />
+    </Field>
+  );
+
+  const phoneField = (key: 'phone' | 'requesterPhone') => (
+    <Field id={key} label={t(`schoolSignup.fields.${key}`)} error={errors[key]}>
+      <PhoneInput
+        id={key}
+        country={country}
+        value={values[key]}
+        onChange={(value) => set(key, value)}
+        autoComplete={key === 'requesterPhone' ? 'tel-national' : 'off'}
+        aria-invalid={!!errors[key]}
+        aria-describedby={errors[key] ? `${key}-error` : undefined}
+      />
+    </Field>
+  );
+
   /** What is wrong on a screen, field by field. */
   const check = (screen: number): Errors => {
     const found: Errors = {};
@@ -127,7 +179,9 @@ export function SchoolSignupForm() {
     };
     const phone = (key: 'phone' | 'requesterPhone') => {
       required(key);
-      if (!found[key] && !validPhone(values[key])) found[key] = t('schoolSignup.errors.phone');
+      if (!found[key] && !toE164(values[key], country)) {
+        found[key] = t('schoolSignup.errors.phone');
+      }
     };
     if (screen === 1) required('schoolName');
     if (screen === 2) {
@@ -174,9 +228,10 @@ export function SchoolSignupForm() {
       schoolName: values.schoolName.trim(),
       countryCode: values.countryCode,
       city: values.city.trim(),
+      commune: values.commune.trim() || undefined,
       district: values.district.trim(),
       address: values.address.trim() || undefined,
-      phone: values.phone.trim(),
+      phone: toE164(values.phone, country)!,
       email: values.email.trim() || undefined,
       studentCount: values.studentCount ? Number(values.studentCount) : undefined,
       levels: isSchool ? values.levels : [],
@@ -186,7 +241,7 @@ export function SchoolSignupForm() {
       requesterFirstName: values.requesterFirstName.trim(),
       requesterLastName: values.requesterLastName.trim(),
       requesterRole: values.requesterRole,
-      requesterPhone: values.requesterPhone.trim(),
+      requesterPhone: toE164(values.requesterPhone, country)!,
       requesterEmail: values.requesterEmail.trim(),
       consent: true,
       locale: locale as SchoolSignupInput['locale'],
@@ -266,7 +321,7 @@ export function SchoolSignupForm() {
                 <SelectValue placeholder={t('schoolSignup.choose')} />
               </SelectTrigger>
               <SelectContent>
-                {Object.keys(COUNTRIES).map((code) => (
+                {sortedCountries(locale).map((code) => (
                   <SelectItem key={code} value={code}>
                     {countryName(code, locale)}
                   </SelectItem>
@@ -275,13 +330,20 @@ export function SchoolSignupForm() {
               </SelectContent>
             </Select>
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {input('city', { maxLength: 100 })}
-            {input('district', { maxLength: 100 })}
-          </div>
+          {place(
+            'city',
+            places.map((p) => p.name),
+          )}
+          {place('commune', city?.communes)}
+          {place('district', city?.quarters)}
+          {places.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('schoolSignup.placesHelp')} {t('schoolSignup.placesCredit')}
+            </p>
+          )}
           {input('address', { maxLength: 500 })}
           <div className="grid gap-4 sm:grid-cols-2">
-            {input('phone', { type: 'tel', maxLength: 20 })}
+            {phoneField('phone')}
             {input('email', { type: 'email', maxLength: 255 })}
           </div>
           {input('studentCount', { type: 'number', min: 1 })}
@@ -358,7 +420,7 @@ export function SchoolSignupForm() {
               </SelectContent>
             </Select>
           </Field>
-          {input('requesterPhone', { type: 'tel', maxLength: 20, autoComplete: 'tel' })}
+          {phoneField('requesterPhone')}
           {input('requesterEmail', { type: 'email', maxLength: 255, autoComplete: 'email' })}
 
           {/* Off screen and out of the tab order: only a program fills it. */}

@@ -26,6 +26,7 @@ export const signupSchema = z
     schoolName: text(255),
     countryCode: z.enum(COUNTRY_CODES),
     city: text(100),
+    commune: optional(100),
     district: text(100),
     address: optional(500),
     phone,
@@ -58,6 +59,8 @@ export const signupSchema = z
     }
   });
 
+export const placesQuerySchema = z.object({ country: z.enum(COUNTRY_CODES) });
+
 export const listQuerySchema = z.object({
   status: z.enum(['pending', 'accepted', 'rejected']).optional(),
 });
@@ -69,6 +72,7 @@ export const acceptSchema = z
     /** Where the school goes; what is left out is taken from the request. */
     department: z.string().trim().min(1).max(100).optional(),
     city: z.string().trim().min(1).max(100).optional(),
+    commune: z.string().trim().min(1).max(100).optional(),
     district: z.string().trim().min(1).max(100).optional(),
     /** Needed when the request named a country not in the list. */
     countryName: z.string().trim().min(1).max(100).optional(),

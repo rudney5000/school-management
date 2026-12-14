@@ -9,6 +9,7 @@ import {
   acceptSchema,
   listQuerySchema,
   paramsSchema,
+  placesQuerySchema,
   rejectSchema,
   signupSchema,
 } from './school-signups.schema';
@@ -23,6 +24,16 @@ router.post(
   validate({ body: signupSchema }),
   asyncHandler(async (req: Request, res: Response) => {
     respond(res, await service.submit(req.body as z.infer<typeof signupSchema>), 201);
+  }),
+);
+
+/** Public: the place names schools added, to suggest them to the next one. */
+router.get(
+  '/places',
+  validate({ query: placesQuerySchema }),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { country } = req.query as z.infer<typeof placesQuerySchema>;
+    respond(res, await service.addedPlaces(country));
   }),
 );
 

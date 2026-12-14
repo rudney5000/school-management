@@ -1649,7 +1649,8 @@
       "requesterLastName": "Nkombo ya libota",
       "requesterRole": "Mosala na yo",
       "requesterPhone": "Telefone na yo",
-      "requesterEmail": "E-mail na yo"
+      "requesterEmail": "E-mail na yo",
+      "commune": "Arrondissement to commune (soki olingi)"
     },
     "levels": {
       "preschool": "Maternelle",
@@ -1686,6 +1687,10 @@
       "body": "Tokobenga yo mpo na kondima yango.",
       "keep": "Bomba nimero oyo.",
       "home": "Zonga na ebandeli"
-    }
+    },
+    "placesHelp": "Pona na liste. Soki ezali te, koma nkombo, sima « Bakisa ».",
+    "placesCredit": "Bisika: © bato basalaka OpenStreetMap",
+    "placeSearch": "Luka to koma…",
+    "placeAdd": "Bakisa « {{name}} »"
   }
 }
