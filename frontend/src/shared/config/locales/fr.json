@@ -2538,5 +2538,74 @@
     "errors": "À corriger avant de continuer :",
     "line": "ligne {{line}}",
     "absent": "Absent"
+  },
+  "schoolSignup": {
+    "step": "Étape {{current}} sur {{total}}",
+    "titles": {
+      "name": "Comment s'appelle votre école ?",
+      "you": "Vos coordonnées"
+    },
+    "choose": "Choisir…",
+    "otherCountry": "Autre pays",
+    "types": {
+      "school": "École (maternelle, primaire, secondaire)",
+      "higher": "Enseignement supérieur"
+    },
+    "higherNotice": "L'enseignement supérieur n'est pas encore pris en charge. Vous pouvez laisser votre demande : nous saurons vous recontacter.",
+    "fields": {
+      "type": "Type d'établissement",
+      "schoolName": "Nom de l'établissement",
+      "countryCode": "Pays",
+      "city": "Ville",
+      "district": "Quartier",
+      "address": "Adresse (facultatif)",
+      "phone": "Téléphone de l'établissement",
+      "email": "E-mail de l'établissement (facultatif)",
+      "studentCount": "Nombre d'élèves (facultatif)",
+      "levels": "Niveaux",
+      "grading": "Comment notez-vous ?",
+      "gradingOther": "Précisez votre notation",
+      "requesterFirstName": "Prénom",
+      "requesterLastName": "Nom",
+      "requesterRole": "Votre fonction",
+      "requesterPhone": "Votre téléphone",
+      "requesterEmail": "Votre e-mail"
+    },
+    "levels": {
+      "preschool": "Maternelle",
+      "primary": "Primaire",
+      "secondary": "Secondaire"
+    },
+    "gradings": {
+      "french": "Sur 20",
+      "percent": "En pourcentage",
+      "other": "Autre"
+    },
+    "roles": {
+      "director": "Directeur ou directrice",
+      "promoter": "Promoteur ou promotrice",
+      "other": "Autre"
+    },
+    "consent": "J'accepte que ces informations soient utilisées pour traiter ma demande.",
+    "back": "Retour",
+    "next": "Continuer",
+    "send": "Envoyer la demande",
+    "errors": {
+      "required": "Ce champ est obligatoire",
+      "phone": "Numéro de téléphone invalide",
+      "email": "Adresse e-mail invalide",
+      "number": "Nombre invalide",
+      "levels": "Choisissez au moins un niveau",
+      "consent": "Votre accord est nécessaire pour envoyer la demande",
+      "duplicate": "Une demande avec ce téléphone ou cet e-mail est déjà en attente.",
+      "busy": "Trop de demandes sont en attente. Réessayez plus tard.",
+      "generic": "La demande n'a pas pu être envoyée. Vérifiez les champs et votre connexion, puis réessayez."
+    },
+    "done": {
+      "title": "Demande reçue",
+      "body": "Nous vous contacterons pour la confirmer.",
+      "keep": "Gardez ce numéro de référence.",
+      "home": "Retour à l'accueil"
+    }
   }
 }

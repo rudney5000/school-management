@@ -20,7 +20,8 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:seed:documents": "tsx src/db/seed-documents.ts",
     "storage:init": "tsx --env-file=.env src/scripts/init-storage.ts",
-    "server:activate": "tsx --env-file=.env src/scripts/server-activate.ts"
+    "server:activate": "tsx --env-file=.env src/scripts/server-activate.ts",
+    "platform:create-admin": "tsx --env-file=.env src/scripts/create-platform-admin.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1077.0",
