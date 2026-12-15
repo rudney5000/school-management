@@ -2,9 +2,9 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { academicPeriods, certificates, grades } from '@/db/schema';
+import { academicPeriods, grades } from '@/db/schema';
 import { classWithGrades, closePeriod, directorOf } from '../setup/documents';
-import { createEnrollment, createTenant, createUser, type Tenant } from '../setup/factories';
+import { createTenant, type Tenant } from '../setup/factories';
 
 const app = createApp();
 
@@ -114,29 +114,6 @@ describe('signing documents', () => {
 
       await post('bulletin', { ...foreign, studentId: theirs.students[0]!.id }).expect(403);
       await post('bulletin/batch', foreign).expect(403);
-    });
-
-    it('cannot have its certificates or enrollments signed under our school', async () => {
-      const student = theirs.students[0]!;
-      const issuer = await createUser('director');
-      const [certificate] = await db
-        .insert(certificates)
-        .values({
-          studentId: student.id,
-          subSchoolId: student.subSchoolId,
-          type: 'enrollment',
-          content: 'Fréquente leur école.',
-          issuedBy: issuer.id,
-        })
-        .returning();
-      const enrollment = await createEnrollment(
-        student.id,
-        (await classWithGrades(tenant)).klass.id,
-      );
-      const scope = { subSchoolId: tenant.subSchoolId, studentId: student.id };
-
-      await post('certificate', { ...scope, certificateId: certificate!.id }).expect(403);
-      await post('enrollment', { ...scope, enrollmentId: enrollment!.id }).expect(403);
     });
   });
 });

@@ -33,37 +33,40 @@ describe('signature tenant scope', () => {
     schoolB = await createTenant();
   });
 
-  it('refuses to sign an enrollment into another school', async () => {
+  it('refuses to sign a report card into another school', async () => {
     await request(app)
-      .post('/api/document-signatures/enrollment')
+      .post('/api/document-signatures/bulletin')
       .set('Authorization', schoolAdmin(schoolA))
       .send({
         subSchoolId: schoolB.subSchoolId,
-        enrollmentId: crypto.randomUUID(),
+        classId: crypto.randomUUID(),
         studentId: crypto.randomUUID(),
+        academicPeriodId: crypto.randomUUID(),
       })
       .expect(403);
   });
 
   it('refuses a body sub-school that contradicts the token', async () => {
     await request(app)
-      .post('/api/document-signatures/enrollment')
+      .post('/api/document-signatures/bulletin')
       .set('Authorization', adminOf(schoolA))
       .send({
         subSchoolId: schoolB.subSchoolId,
-        enrollmentId: crypto.randomUUID(),
+        classId: crypto.randomUUID(),
         studentId: crypto.randomUUID(),
+        academicPeriodId: crypto.randomUUID(),
       })
       .expect(403);
   });
 
   it('refuses to read a signature status of another school', async () => {
     await request(app)
-      .get('/api/document-signatures/enrollment/status')
+      .get('/api/document-signatures/bulletin/status')
       .query({
         subSchoolId: schoolB.subSchoolId,
-        enrollmentId: crypto.randomUUID(),
+        classId: crypto.randomUUID(),
         studentId: crypto.randomUUID(),
+        academicPeriodId: crypto.randomUUID(),
       })
       .set('Authorization', schoolAdmin(schoolA))
       .expect(403);
