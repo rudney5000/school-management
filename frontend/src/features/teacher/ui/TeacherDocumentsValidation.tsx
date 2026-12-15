@@ -9,6 +9,7 @@ import {
 } from '@entities/attachment';
 import { Badge, Button, Label, Textarea } from '@shared/ui';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import ResizableDrawer from '@shared/ui/custom-drawer/resizable-drawer';
 import { useTranslation } from '@shared/lib';
 import {
   downloadIssuedDocument,
@@ -191,7 +192,7 @@ export function TeacherDocumentsValidation({
           </p>
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
           {pendingAttachments.map((attachment) => (
             <div key={attachment.id} className="space-y-2">
               <p className="text-sm font-medium text-zinc-700">
@@ -259,7 +260,9 @@ export function TeacherDocumentsValidation({
         </div>
       </CustomDrawer>
 
-      <CustomDrawer
+      <ResizableDrawer
+        storageKey="document-preview"
+        defaultWidth={720}
         isOpen={previewDrawerOpen}
         handleOpen={() => setPreviewDrawerOpen(false)}
         drawerTitle={t('dashboard.teachers.documents.validation.previewDrawerTitle')}
@@ -272,7 +275,7 @@ export function TeacherDocumentsValidation({
             className="w-full h-[75vh] rounded-md border"
           />
         )}
-      </CustomDrawer>
+      </ResizableDrawer>
     </div>
   );
 }
