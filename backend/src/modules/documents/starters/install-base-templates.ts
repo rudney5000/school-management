@@ -168,6 +168,12 @@ async function installForSchool(schoolId: string, userId: string) {
 }
 
 /**
+ * The base templates of one school, as at start: a school opened after the
+ * server started would otherwise have none until the next restart.
+ */
+export const installBaseTemplatesFor = installForSchool;
+
+/**
  * Gives every school the base templates it does not have yet, published and
  * ready to issue, and brings untouched ones to their latest revision. Safe to
  * run at every start.

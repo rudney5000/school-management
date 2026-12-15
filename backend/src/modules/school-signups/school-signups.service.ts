@@ -20,6 +20,8 @@ import { issueResetCode } from '@/modules/auth/password.service';
 import { DEFAULT_SCALE, FRENCH_SCALE } from '@/modules/grading/grading';
 import { AppError } from '@/shared/errors/app-error';
 import { isUniqueViolation } from '@/shared/utils/pg-errors';
+import { env } from '@/config/env';
+import { installBaseTemplatesFor } from '@/modules/documents/starters/install-base-templates';
 import { COUNTRY_NAMES, OTHER_COUNTRY } from './countries';
 import type { AcceptInput, SignupInput } from './school-signups.schema';
 
@@ -277,8 +279,9 @@ export class SchoolSignupsService {
   async accept(id: string, input: AcceptInput, actorId: string, now = new Date()) {
     // Hashed outside the transaction: nobody knows it, it only fills the column.
     const password = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
+    let directorId = '';
     try {
-      return await db.transaction(async (tx) => {
+      const accepted = await db.transaction(async (tx) => {
         const request = await this.lockPending(tx, id);
         if (request.establishmentType !== 'school') {
           throw conflict('Higher education is not supported yet');
@@ -360,6 +363,7 @@ export class SchoolSignupsService {
           .insert(users)
           .values({ password, role: 'director', workerId: worker!.id })
           .returning({ id: users.id });
+        directorId = director!.id;
         // A phone another account signs in with stays theirs: email is enough.
         const phoneTaken = await this.identifierInUse(request.requesterPhone, tx);
         await createIdentifiers(
@@ -401,6 +405,8 @@ export class SchoolSignupsService {
           ...(await this.newAccessCode(tx, director!.id, actorId, now)),
         };
       });
+      await this.installTemplates(accepted.schoolId, directorId);
+      return accepted;
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw conflict('The school or the director’s email or phone already exists');
@@ -440,6 +446,23 @@ export class SchoolSignupsService {
       identifier: request.requesterEmail,
       ...(await this.newAccessCode(tx, request.directorUserId!, actorId, now)),
     }));
+  }
+
+  /**
+   * The new school's base templates (enrollment sheet, report card, contract…), so
+   * it can issue documents at once. A failure must not undo the school: they are
+   * installed again at the next start.
+   */
+  private async installTemplates(schoolId: string, directorId: string): Promise<void> {
+    if (env.DEPLOYMENT_MODE === 'school') return;
+    try {
+      await installBaseTemplatesFor(schoolId, directorId);
+    } catch (error) {
+      console.warn(
+        'Base document templates not installed for the new school:',
+        error instanceof Error ? error.message : error,
+      );
+    }
   }
 
   private async newAccessCode(tx: Tx, userId: string, createdBy: string, now: Date) {
