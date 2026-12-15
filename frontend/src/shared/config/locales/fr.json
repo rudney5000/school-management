@@ -2649,7 +2649,9 @@
       "title": "Demande reçue",
       "body": "Nous vous contacterons pour la confirmer.",
       "keep": "Gardez ce numéro de référence.",
-      "home": "Retour à l'accueil"
+      "home": "Retour à l'accueil",
+      "code": "J'ai reçu mon code d'accès",
+      "codeHint": "Après l'acceptation de votre demande, un code vous est transmis par téléphone. Il sert à choisir votre mot de passe."
     },
     "placesHelp": "Choisissez dans la liste. S'il n'y est pas, écrivez le nom puis « Ajouter ».",
     "placesCredit": "Lieux proposés : © les contributeurs d'OpenStreetMap",

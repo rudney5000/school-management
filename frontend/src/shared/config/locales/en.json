@@ -2628,7 +2628,9 @@
       "title": "Request received",
       "body": "We will contact you to confirm it.",
       "keep": "Keep this reference number.",
-      "home": "Back to the home page"
+      "home": "Back to the home page",
+      "code": "I received my access code",
+      "codeHint": "Once your request is accepted, a code is given to you by phone. It is used to choose your password."
     },
     "placesHelp": "Pick from the list. If it is missing, type the name, then “Add”.",
     "placesCredit": "Suggested places: © OpenStreetMap contributors",
