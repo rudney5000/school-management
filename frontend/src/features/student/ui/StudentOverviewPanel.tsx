@@ -66,6 +66,10 @@ export function StudentOverviewPanel({
                 { label: t('dashboard.students.columns.email'), value: student.email },
                 { label: t('dashboard.students.columns.phone'), value: student.phone || '—' },
                 {
+                  label: t('dashboard.students.columns.class'),
+                  value: student.className ?? t('dashboard.students.fields.noClass'),
+                },
+                {
                   label: t('dashboard.students.columns.gender'),
                   value:
                     student.gender === 'male'

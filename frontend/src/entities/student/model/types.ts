@@ -12,6 +12,9 @@ export type Student = {
   enrollmentDate: string;
   subSchoolId: string;
   parentId?: string;
+  /** Class the student is currently enrolled in, null when none. */
+  classId?: string | null;
+  className?: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

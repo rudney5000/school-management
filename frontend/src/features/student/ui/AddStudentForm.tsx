@@ -20,8 +20,12 @@ import {
 } from '@shared/ui';
 
 import { createStudentSchema, type CreateStudentDto, useCreateStudent } from '@entities/student';
+import { useClasses } from '@entities/class';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
+
+// Radix Select cannot hold an empty value, so "no class" travels as this marker.
+const NO_CLASS = '__none__';
 
 type AddStudentFormProps = {
   isOpen?: boolean;
@@ -49,9 +53,12 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
   });
 
   const { mutate, isPending } = useCreateStudent();
+  const { data: classes } = useClasses(subSchoolId);
 
   function onSubmit(dto: CreateStudentDto) {
-    mutate(dto, {
+    // An empty class is not a UUID: leave it out so the student is created without one.
+    const { classId, ...rest } = dto;
+    mutate(classId ? { ...rest, classId } : rest, {
       onSuccess: () => {
         form.reset();
         handleSuccess?.();
@@ -183,6 +190,40 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
                 <FormControl>
                   <Input {...field} type="date" />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="classId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.students.fields.class')}</FormLabel>
+                <Select
+                  value={field.value || NO_CLASS}
+                  onValueChange={(value) => field.onChange(value === NO_CLASS ? '' : value)}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('dashboard.students.fields.classPlaceholder')} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value={NO_CLASS}>
+                      {t('dashboard.students.fields.noClass')}
+                    </SelectItem>
+                    {classes?.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {t('dashboard.students.fields.classHint')}
+                </p>
                 <FormMessage />
               </FormItem>
             )}

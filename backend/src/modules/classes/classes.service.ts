@@ -3,13 +3,31 @@ import { db } from '@/db';
 import { classCourses, classes } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateClassCourseDto, CreateClassDto, UpdateClassDto } from './classes.schema';
+import { studentCountByClass, teachersByClass } from './class-links';
 
 export type ClassRecord = typeof classes.$inferSelect;
 export type ClassCourseRecord = typeof classCourses.$inferSelect;
 
+export type ClassWithStats = ClassRecord & {
+  /** Students currently enrolled in the class. */
+  studentsCount: number;
+  /** Names of the teachers in the class timetable or teaching one of its courses. */
+  teacher: string[];
+};
+
 export class ClassesService {
-  async findAll(subSchoolId: string): Promise<ClassRecord[]> {
-    return db.select().from(classes).where(eq(classes.subSchoolId, subSchoolId));
+  async findAll(subSchoolId: string): Promise<ClassWithStats[]> {
+    const [rows, counts, teachersOf] = await Promise.all([
+      db.select().from(classes).where(eq(classes.subSchoolId, subSchoolId)),
+      studentCountByClass(subSchoolId),
+      teachersByClass(subSchoolId),
+    ]);
+
+    return rows.map((row) => ({
+      ...row,
+      studentsCount: counts.get(row.id) ?? 0,
+      teacher: (teachersOf.get(row.id) ?? []).map((t) => t.name),
+    }));
   }
 
   async findByClass(classId: string): Promise<ClassCourseRecord[]> {

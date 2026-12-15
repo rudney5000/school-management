@@ -350,7 +350,11 @@
         "address": "Address",
         "image": "Image",
         "isActive": "Active student",
-        "birthPlace": "Place of birth"
+        "birthPlace": "Place of birth",
+        "class": "Class (optional)",
+        "classPlaceholder": "Choose a class",
+        "noClass": "No class",
+        "classHint": "The student is enrolled in this class right away. You can also do it later from their profile."
       },
       "gender": {
         "male": "Male",
@@ -367,7 +371,8 @@
         "dateOfBirth": "Date of birth",
         "enrollmentDate": "Enrollment",
         "status": "Status",
-        "contact": "contact"
+        "contact": "contact",
+        "class": "Class"
       },
       "status": {
         "active": "Active",
@@ -439,7 +444,8 @@
         "qualification": "Qualification",
         "specialization": "Specialization",
         "status": "Status",
-        "contact": "contact"
+        "contact": "contact",
+        "classes": "Classes"
       },
       "status": {
         "active": "Active",
@@ -516,7 +522,8 @@
           "drawerTitle": "Recruitment file",
           "drawerDescription": "Supporting documents and validation"
         }
-      }
+      },
+      "noClass": "No class"
     },
     "parents": {
       "title": "Parents",

@@ -1,17 +1,31 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { db } from '@/db';
-import { parentStudents, students, users } from '@/db/schema';
+import { classes, enrollments, parentStudents, students, users } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { currentClassByStudent } from '@/modules/classes/class-links';
 import type { CreateStudentDto, UpdateStudentDto } from './students.schema';
 
 export type StudentRecord = typeof students.$inferSelect;
 
+/** A student with the class they are currently enrolled in, if any. */
+export type StudentWithClass = StudentRecord & {
+  classId: string | null;
+  className: string | null;
+};
+
 export class StudentsService {
-  async findAll(subSchoolId: string): Promise<StudentRecord[]> {
-    return db
+  async findAll(subSchoolId: string): Promise<StudentWithClass[]> {
+    const rows = await db
       .select()
       .from(students)
       .where(and(eq(students.subSchoolId, subSchoolId), isNull(students.deletedAt)));
+
+    const classOf = await currentClassByStudent(rows.map((row) => row.id));
+    return rows.map((row) => ({
+      ...row,
+      classId: classOf.get(row.id)?.id ?? null,
+      className: classOf.get(row.id)?.name ?? null,
+    }));
   }
 
   async findById(id: string, subSchoolId: string): Promise<StudentRecord> {
@@ -42,6 +56,17 @@ export class StudentsService {
 
   async create(input: CreateStudentDto): Promise<StudentRecord> {
     return db.transaction(async (tx) => {
+      if (input.classId) {
+        const [klass] = await tx
+          .select({ id: classes.id })
+          .from(classes)
+          .where(and(eq(classes.id, input.classId), eq(classes.subSchoolId, input.subSchoolId)))
+          .limit(1);
+        if (!klass) {
+          throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
+        }
+      }
+
       const [student] = await tx
         .insert(students)
         .values({
@@ -59,6 +84,10 @@ export class StudentsService {
           isActive: input.isActive,
         })
         .returning();
+
+      if (input.classId) {
+        await tx.insert(enrollments).values({ studentId: student.id, classId: input.classId });
+      }
 
       if (input.parentId) {
         await tx

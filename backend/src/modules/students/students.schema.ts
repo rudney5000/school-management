@@ -7,6 +7,8 @@ export const subSchoolQuerySchema = z.object({
 export const createStudentSchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
   parentId: z.string().uuid('Invalid parent ID').optional(),
+  /** Enrols the new student in this class as they are created. */
+  classId: z.string().uuid('Invalid class ID').optional(),
   firstName: z.string().min(1, 'First name is required').max(100),
   lastName: z.string().min(1, 'Last name is required').max(100),
   email: z.string().email('Invalid email address'),
@@ -20,7 +22,9 @@ export const createStudentSchema = z.object({
   isActive: z.boolean().optional().default(true),
 });
 
-export const updateStudentSchema = createStudentSchema.partial().omit({ subSchoolId: true });
+export const updateStudentSchema = createStudentSchema
+  .partial()
+  .omit({ subSchoolId: true, classId: true });
 
 export const studentParamsSchema = z.object({
   id: z.string().uuid('Invalid student ID'),

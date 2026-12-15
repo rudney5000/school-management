@@ -203,7 +203,23 @@ const TeachersPage = () => {
                     </span>
                   </div>
                   <h3 className="text-base font-semibold text-zinc-900 mb-1">{fullName}</h3>
-                  <p className="text-sm text-zinc-500 mb-3 truncate">{teacher.email}</p>
+                  <p className="text-sm text-zinc-500 mb-2 truncate">{teacher.email}</p>
+                  <div className="flex flex-wrap gap-1 mb-3 min-h-6">
+                    {teacher.classes?.length ? (
+                      teacher.classes.map((c) => (
+                        <span
+                          key={c.id}
+                          className="px-2 py-0.5 rounded-md bg-[#1755EC]/10 text-xs font-medium text-[#1755EC]"
+                        >
+                          {c.name}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-zinc-400">
+                        {t('dashboard.teachers.noClass')}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-zinc-600">{teacher.specialization || '—'}</span>
                     <div className="flex items-center gap-1">

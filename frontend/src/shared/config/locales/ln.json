@@ -311,7 +311,11 @@
         "address": "Adilesi",
         "image": "Image",
         "isActive": "Moyindami ya active",
-        "birthPlace": "Esika abotama"
+        "birthPlace": "Esika abotama",
+        "class": "Kelasi (soki olingi)",
+        "classPlaceholder": "Pona kelasi",
+        "noClass": "Kelasi ezali te",
+        "classHint": "Mwana-kelasi akokotisama na kelasi oyo mbala moko. Okoki mpe kosala yango na sima."
       },
       "gender": {
         "male": "Mobali",
@@ -328,7 +332,8 @@
         "enrollmentDate": "Kolekisama",
         "status": "Etat",
         "contact": "Kontak",
-        "student": "Moyekoli"
+        "student": "Moyekoli",
+        "class": "Kelasi"
       },
       "status": {
         "active": "Ya mosala",
@@ -404,7 +409,8 @@
         "qualification": "Bonsomi",
         "specialization": "Sujet",
         "status": "Kondima",
-        "contact": "Kontak"
+        "contact": "Kontak",
+        "classes": "Bakelasi"
       },
       "status": {
         "active": "Azali kosala",
@@ -481,7 +487,8 @@
           "drawerTitle": "Dosie ya mosala",
           "drawerDescription": "Mikanda ya lisungi mpe kondimama"
         }
-      }
+      },
+      "noClass": "Kelasi ezali te"
     },
     "parents": {
       "title": "Baboti",

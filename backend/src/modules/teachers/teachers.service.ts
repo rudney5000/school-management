@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { attachments, teachers, teacherSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { classesByTeacher, type ClassRef } from '@/modules/classes/class-links';
 import type {
   AssignTeacherDto,
   CreateTeacherWithAssignmentDto,
@@ -19,7 +20,7 @@ const REQUIRED_TEACHER_CATEGORIES = [
 
 export type TeacherRecord = typeof teachers.$inferSelect;
 
-export type TeacherWithAssignment = {
+type TeacherRow = {
   id: string;
   firstName: string;
   lastName: string;
@@ -45,6 +46,9 @@ export type TeacherWithAssignment = {
   specialization: string | null;
   isActive: boolean;
 };
+
+/** A teacher with the classes they are in the timetable of, or teach a course of. */
+export type TeacherWithAssignment = TeacherRow & { classes: ClassRef[] };
 
 const teacherWithAssignmentColumns = {
   id: teachers.id,
@@ -75,11 +79,16 @@ const teacherWithAssignmentColumns = {
 
 export class TeachersService {
   async findAll(subSchoolId: string): Promise<TeacherWithAssignment[]> {
-    return db
-      .select(teacherWithAssignmentColumns)
-      .from(teacherSchools)
-      .innerJoin(teachers, eq(teacherSchools.teacherId, teachers.id))
-      .where(and(eq(teacherSchools.subSchoolId, subSchoolId), eq(teacherSchools.isActive, true)));
+    const [rows, classesOf] = await Promise.all([
+      db
+        .select(teacherWithAssignmentColumns)
+        .from(teacherSchools)
+        .innerJoin(teachers, eq(teacherSchools.teacherId, teachers.id))
+        .where(and(eq(teacherSchools.subSchoolId, subSchoolId), eq(teacherSchools.isActive, true))),
+      classesByTeacher(subSchoolId),
+    ]);
+
+    return rows.map((row) => ({ ...row, classes: classesOf.get(row.id) ?? [] }));
   }
 
   async findById(id: string, subSchoolId: string): Promise<TeacherWithAssignment> {
@@ -90,7 +99,9 @@ export class TeachersService {
       .where(and(eq(teachers.id, id), eq(teacherSchools.subSchoolId, subSchoolId)));
 
     if (!row) throw new AppError('NOT_FOUND', 'Enseignant introuvable', 404);
-    return row;
+
+    const classesOf = await classesByTeacher(subSchoolId);
+    return { ...row, classes: classesOf.get(row.id) ?? [] };
   }
 
   async create(input: CreateTeacherWithAssignmentDto): Promise<TeacherWithAssignment> {

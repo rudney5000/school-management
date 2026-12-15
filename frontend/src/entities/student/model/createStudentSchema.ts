@@ -38,13 +38,15 @@ export const studentBaseSchema = z.object({
 export const createStudentSchema = studentBaseSchema.extend({
   subSchoolId: z.string().uuid(),
   parentId: z.string().uuid().optional().or(z.literal('')),
+  classId: z.string().uuid().optional().or(z.literal('')),
 });
 
 export const subSchoolQuerySchema = z.object({
   subSchoolId: z.string().uuid().optional(),
 });
 
-export const updateStudentSchema = createStudentSchema.partial();
+// The class is chosen at creation; changing it later goes through enrollments.
+export const updateStudentSchema = createStudentSchema.omit({ classId: true }).partial();
 
 export type CreateStudentDto = z.infer<typeof createStudentSchema>;
 export type UpdateStudentDto = z.infer<typeof updateStudentSchema>;
