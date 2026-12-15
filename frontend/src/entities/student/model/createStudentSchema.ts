@@ -38,6 +38,7 @@ export const studentBaseSchema = z.object({
 export const createStudentSchema = studentBaseSchema.extend({
   subSchoolId: z.string().uuid(),
   parentId: z.string().uuid().optional().or(z.literal('')),
+  classId: z.string().uuid().optional().or(z.literal('')),
 });
 
 export const subSchoolQuerySchema = z.object({
@@ -47,4 +48,9 @@ export const subSchoolQuerySchema = z.object({
 export const updateStudentSchema = createStudentSchema.partial();
 
 export type CreateStudentDto = z.infer<typeof createStudentSchema>;
-export type UpdateStudentDto = z.infer<typeof updateStudentSchema>;
+/** What the edit form holds: an empty class id means no class. */
+export type UpdateStudentFormValues = z.infer<typeof updateStudentSchema>;
+// What the API takes: null takes the student out of their class, undefined leaves it as it is.
+export type UpdateStudentDto = Omit<UpdateStudentFormValues, 'classId'> & {
+  classId?: string | null;
+};

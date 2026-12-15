@@ -20,6 +20,7 @@ import {
 } from '@shared/ui';
 
 import { createStudentSchema, type CreateStudentDto, useCreateStudent } from '@entities/student';
+import { StudentClassSelect } from './StudentClassSelect';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
 
@@ -51,7 +52,9 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
   const { mutate, isPending } = useCreateStudent();
 
   function onSubmit(dto: CreateStudentDto) {
-    mutate(dto, {
+    // An empty class is not a UUID: leave it out so the student is created without one.
+    const { classId, ...rest } = dto;
+    mutate(classId ? { ...rest, classId } : rest, {
       onSuccess: () => {
         form.reset();
         handleSuccess?.();
@@ -185,6 +188,19 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
                 </FormControl>
                 <FormMessage />
               </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="classId"
+            render={({ field }) => (
+              <StudentClassSelect
+                subSchoolId={subSchoolId}
+                value={field.value}
+                onChange={field.onChange}
+                hint={t('dashboard.students.fields.classHint')}
+              />
             )}
           />
 

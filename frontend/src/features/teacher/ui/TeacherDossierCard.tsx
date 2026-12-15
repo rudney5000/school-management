@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FileCheck2 } from 'lucide-react';
 import { useTeacherDossierStatus } from '@entities/teacher';
 import { Badge, Button, Spinner } from '@shared/ui';
-import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import ResizableDrawer from '@shared/ui/custom-drawer/resizable-drawer';
 import { TeacherDocumentsPanel } from '@features/teacher';
 import { useTranslation } from '@shared/lib';
 
@@ -48,14 +48,16 @@ export function TeacherDossierCard({ teacherId, subSchoolId }: TeacherDossierCar
         {t('dashboard.teachers.documents.dossier.manageDocuments')}
       </Button>
 
-      <CustomDrawer
+      <ResizableDrawer
+        storageKey="teacher-dossier"
+        defaultWidth={560}
         isOpen={isDrawerOpen}
         handleOpen={() => setIsDrawerOpen(!isDrawerOpen)}
         drawerTitle={t('dashboard.teachers.documents.dossier.drawerTitle')}
         drawerDescription={t('dashboard.teachers.documents.dossier.drawerDescription')}
       >
         <TeacherDocumentsPanel teacherId={teacherId} subSchoolId={subSchoolId} />
-      </CustomDrawer>
+      </ResizableDrawer>
     </div>
   );
 }

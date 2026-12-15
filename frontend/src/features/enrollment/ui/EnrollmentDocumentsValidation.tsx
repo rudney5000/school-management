@@ -11,6 +11,7 @@ import { AttachmentCard } from '@entities/attachment/ui';
 import type { Attachment, AttachmentCategory } from '@entities/attachment/model/types';
 import { Badge, Button, Label, Textarea } from '@shared/ui';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import ResizableDrawer from '@shared/ui/custom-drawer/resizable-drawer';
 import { useTranslation } from '@shared/lib';
 import { Eye } from 'lucide-react';
 import { toPdfLocale } from '@shared/config/i18n/locale-config';
@@ -200,7 +201,7 @@ export function EnrollmentDocumentsValidation({
           )}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
           {pendingAttachments.map((attachment) => (
             <div key={attachment.id} className="space-y-2">
               <AttachmentCard attachment={attachment} />
@@ -263,7 +264,9 @@ export function EnrollmentDocumentsValidation({
         </div>
       </CustomDrawer>
 
-      <CustomDrawer
+      <ResizableDrawer
+        storageKey="document-preview"
+        defaultWidth={720}
         isOpen={previewDrawerOpen}
         handleOpen={handleClosePreview}
         drawerTitle={t('dashboard.enrollment.documents.previewDrawerTitle')}
@@ -276,7 +279,7 @@ export function EnrollmentDocumentsValidation({
             className="w-full h-[75vh] rounded-md border"
           />
         )}
-      </CustomDrawer>
+      </ResizableDrawer>
     </div>
   );
 }

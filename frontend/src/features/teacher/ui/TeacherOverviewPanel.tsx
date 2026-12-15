@@ -69,6 +69,12 @@ export function TeacherOverviewPanel({
                 { label: t('dashboard.teachers.columns.email'), value: teacher.email },
                 { label: t('dashboard.teachers.columns.phone'), value: teacher.phone || '—' },
                 {
+                  label: t('dashboard.teachers.columns.classes'),
+                  value: teacher.classes?.length
+                    ? teacher.classes.map((c) => c.name).join(', ')
+                    : t('dashboard.teachers.noClass'),
+                },
+                {
                   label: t('dashboard.teachers.columns.gender'),
                   value:
                     teacher.gender === 'male'

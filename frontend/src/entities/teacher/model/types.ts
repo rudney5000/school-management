@@ -13,4 +13,6 @@ export type Teacher = {
   qualification?: string | null;
   specialization?: string | null;
   isActive: boolean;
+  /** Classes the teacher is in the timetable of, or teaches a course of. */
+  classes?: Array<{ id: string; name: string }>;
 };

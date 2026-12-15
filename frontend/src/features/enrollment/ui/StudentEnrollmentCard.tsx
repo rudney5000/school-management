@@ -3,7 +3,7 @@ import { FileCheck2 } from 'lucide-react';
 import { useStudentEnrollment } from '@entities/enrollment';
 import { useIssuedDocuments } from '@entities/issued-document';
 import { Badge, Button, Spinner } from '@shared/ui';
-import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import ResizableDrawer from '@shared/ui/custom-drawer/resizable-drawer';
 import { EnrollmentDocumentsPanel } from '@features/enrollment';
 import { CreateEnrollmentForm } from '@features/enrollment';
 import { useTranslation } from '@shared/lib';
@@ -77,7 +77,9 @@ export function StudentEnrollmentCard({
         ))}
 
       {!readOnly && (
-        <CustomDrawer
+        <ResizableDrawer
+          storageKey="enrollment-dossier"
+          defaultWidth={560}
           isOpen={isDrawerOpen}
           handleOpen={() => setIsDrawerOpen(!isDrawerOpen)}
           drawerTitle={t('dashboard.enrollment.students.drawerTitle')}
@@ -90,7 +92,7 @@ export function StudentEnrollmentCard({
               studentId={studentId}
             />
           )}
-        </CustomDrawer>
+        </ResizableDrawer>
       )}
     </div>
   );

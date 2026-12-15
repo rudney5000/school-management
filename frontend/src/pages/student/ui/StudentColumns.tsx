@@ -92,6 +92,18 @@ export function getStudentColumns({
       ),
     },
     {
+      accessorKey: 'className',
+      header: t('dashboard.students.columns.class'),
+      cell: ({ row }) => {
+        const className = row.original.className;
+        return className ? (
+          <span className="text-sm font-medium text-zinc-700">{className}</span>
+        ) : (
+          <span className="text-sm text-zinc-400">{t('dashboard.students.fields.noClass')}</span>
+        );
+      },
+    },
+    {
       accessorKey: 'gender',
       header: t('dashboard.students.columns.gender'),
       cell: ({ row }) => {

@@ -32,7 +32,7 @@ const CustomDrawer: React.FC<CustomDrawerProps> = ({
             {drawerDescription}
           </SheetDescription>
         </SheetHeader>
-        <div className="overflow-y-auto flex-1 pr-2 py-4">{children}</div>
+        <div className="overflow-y-auto flex-1 px-4 py-4">{children}</div>
       </SheetContent>
     </Sheet>
   );
