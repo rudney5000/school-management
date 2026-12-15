@@ -204,7 +204,8 @@
   },
   "header": {
     "search": "Search...",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "calendar": "Calendar"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -302,7 +303,13 @@
         "upload": {
           "uploading": "Uploading documents...",
           "drop": "Drag and drop a file here",
-          "select": "or click to select"
+          "select": "or click to select",
+          "cancel": "Cancel",
+          "confirmDelete": "Confirm deletion",
+          "deleteFile": "Delete the file",
+          "deleteValidatedFile": "Delete this already validated file",
+          "deleting": "Deleting…",
+          "validatedDeleteWarning": "This file is already validated: deleting it removes it from the file and will require a new validation."
         },
         "previewDrawerTitle": "Enrollment file preview",
         "previewDrawerDescription": "Review the content before confirming the signature.",
@@ -371,7 +378,8 @@
         "dates": "Dates",
         "studentId": "Student ID",
         "parents": "Associated parents",
-        "noParents": "No associated parents"
+        "noParents": "No associated parents",
+        "siblings": "Siblings"
       },
       "loading": "Loading...",
       "error": "An error occurred",
@@ -772,7 +780,11 @@
       "sidebar": {
         "ticketsRemaining": "Tickets remaining",
         "free": "Free"
-      }
+      },
+      "confirm": "In progress",
+      "editEvent": "Edit the event",
+      "editEventDescription": "Change the event's details.",
+      "save": "Save the changes"
     },
     "attendance": {
       "title": "Attendance",
@@ -891,7 +903,8 @@
         "select": "Select",
         "loading": "Loading...",
         "add": "Add",
-        "academicPeriod": "Academic period"
+        "academicPeriod": "Academic period",
+        "save": "Save"
       },
       "tabs": {
         "exams": "Exams",
@@ -920,7 +933,8 @@
         "average": "Average",
         "loading": "Loading...",
         "examNotFound": "Exam not found",
-        "maxScore": "Max score"
+        "maxScore": "Max score",
+        "retake": "Retake"
       },
       "results": {
         "title": "Report Card",
@@ -965,7 +979,8 @@
         "periodOpenNotice": "This period is not closed: report cards are provisional and grades may still change. Close the period to sign them and hand them to families.",
         "signClass": "Sign the class's report cards",
         "batchDone": "{{count}} report card(s) signed.",
-        "batchPartial": "{{done}} report card(s) signed, {{failed}} refused: {{reason}}"
+        "batchPartial": "{{done}} report card(s) signed, {{failed}} refused: {{reason}}",
+        "selectClass": "Choose a class"
       },
       "statistics": {
         "title": "Results Statistics",
@@ -1120,7 +1135,9 @@
         "dm": "DM",
         "group": "Group",
         "class": "Class",
-        "course": "Course"
+        "course": "Course",
+        "announcement": "Announcement",
+        "parentGroup": "Parents group"
       },
       "conversationSelected": "1 conversation selected",
       "forwardingInProgress": "Forwarding...",
@@ -1358,8 +1375,11 @@
         "status": "Status",
         "submittedOn": "Submitted on",
         "resolutionNote": "Administration note"
-      }
-    }
+      },
+      "loading": "Loading the reports…",
+      "newReport": "New report"
+    },
+    "period": "Period {{number}}"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -2725,5 +2745,22 @@
     "atSchool": "This school has its own server: make this change from that server.",
     "payment": "The payment is not confirmed yet.",
     "liveUnavailable": "This session is not available: it has ended or has not started."
+  },
+  "common": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "create": "Create",
+    "error": "Something went wrong. Refresh the page, then try again.",
+    "loading": "Loading…",
+    "save": "Save",
+    "select": "Select…",
+    "unsaved": "Unsaved"
+  },
+  "school": {
+    "createSchool": "Create a school",
+    "noSchoolFound": "No school found",
+    "searchSchool": "Search for a school…",
+    "selectSchool": "Choose a school"
   }
 }

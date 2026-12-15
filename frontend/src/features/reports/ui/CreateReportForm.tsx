@@ -111,7 +111,9 @@ export const CreateReportForm = () => {
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder={t('dashboard.reports.form.rolePlaceholder')} />
+                <SelectValue
+                  placeholder={t('dashboard.reports.form.involvedPersonRolePlaceholder')}
+                />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="teacher">{t('dashboard.reports.role.teacher')}</SelectItem>

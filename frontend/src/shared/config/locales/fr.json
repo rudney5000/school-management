@@ -200,7 +200,8 @@
   },
   "header": {
     "search": "Rechercher...",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "calendar": "Calendrier"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -298,7 +299,13 @@
         "upload": {
           "uploading": "Téléchargement en cours...",
           "drop": "Glissez-déposez un fichier ici",
-          "select": "ou cliquez pour sélectionner"
+          "select": "ou cliquez pour sélectionner",
+          "cancel": "Annuler",
+          "confirmDelete": "Confirmer la suppression",
+          "deleteFile": "Supprimer le fichier",
+          "deleteValidatedFile": "Supprimer ce fichier déjà validé",
+          "deleting": "Suppression…",
+          "validatedDeleteWarning": "Ce fichier est déjà validé : le supprimer le retire du dossier et demandera une nouvelle validation."
         },
         "previewDrawerTitle": "Aperçu du dossier d'inscription",
         "previewDrawerDescription": "Vérifiez le contenu avant de confirmer la signature.",
@@ -365,7 +372,8 @@
         "dates": "Dates",
         "studentId": "Identifiant",
         "parents": "Parents associés",
-        "noParents": "Aucun parent associé"
+        "noParents": "Aucun parent associé",
+        "siblings": "Frères et sœurs"
       },
       "loading": "Chargement...",
       "error": "Une erreur est survenue",
@@ -834,7 +842,8 @@
         "select": "Sélectionner",
         "loading": "Chargement...",
         "add": "Ajouter",
-        "academicPeriod": "Période academique"
+        "academicPeriod": "Période academique",
+        "save": "Enregistrer"
       },
       "gradeEntry": {
         "title": "Saisie des notes",
@@ -866,7 +875,8 @@
           "empty": "Aucun résultat disponible pour le moment",
           "pending": "En attente",
           "noChildren": "Aucun enfant associé à ce compte"
-        }
+        },
+        "retake": "Rattrapage"
       },
       "results": {
         "title": "Bulletin de résultats",
@@ -911,7 +921,8 @@
         "periodOpenNotice": "Cette période n'est pas clôturée : les bulletins sont provisoires et les notes peuvent encore changer. Clôturez la période pour les signer et les remettre aux familles.",
         "signClass": "Signer les bulletins de la classe",
         "batchDone": "{{count}} bulletin(s) signé(s).",
-        "batchPartial": "{{done}} bulletin(s) signé(s), {{failed}} refusé(s) : {{reason}}"
+        "batchPartial": "{{done}} bulletin(s) signé(s), {{failed}} refusé(s) : {{reason}}",
+        "selectClass": "Choisir une classe"
       },
       "statistics": {
         "title": "Statistiques des résultats",
@@ -998,7 +1009,8 @@
         "results": "{{count}} résultat(s)",
         "loading": "Chargement...",
         "error": "Une erreur est survenue"
-      }
+      },
+      "loading": "Chargement…"
     },
     "chat": {
       "title": "Chat",
@@ -1065,7 +1077,9 @@
         "dm": "MD",
         "group": "Groupe",
         "class": "Classe",
-        "course": "Cours"
+        "course": "Cours",
+        "announcement": "Annonce",
+        "parentGroup": "Groupe de parents"
       },
       "conversationSelected": "1 conversation sélectionnée",
       "forwardingInProgress": "Transfert en cours...",
@@ -1160,7 +1174,11 @@
       "sidebar": {
         "ticketsRemaining": "Places restantes",
         "free": "Gratuit"
-      }
+      },
+      "confirm": "En cours",
+      "editEvent": "Modifier l'événement",
+      "editEventDescription": "Modifiez les informations de l'événement.",
+      "save": "Enregistrer les modifications"
     },
     "widgets": {
       "statsCards": {
@@ -1379,8 +1397,11 @@
         "status": "Statut",
         "submittedOn": "Envoyé le",
         "resolutionNote": "Note de l'administration"
-      }
-    }
+      },
+      "loading": "Chargement des signalements…",
+      "newReport": "Nouveau signalement"
+    },
+    "period": "Période {{number}}"
   },
   "theme": {
     "toggle": "Changer le thème",
@@ -2746,5 +2767,22 @@
     "atSchool": "Cette école a son propre serveur : faites cette modification depuis ce serveur.",
     "payment": "Le paiement n'est pas encore confirmé.",
     "liveUnavailable": "Cette séance n'est pas disponible : elle est terminée ou n'a pas commencé."
+  },
+  "common": {
+    "add": "Ajouter",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "error": "Une erreur est survenue. Actualisez la page, puis réessayez.",
+    "loading": "Chargement…",
+    "save": "Enregistrer",
+    "select": "Sélectionner…",
+    "unsaved": "Non enregistré"
+  },
+  "school": {
+    "createSchool": "Créer une école",
+    "noSchoolFound": "Aucune école trouvée",
+    "searchSchool": "Rechercher une école…",
+    "selectSchool": "Choisir une école"
   }
 }

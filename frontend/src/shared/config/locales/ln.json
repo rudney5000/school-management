@@ -153,7 +153,8 @@
   },
   "header": {
     "search": "Rechercher...",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "calendar": "Kalandriye"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -252,7 +253,13 @@
         "upload": {
           "uploading": "Kozwa Mikanda...",
           "drop": "Tia fichier awa",
-          "select": "to finá kofina"
+          "select": "to finá kofina",
+          "cancel": "Kolongola",
+          "confirmDelete": "Kondima kolongola",
+          "deleteFile": "Longola fichier",
+          "deleteValidatedFile": "Longola fichier oyo etalelami déjà",
+          "deleting": "Ezali kolongola…",
+          "validatedDeleteWarning": "Fichier oyo etalelami déjà : soki olongoli yango, ekolongwa na dossier mpe esengeli kotalela lisusu."
         },
         "previewDrawerTitle": "Botali ya dossier ya bokomisi liboso",
         "previewDrawerDescription": "Talá malamu makambo nyonso liboso ya kondima kotya mokanda ya maboko.",
@@ -320,7 +327,8 @@
         "title": "Moyekoli ya sika",
         "description": "Tondela bisaleli oyo basengeli.",
         "confirm": "Kokima mpona kozwa moyekoli",
-        "cancel": "Kokima"
+        "cancel": "Kokima",
+        "siblings": "Bandeko"
       },
       "loading": "Ezali kotonda...",
       "error": "Libunga moko esalemi",
@@ -684,7 +692,8 @@
         "results": "{{count}} résultat(s)",
         "loading": "Kozela...",
         "error": "Likambo ezalí"
-      }
+      },
+      "loading": "Ezali kozwa…"
     },
     "chat": {
       "title": "Kosolola",
@@ -751,7 +760,9 @@
         "dm": "MD",
         "group": "Groupe",
         "class": "Classe",
-        "course": "Cours"
+        "course": "Cours",
+        "announcement": "Likanisi",
+        "parentGroup": "Etuluku ya baboti"
       },
       "conversationSelected": "Conversation moko aponami",
       "forwardingInProgress": "Kotinda...",
@@ -846,7 +857,11 @@
       "sidebar": {
         "ticketsRemaining": "Bisika etikali",
         "free": "Mpamba"
-      }
+      },
+      "confirm": "Ezali kosalema",
+      "editEvent": "Bongisa likambo",
+      "editEventDescription": "Bongisa makambo ya likambo.",
+      "save": "Bomba bobongisi"
     },
     "attendance": {
       "title": "Bozali",
@@ -965,7 +980,8 @@
         "select": "Pona kosálí",
         "loading": "Kozela...",
         "add": "Sala",
-        "academicPeriod": "Tango ya koyekola"
+        "academicPeriod": "Tango ya koyekola",
+        "save": "Kobomba"
       },
       "tabs": {
         "exams": "Masálisi",
@@ -992,7 +1008,8 @@
         "average": "Ntálisi",
         "loading": "Kozela...",
         "examNotFound": "Esálisi eyebáni te",
-        "maxScore": "Note ya mpenza"
+        "maxScore": "Note ya mpenza",
+        "retake": "Kozongela"
       },
       "results": {
         "title": "Bulletin ya barésulta",
@@ -1037,7 +1054,8 @@
         "periodOpenNotice": "Periode oyo ekangami naino te: ba bulletin ezali ya mwa tango mpe ba points ekoki naino kobongwana. Kanga periode mpo na kosigna yango mpe kopesa yango na bandeko.",
         "signClass": "Kopesa elembo na mikanda ya kelasi",
         "batchDone": "Mikanda {{count}} epesami elembo.",
-        "batchPartial": "Mikanda {{done}} epesami elembo, {{failed}} eboyami: {{reason}}"
+        "batchPartial": "Mikanda {{done}} epesami elembo, {{failed}} eboyami: {{reason}}",
+        "selectClass": "Pona kelasi"
       },
       "statistics": {
         "title": "Statistiki ya barésulta",
@@ -1308,8 +1326,11 @@
         "status": "Etata",
         "submittedOn": "Etindami mokolo",
         "resolutionNote": "Maloba ya bakambi"
-      }
-    }
+      },
+      "loading": "Ezali kozwa ba signalements…",
+      "newReport": "Signalement ya sika"
+    },
+    "period": "Ntango {{number}}"
   },
   "theme": {
     "toggle": "Bongola thème",
@@ -1786,5 +1807,22 @@
     "atSchool": "Eteyelo oyo ezali na serveur na yango moko : sala bobongisi oyo uta na serveur yango.",
     "payment": "Kofuta ekondimami naino te.",
     "liveUnavailable": "Séance oyo ezali te : esili to ebandi naino te."
+  },
+  "common": {
+    "add": "Kobakisa",
+    "back": "Kozonga",
+    "cancel": "Kolongola",
+    "create": "Kosala",
+    "error": "Libunga ezali. Bongisa lokasa, mpe meká lisusu.",
+    "loading": "Ezali kozwa…",
+    "save": "Kobomba",
+    "select": "Pona…",
+    "unsaved": "Ebombami naino te"
+  },
+  "school": {
+    "createSchool": "Kosala eteyelo",
+    "noSchoolFound": "Eteyelo moko te ezwami",
+    "searchSchool": "Luka eteyelo…",
+    "selectSchool": "Pona eteyelo"
   }
 }

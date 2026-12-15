@@ -237,10 +237,10 @@ export function EnrollmentDocumentsValidation({
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="reason">{t('dashboard.enrollment.documents.reasonLabel')}</Label>
+            <Label htmlFor="reason">{t('dashboard.enrollment.documents.rejectReasonLabel')}</Label>
             <Textarea
               id="reason"
-              placeholder={t('dashboard.enrollment.documents.reasonPlaceholder')}
+              placeholder={t('dashboard.enrollment.documents.rejectReasonPlaceholder')}
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
               rows={4}
