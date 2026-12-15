@@ -200,7 +200,8 @@
   },
   "header": {
     "search": "Rechercher...",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "calendar": "Calendrier"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -298,7 +299,13 @@
         "upload": {
           "uploading": "Téléchargement en cours...",
           "drop": "Glissez-déposez un fichier ici",
-          "select": "ou cliquez pour sélectionner"
+          "select": "ou cliquez pour sélectionner",
+          "cancel": "Annuler",
+          "confirmDelete": "Confirmer la suppression",
+          "deleteFile": "Supprimer le fichier",
+          "deleteValidatedFile": "Supprimer ce fichier déjà validé",
+          "deleting": "Suppression…",
+          "validatedDeleteWarning": "Ce fichier est déjà validé : le supprimer le retire du dossier et demandera une nouvelle validation."
         },
         "previewDrawerTitle": "Aperçu du dossier d'inscription",
         "previewDrawerDescription": "Vérifiez le contenu avant de confirmer la signature.",
@@ -365,7 +372,8 @@
         "dates": "Dates",
         "studentId": "Identifiant",
         "parents": "Parents associés",
-        "noParents": "Aucun parent associé"
+        "noParents": "Aucun parent associé",
+        "siblings": "Frères et sœurs"
       },
       "loading": "Chargement...",
       "error": "Une erreur est survenue",
@@ -834,7 +842,8 @@
         "select": "Sélectionner",
         "loading": "Chargement...",
         "add": "Ajouter",
-        "academicPeriod": "Période academique"
+        "academicPeriod": "Période academique",
+        "save": "Enregistrer"
       },
       "gradeEntry": {
         "title": "Saisie des notes",
@@ -866,7 +875,8 @@
           "empty": "Aucun résultat disponible pour le moment",
           "pending": "En attente",
           "noChildren": "Aucun enfant associé à ce compte"
-        }
+        },
+        "retake": "Rattrapage"
       },
       "results": {
         "title": "Bulletin de résultats",
@@ -911,7 +921,8 @@
         "periodOpenNotice": "Cette période n'est pas clôturée : les bulletins sont provisoires et les notes peuvent encore changer. Clôturez la période pour les signer et les remettre aux familles.",
         "signClass": "Signer les bulletins de la classe",
         "batchDone": "{{count}} bulletin(s) signé(s).",
-        "batchPartial": "{{done}} bulletin(s) signé(s), {{failed}} refusé(s) : {{reason}}"
+        "batchPartial": "{{done}} bulletin(s) signé(s), {{failed}} refusé(s) : {{reason}}",
+        "selectClass": "Choisir une classe"
       },
       "statistics": {
         "title": "Statistiques des résultats",
@@ -998,7 +1009,8 @@
         "results": "{{count}} résultat(s)",
         "loading": "Chargement...",
         "error": "Une erreur est survenue"
-      }
+      },
+      "loading": "Chargement…"
     },
     "chat": {
       "title": "Chat",
@@ -1065,7 +1077,9 @@
         "dm": "MD",
         "group": "Groupe",
         "class": "Classe",
-        "course": "Cours"
+        "course": "Cours",
+        "announcement": "Annonce",
+        "parentGroup": "Groupe de parents"
       },
       "conversationSelected": "1 conversation sélectionnée",
       "forwardingInProgress": "Transfert en cours...",
@@ -1160,7 +1174,11 @@
       "sidebar": {
         "ticketsRemaining": "Places restantes",
         "free": "Gratuit"
-      }
+      },
+      "confirm": "En cours",
+      "editEvent": "Modifier l'événement",
+      "editEventDescription": "Modifiez les informations de l'événement.",
+      "save": "Enregistrer les modifications"
     },
     "widgets": {
       "statsCards": {
@@ -1379,8 +1397,11 @@
         "status": "Statut",
         "submittedOn": "Envoyé le",
         "resolutionNote": "Note de l'administration"
-      }
-    }
+      },
+      "loading": "Chargement des signalements…",
+      "newReport": "Nouveau signalement"
+    },
+    "period": "Période {{number}}"
   },
   "theme": {
     "toggle": "Changer le thème",
@@ -2707,5 +2728,61 @@
       "once": "Ce code n'est affiché qu'ici : fermé, il est perdu. Vous pourrez en demander un nouveau tant que le directeur n'a pas choisi son mot de passe.",
       "done": "J'ai transmis le code"
     }
+  },
+  "apiErrors": {
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez ; si cela continue, contactez l'administrateur.",
+    "server": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+    "invalid": "Certaines informations sont manquantes ou incorrectes. Vérifiez le formulaire, puis réessayez.",
+    "notFound": "Cet élément est introuvable. Il a peut-être été supprimé : actualisez la page.",
+    "unauthorized": "Votre session a expiré ou vos identifiants sont incorrects. Reconnectez-vous.",
+    "forbidden": "Vous n'avez pas le droit de faire cette action.",
+    "conflict": "Cette action n'est pas possible dans l'état actuel : elle est déjà faite, ou elle entre en conflit avec une autre donnée. Actualisez la page.",
+    "cannot": "Cette action n'est pas possible pour le moment. Vérifiez que toutes les informations nécessaires sont renseignées, puis réessayez.",
+    "busy": "Trop de tentatives. Patientez un moment avant de réessayer.",
+    "notConfigured": "Cette fonction n'est pas encore configurée. Contactez l'administrateur.",
+    "batch": "Cette opération ne peut pas être faite pour toute la classe à la fois.",
+    "noTemplate": "Ce document n'a pas encore de modèle publié. Ouvrez « Modèles de documents », choisissez le modèle correspondant et publiez-le.",
+    "dossierIncomplete": "Le dossier est incomplet : il manque des pièces validées. Validez toutes les pièces obligatoires, puis réessayez.",
+    "payload": "Il manque des informations sur l'école, l'élève ou l'enseignant pour établir ce document. Complétez sa fiche, puis réessayez.",
+    "notDelegable": "Ce document est réservé à la direction de l'école. Demandez au directeur de vous autoriser à le signer, dans « Modèles de documents ».",
+    "alreadyIssued": "Ce document a déjà été émis pour cette personne. Révoquez-le avant d'en créer un nouveau.",
+    "feesUnpaid": "Des frais restent impayés : ce document ne peut pas être émis avant leur paiement.",
+    "attendance": "L'élève n'a pas assez de présences pour obtenir ce document.",
+    "roleNotAllowed": "Votre rôle ne permet pas d'émettre ou de révoquer ce document.",
+    "notSigned": "Ce document doit d'abord être signé.",
+    "layout": "Le modèle de ce document contient une erreur. Ouvrez-le dans « Modèles de documents » pour la corriger.",
+    "policy": "Les règles de ce document sont mal configurées. Vérifiez-les dans « Modèles de documents ».",
+    "gradesIncomplete": "Il manque des notes pour cet élève. Saisissez toutes les notes de la période, puis réessayez.",
+    "curriculum": "Aucun cours n'est associé à cette classe. Configurez d'abord son programme.",
+    "periodOpen": "La période n'est pas clôturée. Clôturez-la dans « Paramètres » pour pouvoir signer les bulletins.",
+    "periodClosed": "Cette période est clôturée : ses notes ne se corrigent plus qu'avec un motif écrit.",
+    "reasonRequired": "Un motif écrit est obligatoire pour cette correction.",
+    "sheetOutdated": "Cette feuille de notes ne correspond plus à la classe (des élèves ont changé). Imprimez-en une nouvelle.",
+    "otpInvalid": "Le code saisi est incorrect. Vérifiez-le ou demandez-en un nouveau.",
+    "otpExpired": "Ce code a expiré. Demandez-en un nouveau.",
+    "activationCode": "Le code d'activation est incorrect.",
+    "useChangeRequest": "Cette modification passe par une demande de changement, à faire valider par le directeur.",
+    "cloudOnly": "Cette action n'existe que dans le cloud, pas sur le serveur de l'école.",
+    "atSchool": "Cette école a son propre serveur : faites cette modification depuis ce serveur.",
+    "payment": "Le paiement n'est pas encore confirmé.",
+    "liveUnavailable": "Cette séance n'est pas disponible : elle est terminée ou n'a pas commencé."
+  },
+  "common": {
+    "add": "Ajouter",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "error": "Une erreur est survenue. Actualisez la page, puis réessayez.",
+    "loading": "Chargement…",
+    "save": "Enregistrer",
+    "select": "Sélectionner…",
+    "unsaved": "Non enregistré"
+  },
+  "school": {
+    "createSchool": "Créer une école",
+    "noSchoolFound": "Aucune école trouvée",
+    "searchSchool": "Rechercher une école…",
+    "selectSchool": "Choisir une école"
   }
 }

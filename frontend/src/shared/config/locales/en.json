@@ -204,7 +204,8 @@
   },
   "header": {
     "search": "Search...",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "calendar": "Calendar"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -302,7 +303,13 @@
         "upload": {
           "uploading": "Uploading documents...",
           "drop": "Drag and drop a file here",
-          "select": "or click to select"
+          "select": "or click to select",
+          "cancel": "Cancel",
+          "confirmDelete": "Confirm deletion",
+          "deleteFile": "Delete the file",
+          "deleteValidatedFile": "Delete this already validated file",
+          "deleting": "Deleting…",
+          "validatedDeleteWarning": "This file is already validated: deleting it removes it from the file and will require a new validation."
         },
         "previewDrawerTitle": "Enrollment file preview",
         "previewDrawerDescription": "Review the content before confirming the signature.",
@@ -371,7 +378,8 @@
         "dates": "Dates",
         "studentId": "Student ID",
         "parents": "Associated parents",
-        "noParents": "No associated parents"
+        "noParents": "No associated parents",
+        "siblings": "Siblings"
       },
       "loading": "Loading...",
       "error": "An error occurred",
@@ -772,7 +780,11 @@
       "sidebar": {
         "ticketsRemaining": "Tickets remaining",
         "free": "Free"
-      }
+      },
+      "confirm": "In progress",
+      "editEvent": "Edit the event",
+      "editEventDescription": "Change the event's details.",
+      "save": "Save the changes"
     },
     "attendance": {
       "title": "Attendance",
@@ -891,7 +903,8 @@
         "select": "Select",
         "loading": "Loading...",
         "add": "Add",
-        "academicPeriod": "Academic period"
+        "academicPeriod": "Academic period",
+        "save": "Save"
       },
       "tabs": {
         "exams": "Exams",
@@ -920,7 +933,8 @@
         "average": "Average",
         "loading": "Loading...",
         "examNotFound": "Exam not found",
-        "maxScore": "Max score"
+        "maxScore": "Max score",
+        "retake": "Retake"
       },
       "results": {
         "title": "Report Card",
@@ -965,7 +979,8 @@
         "periodOpenNotice": "This period is not closed: report cards are provisional and grades may still change. Close the period to sign them and hand them to families.",
         "signClass": "Sign the class's report cards",
         "batchDone": "{{count}} report card(s) signed.",
-        "batchPartial": "{{done}} report card(s) signed, {{failed}} refused: {{reason}}"
+        "batchPartial": "{{done}} report card(s) signed, {{failed}} refused: {{reason}}",
+        "selectClass": "Choose a class"
       },
       "statistics": {
         "title": "Results Statistics",
@@ -1120,7 +1135,9 @@
         "dm": "DM",
         "group": "Group",
         "class": "Class",
-        "course": "Course"
+        "course": "Course",
+        "announcement": "Announcement",
+        "parentGroup": "Parents group"
       },
       "conversationSelected": "1 conversation selected",
       "forwardingInProgress": "Forwarding...",
@@ -1358,8 +1375,11 @@
         "status": "Status",
         "submittedOn": "Submitted on",
         "resolutionNote": "Administration note"
-      }
-    }
+      },
+      "loading": "Loading the reports…",
+      "newReport": "New report"
+    },
+    "period": "Period {{number}}"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -2686,5 +2706,61 @@
       "once": "This code is shown here only: once closed, it is lost. You can ask for a new one until the director has chosen a password.",
       "done": "I handed over the code"
     }
+  },
+  "apiErrors": {
+    "network": "Cannot reach the server. Check your internet connection, then try again.",
+    "unknown": "Something went wrong. Try again; if it keeps happening, contact the administrator.",
+    "server": "The server ran into a problem. Try again in a moment.",
+    "invalid": "Some information is missing or incorrect. Check the form, then try again.",
+    "notFound": "This item cannot be found. It may have been deleted: refresh the page.",
+    "unauthorized": "Your session has expired or your sign-in details are wrong. Sign in again.",
+    "forbidden": "You are not allowed to do this.",
+    "conflict": "This cannot be done in the current state: it is already done, or it conflicts with other data. Refresh the page.",
+    "cannot": "This cannot be done right now. Check that all the required information is filled in, then try again.",
+    "busy": "Too many attempts. Wait a moment before trying again.",
+    "notConfigured": "This feature is not set up yet. Contact the administrator.",
+    "batch": "This cannot be done for the whole class at once.",
+    "noTemplate": "This document has no published template yet. Open “Document templates”, choose the matching template and publish it.",
+    "dossierIncomplete": "The file is incomplete: validated documents are missing. Validate every required document, then try again.",
+    "payload": "Some information about the school, the student or the teacher is missing to make this document. Complete their record, then try again.",
+    "notDelegable": "This document is reserved to the head of the school. Ask the head to allow you to sign it, in “Document templates”.",
+    "alreadyIssued": "This document has already been issued for this person. Revoke it before creating a new one.",
+    "feesUnpaid": "Some fees are unpaid: this document cannot be issued until they are paid.",
+    "attendance": "The student does not have enough attendance to get this document.",
+    "roleNotAllowed": "Your role does not allow you to issue or revoke this document.",
+    "notSigned": "This document must be signed first.",
+    "layout": "The template of this document contains an error. Open it in “Document templates” to fix it.",
+    "policy": "The rules of this document are misconfigured. Check them in “Document templates”.",
+    "gradesIncomplete": "Grades are missing for this student. Enter every grade of the period, then try again.",
+    "curriculum": "No course is linked to this class. Set up its curriculum first.",
+    "periodOpen": "The period is not closed. Close it in “Settings” to be able to sign report cards.",
+    "periodClosed": "This period is closed: its grades can only be corrected with a written reason.",
+    "reasonRequired": "A written reason is required for this correction.",
+    "sheetOutdated": "This grade sheet no longer matches the class (students have changed). Print a new one.",
+    "otpInvalid": "The code you entered is wrong. Check it or ask for a new one.",
+    "otpExpired": "This code has expired. Ask for a new one.",
+    "activationCode": "The activation code is wrong.",
+    "useChangeRequest": "This change goes through a change request, to be approved by the head of the school.",
+    "cloudOnly": "This action only exists in the cloud, not on the school's server.",
+    "atSchool": "This school has its own server: make this change from that server.",
+    "payment": "The payment is not confirmed yet.",
+    "liveUnavailable": "This session is not available: it has ended or has not started."
+  },
+  "common": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "create": "Create",
+    "error": "Something went wrong. Refresh the page, then try again.",
+    "loading": "Loading…",
+    "save": "Save",
+    "select": "Select…",
+    "unsaved": "Unsaved"
+  },
+  "school": {
+    "createSchool": "Create a school",
+    "noSchoolFound": "No school found",
+    "searchSchool": "Search for a school…",
+    "selectSchool": "Choose a school"
   }
 }

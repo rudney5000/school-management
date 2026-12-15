@@ -25,7 +25,7 @@ export function LeaveConfirmDialog({ isHost, onCancel, onConfirm }: LeaveConfirm
           <Button variant="destructive" onClick={onConfirm}>
             {isHost
               ? t('dashboard.chat.videoCall.leaveDialog.end')
-              : t('videoCall.leaveDialog.leave')}
+              : t('dashboard.chat.videoCall.leaveDialog.leave')}
           </Button>
         </div>
       </div>

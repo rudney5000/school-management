@@ -3,7 +3,7 @@ import path from 'path';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
 import {
@@ -15,10 +15,12 @@ import {
   users,
   workers,
 } from '@/db/schema';
+import { configureDocuments, getDocuments } from '@/modules/documents/documents.module';
 import { COUNTRY_CODES } from '@/modules/school-signups/countries';
 import { MAX_PENDING_REQUESTS } from '@/modules/school-signups/school-signups.service';
 import { createIdentifiers } from '@/modules/auth/user-identifiers.service';
 import { bearer } from '../setup/auth';
+import { MemoryFiles } from '../setup/documents';
 import { createTenant, createUser } from '../setup/factories';
 
 const app = createApp();
@@ -169,6 +171,11 @@ describe('deciding on a request', () => {
   let platform: string;
   let id: string;
 
+  beforeAll(() => {
+    configureDocuments({ files: new MemoryFiles(), verifyBaseUrl: 'http://localhost:5173' });
+  });
+  afterAll(() => configureDocuments({}));
+
   beforeEach(async () => {
     const admin = await createUser('super_admin');
     platform = bearer({ id: admin.id, role: 'super_admin', schoolId: '' });
@@ -313,6 +320,26 @@ describe('deciding on a request', () => {
     expect(await db.select().from(schools)).toEqual([]);
     expect(await db.select().from(workers)).toEqual([]);
     expect((await only()).status).toBe('pending');
+  });
+
+  it('gives the new school its base templates, so it can issue documents at once', async () => {
+    const { schoolId } = (await accept().expect(201)).body.data;
+    const [accepted] = await db
+      .select({ director: schoolSignupRequests.directorUserId })
+      .from(schoolSignupRequests)
+      .where(eq(schoolSignupRequests.id, id));
+
+    const templates = await getDocuments().templates.list(
+      { userId: accepted!.director!, schoolId },
+      schoolId,
+    );
+    const published = (type: string) =>
+      templates.find((t) => t.documentType === type && t.activeVersion !== null);
+
+    expect(published('enrollment')).toBeDefined();
+    expect(published('teacher_contract')).toBeDefined();
+    // The report card is opened to the secretary and the admin from the start.
+    expect(published('bulletin')).toMatchObject({ delegable: true });
   });
 
   it('leaves out a school email another school holds, rather than blocking the request', async () => {
