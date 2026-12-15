@@ -7,9 +7,9 @@ import { ResultsStatsCards } from './ResultsStatsCards';
 import { ResultsTable } from './ResultsTable';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole } from '@features/auth/model/selectors';
-import { useSignBulletinBatch } from '@entities/document-signature';
 
-const STAFF_ROLES = ['director', 'admin', 'super_admin'];
+/** Who may sign a report card; the server decides by the delegation of its template. */
+const SIGNING_ROLES = ['director', 'admin', 'secretary', 'super_admin'];
 export function ResultsBulletin() {
   const { t } = useTranslation();
   const resultsLabels = {
@@ -42,25 +42,15 @@ export function ResultsBulletin() {
     isOpeningPdfForStudent,
     isDownloadingPdfForStudent,
     handleSignStudent,
+    handleSignClass,
     isSigning,
-    subSchoolId,
+    isSigningClass,
+    hasUnissued,
     isPeriodSelected,
   } = useResultsBulletin();
 
   const userRole = useAppSelector(selectRole);
-  const isStaff = !!userRole && STAFF_ROLES.includes(userRole);
-  const canSign = !!userRole && ['teacher', ...STAFF_ROLES].includes(userRole);
-
-  const signBatchMutation = useSignBulletinBatch();
-
-  const handleSignBatch = () => {
-    if (!subSchoolId || !isPeriodSelected) return;
-    signBatchMutation.mutate({
-      subSchoolId,
-      classId: selectedClassId,
-      academicPeriodId: selectedPeriod,
-    });
-  };
+  const canSign = !!userRole && SIGNING_ROLES.includes(userRole);
 
   if (gradesLoading) {
     return (
@@ -87,14 +77,18 @@ export function ResultsBulletin() {
             <p className="text-muted-foreground mt-1">{t('dashboard.exams.results.subtitle')}</p>
           </div>
           <div className="flex items-center gap-3">
-            {isStaff && (
+            {canSign && (
               <Button
                 variant="outline"
-                onClick={handleSignBatch}
-                disabled={!isPeriodSelected || !periodClosed || signBatchMutation.isPending}
+                onClick={handleSignClass}
+                disabled={!isPeriodSelected || !periodClosed || !hasUnissued || isSigningClass}
               >
-                <PenLine className="size-4 mr-2" />
-                Signer les bulletins de la classe
+                {isSigningClass ? (
+                  <Spinner className="size-4 mr-2" />
+                ) : (
+                  <PenLine className="size-4 mr-2" />
+                )}
+                {t('dashboard.exams.results.signClass')}
               </Button>
             )}
             <ResultsFilterBar

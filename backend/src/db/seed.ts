@@ -45,7 +45,6 @@ import { seedCurricula } from './seed-curricula';
 import { PLATFORM_ADMIN_EMAIL, seedPlatform } from './seed-platform';
 import { and, eq, inArray } from 'drizzle-orm';
 import { examResults, exams } from '@/db/schema/exam';
-import { DocumentSignaturesService } from '@/modules/signature/document-signature.service';
 import { buildObjectKey, storage } from '@/config/storage';
 import fs from 'fs';
 import path from 'path';
@@ -1688,31 +1687,6 @@ async function seed() {
     )[0];
 
   console.log('✓ Certificate créé/trouvé pour Marie Kabila');
-
-  const documentSignaturesService = new DocumentSignaturesService();
-
-  if (directorUser) {
-    try {
-      await documentSignaturesService.sign(
-        'bulletin',
-        {
-          subSchoolId: subSchool.id,
-          classId: classA.id,
-          studentId: student.id,
-          academicPeriodId: trimestre1.id,
-        },
-        {
-          signerRole: 'director',
-          signedByUserId: directorUser.id,
-        },
-      );
-      console.log('✓ Bulletin signé pour Marie Kabila (Trimestre 1)');
-    } catch (err) {
-      console.log(
-        `⏭ Signature bulletin Marie échouée: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
 
   const [frCourseForGrade] = await db
     .select()
