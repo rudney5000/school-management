@@ -19,6 +19,8 @@ export const bulletinOfficielRdc: Starter = {
   key: 'bulletin-officiel-rdc',
   name: 'Officiel RDC',
   documentType: 'bulletin',
+  // The secretary and the admin issue report cards too, once the period is closed.
+  delegable: true,
   layout: {
     format: 1,
     page: {

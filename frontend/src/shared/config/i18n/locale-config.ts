@@ -1,6 +1,7 @@
-import type { PdfLocale } from '@entities/document-signature';
-
 export type Locale = 'ru' | 'fr' | 'en' | 'ln';
+
+/** The languages a document can be drawn in (the same as the application's). */
+export type PdfLocale = Locale;
 
 export const SUPPORT_LOCALES: readonly Locale[] = ['ru', 'fr', 'en', 'ln'] as const;
 export const DEFAULT_LOCALE: Locale = 'ru';

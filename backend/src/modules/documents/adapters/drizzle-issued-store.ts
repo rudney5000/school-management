@@ -1,4 +1,4 @@
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import {
   DocumentError,
   type DocumentTypeKey,
@@ -24,6 +24,14 @@ function conditionsOf(filter: IssuedFilter): SQL[] {
   if (filter.documentType) conditions.push(eq(issuedDocuments.documentType, filter.documentType));
   if (filter.subjectType) conditions.push(eq(issuedDocuments.subjectType, filter.subjectType));
   if (filter.subjectId) conditions.push(eq(issuedDocuments.subjectId, filter.subjectId));
+  if (filter.subjectIds) {
+    // No subject asked for means no document, not every document.
+    conditions.push(
+      filter.subjectIds.length > 0
+        ? inArray(issuedDocuments.subjectId, filter.subjectIds)
+        : sql`false`,
+    );
+  }
   if (filter.replacesId) conditions.push(eq(issuedDocuments.replacesId, filter.replacesId));
   if (filter.status) conditions.push(eq(issuedDocuments.status, filter.status));
   return conditions;

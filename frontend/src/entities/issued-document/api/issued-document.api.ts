@@ -17,8 +17,22 @@ export class IssuedDocumentApi extends ApiWrapper {
     super(baseApi);
   }
 
-  list(params: { subSchoolId: string; documentType?: IssuedDocumentType; subjectId?: string }) {
-    return this.handleRequest<IssuedDocument[]>(this._baseApi.get('/documents/issued', params));
+  list({
+    subjectIds,
+    ...params
+  }: {
+    subSchoolId: string;
+    documentType?: IssuedDocumentType;
+    subjectId?: string;
+    subjectIds?: string[];
+    limit?: number;
+  }) {
+    return this.handleRequest<IssuedDocument[]>(
+      this._baseApi.get('/documents/issued', {
+        ...params,
+        ...(subjectIds ? { subjectIds: subjectIds.join(',') } : {}),
+      }),
+    );
   }
 
   issueBulletin({ subSchoolId, replaces, requestId, ...params }: IssueBulletinDto) {

@@ -1,9 +1,9 @@
 import request from 'supertest';
-import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { academicPeriods } from '@/db/schema';
+import { issuedDocuments } from '@/db/schema';
+import { FRENCH_SCALE } from '@/modules/grading/grading';
 import { configureDocuments } from '@/modules/documents/documents.module';
 import { bearer } from '../setup/auth';
 import {
@@ -52,122 +52,27 @@ describe('the official bulletin', () => {
     });
   });
 
-  const scope = (n = 0) => ({
-    subSchoolId: tenant.subSchoolId,
-    classId: data.klass.id,
-    academicPeriodId: data.period.id,
-    studentId: data.students[n]!.id,
-  });
-  const sign = (n = 0) =>
-    request(app)
-      .post('/api/document-signatures/bulletin')
-      .set('Authorization', director)
-      .send(scope(n));
-  const status = async () =>
-    (
-      await request(app)
-        .get('/api/document-signatures/bulletin/status')
-        .query(scope())
-        .set('Authorization', director)
-        .expect(200)
-    ).body.data;
-  const pdf = (token: string) =>
-    request(app)
-      .get('/api/document-pdf/bulletin/pdf')
-      .query({ ...scope(), locale: 'fr' })
-      .set('Authorization', token);
-  const reopen = () =>
-    db
-      .update(academicPeriods)
-      .set({ closedAt: null })
-      .where(eq(academicPeriods.id, data.period.id));
-
-  describe('signing', () => {
-    it('is refused while the period is open', async () => {
-      const res = await sign().expect(409);
-
-      expect(res.body.error.code).toBe('PERIOD_OPEN');
-      expect(await status()).toEqual({ isSigned: false, awaitingClosure: true });
-    });
-
-    it('refuses a whole class one by one, and signs it once the period is closed', async () => {
-      const { studentId: _studentId, ...klass } = scope();
-      const batch = () =>
-        request(app)
-          .post('/api/document-signatures/bulletin/batch')
-          .set('Authorization', director)
-          .send(klass);
-
-      const before = (await batch().expect(201)).body.data;
-      expect(before.map((r: { success: boolean }) => r.success)).toEqual([false, false, false]);
-
-      await closePeriod(data.period.id);
-      const after = (await batch().expect(201)).body.data;
-      expect(after.map((r: { success: boolean }) => r.success)).toEqual([true, true, true]);
-    });
-
-    it('stops counting while a period is reopened, and counts again once closed if nothing changed', async () => {
-      await closePeriod(data.period.id);
-      await sign().expect(201);
-      expect(await status()).toMatchObject({
-        isSigned: true,
-        isStale: false,
-        awaitingClosure: false,
-      });
-
-      await reopen();
-      expect(await status()).toEqual({ isSigned: false, awaitingClosure: true });
-
-      await closePeriod(data.period.id);
-      expect(await status()).toMatchObject({ isSigned: true, isStale: false });
-    });
-  });
-
-  describe('the PDF', () => {
-    it('is provisional for the school’s staff while the period is open', async () => {
-      const res = await pdf(director).expect(200);
-
-      expect(res.headers['content-disposition']).toContain('bulletin-provisoire.pdf');
-      expect(res.body.subarray(0, 4).toString()).toBe('%PDF');
-    });
-
-    it('is refused to the family while the period is open', async () => {
-      const res = await pdf(parent).expect(409);
-
-      expect(res.body.error.code).toBe('PERIOD_OPEN');
-    });
-
-    it('stays provisional after the closing until it is signed, then is the signed one', async () => {
-      await closePeriod(data.period.id);
-
-      expect((await pdf(director).expect(422)).body.error.code).toBe('NOT_SIGNED');
-      await sign().expect(201);
-      const official = await pdf(director).expect(200);
-      expect(official.headers['content-disposition']).toContain('bulletin.pdf');
-      await pdf(parent).expect(200);
-    });
-
-    it('goes back to provisional when the period is reopened, even if signed', async () => {
-      await closePeriod(data.period.id);
-      await sign().expect(201);
-      await reopen();
-
-      const res = await pdf(director).expect(200);
-      expect(res.headers['content-disposition']).toContain('bulletin-provisoire.pdf');
-      await pdf(parent).expect(409);
-    });
-  });
-
   describe('the document of the engine', () => {
     let templateId: string;
     beforeEach(async () => {
       templateId = (await publishedStarter(director)).id;
     });
-    const issue = () =>
+    const issue = (token = director, n = 0) =>
       request(app)
         .post('/api/documents/issued')
+        .set('Authorization', token)
+        .send({ ...issueBody(data, data.students[n]), templateId });
+    const preview = () =>
+      request(app)
+        .post('/api/documents/preview')
         .set('Authorization', director)
-        .send({ ...issueBody(data), templateId });
+        .send({ ...issueBody(data), subSchoolId: tenant.subSchoolId, templateId })
+        .buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
 
     it('is not issued while the period is open, then is', async () => {
       const refused = await issue();
@@ -176,6 +81,52 @@ describe('the official bulletin', () => {
 
       await closePeriod(data.period.id);
       await issue().expect(201);
+    });
+
+    it('shows the staff where an open period stands, as a draft that is not kept', async () => {
+      const res = await preview().expect(200);
+
+      expect((res.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+      expect(await db.select().from(issuedDocuments)).toHaveLength(0);
+    });
+
+    it('lets the secretary issue it once the head has opened the template, and not before', async () => {
+      await closePeriod(data.period.id);
+      const secretary = await createUser('secretary');
+      const token = bearer({
+        id: secretary.id,
+        role: 'secretary',
+        schoolId: tenant.schoolId,
+        subSchoolId: tenant.subSchoolId,
+      });
+      const delegation = (delegable: boolean) =>
+        request(app)
+          .post(`/api/documents/templates/${templateId}/delegation`)
+          .set('Authorization', director)
+          .send({ delegable })
+          .expect(200);
+
+      await delegation(false);
+      const refused = await issue(token);
+      expect(refused.status).toBe(403);
+      expect(refused.body.error.code).toBe('NOT_DELEGABLE');
+
+      await delegation(true);
+      await issue(token).expect(201);
+    });
+
+    it('prints the result and the mention of the scale of the school', async () => {
+      await closePeriod(data.period.id);
+      await request(app)
+        .put(`/api/grading?subSchoolId=${tenant.subSchoolId}`)
+        .set('Authorization', director)
+        .send({ scope: 'sub_school', settings: FRENCH_SCALE })
+        .expect(200);
+
+      const issued = await issue().expect(201);
+
+      // 30/40 (coefficient 4) and 15/20 (coefficient 2): 15 out of 20.
+      expect(issued.body.data.payload).toMatchObject({ mention: 'Bien' });
     });
   });
 

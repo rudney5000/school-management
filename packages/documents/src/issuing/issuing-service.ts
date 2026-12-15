@@ -339,6 +339,7 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
       schoolId: scope.schoolId,
       subSchoolId: scope.subSchoolId,
       locale: input.locale ?? 'fr',
+      preview: true,
     });
     const payload = type.payload.safeParse(
       fields === null ? collected : { ...(collected as object), fields },

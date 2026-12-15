@@ -962,7 +962,10 @@
         },
         "provisional": "Provisional",
         "provisionalHint": "Period not closed: provisional report card, with no official value",
-        "periodOpenNotice": "This period is not closed: report cards are provisional and grades may still change. Close the period to sign them and hand them to families."
+        "periodOpenNotice": "This period is not closed: report cards are provisional and grades may still change. Close the period to sign them and hand them to families.",
+        "signClass": "Sign the class's report cards",
+        "batchDone": "{{count}} report card(s) signed.",
+        "batchPartial": "{{done}} report card(s) signed, {{failed}} refused: {{reason}}"
       },
       "statistics": {
         "title": "Results Statistics",

@@ -105,6 +105,10 @@ export interface IssueTeacherContractDto {
 export interface IssuedDocumentFilters {
   documentType?: IssuedDocumentType;
   subjectId?: string;
+  /** Any of these subjects: the documents of a whole class in one request. */
+  subjectIds?: string[];
+  /** At most this many, most recent first (the server caps it at 200). */
+  limit?: number;
 }
 
 export type IssuedDocumentLocale = 'fr' | 'en' | 'ru' | 'ln';

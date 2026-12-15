@@ -102,48 +102,6 @@ export class GradesService {
     }
   }
 
-  async computeBulletinHash(
-    studentId: string,
-    classId: string,
-    academicPeriodId: string,
-  ): Promise<string> {
-    const studentGrades = await db
-      .select({
-        id: grades.id,
-        courseId: grades.courseId,
-        gradeType: grades.gradeType,
-        score: grades.score,
-        maxScore: grades.maxScore,
-        coefficient: grades.coefficient,
-        subSchoolId: grades.subSchoolId,
-      })
-      .from(grades)
-      .where(
-        and(
-          eq(grades.studentId, studentId),
-          eq(grades.classId, classId),
-          eq(grades.academicPeriodId, academicPeriodId),
-        ),
-      );
-
-    // A chosen scale prints a result and a mention, so the signature covers what
-    // they come from. Without one the hash is the one already signed.
-    const subSchoolId = studentGrades[0]?.subSchoolId;
-    const scale = subSchoolId ? await chosenScaleOf(subSchoolId) : null;
-
-    const normalized = studentGrades
-      .map((g) => {
-        const line = `${g.id}:${g.courseId}:${g.gradeType}:${g.score ?? 'null'}`;
-        return scale ? `${line}:${g.maxScore}:${g.coefficient}` : line;
-      })
-      .sort()
-      .join('|');
-
-    return createHash('sha256')
-      .update(scale ? `${normalized}|scale:${JSON.stringify(scale)}` : normalized)
-      .digest('hex');
-  }
-
   async findById(id: string, subSchoolId: string): Promise<GradeRecord> {
     const [row] = await db
       .select()

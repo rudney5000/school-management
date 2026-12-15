@@ -27,9 +27,9 @@ import {
   getTrendIcon,
 } from '@/pages/exams/ui/results-bulletin/model/resultsBulletin.utils';
 import type { SortBy } from '@/pages/exams/ui/results-bulletin/model/useResultsBulletin';
-import { SignatureBadge, type SignatureStatusResult } from '@entities/document-signature';
+import type { IssuedDocument } from '@entities/issued-document';
 
-type BulletinRow = StudentBulletin & { signatureStatus?: SignatureStatusResult };
+type BulletinRow = StudentBulletin & { issued?: IssuedDocument };
 
 type ResultsTableLabels = {
   pdfUnavailable: string;
@@ -86,12 +86,6 @@ export function ResultsTable({
 }: ResultsTableProps) {
   const { t } = useTranslation();
 
-  const signatureBadgeLabels = {
-    signed: t('dashboard.exams.results.signatureStatus.signed'),
-    notSigned: t('dashboard.exams.results.signatureStatus.notSigned'),
-    expired: t('dashboard.exams.results.signatureStatus.expired'),
-  };
-
   return (
     <Card>
       <CardHeader>
@@ -134,12 +128,13 @@ export function ResultsTable({
           </TableHeader>
           <TableBody>
             {sortedResults.map((result) => {
-              const status = result.signatureStatus;
-              const isSigned = !!status?.isSigned;
-              const isStale = isSigned && status.isSigned && status.isStale;
+              const issued = result.issued;
               // A period still open gives a provisional report card, signed by no one.
               const provisional = canGeneratePdf && !periodClosed;
-              const canDownloadRow = canGeneratePdf && (provisional || (isSigned && !isStale));
+              // Anything can be looked at (a draft while it is not issued); only an issued
+              // report card is downloaded.
+              const canOpenRow = canGeneratePdf;
+              const canDownloadRow = canGeneratePdf && !!issued;
               const isOpening = isOpeningPdfForStudent(result.studentId);
               const isDownloading = isDownloadingPdfForStudent(result.studentId);
 
@@ -199,23 +194,23 @@ export function ResultsTable({
                         <Badge variant="outline" title={labels.provisionalHint}>
                           {labels.provisional}
                         </Badge>
-                      ) : status ? (
-                        <SignatureBadge status={status} labels={signatureBadgeLabels} />
+                      ) : issued ? (
+                        <Badge variant="success" title={issued.number}>
+                          {t('dashboard.exams.results.signatureStatus.signed')}
+                        </Badge>
                       ) : (
-                        <Badge variant="outline">…</Badge>
+                        <Badge variant="outline">
+                          {t('dashboard.exams.results.signatureStatus.notSigned')}
+                        </Badge>
                       )}
-                      {canSign && !provisional && (!isSigned || isStale) && (
+                      {canSign && !provisional && !issued && (
                         <Button
                           variant="ghost"
                           size="icon"
                           className="size-6"
                           onClick={() => onSignStudent(result.studentId)}
                           disabled={isSigning}
-                          title={
-                            isStale
-                              ? t('dashboard.exams.results.reSign')
-                              : t('dashboard.exams.results.sign')
-                          }
+                          title={t('dashboard.exams.results.sign')}
                         >
                           <PenLine className="size-3.5" />
                         </Button>
@@ -229,16 +224,8 @@ export function ResultsTable({
                         size="icon"
                         className="size-7"
                         onClick={() => onOpenPdf(result)}
-                        title={
-                          provisional
-                            ? labels.provisionalHint
-                            : canDownloadRow
-                              ? labels.preview
-                              : isSigned
-                                ? labels.pdfUnavailable
-                                : labels.notSigned
-                        }
-                        disabled={!canDownloadRow || isOpening}
+                        title={provisional ? labels.provisionalHint : labels.preview}
+                        disabled={!canOpenRow || isOpening}
                       >
                         {isOpening ? (
                           <Spinner className="size-3.5" />
@@ -251,15 +238,7 @@ export function ResultsTable({
                         size="icon"
                         className="size-7"
                         onClick={() => onDownloadPdf(result)}
-                        title={
-                          provisional
-                            ? labels.provisionalHint
-                            : canDownloadRow
-                              ? labels.download
-                              : isSigned
-                                ? labels.pdfUnavailable
-                                : labels.notSigned
-                        }
+                        title={canDownloadRow ? labels.download : labels.notSigned}
                         disabled={!canDownloadRow || isDownloading}
                       >
                         {isDownloading ? (

@@ -143,6 +143,8 @@ export interface IssuedFilter {
   documentType?: DocumentTypeKey;
   subjectType?: SubjectType;
   subjectId?: string;
+  /** Any of these subjects: one request for a whole class. */
+  subjectIds?: string[];
   /** The document that corrects this one. */
   replacesId?: string;
   status?: IssuedStatus;
@@ -211,7 +213,15 @@ export type Locale = 'fr' | 'en' | 'ru' | 'ln';
 
 /** Implemented by the backend for each document type: reads the data and does the maths. */
 export interface Collector<P = unknown, D = unknown> {
-  collect(params: P, ctx: { schoolId: string; subSchoolId: string; locale: Locale }): Promise<D>;
+  /**
+   * `preview` is set when the document is only drawn for checking, never issued:
+   * a collector may then accept what an issue refuses (a report card of a
+   * period still open, a course without a grade yet).
+   */
+  collect(
+    params: P,
+    ctx: { schoolId: string; subSchoolId: string; locale: Locale; preview?: boolean },
+  ): Promise<D>;
 }
 
 /** One step of a policy: on this event, run this function of the catalogue with these args. */

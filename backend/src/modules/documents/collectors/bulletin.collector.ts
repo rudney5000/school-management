@@ -56,7 +56,10 @@ export function rankOf(
 export class BulletinCollector implements Collector<BulletinParams, BulletinPayload> {
   private readonly grades = new GradesService();
 
-  async collect(params: BulletinParams, ctx: { subSchoolId: string }): Promise<BulletinPayload> {
+  async collect(
+    params: BulletinParams,
+    ctx: { subSchoolId: string; preview?: boolean },
+  ): Promise<BulletinPayload> {
     const { studentId, classId, academicPeriodId } = params;
     const { subSchoolId } = ctx;
 
@@ -92,11 +95,13 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         and(eq(academicPeriods.id, academicPeriodId), eq(academicPeriods.subSchoolId, subSchoolId)),
       );
     if (!period) throw notFound('Période');
-    // What is issued is official, and an open period's grades can still change.
-    await assertPeriodClosed(period.id);
-
-    // Enrolled in the class, and a grade for every course of its curriculum.
-    await this.grades.ensureBulletinCanBeSigned(studentId, classId, academicPeriodId);
+    // What is issued is official, and an open period's grades can still change. A
+    // preview is only a look at where the grades stand: it asks neither.
+    if (!ctx.preview) {
+      await assertPeriodClosed(period.id);
+      // Enrolled in the class, and a grade for every course of its curriculum.
+      await this.grades.ensureBulletinCanBeSigned(studentId, classId, academicPeriodId);
+    }
 
     // Several grades of one course (tests, exams) add up to one line.
     const rows = await db
