@@ -175,7 +175,7 @@ const ResizableDrawer: React.FC<ResizableDrawerProps> = ({
         </SheetHeader>
         <div
           // While dragging, an iframe (PDF preview) under the cursor would swallow the pointer events.
-          className={cn('overflow-y-auto flex-1 pr-2 py-4', isDragging && 'pointer-events-none')}
+          className={cn('overflow-y-auto flex-1 px-4 py-4', isDragging && 'pointer-events-none')}
         >
           {children}
         </div>
