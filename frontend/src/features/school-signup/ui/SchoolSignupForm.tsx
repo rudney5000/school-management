@@ -258,9 +258,20 @@ export function SchoolSignupForm() {
         <p className="text-slate-600">{t('schoolSignup.done.body')}</p>
         <p className="font-mono text-xl font-bold tracking-widest">{submit.data.reference}</p>
         <p className="text-sm text-muted-foreground">{t('schoolSignup.done.keep')}</p>
-        <LocaleLink to="/" className="inline-block text-blue-600 hover:underline">
-          {t('schoolSignup.done.home')}
+        {/* Once the platform has accepted the request, the requester gets a code by phone:
+            this is where it is used, to choose the password. */}
+        <LocaleLink
+          to="/reset-password"
+          className="inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          {t('schoolSignup.done.code')}
         </LocaleLink>
+        <p className="text-xs text-muted-foreground">{t('schoolSignup.done.codeHint')}</p>
+        <div>
+          <LocaleLink to="/" className="inline-block text-sm text-blue-600 hover:underline">
+            {t('schoolSignup.done.home')}
+          </LocaleLink>
+        </div>
       </div>
     );
   }

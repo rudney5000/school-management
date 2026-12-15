@@ -1689,7 +1689,9 @@
       "title": "Demande ekomi",
       "body": "Tokobenga yo mpo na kondima yango.",
       "keep": "Bomba nimero oyo.",
-      "home": "Zonga na ebandeli"
+      "home": "Zonga na ebandeli",
+      "code": "Nazwi kode na ngai ya kokɔta",
+      "codeHint": "Soki bondeli na yo endimami, bakopesa yo kode na telefone. Esalelami mpo na kopona mot de passe na yo."
     },
     "placesHelp": "Pona na liste. Soki ezali te, koma nkombo, sima « Bakisa ».",
     "placesCredit": "Bisika: © bato basalaka OpenStreetMap",
