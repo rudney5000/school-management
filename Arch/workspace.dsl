@@ -11,7 +11,6 @@ workspace "School Management Architecture" "C4 architecture for the multi-school
             desktopShell = container "Desktop shell" "Optional desktop packaging and native integration." "Tauri 2, Rust"
             api = container "Backend API" "Authenticated HTTP and real-time API for school workflows." "Node.js, TypeScript, Express"
             realtime = container "Realtime gateway" "Socket.IO gateway for live updates and chat events." "Socket.IO"
-            pdfTemplates = container "PDF templates" "Shared React-PDF templates used for generated documents." "TypeScript, React-PDF"
             notificationsPkg = container "Notifications package" "packages/notifications — multi-identifier auth (email/phone/username) + SMS OTP, SMS dispatch pipeline. Internal to this repo. See notifications.dsl, ADR-008." "TypeScript, workspace package"
             postgres = container "PostgreSQL" "Tenant-aware transactional data and academic records." "PostgreSQL, Drizzle ORM"
             redis = container "Redis" "Cache, transient state, Socket.IO adapter data and Redis Streams for SMS dispatch." "Redis"
@@ -42,7 +41,6 @@ workspace "School Management Architecture" "C4 architecture for the multi-school
         api -> redis "Caches data and coordinates sockets" "Redis protocol"
         api -> objectStorage "Stores and retrieves documents" "S3 API"
         api -> livekit "Creates rooms and access tokens" "LiveKit API"
-        api -> pdfTemplates "Renders school documents" "In-process import"
         api -> notificationsPkg "Auth and SMS notifications" "In-process import"
         notificationsPkg -> postgres "Via injected store interface (does not import api's db module directly, ADR-008)" "SQL, in-process interface"
         notificationsPkg -> redis "SMS Streams and OTP cache" "Redis"
@@ -53,7 +51,6 @@ workspace "School Management Architecture" "C4 architecture for the multi-school
         finance -> postgres "Reads and writes payment data" "SQL"
         communication -> redis "Uses transient and realtime state" "Redis"
         communication -> livekit "Coordinates video sessions" "LiveKit API"
-        documents -> pdfTemplates "Uses shared templates" "In-process import"
         documents -> objectStorage "Stores generated documents" "S3 API"
         sync -> postgres "Persists synchronized mutations" "SQL"
         sync -> redis "Uses synchronization state" "Redis"
@@ -67,7 +64,6 @@ workspace "School Management Architecture" "C4 architecture for the multi-school
             }
             apiInstance = containerInstance api
             realtimeInstance = containerInstance realtime
-            pdfTemplatesInstance = containerInstance pdfTemplates
         }
         deploymentNode "Data services" "Docker Compose services" {
             postgresInstance = containerInstance postgres

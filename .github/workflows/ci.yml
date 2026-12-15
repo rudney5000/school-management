@@ -27,7 +27,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build shared packages
-        run: pnpm --filter @school-hub/pdf-templates build && pnpm --filter @school-hub/documents build
+        run: pnpm --filter @school-hub/documents build
 
       - name: Lint
         run: pnpm -r lint
@@ -77,7 +77,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build shared packages
-        run: pnpm --filter @school-hub/pdf-templates build && pnpm --filter @school-hub/documents build
+        run: pnpm --filter @school-hub/documents build
 
       - name: Run document engine tests
         run: pnpm --filter @school-hub/documents test
@@ -115,7 +115,6 @@ jobs:
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @school-hub/pdf-templates build
       - run: pnpm --filter @school-hub/documents build
       - run: pnpm --filter backend build
 

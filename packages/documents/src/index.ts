@@ -119,3 +119,8 @@ export {
   type DocumentTables,
   type HostTables,
 } from './schema';
+export {
+  GradeSheetDocument,
+  renderGradeSheet,
+  type GradeSheetDocumentProps,
+} from './sheets/grade-sheet';

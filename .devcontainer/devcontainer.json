@@ -12,7 +12,7 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
-  "postCreateCommand": "sudo chown node:node node_modules backend/node_modules frontend/node_modules /home/node/.claude && pnpm install && pnpm --filter @school-hub/pdf-templates build && pnpm --filter @school-hub/documents build && pnpm --filter backend db:migrate",
+  "postCreateCommand": "sudo chown node:node node_modules backend/node_modules frontend/node_modules /home/node/.claude && pnpm install && pnpm --filter @school-hub/documents build && pnpm --filter backend db:migrate",
   "remoteUser": "node",
   "remoteEnv": {
     "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
