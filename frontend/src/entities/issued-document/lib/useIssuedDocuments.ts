@@ -190,5 +190,16 @@ async function savePdf(fetchPdf: () => Promise<Blob>, number: string) {
 export const downloadIssuedDocument = (doc: Pick<IssuedDocument, 'id' | 'number'>) =>
   savePdf(() => issuedDocumentApi.downloadPdf(doc.id), doc.number);
 
+/** Opens the stored PDF in a new tab. */
+export async function openIssuedDocument(doc: Pick<IssuedDocument, 'id'>) {
+  try {
+    const url = URL.createObjectURL(await issuedDocumentApi.downloadPdf(doc.id));
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (error) {
+    throw new IssuedDocumentError(new CommonError(error).Code, new CommonError(error).Message);
+  }
+}
+
 export const downloadMyDocument = (doc: Pick<FamilyDocument, 'id' | 'number'>) =>
   savePdf(() => issuedDocumentApi.downloadMine(doc.id), doc.number);

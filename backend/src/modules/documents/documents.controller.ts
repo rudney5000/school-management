@@ -365,6 +365,7 @@ export class DocumentsController {
       subSchoolId,
       documentType: query.documentType,
       subjectId: query.subjectId,
+      subjectIds: query.subjectIds,
       limit: query.limit,
     });
     respond(res, await withAccounts(docs));

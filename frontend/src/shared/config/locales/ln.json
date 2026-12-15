@@ -1034,7 +1034,10 @@
         },
         "provisional": "Ya mwa tango",
         "provisionalHint": "Periode ekangami naino te: bulletin ya mwa tango, ezali na ntina ya mobeko te",
-        "periodOpenNotice": "Periode oyo ekangami naino te: ba bulletin ezali ya mwa tango mpe ba points ekoki naino kobongwana. Kanga periode mpo na kosigna yango mpe kopesa yango na bandeko."
+        "periodOpenNotice": "Periode oyo ekangami naino te: ba bulletin ezali ya mwa tango mpe ba points ekoki naino kobongwana. Kanga periode mpo na kosigna yango mpe kopesa yango na bandeko.",
+        "signClass": "Kopesa elembo na mikanda ya kelasi",
+        "batchDone": "Mikanda {{count}} epesami elembo.",
+        "batchPartial": "Mikanda {{done}} epesami elembo, {{failed}} eboyami: {{reason}}"
       },
       "statistics": {
         "title": "Statistiki ya barésulta",

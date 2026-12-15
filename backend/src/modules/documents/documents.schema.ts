@@ -78,6 +78,12 @@ export const listIssuedQuerySchema = z.object({
   subSchoolId: z.string().uuid().optional(),
   documentType: documentType.optional(),
   subjectId: z.string().uuid().optional(),
+  /** Comma-separated: the documents of a whole class in one request. */
+  subjectIds: z
+    .string()
+    .transform((value) => value.split(',').filter(Boolean))
+    .pipe(z.array(z.string().uuid()).max(200))
+    .optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
 

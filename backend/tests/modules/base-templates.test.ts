@@ -89,7 +89,7 @@ describe('installBaseTemplates', () => {
     expect(await templatesOf(tenant, actor.userId)).toHaveLength(EXPECTED);
   });
 
-  it('reserves the report card, the diploma and the contract to the head of the school', async () => {
+  it('reserves the diploma and the contracts to the head of the school, and opens the report card', async () => {
     const { tenant, actor } = await schoolWithDirector();
     await installBaseTemplates();
 
@@ -102,7 +102,6 @@ describe('installBaseTemplates', () => {
       "Contrat d'enseignant",
       "Contrat d'enseignant (fiche de l'enseignant)",
       "Diplôme de fin d'études",
-      'Officiel RDC',
     ]);
   });
 

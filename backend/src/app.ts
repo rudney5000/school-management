@@ -34,8 +34,6 @@ import { chatRouter } from '@/modules/chat/chat.router';
 import { attachmentsRouter } from '@/modules/attachments/attachments.router';
 import { videoCallsRouter } from '@/modules/videoCalls/videoCalls.router';
 import { liveSessionsRouter } from '@/modules/liveSessions/liveSessions.router';
-import { documentSignaturesRouter } from '@/modules/signature/document-signature.router';
-import { documentPdfRouter } from '@/modules/document-pdf/document-pdf.router';
 import { reportsRouter } from '@/modules/reports/reports.router';
 import { documentsRouter } from '@/modules/documents/documents.router';
 import { gradingRouter } from '@/modules/grading/grading.router';
@@ -101,8 +99,6 @@ export function createApp(): express.Application {
   app.use('/api/attachments', attachmentsRouter);
   app.use('/api/video-calls', cloudOnly, videoCallsRouter);
   app.use('/api/live-sessions', cloudOnly, liveSessionsRouter);
-  app.use('/api/document-signatures', documentSignaturesRouter);
-  app.use('/api/document-pdf', documentPdfRouter);
   app.use('/api/documents', documentsRouter);
   app.use('/api/grading', gradingRouter);
   app.use('/api/document-requests', documentRequestsRouter);

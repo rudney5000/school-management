@@ -908,7 +908,10 @@
         },
         "provisional": "Provisoire",
         "provisionalHint": "Période non clôturée : bulletin provisoire, sans valeur officielle",
-        "periodOpenNotice": "Cette période n'est pas clôturée : les bulletins sont provisoires et les notes peuvent encore changer. Clôturez la période pour les signer et les remettre aux familles."
+        "periodOpenNotice": "Cette période n'est pas clôturée : les bulletins sont provisoires et les notes peuvent encore changer. Clôturez la période pour les signer et les remettre aux familles.",
+        "signClass": "Signer les bulletins de la classe",
+        "batchDone": "{{count}} bulletin(s) signé(s).",
+        "batchPartial": "{{done}} bulletin(s) signé(s), {{failed}} refusé(s) : {{reason}}"
       },
       "statistics": {
         "title": "Statistiques des résultats",
