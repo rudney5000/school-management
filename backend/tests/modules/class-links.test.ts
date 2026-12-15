@@ -1,9 +1,9 @@
 import request from 'supertest';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { classCourses, courses, schedules } from '@/db/schema';
+import { classCourses, courses, enrollments, isActiveEnrollment, schedules } from '@/db/schema';
 import { bearer } from '../setup/auth';
 import {
   createClass,
@@ -165,6 +165,77 @@ describe('links between classes, students and teachers', () => {
 
       const res = await get(tenant, '/api/students');
       expect(res.body.data).toEqual([]);
+    });
+  });
+
+  describe('changing the class of a student', () => {
+    const patch = (studentId: string, body: object) =>
+      request(app)
+        .patch(`/api/students/${studentId}?subSchoolId=${tenant.subSchoolId}`)
+        .set('Authorization', adminOf(tenant))
+        .send(body);
+
+    const activeOf = (studentId: string) =>
+      db
+        .select()
+        .from(enrollments)
+        .where(and(eq(enrollments.studentId, studentId), isActiveEnrollment()));
+
+    it('moves the enrollment in place, so its documents stay attached', async () => {
+      const from = await createClass(tenant.subSchoolId);
+      const to = await createClass(tenant.subSchoolId);
+      const student = await createStudent(tenant.subSchoolId);
+      const enrollment = await createEnrollment(student.id, from.id);
+
+      await patch(student.id, { classId: to.id }).expect(200);
+
+      const active = await activeOf(student.id);
+      expect(active).toHaveLength(1);
+      expect(active[0]).toMatchObject({ id: enrollment.id, classId: to.id });
+    });
+
+    it('enrols a student who had no class', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const student = await createStudent(tenant.subSchoolId);
+
+      await patch(student.id, { classId: klass.id }).expect(200);
+
+      expect(await activeOf(student.id)).toMatchObject([{ classId: klass.id }]);
+    });
+
+    it('archives the enrollment when the class is cleared', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const student = await createStudent(tenant.subSchoolId);
+      const enrollment = await createEnrollment(student.id, klass.id);
+
+      await patch(student.id, { classId: null }).expect(200);
+
+      expect(await activeOf(student.id)).toEqual([]);
+      const [row] = await db.select().from(enrollments).where(eq(enrollments.id, enrollment.id));
+      expect(row.archivedAt).toBeInstanceOf(Date);
+    });
+
+    it('leaves the class alone when it is not sent', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const student = await createStudent(tenant.subSchoolId);
+      await createEnrollment(student.id, klass.id);
+
+      await patch(student.id, { firstName: 'Renamed' }).expect(200);
+
+      expect(await activeOf(student.id)).toMatchObject([{ classId: klass.id }]);
+    });
+
+    it('refuses a class of another school and changes nothing', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const foreign = await createClass((await createTenant()).subSchoolId);
+      const student = await createStudent(tenant.subSchoolId);
+      await createEnrollment(student.id, klass.id);
+
+      await patch(student.id, { classId: foreign.id, firstName: 'Nope' }).expect(404);
+
+      expect(await activeOf(student.id)).toMatchObject([{ classId: klass.id }]);
+      const res = await get(tenant, '/api/students');
+      expect(res.body.data[0].firstName).not.toBe('Nope');
     });
   });
 

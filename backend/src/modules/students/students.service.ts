@@ -1,6 +1,13 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '@/db';
-import { classes, enrollments, parentStudents, students, users } from '@/db/schema';
+import {
+  classes,
+  enrollments,
+  isActiveEnrollment,
+  parentStudents,
+  students,
+  users,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { currentClassByStudent } from '@/modules/classes/class-links';
 import type { CreateStudentDto, UpdateStudentDto } from './students.schema';
@@ -12,6 +19,8 @@ export type StudentWithClass = StudentRecord & {
   classId: string | null;
   className: string | null;
 };
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export class StudentsService {
   async findAll(subSchoolId: string): Promise<StudentWithClass[]> {
@@ -102,17 +111,72 @@ export class StudentsService {
 
   async update(id: string, subSchoolId: string, input: UpdateStudentDto): Promise<StudentRecord> {
     await this.findById(id, subSchoolId);
+    const { classId, ...fields } = input;
 
-    const [student] = await db
-      .update(students)
-      .set({
-        ...input,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(students.id, id), eq(students.subSchoolId, subSchoolId)))
-      .returning();
+    return db.transaction(async (tx) => {
+      const [student] = await tx
+        .update(students)
+        .set({
+          ...fields,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(students.id, id), eq(students.subSchoolId, subSchoolId)))
+        .returning();
 
-    return student;
+      if (classId !== undefined) {
+        await this.moveToClass(tx, id, subSchoolId, classId);
+      }
+
+      return student;
+    });
+  }
+
+  /**
+   * Puts the student in one class, or in none when `classId` is null. An
+   * enrollment already in effect is moved rather than replaced, so the
+   * documents attached to it stay; the others are archived (ADR-011).
+   */
+  private async moveToClass(
+    tx: Tx,
+    studentId: string,
+    subSchoolId: string,
+    classId: string | null,
+  ): Promise<void> {
+    if (classId) {
+      const [klass] = await tx
+        .select({ id: classes.id })
+        .from(classes)
+        .where(and(eq(classes.id, classId), eq(classes.subSchoolId, subSchoolId)))
+        .limit(1);
+      if (!klass) {
+        throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
+      }
+    }
+
+    // Newest first: the first one is the student's current class.
+    const active = await tx
+      .select({ id: enrollments.id, classId: enrollments.classId })
+      .from(enrollments)
+      .where(and(eq(enrollments.studentId, studentId), isActiveEnrollment()))
+      .orderBy(desc(enrollments.enrollmentDate));
+
+    const keep = classId ? (active.find((e) => e.classId === classId) ?? active[0]) : undefined;
+
+    for (const enrollment of active) {
+      if (enrollment.id === keep?.id) continue;
+      await tx
+        .update(enrollments)
+        .set({ archivedAt: new Date() })
+        .where(eq(enrollments.id, enrollment.id));
+    }
+
+    if (!classId) return;
+
+    if (!keep) {
+      await tx.insert(enrollments).values({ studentId, classId });
+    } else if (keep.classId !== classId) {
+      await tx.update(enrollments).set({ classId }).where(eq(enrollments.id, keep.id));
+    }
   }
 
   async softDelete(id: string, subSchoolId: string): Promise<void> {

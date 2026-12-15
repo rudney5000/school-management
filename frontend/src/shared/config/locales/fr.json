@@ -331,7 +331,9 @@
     "students": {
       "form": {
         "addTitle": "Nouvel étudiant",
-        "addDescription": "Remplissez les informations demandées."
+        "addDescription": "Remplissez les informations demandées.",
+        "editTitle": "Modifier l'étudiant",
+        "editDescription": "Mettez à jour les informations de l'étudiant."
       },
       "fields": {
         "firstName": "Prénom",
@@ -348,7 +350,8 @@
         "class": "Classe (facultatif)",
         "classPlaceholder": "Choisir une classe",
         "noClass": "Aucune classe",
-        "classHint": "L'élève est inscrit dans cette classe dès la création. Vous pourrez aussi le faire plus tard depuis sa fiche."
+        "classHint": "L'élève est inscrit dans cette classe dès la création. Vous pourrez aussi le faire plus tard depuis sa fiche.",
+        "classHintEdit": "Changer la classe déplace l'étudiant : ses pièces d'inscription sont conservées."
       },
       "gender": {
         "male": "Homme",

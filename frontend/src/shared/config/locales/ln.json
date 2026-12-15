@@ -298,7 +298,9 @@
     "students": {
       "form": {
         "addTitle": "Moyindami ya sika",
-        "addDescription": "Tondela bisaleli oyo basengeli."
+        "addDescription": "Tondela bisaleli oyo basengeli.",
+        "editTitle": "Bongola moyekoli",
+        "editDescription": "Bongisa makambo ya moyekoli."
       },
       "fields": {
         "firstName": "Nkombo ya liboso",
@@ -315,7 +317,8 @@
         "class": "Kelasi (soki olingi)",
         "classPlaceholder": "Pona kelasi",
         "noClass": "Kelasi ezali te",
-        "classHint": "Mwana-kelasi akokotisama na kelasi oyo mbala moko. Okoki mpe kosala yango na sima."
+        "classHint": "Mwana-kelasi akokotisama na kelasi oyo mbala moko. Okoki mpe kosala yango na sima.",
+        "classHintEdit": "Soki obongoli kelasi, moyekoli akeyi na kelasi mosusu: mikanda na ye ya bokomisi etikali."
       },
       "gender": {
         "male": "Mobali",

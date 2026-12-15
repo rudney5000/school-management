@@ -18,12 +18,13 @@ import {
   Switch,
 } from '@shared/ui';
 import {
-  type UpdateStudentDto,
+  type UpdateStudentFormValues,
   updateStudentSchema,
   type Student,
   useUpdateStudent,
 } from '@entities/student';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import { StudentClassSelect } from './StudentClassSelect';
 import { useTranslation } from '@shared/lib';
 import { useParams } from '@tanstack/react-router';
 
@@ -42,7 +43,7 @@ export const EditStudentForm: React.FC<Props> = ({
   handleSuccess,
   submitButtonLabel = 'Modifier',
 }) => {
-  const form = useForm<UpdateStudentDto>({
+  const form = useForm<UpdateStudentFormValues>({
     resolver: zodResolver(updateStudentSchema),
     mode: 'onTouched',
     defaultValues: {
@@ -52,6 +53,7 @@ export const EditStudentForm: React.FC<Props> = ({
       address: student.address ?? undefined,
       birthPlace: student.birthPlace ?? undefined,
       parentId: student.parentId ?? undefined,
+      classId: student.classId ?? '',
     },
   });
   const { t } = useTranslation();
@@ -60,9 +62,11 @@ export const EditStudentForm: React.FC<Props> = ({
 
   const { subSchoolId } = useParams({ strict: false });
 
-  function onSubmit(dto: UpdateStudentDto) {
+  function onSubmit(dto: UpdateStudentFormValues) {
+    // The form holds an empty string for "no class"; the API expects null.
+    const payload = { ...dto, classId: dto.classId || null };
     mutate(
-      { id: student.id, dto, subSchoolId: subSchoolId! },
+      { id: student.id, dto: payload, subSchoolId: subSchoolId! },
       {
         onSuccess: () => {
           handleSuccess?.();
@@ -75,8 +79,8 @@ export const EditStudentForm: React.FC<Props> = ({
     <CustomDrawer
       isOpen={isOpen}
       handleOpen={handleOpen}
-      drawerTitle={t('dashboard.students.form.addTitle')}
-      drawerDescription={t('dashboard.students.form.addDescription')}
+      drawerTitle={t('dashboard.students.form.editTitle')}
+      drawerDescription={t('dashboard.students.form.editDescription')}
     >
       <Form {...form}>
         <form
@@ -200,6 +204,19 @@ export const EditStudentForm: React.FC<Props> = ({
                 </FormControl>
                 <FormMessage />
               </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="classId"
+            render={({ field }) => (
+              <StudentClassSelect
+                subSchoolId={subSchoolId}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                hint={t('dashboard.students.fields.classHintEdit')}
+              />
             )}
           />
 

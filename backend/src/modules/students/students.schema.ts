@@ -24,7 +24,9 @@ export const createStudentSchema = z.object({
 
 export const updateStudentSchema = createStudentSchema
   .partial()
-  .omit({ subSchoolId: true, classId: true });
+  .omit({ subSchoolId: true })
+  // null takes the student out of their class, undefined leaves it as it is.
+  .extend({ classId: z.string().uuid('Invalid class ID').nullable().optional() });
 
 export const studentParamsSchema = z.object({
   id: z.string().uuid('Invalid student ID'),

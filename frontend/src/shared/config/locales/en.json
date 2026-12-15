@@ -337,7 +337,7 @@
         "addTitle": "New student",
         "addDescription": "Fill in the required information.",
         "editTitle": "Edit student",
-        "editDescription": "Update student information."
+        "editDescription": "Update the student's information."
       },
       "fields": {
         "firstName": "First name",
@@ -354,7 +354,8 @@
         "class": "Class (optional)",
         "classPlaceholder": "Choose a class",
         "noClass": "No class",
-        "classHint": "The student is enrolled in this class right away. You can also do it later from their profile."
+        "classHint": "The student is enrolled in this class right away. You can also do it later from their profile.",
+        "classHintEdit": "Changing the class moves the student: their enrollment documents are kept."
       },
       "gender": {
         "male": "Male",
