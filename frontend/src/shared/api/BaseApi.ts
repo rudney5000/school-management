@@ -22,6 +22,17 @@ const isAuthCall = (url = '') => /\/auth\/(login|refresh|logout)(?:[/?#]|$)/.tes
  */
 const SESSION_KEY = 'userId';
 
+/** Turns the JSON body of an error received as a Blob into an object, in place. */
+async function readBlobError(error: AxiosError): Promise<void> {
+  const data = error.response?.data;
+  if (!(data instanceof Blob) || !data.type.includes('json')) return;
+  try {
+    (error.response as { data: unknown }).data = JSON.parse(await data.text());
+  } catch {
+    // Not JSON after all: left as it came.
+  }
+}
+
 export class BaseApi {
   private _token: string | null = null;
   private _axiosInstance: AxiosInstance;
@@ -119,6 +130,9 @@ export class BaseApi {
     instance.interceptors.response.use(
       (response) => response,
       async (error: AxiosError) => {
+        // A PDF is asked for as a Blob, and so is its refusal: read it back, or the
+        // code of the error (and the sentence that explains it) would be lost.
+        await readBlobError(error);
         const original = error.config as SessionConfig | undefined;
 
         if (error.response?.status !== 401 || !original || isAuthCall(original.url)) {
