@@ -61,7 +61,6 @@ fetch "https://github.com/winsw/winsw/releases/download/v$WINSW_VERSION/WinSW.NE
 
 step "Building the API"
 cd "$ROOT"
-pnpm --filter @school-hub/pdf-templates build
 pnpm --filter @school-hub/documents build
 # From clean: a file left by an older build would ship too.
 rm -rf backend/dist
@@ -96,9 +95,7 @@ cp -r backend/src/db/migrations "$PACKAGE/app/migrations"
 cp backend/package.json "$PACKAGE/app/package.json"
 cp -r "$WORK/deploy/node_modules" "$PACKAGE/app/node_modules"
 # Not needed to run: command links (symbolic), sources, maps and types.
-rm -rf "$PACKAGE/app/node_modules/.bin" \
-  "$PACKAGE/app/node_modules/@school-hub/pdf-templates/src" \
-  "$PACKAGE/app/node_modules/@school-hub/pdf-templates/tsconfig.json"
+rm -rf "$PACKAGE/app/node_modules/.bin"
 find "$PACKAGE/app/node_modules" \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.cts' -o -name '*.d.mts' \) -type f -delete
 if link="$(find "$PACKAGE" -type l -print -quit)" && [[ -n "$link" ]]; then
   echo "✗ Symbolic link left in the package: $link" >&2

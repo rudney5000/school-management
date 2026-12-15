@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import { renderGradeSheet, type PdfLocale } from '@school-hub/pdf-templates';
+import { renderGradeSheet, type Locale as PdfLocale } from '@school-hub/documents';
 import { db } from '@/db';
 import {
   academicPeriods,

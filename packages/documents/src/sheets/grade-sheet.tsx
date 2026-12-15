@@ -1,9 +1,122 @@
 import { Document, Page, View, Text, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import { getPdfLabels, type PdfLocale } from '../i18n/labels';
-import { theme } from '../theme';
+import { registerFonts } from '../engine/fonts';
+import type { Locale } from '../ports';
+
+/**
+ * The exam grade sheet is not a document the school issues: it is printed to be
+ * filled in by hand, and carries no number and no signature of the engine. It
+ * lives beside the engine for the fonts and the renderer, and is not a template.
+ */
+const FONT = 'NotoSans';
+const COLORS = {
+  primary: '#1e3a5f',
+  text: '#1a1a1a',
+  muted: '#6b7280',
+  border: '#e5e7eb',
+  rowAlt: '#f8f9fb',
+};
+
+interface SheetLabels {
+  sheetTitle: string;
+  sheetNumber: string;
+  sheetAbsent: string;
+  sheetRemarks: string;
+  sheetExam: string;
+  sheetDate: string;
+  sheetPeriod: string;
+  sheetMaxScore: string;
+  sheetTeacherSignature: string;
+  sheetCode: string;
+  sheetPage: string;
+  sheetHint: string;
+  class: string;
+  course: string;
+  coefficient: string;
+  student: string;
+  score: string;
+}
+
+const LABELS: Record<Locale, SheetLabels> = {
+  fr: {
+    sheetTitle: 'Feuille de notes',
+    sheetNumber: 'N°',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Observations',
+    sheetExam: 'Évaluation',
+    sheetDate: 'Date',
+    sheetPeriod: 'Période',
+    sheetMaxScore: 'Barème',
+    sheetTeacherSignature: "Signature de l'enseignant",
+    sheetCode: 'Code de la feuille',
+    sheetPage: 'Page',
+    sheetHint: "Écrire la note à l'encre ; cocher « Abs. » si l'élève était absent.",
+    class: 'Classe',
+    course: 'Cours',
+    coefficient: 'Coef.',
+    student: 'Élève',
+    score: 'Note',
+  },
+  en: {
+    sheetTitle: 'Grade sheet',
+    sheetNumber: 'No.',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Remarks',
+    sheetExam: 'Assessment',
+    sheetDate: 'Date',
+    sheetPeriod: 'Period',
+    sheetMaxScore: 'Out of',
+    sheetTeacherSignature: "Teacher's signature",
+    sheetCode: 'Sheet code',
+    sheetPage: 'Page',
+    sheetHint: 'Write the grade in ink; tick "Abs." if the student was absent.',
+    class: 'Class',
+    course: 'Course',
+    coefficient: 'Coeff.',
+    student: 'Student',
+    score: 'Score',
+  },
+  ru: {
+    sheetTitle: 'Ведомость оценок',
+    sheetNumber: '№',
+    sheetAbsent: 'Отс.',
+    sheetRemarks: 'Примечания',
+    sheetExam: 'Оценивание',
+    sheetDate: 'Дата',
+    sheetPeriod: 'Период',
+    sheetMaxScore: 'Максимум',
+    sheetTeacherSignature: 'Подпись учителя',
+    sheetCode: 'Код ведомости',
+    sheetPage: 'Страница',
+    sheetHint: 'Пишите оценку чернилами; отметьте «Отс.», если ученика не было.',
+    class: 'Класс',
+    course: 'Предмет',
+    coefficient: 'Коэф.',
+    student: 'Учащийся',
+    score: 'Оценка',
+  },
+  ln: {
+    sheetTitle: 'Lisolo ya ba points',
+    sheetNumber: 'Nɔ.',
+    sheetAbsent: 'Abs.',
+    sheetRemarks: 'Bamɔtɔ',
+    sheetExam: 'Bosaleli',
+    sheetDate: 'Mokolo',
+    sheetPeriod: 'Ntango',
+    sheetMaxScore: 'Na kati ya',
+    sheetTeacherSignature: 'Elembo ya molakisi',
+    sheetCode: 'Nkombo ya lisolo',
+    sheetPage: 'Lokasa',
+    sheetHint: 'Koma point na encre; tia elembo na «Abs.» soki moyekoli azalaki te.',
+    class: 'Kelasi',
+    course: 'Kelasi',
+    coefficient: 'Koef.',
+    student: 'Moyekoli',
+    score: 'Point',
+  },
+};
 
 export interface GradeSheetDocumentProps {
-  locale: PdfLocale;
+  locale: Locale;
   schoolName: string;
   className: string;
   courseName: string;
@@ -22,50 +135,50 @@ export interface GradeSheetDocumentProps {
 
 const styles = StyleSheet.create({
   page: {
-    fontFamily: theme.font,
+    fontFamily: FONT,
     padding: 36,
     paddingBottom: 56,
     fontSize: 10,
-    color: theme.colors.text,
+    color: COLORS.text,
   },
   header: {
-    borderBottom: `2px solid ${theme.colors.primary}`,
+    borderBottom: `2px solid ${COLORS.primary}`,
     paddingBottom: 10,
     marginBottom: 12,
   },
-  school: { fontSize: 15, fontWeight: 'bold', color: theme.colors.primary },
+  school: { fontSize: 15, fontWeight: 'bold', color: COLORS.primary },
   title: {
     fontSize: 10,
-    color: theme.colors.muted,
+    color: COLORS.muted,
     marginTop: 3,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
   facts: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 10 },
   fact: { width: '33%', marginBottom: 6, paddingRight: 8 },
-  factLabel: { fontSize: 8, color: theme.colors.muted, textTransform: 'uppercase' },
+  factLabel: { fontSize: 8, color: COLORS.muted, textTransform: 'uppercase' },
   factValue: { fontSize: 10.5, fontWeight: 'bold' },
-  hint: { fontSize: 8.5, color: theme.colors.muted, marginBottom: 8 },
+  hint: { fontSize: 8.5, color: COLORS.muted, marginBottom: 8 },
   headRow: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.primary,
+    backgroundColor: COLORS.primary,
     color: '#ffffff',
     fontWeight: 'bold',
     fontSize: 9,
   },
-  row: { flexDirection: 'row', borderBottom: `1px solid ${theme.colors.border}`, minHeight: 24 },
-  rowAlt: { backgroundColor: theme.colors.rowAlt },
+  row: { flexDirection: 'row', borderBottom: `1px solid ${COLORS.border}`, minHeight: 24 },
+  rowAlt: { backgroundColor: COLORS.rowAlt },
   cell: { padding: 5, justifyContent: 'center' },
   number: { width: 30, textAlign: 'center' },
   name: { flex: 3 },
-  score: { width: 80, borderLeft: `1px solid ${theme.colors.border}` },
-  absent: { width: 34, borderLeft: `1px solid ${theme.colors.border}`, alignItems: 'center' },
-  remarks: { flex: 2, borderLeft: `1px solid ${theme.colors.border}` },
-  box: { width: 11, height: 11, border: `1px solid ${theme.colors.muted}` },
+  score: { width: 80, borderLeft: `1px solid ${COLORS.border}` },
+  absent: { width: 34, borderLeft: `1px solid ${COLORS.border}`, alignItems: 'center' },
+  remarks: { flex: 2, borderLeft: `1px solid ${COLORS.border}` },
+  box: { width: 11, height: 11, border: `1px solid ${COLORS.muted}` },
   signature: { marginTop: 22, alignItems: 'flex-end' },
   signatureLine: {
     width: 190,
-    borderTop: `1px solid ${theme.colors.text}`,
+    borderTop: `1px solid ${COLORS.text}`,
     paddingTop: 3,
     fontSize: 9,
   },
@@ -77,8 +190,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     fontSize: 8,
-    color: theme.colors.muted,
-    borderTop: `1px solid ${theme.colors.border}`,
+    color: COLORS.muted,
+    borderTop: `1px solid ${COLORS.border}`,
     paddingTop: 4,
   },
 });
@@ -90,7 +203,7 @@ const styles = StyleSheet.create({
  * is still the one printed.
  */
 export function GradeSheetDocument(props: GradeSheetDocumentProps) {
-  const t = getPdfLabels(props.locale);
+  const t = LABELS[props.locale] ?? LABELS.fr;
   const facts: [string, string][] = [
     [t.class, props.className],
     [t.course, props.courseName],
@@ -167,8 +280,9 @@ export function GradeSheetDocument(props: GradeSheetDocumentProps) {
 
 /**
  * The sheet as a PDF, made by this package's own copy of the renderer: the fonts
- * are registered there, whichever copy the caller's bundler would have loaded.
+ * are registered here, whichever copy the caller's bundler would have loaded.
  */
 export function renderGradeSheet(props: GradeSheetDocumentProps): Promise<Buffer> {
+  registerFonts();
   return renderToBuffer(GradeSheetDocument(props));
 }

@@ -111,8 +111,7 @@ school-management/
 ├── frontend/              React web app + Tauri desktop shell (src-tauri/)
 ├── backend/               Express API: one module per domain (router → controller → service → schema)
 ├── packages/
-│   ├── documents/         Document engine: templates, rendering, issuing, policies
-│   └── pdf-templates/     Shared PDF components (the exam grade sheet)
+│   └── documents/         Document engine: templates, rendering, issuing, policies, the exam grade sheet
 ├── docs/                  Product requirements (PRD), architecture decisions (ADR), screenshots
 ├── Arch/                  C4 architecture model (Structurizr DSL)
 └── scripts/dev.sh         One-command local environment
