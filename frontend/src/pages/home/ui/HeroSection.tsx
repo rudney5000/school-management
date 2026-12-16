@@ -16,9 +16,9 @@ export function HeroSection() {
   const { t } = useTranslation();
 
   const stats = [
-    { value: '150+', label: t('home.hero_section.establishments') },
-    { value: '50K+', label: t('home.hero_section.active_students') },
-    { value: '98%', label: t('home.hero_section.satisfaction') },
+    { value: '4', label: t('home.hero_section.fact_languages') },
+    { value: '5', label: t('home.hero_section.fact_roles') },
+    { value: 'QR', label: t('home.hero_section.fact_qr') },
   ];
   return (
     <section className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-12">
@@ -44,8 +44,8 @@ export function HeroSection() {
             <Button asChild size="lg" className="rounded-full px-8">
               <LocaleLink to="/register-school">{t('home.hero_section.start_free')}</LocaleLink>
             </Button>
-            <Button size="lg" variant="outline" className="rounded-full px-8">
-              {t('home.hero_section.view_demo')}
+            <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+              <LocaleLink to="/features">{t('home.hero_section.view_demo')}</LocaleLink>
             </Button>
           </div>
 
@@ -66,7 +66,7 @@ export function HeroSection() {
           <Card className="relative overflow-hidden rounded-[2rem] border-0 bg-blue-600 p-6 text-white shadow-[0_30px_80px_rgba(37,99,235,0.35)]">
             <div className="mb-6 flex items-center justify-between text-sm text-white/80">
               <span className="font-semibold">EcoLinga</span>
-              <span>{t('home.hero_section.trusted_by')}</span>
+              <span>{t('home.hero_section.tagline')}</span>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
@@ -132,9 +132,9 @@ export function HeroSection() {
                       <Smartphone className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="font-semibold">{t('home.hero_section.mobile_app')}</div>
+                      <div className="font-semibold">{t('home.hero_section.in_browser')}</div>
                       <div className="text-sm text-slate-600">
-                        {t('home.hero_section.available_ios_android')}
+                        {t('home.hero_section.on_any_device')}
                       </div>
                     </div>
                   </div>
@@ -171,11 +171,9 @@ export function HeroSection() {
                 </Card>
 
                 <Card className="rounded-[1.75rem] border-0 bg-slate-100 p-5 text-slate-950 shadow-lg">
-                  <h3 className="text-xl font-semibold">
-                    {t('home.hero_section.permanent_access')}
-                  </h3>
+                  <h3 className="text-xl font-semibold">{t('home.hero_section.offline')}</h3>
                   <p className="mt-2 text-sm text-slate-600">
-                    {t('home.hero_section.permanent_access_description')}
+                    {t('home.hero_section.offline_description')}
                   </p>
                 </Card>
               </div>

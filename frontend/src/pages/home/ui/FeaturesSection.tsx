@@ -1,6 +1,6 @@
 import React, { type ReactNode } from 'react';
 import { Card } from '@shared/ui/card.tsx';
-import { Layers3, LayoutGrid, Puzzle, Sparkles } from 'lucide-react';
+import { FileCheck2, Layers3, LayoutGrid, WifiOff } from 'lucide-react';
 import { useTranslation } from '@/shared/lib/useTranslation';
 
 interface Feature {
@@ -19,18 +19,18 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({ features }) =>
   const defaultFeatures: Feature[] = features || [
     {
       icon: <Layers3 className="h-5 w-5" />,
-      title: t('home.features.multi_level_management'),
-      desc: t('home.features.multi_level_description'),
+      title: t('home.features.levels'),
+      desc: t('home.features.levels_description'),
     },
     {
-      icon: <Sparkles className="h-5 w-5" />,
-      title: t('home.features.modern_learning'),
-      desc: t('home.features.modern_learning_description'),
+      icon: <FileCheck2 className="h-5 w-5" />,
+      title: t('home.features.documents'),
+      desc: t('home.features.documents_description'),
     },
     {
-      icon: <Puzzle className="h-5 w-5" />,
-      title: t('home.features.fully_customizable'),
-      desc: t('home.features.customizable_description'),
+      icon: <WifiOff className="h-5 w-5" />,
+      title: t('home.features.offline'),
+      desc: t('home.features.offline_description'),
     },
     {
       icon: <LayoutGrid className="h-5 w-5" />,
