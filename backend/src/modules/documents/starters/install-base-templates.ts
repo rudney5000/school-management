@@ -44,6 +44,17 @@ const BASE_TEMPLATES: BaseTemplate[] = [
   })),
 ];
 
+/**
+ * Free templates this file used to install, now replaced by an engine type of
+ * the same name (the fiche d'inscription and the teacher contract). Schools
+ * that still have them untouched get them archived, so the library shows each
+ * document once.
+ */
+const RETIRED: ReadonlyArray<{ key: string; name: string }> = [
+  { key: 'fiche-inscription', name: "Fiche d'inscription" },
+  { key: 'contrat-enseignant', name: "Contrat d'enseignant" },
+];
+
 /** The note of the bulletin published by `db:seed`. */
 const SEED_NOTE = 'Modèle de départ';
 
@@ -102,6 +113,22 @@ function upgradeOf(
   );
 }
 
+/**
+ * A retired template still exactly as it was installed: one version, never
+ * renamed, no pending change. A school that adapted it keeps its own copy.
+ */
+function isUntouchedRetired(template: DocumentTemplate, versions: TemplateVersion[]): boolean {
+  const [first, ...later] = versions;
+  if (!first || later.length > 0 || template.archivedAt) return false;
+  if (template.draftLayout && !isDeepStrictEqual(template.draftLayout, first.layout)) {
+    return false;
+  }
+  return RETIRED.some(
+    ({ key, name }) =>
+      template.documentType === 'free' && template.name === name && comesFrom(first.note, key),
+  );
+}
+
 async function installForSchool(schoolId: string, userId: string) {
   const service = getDocuments().templates;
   const actor = { userId, schoolId };
@@ -114,6 +141,13 @@ async function installForSchool(schoolId: string, userId: string) {
       versions: await service.versions(actor, template.id),
     })),
   );
+
+  let retired = 0;
+  for (const { template, versions } of history) {
+    if (!isUntouchedRetired(template, versions)) continue;
+    await service.archive(actor, template.id);
+    retired += 1;
+  }
 
   let upgraded = 0;
   for (const { template, versions } of history) {
@@ -136,7 +170,7 @@ async function installForSchool(schoolId: string, userId: string) {
           (getDocumentType(base.documentType).oneTemplatePerScope || t.name === base.name),
       ),
   );
-  if (missing.length === 0) return { installed: 0, upgraded };
+  if (missing.length === 0) return { installed: 0, upgraded, retired };
 
   const folders = new Map(
     (await service.library(actor, schoolId)).folders
@@ -164,7 +198,7 @@ async function installForSchool(schoolId: string, userId: string) {
     if (base.delegable) await service.setDelegable(actor, template.id, true);
   }
 
-  return { installed: missing.length, upgraded };
+  return { installed: missing.length, upgraded, retired };
 }
 
 /**
@@ -178,12 +212,17 @@ export const installBaseTemplatesFor = installForSchool;
  * ready to issue, and brings untouched ones to their latest revision. Safe to
  * run at every start.
  */
-export async function installBaseTemplates(): Promise<{ installed: number; upgraded: number }> {
-  const total = { installed: 0, upgraded: 0 };
+export async function installBaseTemplates(): Promise<{
+  installed: number;
+  upgraded: number;
+  retired: number;
+}> {
+  const total = { installed: 0, upgraded: 0, retired: 0 };
   for (const [schoolId, userId] of await authorsBySchool()) {
-    const { installed, upgraded } = await installForSchool(schoolId, userId);
+    const { installed, upgraded, retired } = await installForSchool(schoolId, userId);
     total.installed += installed;
     total.upgraded += upgraded;
+    total.retired += retired;
   }
   return total;
 }
