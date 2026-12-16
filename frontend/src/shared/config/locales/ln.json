@@ -2,15 +2,15 @@
   "login": {
     "welcome_back": "Boyei lisusu",
     "sign_in_to_continue": "Kota na compte na yo mpo okoba",
-    "email_address": "Adrɛsi ya email",
     "password": "Mot de passe",
     "sign_in": "Kokota",
     "signing_in": "Kokota ezali kosalema...",
-    "no_account": "Ozali na compte te?",
-    "create_one": "Sala compte moko",
-    "demo_credentials": "Ba identifiants ya demo",
-    "admin": "Administrateur",
-    "password_label": "Mot de passe"
+    "identifier": "Email, nkombo ya compte to nimero ya telefɔne",
+    "identifier_placeholder": "nkombo@exemple.com",
+    "identifier_required": "Email, nkombo ya compte to nimero ya telefɔne esɛngami",
+    "password_required": "Mot de passe esɛngami",
+    "show_password": "Komonisa mot de passe",
+    "hide_password": "Kobomba mot de passe"
   },
   "register": {
     "create_account": "Sala compte",
