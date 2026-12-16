@@ -11,6 +11,8 @@ import { HomeLayout } from '@app/router/layouts/HomeLayout';
 import { HomePage } from '@/pages/home/HomePage';
 import { NotFoundPage } from '@/pages/404/NotFoundPage';
 import { FAQPage } from '@/pages/faq/FAQPage';
+import { FeaturesPage } from '@/pages/features/FeaturesPage';
+import { UsersPage } from '@/pages/users/UsersPage';
 import { AuthLayout } from '@app/router/layouts/AuthLayout';
 import { requireGuest, requireSuperAdmin } from '@app/router/guards';
 import { PlatformLayout } from '@app/router/layouts/PlatformLayout';
@@ -125,6 +127,18 @@ const faqRoute = createRoute({
   getParentRoute: () => homeLayoutRoute,
   path: 'faq',
   component: FAQPage,
+});
+
+const featuresRoute = createRoute({
+  getParentRoute: () => homeLayoutRoute,
+  path: 'features',
+  component: FeaturesPage,
+});
+
+const usersRoute = createRoute({
+  getParentRoute: () => homeLayoutRoute,
+  path: 'users',
+  component: UsersPage,
 });
 
 const registerSchoolRoute = createRoute({
@@ -315,7 +329,13 @@ const routeTree = rootRoute.addChildren([
   indexRedirectRoute,
   verifyDocumentRoute,
   localeRoute.addChildren([
-    homeLayoutRoute.addChildren([homeRoute, faqRoute, registerSchoolRoute]),
+    homeLayoutRoute.addChildren([
+      homeRoute,
+      featuresRoute,
+      usersRoute,
+      faqRoute,
+      registerSchoolRoute,
+    ]),
     authLayoutRoute.addChildren([loginRoute, resetPasswordRoute]),
     platformLayoutRoute.addChildren([platformSignupsRoute]),
     dashboardLayoutRoute.addChildren([
