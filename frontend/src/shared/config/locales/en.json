@@ -1401,194 +1401,90 @@
     "logout": "Logout"
   },
   "faq": {
-    "nav": {
-      "home": "Home",
-      "faq": "FAQ",
-      "login": "Login",
-      "getStarted": "Get Started"
-    },
     "hero": {
-      "badge": "Help Center",
-      "title": "Frequently Asked Questions",
-      "description": "Find all the answers to your questions about EcoLinga. Our support team is also available to help you."
+      "badge": "Help center",
+      "title": "Frequently asked questions",
+      "description": "Answers about signing a school up, roles, documents and working offline."
     },
-    "quickLinks": {
-      "documentation": {
-        "title": "Documentation",
-        "desc": "Complete user guide"
-      },
-      "mobileApp": {
-        "title": "Mobile App",
-        "desc": "iOS & Android available"
-      },
-      "support": {
-        "title": "Online Support",
-        "desc": "24/7 Chat available"
-      },
-      "webinars": {
-        "title": "Webinars",
-        "desc": "Live training sessions"
-      }
-    },
-    "support": {
-      "title": "Need help?",
-      "description": "Our support team is available to answer all your questions.",
-      "email": "Email",
-      "phone": "Phone",
-      "hours": "Hours",
-      "contactButton": "Contact support"
-    },
+    "questionsCount": "{{count}} questions",
     "categories": {
+      "start": {
+        "title": "Getting started",
+        "questions": {
+          "q1": {
+            "question": "How do I sign my school up?",
+            "answer": "Click “Get started” and fill in the form: school, country, city and director. The platform team then reviews your request."
+          },
+          "q2": {
+            "question": "What happens when my request is accepted?",
+            "answer": "The school is created with its base document templates, and the director receives a temporary access code, valid for 7 days. They enter it on the password reset page to choose their password."
+          },
+          "q3": {
+            "question": "Which languages is the application available in?",
+            "answer": "French, English, Russian and Lingala. The Lingala is still being proofread."
+          }
+        }
+      },
       "accounts": {
-        "title": "Accounts & Users",
+        "title": "Accounts and access",
         "questions": {
-          "createAccount": {
-            "question": "How do I create an account on EcoLinga?",
-            "answer": "Click 'Get Started' in the top right, then follow the registration steps. You will receive a confirmation email to activate your account. Administrators can also create accounts for students and teachers at their institution."
+          "q1": {
+            "question": "What are the roles?",
+            "answer": "Management (director and administrators), secretariat, teachers, parents and students. Each role only sees the screens that concern it."
           },
-          "addChildren": {
-            "question": "How do I add multiple children to a parent account?",
-            "answer": "In your parent space, go to 'My Children' then click 'Add a Child'. Enter the code provided by your child's institution. You can follow multiple children enrolled in different institutions."
+          "q2": {
+            "question": "How do I sign in?",
+            "answer": "With your email, your phone number or your username, and your password."
           },
-          "changePassword": {
-            "question": "How do I change my password?",
-            "answer": "Access your profile by clicking on your avatar, then 'Security Settings' and 'Change Password'. You will receive a confirmation email to validate the change."
+          "q3": {
+            "question": "I have a code to enter, where do I do it?",
+            "answer": "Under the sign-in form, open the code link, enter the code and choose your password. The code comes from your school's management, or from the platform team for a director."
+          },
+          "q4": {
+            "question": "How does a parent see their children?",
+            "answer": "Management links each student to their parent. Once signed in, the parent finds their children, their grades, attendance and documents."
           }
         }
       },
-      "courses": {
-        "title": "Courses & Pedagogy",
+      "documents": {
+        "title": "Documents and signatures",
         "questions": {
-          "publishCourses": {
-            "question": "How do teachers publish courses?",
-            "answer": "Teachers access their educational space, create a new course, add resources (documents, videos, links) and publish it. Students receive an automatic notification."
+          "q1": {
+            "question": "Which documents can be issued?",
+            "answer": "Report cards, enrollment sheets, teacher contracts, certificates, receipts and diplomas, from templates each school can adapt."
           },
-          "askQuestions": {
-            "question": "Can students ask questions about courses?",
-            "answer": "Yes, each course has a discussion space where students can ask questions. Teachers respond and answers are visible to the entire class."
+          "q2": {
+            "question": "Who can sign?",
+            "answer": "Management. It can let the secretariat issue some templates; contracts and diplomas are reserved to management by default."
           },
-          "trackProgress": {
-            "question": "How do I track student progress?",
-            "answer": "A dedicated dashboard shows grades, assignments submitted, time spent on each module, and progress statistics for each student."
+          "q3": {
+            "question": "How do I check a document is genuine?",
+            "answer": "Each signed document carries a unique number and a QR code. Scanning it opens a public page confirming the school did issue the document."
+          },
+          "q4": {
+            "question": "Can an issued document be changed?",
+            "answer": "No, the PDF is frozen when it is issued. Changing the template afterwards does not change documents already issued."
           }
         }
       },
-      "security": {
-        "title": "Security & Privacy",
+      "offline": {
+        "title": "Offline and data",
         "questions": {
-          "dataProtection": {
-            "question": "How are student data protected?",
-            "answer": "All data is encrypted with SSL/TLS. We comply with GDPR and regulations on the protection of minors. Data is hosted in Europe with daily backups."
+          "q1": {
+            "question": "Does the application work without internet?",
+            "answer": "Yes, with a server installed at the school: it keeps working without internet and syncs with the cloud when the connection is back. Messaging and live classes need internet."
           },
-          "accessLevels": {
-            "question": "What are the different access levels?",
-            "answer": "There are 4 main roles: Administrator (full access), Teacher (educational management), Student (access to courses and grades), Parent (child monitoring). Each role has specific permissions."
+          "q2": {
+            "question": "Who sees my school's data?",
+            "answer": "Only the people of your school, according to their role. Each school only sees its own data."
           },
-          "parentControl": {
-            "question": "Can I control what parents see?",
-            "answer": "Yes, teachers and administrators can configure information visibility: detailed grades or averages only, public or private comments, etc."
+          "q3": {
+            "question": "Can I tell who changed a piece of information?",
+            "answer": "Yes, the change history shows who changed what, and when."
           }
-        }
-      },
-      "pricing": {
-        "title": "Pricing & Billing",
-        "questions": {
-          "plans": {
-            "question": "What pricing plans are available?",
-            "answer": "We offer 3 plans: Essential (up to 300 students), Professional (up to 1000 students) with advanced analytics, and Enterprise (unlimited) with dedicated support. Contact us for a custom quote."
-          },
-          "trial": {
-            "question": "Is there a free trial period?",
-            "answer": "Yes, all plans include 30 days of free trial with no commitment. No credit card required for the trial period."
-          },
-          "billing": {
-            "question": "How does billing work?",
-            "answer": "Annual or monthly billing at your choice. Payment by credit card, bank transfer or check. 15% discount for annual commitment. Invoices available in the admin space."
-          }
-        }
-      },
-      "reports": {
-        "title": "Reports",
-        "subtitle": "Manage and view all reports",
-        "loading": "Loading...",
-        "error": "An error occurred",
-        "noReports": "No reports found",
-        "newReport": "New report",
-        "createReport": "Create report",
-        "viewDetails": "View details",
-        "filters": {
-          "status": "Status",
-          "category": "Category",
-          "dateFrom": "Start date",
-          "allStatuses": "All statuses",
-          "allCategories": "All categories",
-          "all": "All"
-        },
-        "status": {
-          "new": "New",
-          "in_review": "In review",
-          "resolved": "Resolved",
-          "dismissed": "Dismissed"
-        },
-        "category": {
-          "harassment": "Harassment",
-          "behavior": "Behavior",
-          "material": "Material",
-          "security": "Security",
-          "teacher_absence": "Teacher absence",
-          "other": "Other"
-        },
-        "form": {
-          "title": "Create a report",
-          "category": "Category",
-          "categoryPlaceholder": "Select a category",
-          "otherCategory": "Other category",
-          "otherCategoryPlaceholder": "Specify the category",
-          "description": "Description",
-          "descriptionPlaceholder": "Describe the report...",
-          "involvedPerson": "Involved person (optional)",
-          "involvedPersonPlaceholder": "Person's name",
-          "involvedPersonRole": "Person's role (optional)",
-          "rolePlaceholder": "Select a role",
-          "isAnonymous": "Anonymous report",
-          "cancel": "Cancel",
-          "submit": "Submit",
-          "submitting": "Submitting..."
-        },
-        "role": {
-          "teacher": "Teacher",
-          "staff": "Staff",
-          "director": "Director",
-          "student": "Student",
-          "other": "Other"
-        },
-        "detail": {
-          "title": "Report details",
-          "category": "Category",
-          "description": "Description",
-          "involvedPerson": "Involved person",
-          "createdAt": "Created at",
-          "isAnonymous": "Anonymous",
-          "yes": "Yes",
-          "no": "No",
-          "resolutionNote": "Resolution note",
-          "resolvedAt": "Resolved at",
-          "updateStatus": "Change status",
-          "newStatus": "New status",
-          "newStatusPlaceholder": "New status",
-          "note": "Note (optional)",
-          "notePlaceholder": "Note...",
-          "update": "Update",
-          "updating": "Updating...",
-          "loading": "Loading..."
-        },
-        "list": {
-          "anonymous": "Anonymous",
-          "identified": "Identified"
         }
       }
-    },
-    "questionsCount": "{{count}} questions"
+    }
   },
   "verifyDocument": {
     "heading": "Document verification",
@@ -2770,5 +2666,156 @@
     "noSchoolFound": "No school found",
     "searchSchool": "Search for a school…",
     "selectSchool": "Choose a school"
+  },
+  "features": {
+    "hero": {
+      "badge": "Features",
+      "title": "Everything to run your school, in one place",
+      "description": "EcoLinga brings school life, grades, official documents and student follow-up together. Each school stays in control of its data, even when the connection is unreliable."
+    },
+    "groups": {
+      "academic": {
+        "title": "School life",
+        "description": "The organisation of the year, from classes to events.",
+        "items": {
+          "i1": "Classes, students and enrollments, with each student's class",
+          "i2": "Timetables by class and by teacher",
+          "i3": "Student and teacher attendance, with reports",
+          "i4": "School events and curricula by class"
+        }
+      },
+      "grades": {
+        "title": "Grades and report cards",
+        "description": "From entering grades to handing out the report card.",
+        "items": {
+          "i1": "Assessments and grades entered by teachers",
+          "i2": "Grading periods the school management can close",
+          "i3": "Printable grade sheet",
+          "i4": "Official report card generated from the grades, then signed"
+        }
+      },
+      "documents": {
+        "title": "Official documents",
+        "description": "Clean, signed and verifiable documents.",
+        "items": {
+          "i1": "Report cards, enrollment sheets, teacher contracts, certificates, receipts and diplomas",
+          "i2": "Templates each school adapts with the editor",
+          "i3": "Unique number and signature of the authorised person",
+          "i4": "PDF frozen at issue, with a QR code to check authenticity online"
+        }
+      },
+      "people": {
+        "title": "People and access",
+        "description": "Everyone sees what concerns them, nothing more.",
+        "items": {
+          "i1": "Records for students, teachers and parents",
+          "i2": "Supporting documents to validate (enrollment, recruitment)",
+          "i3": "Roles: management, secretariat, teacher, parent, student",
+          "i4": "Delegation: management lets the secretariat issue some documents"
+        }
+      },
+      "communication": {
+        "title": "Communication and online classes",
+        "description": "Available with the online version of EcoLinga.",
+        "items": {
+          "i1": "Internal messaging between members of the school",
+          "i2": "Live classes by video call",
+          "i3": "Notifications in the application"
+        }
+      },
+      "platform": {
+        "title": "Several schools, even without internet",
+        "description": "Designed for unreliable connections.",
+        "items": {
+          "i1": "Several schools under the same management",
+          "i2": "A server installed at the school: the application stays available without internet, then syncs with the cloud",
+          "i3": "Change history: who changed what, and when",
+          "i4": "Interface in French, English, Russian and Lingala"
+        }
+      }
+    }
+  },
+  "users": {
+    "hero": {
+      "badge": "Users",
+      "title": "One application, a space for everyone",
+      "description": "Each role sees the tools it needs. Rights depend on the role, and each school only sees its own data."
+    },
+    "roles": {
+      "direction": {
+        "title": "Management",
+        "subtitle": "Director and administrators",
+        "items": {
+          "i1": "Manages classes, teachers, students and parents",
+          "i2": "Validates records and closes grading periods",
+          "i3": "Signs report cards and official documents",
+          "i4": "Adapts document templates and delegates their issue"
+        }
+      },
+      "secretary": {
+        "title": "Secretariat",
+        "subtitle": "Day-to-day administration",
+        "items": {
+          "i1": "Follows enrollments and records",
+          "i2": "Issues and signs the documents management has delegated",
+          "i3": "Manages teachers, parents and events",
+          "i4": "Follows attendance"
+        }
+      },
+      "teacher": {
+        "title": "Teachers",
+        "subtitle": "Work in class",
+        "items": {
+          "i1": "See their timetable and their courses",
+          "i2": "Enter grades and attendance",
+          "i3": "Consult the school curricula",
+          "i4": "Talk through internal messaging"
+        }
+      },
+      "parent": {
+        "title": "Parents",
+        "subtitle": "Following their children",
+        "items": {
+          "i1": "Find their children and their timetable",
+          "i2": "See grades, attendance and report cards",
+          "i3": "Access their children's documents",
+          "i4": "Write to the school through messaging"
+        }
+      },
+      "student": {
+        "title": "Students",
+        "subtitle": "Their schooling",
+        "items": {
+          "i1": "See their timetable, courses and curricula",
+          "i2": "Follow their grades and attendance",
+          "i3": "Download their documents",
+          "i4": "See the events calendar"
+        }
+      }
+    },
+    "start": {
+      "title": "How a school gets started",
+      "description": "A few steps, nothing to install.",
+      "steps": {
+        "s1": {
+          "title": "The school signs up",
+          "description": "The form asks for the school, its location and its director."
+        },
+        "s2": {
+          "title": "The request is reviewed",
+          "description": "The platform team accepts or rejects the request, with a reason when rejected."
+        },
+        "s3": {
+          "title": "The director takes over",
+          "description": "They receive a temporary access code and choose their password. The base document templates are already installed: they create their classes, teachers and students."
+        }
+      }
+    }
+  },
+  "publicCta": {
+    "title": "Ready to try EcoLinga?",
+    "description": "Sign your school up: your request is reviewed, then the director receives an access code to get started.",
+    "register": "Sign my school up",
+    "login": "Sign in"
   }
 }
