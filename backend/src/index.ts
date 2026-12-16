@@ -32,12 +32,13 @@ async function bootstrap(): Promise<void> {
   // A school's server installs none: its templates come from the cloud, with the
   // same ids, so that what it issues is understood there (ADR-011).
   try {
-    const { installed, upgraded } =
+    const { installed, upgraded, retired } =
       env.DEPLOYMENT_MODE === 'school'
-        ? { installed: 0, upgraded: 0 }
+        ? { installed: 0, upgraded: 0, retired: 0 }
         : await installBaseTemplates();
     if (installed) console.log(`✓ ${installed} base document template(s) installed`);
     if (upgraded) console.log(`✓ ${upgraded} base document template(s) updated`);
+    if (retired) console.log(`✓ ${retired} duplicate document template(s) archived`);
   } catch (error) {
     console.warn(
       'Base document templates not installed:',

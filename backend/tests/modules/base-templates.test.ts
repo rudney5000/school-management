@@ -42,6 +42,7 @@ describe('installBaseTemplates', () => {
     await expect(installBaseTemplates()).resolves.toEqual({
       installed: EXPECTED * 2,
       upgraded: 0,
+      retired: 0,
     });
 
     for (const { tenant, actor } of [first, second]) {
@@ -85,11 +86,15 @@ describe('installBaseTemplates', () => {
     await getDocuments().templates.renameTemplate(actor, renamed!.id, 'Notre version');
     await getDocuments().templates.archive(actor, archived!.id);
 
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
+    await expect(installBaseTemplates()).resolves.toEqual({
+      installed: 0,
+      upgraded: 0,
+      retired: 0,
+    });
     expect(await templatesOf(tenant, actor.userId)).toHaveLength(EXPECTED);
   });
 
-  it('reserves the diploma and the contracts to the head of the school, and opens the report card', async () => {
+  it('reserves the diploma and the teacher contract to the head of the school, and opens the report card', async () => {
     const { tenant, actor } = await schoolWithDirector();
     await installBaseTemplates();
 
@@ -99,7 +104,6 @@ describe('installBaseTemplates', () => {
       .sort();
 
     expect(reserved).toEqual([
-      "Contrat d'enseignant",
       "Contrat d'enseignant (fiche de l'enseignant)",
       "Diplôme de fin d'études",
     ]);
@@ -131,13 +135,52 @@ describe('installBaseTemplates', () => {
     const after = async (id: string) => service.find(actor, id);
     expect(await after(untouched.id)).toMatchObject({ activeVersion: 2, delegable: true });
     expect(await after(changed.id)).toMatchObject({ activeVersion: 2, delegable: false });
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
+    await expect(installBaseTemplates()).resolves.toEqual({
+      installed: 0,
+      upgraded: 0,
+      retired: 0,
+    });
+  });
+
+  it("shows the fiche d'inscription and the teacher contract once, archiving the free copies of the old install", async () => {
+    const { tenant, actor } = await schoolWithDirector();
+    const service = getDocuments().templates;
+    const scope = { schoolId: tenant.schoolId, subSchoolId: null };
+    const layout = baseTemplates[0]!.layout as never;
+    // As installed before these two became engine types.
+    const legacy = async (key: string, name: string) => {
+      const created = await service.create(actor, { scope, documentType: 'free', name, layout });
+      await service.publish(actor, created.id, `Modèle de base : ${key}, révision 2`);
+      return created.id;
+    };
+    const untouchedFiche = await legacy('fiche-inscription', "Fiche d'inscription");
+    const untouchedContract = await legacy('contrat-enseignant', "Contrat d'enseignant");
+    // A school that renamed its copy keeps it.
+    const renamed = await legacy('contrat-enseignant', 'Contrat maison');
+    await service.renameTemplate(actor, renamed, 'Contrat maison 2');
+
+    await expect(installBaseTemplates()).resolves.toMatchObject({ retired: 2 });
+
+    const byId = new Map((await templatesOf(tenant, actor.userId)).map((t) => [t.id, t]));
+    expect(byId.get(untouchedFiche)?.archivedAt).toBeTruthy();
+    expect(byId.get(untouchedContract)?.archivedAt).toBeTruthy();
+    expect(byId.get(renamed)?.archivedAt).toBeFalsy();
+
+    const active = [...byId.values()].filter((t) => !t.archivedAt);
+    expect(active.filter((t) => t.name === "Fiche d'inscription")).toHaveLength(1);
+    expect(active.filter((t) => t.name.startsWith("Contrat d'enseignant"))).toHaveLength(1);
+
+    await expect(installBaseTemplates()).resolves.toMatchObject({ retired: 0 });
   });
 
   it('skips a school that has nobody to sign the templates', async () => {
     const orphan = await createTenant();
 
-    await expect(installBaseTemplates()).resolves.toEqual({ installed: 0, upgraded: 0 });
+    await expect(installBaseTemplates()).resolves.toEqual({
+      installed: 0,
+      upgraded: 0,
+      retired: 0,
+    });
     expect(await db.select().from(users).where(eq(users.role, 'director'))).toEqual([]);
     expect(await templatesOf(orphan, '00000000-0000-4000-8000-000000000000')).toEqual([]);
   });
