@@ -2,15 +2,15 @@
   "login": {
     "welcome_back": "С возвращением",
     "sign_in_to_continue": "Войдите в свой аккаунт, чтобы продолжить",
-    "email_address": "Адрес электронной почты",
     "password": "Пароль",
     "sign_in": "Войти",
     "signing_in": "Вход...",
-    "no_account": "Нет аккаунта?",
-    "create_one": "Создать аккаунт",
-    "demo_credentials": "Демо-учетные данные",
-    "admin": "Админ",
-    "password_label": "Пароль"
+    "identifier": "Эл. почта, логин или телефон",
+    "identifier_placeholder": "name@example.com",
+    "identifier_required": "Укажите эл. почту, логин или телефон",
+    "password_required": "Введите пароль",
+    "show_password": "Показать пароль",
+    "hide_password": "Скрыть пароль"
   },
   "register": {
     "create_account": "Создать аккаунт",

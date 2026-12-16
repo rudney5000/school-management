@@ -2,15 +2,15 @@
   "login": {
     "welcome_back": "Welcome back",
     "sign_in_to_continue": "Sign in to your account to continue",
-    "email_address": "Email address",
     "password": "Password",
     "sign_in": "Sign in",
     "signing_in": "Signing in...",
-    "no_account": "Don't have an account?",
-    "create_one": "Create one",
-    "demo_credentials": "Demo credentials",
-    "admin": "Admin",
-    "password_label": "Password"
+    "identifier": "Email, username or phone",
+    "identifier_placeholder": "name@example.com",
+    "identifier_required": "Email, username or phone is required",
+    "password_required": "Password is required",
+    "show_password": "Show password",
+    "hide_password": "Hide password"
   },
   "register": {
     "create_account": "Create account",
