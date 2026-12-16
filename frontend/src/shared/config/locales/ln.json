@@ -1383,114 +1383,90 @@
     "logout": "Kobima"
   },
   "faq": {
-    "nav": {
-      "home": "Ezala",
-      "faq": "Mituna oyo etunamaka mingi",
-      "login": "Kokota",
-      "getStarted": "Bandá"
-    },
     "hero": {
-      "badge": "Esika ya bosungi",
+      "badge": "Esika ya lisalisi",
       "title": "Mituna oyo etunamaka mingi",
-      "description": "Tia bisusu mbandaka ya ba masolo na yo na EcoLinga. Equipe ya bisungi na biso ezali mpo na kosunga yo."
+      "description": "Biyano na likambo ya kokomisa eteyelo, ba rôle, ba documents mpe kosala na internet te."
     },
-    "quickLinks": {
-      "documentation": {
-        "title": "Documentation",
-        "desc": "Buku ya bosungi ya mobimba"
-      },
-      "mobileApp": {
-        "title": "Application ya téléphone",
-        "desc": "Ezali na iOS mpe Android"
-      },
-      "support": {
-        "title": "Bosungi na internet",
-        "desc": "Chat 24/7 ezali"
-      },
-      "webinars": {
-        "title": "Ba webinaires",
-        "desc": "Ba formations ya na tango oyo"
-      }
-    },
-    "support": {
-      "title": "Osengi bosungi?",
-      "description": "Equipe ya bisungi na biso ezali mpo na kotia mbandaka na ba masolo nyonso.",
-      "email": "Email",
-      "phone": "Telefone",
-      "hours": "Ba ngonga",
-      "contactButton": "Kotisa na bosungi"
-    },
+    "questionsCount": "{{count}} mituna",
     "categories": {
+      "start": {
+        "title": "Kobanda",
+        "questions": {
+          "q1": {
+            "question": "Ndenge nini nakomisa eteyelo na ngai?",
+            "answer": "Finá na « Bandá » mpe etisa formulaire: eteyelo, ekolo, engumba mpe directeur. Na sima bato ya plateforme bakotala bondeli na yo."
+          },
+          "q2": {
+            "question": "Nini ekosalema soki bondeli na ngai endimami?",
+            "answer": "Eteyelo esalemi elongo na ba modèle ya ba documents, mpe directeur azwi kode ya kokɔta ya mwa tango, ekoki mikolo 7. Akokotisa yango na page ya kobongola mot de passe mpo na kopona mot de passe na ye."
+          },
+          "q3": {
+            "question": "Application ezali na minoko nini?",
+            "answer": "Na lifalansé, lingelesi, lirusi mpe lingála. Lingála ezali kotalama naino."
+          }
+        }
+      },
       "accounts": {
-        "title": "Ba comptes & Basaleli",
+        "title": "Ba compte mpe nzela ya kokɔta",
         "questions": {
-          "createAccount": {
-            "question": "Comment na kokota compte na EcoLinga?",
-            "answer": "Kokana na 'Bandá' na likolo ya mobali mbala, sima kokota na ba étapes ya inscription. Ozali kokota email ya confirmation mpo na kotia compte na yo na mbote. Ba administrateurs bakoki mpe kosalaka ba comptes mpo na bayekoli mpe balakisi na eteyelo na bango."
+          "q1": {
+            "question": "Ba rôle ezali nini?",
+            "answer": "Bokambi (directeur mpe ba administrateur), secrétariat, balakisi, baboti mpe bayekoli. Rôle na rôle emonaka kaka ba écran oyo etali yango."
           },
-          "addChildren": {
-            "question": "Comment na kobakisa bana mingi na compte ya moboti?",
-            "answer": "Na espace ya moboti na yo, kokota na 'Bana na ngai' sima kokana na 'Bakisa mwana'. Kotia code oyo etindami na eteyelo ya mwana na yo. Ozali kokota bana mingi bazali kokota na ba eteyelo misusu."
+          "q2": {
+            "question": "Ndenge nini nakɔta?",
+            "answer": "Na email na yo, nimero ya telefone na yo to nkombo ya mosaleli, elongo na mot de passe."
           },
-          "changePassword": {
-            "question": "Comment na kobongola mot de passe ya ngai?",
-            "answer": "Kokota na profil na yo na kokana na avatar na yo, sima 'Ba paramètres ya sécurité' mpe 'Bongola mot de passe'. Ozali kokota email ya confirmation mpo na kokima kobongola."
+          "q3": {
+            "question": "Nazali na kode, nakotia yango wapi?",
+            "answer": "Na nse ya formulaire ya kokɔta, fungola lien ya kode, kotia kode mpe pona mot de passe. Kode epesami na bokambi ya eteyelo na yo, to na bato ya plateforme soki ozali directeur."
+          },
+          "q4": {
+            "question": "Ndenge nini mobateli amonaka bana na ye?",
+            "answer": "Bokambi ekangisaka moyekoli moko na moko na mobateli na ye. Soki akɔti, mobateli amonaka bana na ye, ba notes, présence mpe ba documents na bango."
           }
         }
       },
-      "courses": {
-        "title": "Ba cours & Pédagogie",
+      "documents": {
+        "title": "Ba documents mpe signature",
         "questions": {
-          "publishCourses": {
-            "question": "Comment ba enseignants bazali kotisa ba cours?",
-            "answer": "Ba enseignants bakota na espace pédagogique na bango, basala cours ya sika, bakisaka ba ressources (ba documents, ba vidéos, ba liens) mpe batisa yango. Bayekoli bakota notification automatique."
+          "q1": {
+            "question": "Ba documents nini ekoki kobima?",
+            "answer": "Ba bulletin, ba fiche ya bokomisi, ba contrat ya balakisi, ba attestation, ba certificat, ba reçu mpe ba diplôme, na ba modèle oyo eteyelo moko na moko akoki kobongisa."
           },
-          "askQuestions": {
-            "question": "Bayekoli bakoki kokota masolo na ba cours?",
-            "answer": "Iyo, cours nyonso ezali na espace ya discussion awa bayekoli bakoki kokota masolo. Ba enseignants bazali kotia mbandaka mpe ba mbandaka ezali monana na classe nyonso."
+          "q2": {
+            "question": "Nani akoki kosaina?",
+            "answer": "Bokambi. Ekoki kopesa secrétariat nzela ya kobimisa ba modèle mosusu; ba contrat mpe ba diplôme etikalaka mpo na bokambi."
           },
-          "trackProgress": {
-            "question": "Comment na kolanda progrès ya bayekoli?",
-            "answer": "Tableau de bord ya mosusu ezali monaka ba notes, ba devoirs ezali kotisama, tango oyo ezali pasé na module nyonso mpe ba statistiques ya progrès mpo na moyekoli nyonso."
+          "q3": {
+            "question": "Ndenge nini natala soki document ya solo?",
+            "answer": "Document moko na moko oyo esainami ezali na nimero moko kaka mpe QR code. Soki otali yango, page ya bato nyonso efungwami mpe elobi soki eteyelo abimisi document yango."
+          },
+          "q4": {
+            "question": "Tokoki kobongola document oyo ebimi déjà?",
+            "answer": "Te, PDF ekangami tango ebimi. Soki obongoli modèle na sima, ba documents oyo ebimi déjà ebongwanaka te."
           }
         }
       },
-      "security": {
-        "title": "Sécurité & Confidentialité",
+      "offline": {
+        "title": "Internet te mpe ba données",
         "questions": {
-          "dataProtection": {
-            "question": "Comment ba données ya bayekoli bazali batelami?",
-            "answer": "Ba données nyonso ezali crypté na SSL/TLS. Biso to respecti RGPD mpe ba réglementations ya protection ya mineurs. Ba données ezali na Europe mpe ba sauvegardes ya mokolo mobimba."
+          "q1": {
+            "question": "Application esalaka na internet te?",
+            "answer": "Iyo, na serveur oyo etiami na eteyelo: esalaka ata na internet te, mpe esangisami na cloud tango internet ezongi. Ba message mpe mateya na tango ya solo esengi internet."
           },
-          "accessLevels": {
-            "question": "Ba niveaux d'accès nini bazali?",
-            "answer": "Ezali na ba rôles 4 ya liboso: Administrateur (accès ya mobimba), Enseignant (gestion pédagogique), Élève (accès ya cours mpe ba notes), Parent (kolanda bana). Rôle nyonso ezali na ba permissions ya yango."
+          "q2": {
+            "question": "Nani amonaka ba données ya eteyelo na ngai?",
+            "answer": "Kaka bato ya eteyelo na yo, engebene na rôle na bango. Eteyelo moko na moko emonaka kaka ba données na yango."
           },
-          "parentControl": {
-            "question": "Nakoki kokola moboti azali mona?",
-            "answer": "Iyo, ba enseignants mpe ba administrateurs bakoki kokola visibilité ya ba informations: ba notes ya detailé to ba moyenne nyonso, ba commentaires publics to privés, etc."
-          }
-        }
-      },
-      "pricing": {
-        "title": "Tarification & Facturation",
-        "questions": {
-          "plans": {
-            "question": "Ba plans tarifaires nini bazali?",
-            "answer": "Bisoto tozali na ba formules 3: Essential (kino 300 bayekoli), Professional (kino 1000 bayekoli) mpe ba analyses ya avancé, mpe Enterprise (illimité) mpe bosungi ya dédié. Kotisa biso mpo na devis ya personnalisé."
-          },
-          "trial": {
-            "question": "Ezali na période ya essai gratuit?",
-            "answer": "Iyo, formule nyonso ezali na mibu 30 ya essai gratuit sans engagement. Carte bancaire te esengeli mpo na période ya essai."
-          },
-          "billing": {
-            "question": "Comment facturation ezali kokota?",
-            "answer": "Facturation annuelle to mensuelle na choix na yo. Paiement na carte bancaire, virement to chèque. Réduction ya 15% mpo na engagement annuel. Ba factures ezali na espace ya administrateur."
+          "q3": {
+            "question": "Tokoki koyeba nani abongoli eloko?",
+            "answer": "Iyo, lisolo ya mbongwana emonisaka nani abongoli nini, mpe ntango nini."
           }
         }
       }
-    },
-    "questionsCount": "{{count}} masolo"
+    }
   },
   "changeRequests": {
     "title": "Masengi ya mbongwana",
@@ -2543,5 +2519,156 @@
       "text": "Mokanda oyo ebimisami malamu na eteyelo oyo ezali awa nsima, mpe ezali naino na motuya.",
       "title": "Mokanda ya solo"
     }
+  },
+  "features": {
+    "hero": {
+      "badge": "Misala",
+      "title": "Nyonso mpo na kokamba eteyelo na yo, na esika moko",
+      "description": "EcoLinga ezali kosangisa bomoi ya eteyelo, ba notes, ba documents ya mokili mpe kolanda bayekoli. Eteyelo moko na moko ezali kokamba ba données na yango, ata soki internet ezali malamu te."
+    },
+    "groups": {
+      "academic": {
+        "title": "Bomoi ya eteyelo",
+        "description": "Ndenge mobu ya kelasi ebongisami, uta na kelasi tii na ba évenement.",
+        "items": {
+          "i1": "Ba kelasi, bayekoli mpe bokomisi, na kelasi ya moyekoli moko na moko",
+          "i2": "Programɛ ya kelasi mpe ya molakisi moko na moko",
+          "i3": "Présence ya bayekoli mpe ya balakisi, na ba rapport",
+          "i4": "Ba évenement ya eteyelo mpe ba programme ya kelasi"
+        }
+      },
+      "grades": {
+        "title": "Ba notes mpe ba bulletin",
+        "description": "Uta na kokoma ba notes tii na kopesa bulletin.",
+        "items": {
+          "i1": "Bomekoli mpe ba notes oyo balakisi bakomi",
+          "i2": "Ba période ya ba notes oyo bokambi ekoki kokanga",
+          "i3": "Feuille ya ba notes ekoki kobimisama na papie",
+          "i4": "Bulletin ya mokili oyo esalemi na ba notes, na sima esaini"
+        }
+      },
+      "documents": {
+        "title": "Ba documents ya mokili",
+        "description": "Ba documents ya peto, esainami mpe ekoki kotalama.",
+        "items": {
+          "i1": "Ba bulletin, ba fiche ya bokomisi, ba contrat ya balakisi, ba attestation, ba certificat, ba reçu mpe ba diplôme",
+          "i2": "Ba modèle oyo eteyelo moko na moko abongisi na éditeur",
+          "i3": "Nimero moko kaka mpe signature ya moto oyo azwi nzela",
+          "i4": "PDF ekangami tango ebimi, mpe QR code mpo na kotala soki ya solo na internet"
+        }
+      },
+      "people": {
+        "title": "Bato mpe nzela ya kokɔta",
+        "description": "Moto na moto amonaka kaka oyo etali ye.",
+        "items": {
+          "i1": "Ba fiche ya bayekoli, balakisi mpe baboti",
+          "i2": "Ba dossier ya mikanda oyo esengeli kondimama (bokomisi, bokomi na mosala)",
+          "i3": "Ba rôle: bokambi, secrétariat, molakisi, mobali to mwasi oyo aboti, moyekoli",
+          "i4": "Délégation: bokambi epesi secrétariat nzela ya kobimisa ba documents mosusu"
+        }
+      },
+      "communication": {
+        "title": "Kosolola mpe mateya na internet",
+        "description": "Ezali na version ya EcoLinga ya internet.",
+        "items": {
+          "i1": "Ba message kati na bato ya eteyelo",
+          "i2": "Mateya na ndenge ya vidéo na tango ya solo",
+          "i3": "Ba notification na application"
+        }
+      },
+      "platform": {
+        "title": "Ba eteyelo mingi, ata na internet te",
+        "description": "Esalemi mpo na internet oyo ezali malamu te.",
+        "items": {
+          "i1": "Ba eteyelo mingi na se ya bokambi moko",
+          "i2": "Serveur oyo etiami na eteyelo: application ezali kosala ata na internet te, na sima esangisami na cloud",
+          "i3": "Lisolo ya mbongwana: nani abongoli nini, mpe ntango nini",
+          "i4": "Interface na lifalansé, lingelesi, lirusi mpe lingála"
+        }
+      }
+    }
+  },
+  "users": {
+    "hero": {
+      "badge": "Basaleli",
+      "title": "Application moko, esika na moto na moto",
+      "description": "Rôle na rôle emonaka bisaleli oyo ezali na yango mposa. Ba droit etalelaka rôle, mpe eteyelo moko na moko emonaka kaka ba données na yango."
+    },
+    "roles": {
+      "direction": {
+        "title": "Bokambi",
+        "subtitle": "Directeur mpe ba administrateur",
+        "items": {
+          "i1": "Akambaka ba kelasi, balakisi, bayekoli mpe baboti",
+          "i2": "Andimaka ba dossier mpe akangaka ba période ya ba notes",
+          "i3": "Asainaka ba bulletin mpe ba documents ya mokili",
+          "i4": "Abongisaka ba modèle ya ba documents mpe apesaka nzela ya kobimisa yango"
+        }
+      },
+      "secretary": {
+        "title": "Secrétariat",
+        "subtitle": "Mosala ya administration ya mokolo na mokolo",
+        "items": {
+          "i1": "Alandaka bokomisi mpe ba dossier",
+          "i2": "Abimisaka mpe asainaka ba documents oyo bokambi epesi ye",
+          "i3": "Akambaka balakisi, baboti mpe ba évenement",
+          "i4": "Alandaka présence"
+        }
+      },
+      "teacher": {
+        "title": "Balakisi",
+        "subtitle": "Mosala na kelasi",
+        "items": {
+          "i1": "Batalaka programɛ na bango mpe mateya na bango",
+          "i2": "Bakomaka ba notes mpe présence",
+          "i3": "Batalaka ba programme ya eteyelo",
+          "i4": "Bazali kosolola na ba message ya kati"
+        }
+      },
+      "parent": {
+        "title": "Baboti",
+        "subtitle": "Kolanda bana na bango",
+        "items": {
+          "i1": "Bamonaka bana na bango mpe programɛ na bango",
+          "i2": "Batalaka ba notes, présence mpe ba bulletin",
+          "i3": "Bazwaka ba documents ya bana na bango",
+          "i4": "Bakomelaka eteyelo na ba message"
+        }
+      },
+      "student": {
+        "title": "Bayekoli",
+        "subtitle": "Boyekoli na bango",
+        "items": {
+          "i1": "Batalaka programɛ, mateya mpe ba programme",
+          "i2": "Balandaka ba notes mpe présence na bango",
+          "i3": "Bakitisaka ba documents na bango",
+          "i4": "Batalaka calendrier ya ba évenement"
+        }
+      }
+    },
+    "start": {
+      "title": "Ndenge eteyelo ebandaka",
+      "description": "Bambala moke, esengeli kotia eloko te.",
+      "steps": {
+        "s1": {
+          "title": "Eteyelo ekomisi nkombo",
+          "description": "Formulaire esengi eteyelo, esika ezali mpe directeur na yango."
+        },
+        "s2": {
+          "title": "Bondeli etalami",
+          "description": "Bato ya plateforme bandimaka to baboyaka bondeli, mpe bapesaka ntina soki baboyi."
+        },
+        "s3": {
+          "title": "Directeur azwi esika na ye",
+          "description": "Azwi kode ya kokɔta ya mwa tango mpe aponi mot de passe na ye. Ba modèle ya ba documents ezali déjà: akoki kosala ba kelasi, balakisi mpe bayekoli."
+        }
+      }
+    }
+  },
+  "publicCta": {
+    "title": "Olingi komeka EcoLinga?",
+    "description": "Komisa nkombo ya eteyelo na yo: bondeli ekotalama, na sima directeur akozwa kode ya kokɔta mpo na kobanda.",
+    "register": "Komisa eteyelo na ngai",
+    "login": "Kokɔta"
   }
 }

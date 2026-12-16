@@ -21,12 +21,12 @@ export function Navigation() {
       </LocaleLink>
 
       <div className="hidden items-center gap-8 text-sm text-slate-600 md:flex">
-        <a href="#features" className="hover:text-slate-950">
+        <LocaleLink to="/features" className="hover:text-slate-950">
           {t('home.hero_section.features')}
-        </a>
-        <a href="#users" className="hover:text-slate-950">
+        </LocaleLink>
+        <LocaleLink to="/users" className="hover:text-slate-950">
           {t('home.hero_section.users')}
-        </a>
+        </LocaleLink>
         <LocaleLink to="/faq" className="hover:text-slate-950">
           {t('home.hero_section.faq')}
         </LocaleLink>

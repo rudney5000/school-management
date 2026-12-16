@@ -21,6 +21,7 @@ export * from './label';
 export * from './locale-link/localeLink';
 export * from './navigation-menu';
 export * from './Navigation';
+export * from './public-page';
 export * from './multiSelectOrCreate';
 export * from './multi-select';
 export * from './scroll-area';

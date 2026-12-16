@@ -1425,194 +1425,90 @@
     "logout": "Déconnexion"
   },
   "faq": {
-    "nav": {
-      "home": "Accueil",
-      "faq": "FAQ",
-      "login": "Connexion",
-      "getStarted": "Commencer"
-    },
     "hero": {
-      "badge": "Centre d'Aide",
-      "title": "Questions Fréquentes",
-      "description": "Retrouvez toutes les réponses à vos questions sur EcoLinga. Notre équipe support est également disponible pour vous aider."
+      "badge": "Centre d'aide",
+      "title": "Questions fréquentes",
+      "description": "Les réponses sur l'inscription d'une école, les rôles, les documents et le fonctionnement hors ligne."
     },
-    "quickLinks": {
-      "documentation": {
-        "title": "Documentation",
-        "desc": "Guide complet d'utilisation"
-      },
-      "mobileApp": {
-        "title": "Application Mobile",
-        "desc": "iOS & Android disponibles"
-      },
-      "support": {
-        "title": "Support en ligne",
-        "desc": "Chat 24/7 disponible"
-      },
-      "webinars": {
-        "title": "Webinaires",
-        "desc": "Formations en direct"
-      }
-    },
-    "support": {
-      "title": "Besoin d'aide?",
-      "description": "Notre équipe support est disponible pour répondre à toutes vos questions.",
-      "email": "Email",
-      "phone": "Téléphone",
-      "hours": "Horaires",
-      "contactButton": "Contacter le support"
-    },
+    "questionsCount": "{{count}} questions",
     "categories": {
+      "start": {
+        "title": "Démarrer",
+        "questions": {
+          "q1": {
+            "question": "Comment inscrire mon école ?",
+            "answer": "Cliquez sur « Commencer » et remplissez le formulaire : école, pays, ville et directeur. Votre demande est ensuite examinée par l'équipe de la plateforme."
+          },
+          "q2": {
+            "question": "Que se passe-t-il quand ma demande est acceptée ?",
+            "answer": "L'école est créée avec ses modèles de documents de base, et le directeur reçoit un code d'accès temporaire, valable 7 jours. Il le saisit sur la page de réinitialisation du mot de passe pour choisir son mot de passe."
+          },
+          "q3": {
+            "question": "Dans quelles langues l'application est-elle disponible ?",
+            "answer": "En français, en anglais, en russe et en lingala. Le lingala est en cours de relecture."
+          }
+        }
+      },
       "accounts": {
-        "title": "Comptes & Utilisateurs",
+        "title": "Comptes et accès",
         "questions": {
-          "createAccount": {
-            "question": "Comment créer un compte sur EcoLinga?",
-            "answer": "Cliquez sur 'Commencer' en haut à droite, puis suivez les étapes d'inscription. Vous recevrez un email de confirmation pour activer votre compte. Les administrateurs peuvent également créer des comptes pour les élèves et enseignants de leur établissement."
+          "q1": {
+            "question": "Quels sont les rôles ?",
+            "answer": "Direction (directeur et administrateurs), secrétariat, enseignants, parents et élèves. Chaque rôle ne voit que les écrans qui le concernent."
           },
-          "addChildren": {
-            "question": "Comment ajouter plusieurs enfants à un compte parent?",
-            "answer": "Dans votre espace parent, allez dans 'Mes enfants' puis cliquez sur 'Ajouter un enfant'. Entrez le code fourni par l'établissement de votre enfant. Vous pouvez suivre plusieurs enfants scolarisés dans différents établissements."
+          "q2": {
+            "question": "Comment me connecter ?",
+            "answer": "Avec votre e-mail, votre numéro de téléphone ou votre identifiant, et votre mot de passe."
           },
-          "changePassword": {
-            "question": "Comment changer mon mot de passe?",
-            "answer": "Accédez à votre profil en cliquant sur votre avatar, puis 'Paramètres de sécurité' et 'Changer le mot de passe'. Vous recevrez un email de confirmation pour valider le changement."
+          "q3": {
+            "question": "J'ai un code à saisir, où le faire ?",
+            "answer": "Sous le formulaire de connexion, ouvrez le lien du code, saisissez-le puis choisissez votre mot de passe. Le code est remis par la direction de votre école, ou par l'équipe de la plateforme pour un directeur."
+          },
+          "q4": {
+            "question": "Comment un parent voit-il ses enfants ?",
+            "answer": "La direction rattache chaque élève à son parent. Une fois connecté, le parent retrouve ses enfants, leurs notes, leurs présences et leurs documents."
           }
         }
       },
-      "courses": {
-        "title": "Cours & Pédagogie",
+      "documents": {
+        "title": "Documents et signatures",
         "questions": {
-          "publishCourses": {
-            "question": "Comment les enseignants publient-ils les cours?",
-            "answer": "Les enseignants accèdent à leur espace pédagogique, créent un nouveau cours, ajoutent les ressources (documents, vidéos, liens) et le publient. Les élèves reçoivent une notification automatique."
+          "q1": {
+            "question": "Quels documents peut-on émettre ?",
+            "answer": "Bulletins, fiches d'inscription, contrats d'enseignants, attestations, certificats, reçus et diplômes, à partir de modèles que chaque école peut adapter."
           },
-          "askQuestions": {
-            "question": "Les élèves peuvent-ils poser des questions sur les cours?",
-            "answer": "Oui, chaque cours dispose d'un espace de discussion où les élèves peuvent poser des questions. Les enseignants répondent et les réponses sont visibles par toute la classe."
+          "q2": {
+            "question": "Qui peut signer ?",
+            "answer": "La direction. Elle peut autoriser le secrétariat à émettre certains modèles ; les contrats et les diplômes lui sont réservés par défaut."
           },
-          "trackProgress": {
-            "question": "Comment suivre la progression des élèves?",
-            "answer": "Un tableau de bord dédié montre les notes, les devoirs rendus, le temps passé sur chaque module et les statistiques de progression pour chaque élève."
+          "q3": {
+            "question": "Comment vérifier qu'un document est authentique ?",
+            "answer": "Chaque document signé porte un numéro unique et un QR code. Le scanner ouvre une page publique qui confirme que le document a bien été émis par l'école."
+          },
+          "q4": {
+            "question": "Peut-on modifier un document déjà émis ?",
+            "answer": "Non, le PDF est figé au moment de l'émission. Modifier ensuite le modèle ne change pas les documents déjà émis."
           }
         }
       },
-      "security": {
-        "title": "Sécurité & Confidentialité",
+      "offline": {
+        "title": "Hors ligne et données",
         "questions": {
-          "dataProtection": {
-            "question": "Comment sont protégées les données des élèves?",
-            "answer": "Toutes les données sont cryptées en SSL/TLS. Nous respectons le RGPD et les réglementations sur la protection des mineurs. Les données sont hébergées en Europe avec des sauvegardes quotidiennes."
+          "q1": {
+            "question": "L'application fonctionne-t-elle sans internet ?",
+            "answer": "Oui, avec un serveur installé à l'école : il continue de fonctionner sans internet et se synchronise avec le cloud quand la connexion revient. La messagerie et les cours en direct demandent internet."
           },
-          "accessLevels": {
-            "question": "Quels sont les différents niveaux d'accès?",
-            "answer": "Il existe 4 rôles principaux: Administrateur (accès complet), Enseignant (gestion pédagogique), Élève (accès cours et notes), Parent (suivi enfants). Chaque rôle a des permissions spécifiques."
+          "q2": {
+            "question": "Qui voit les données de mon école ?",
+            "answer": "Seules les personnes de votre école, selon leur rôle. Chaque école ne voit que ses propres données."
           },
-          "parentControl": {
-            "question": "Puis-je contrôler ce que voient les parents?",
-            "answer": "Oui, les enseignants et administrateurs peuvent configurer la visibilité des informations: notes détaillées ou moyennes uniquement, commentaires publics ou privés, etc."
+          "q3": {
+            "question": "Peut-on savoir qui a modifié une information ?",
+            "answer": "Oui, l'historique des modifications indique qui a changé quoi, et quand."
           }
-        }
-      },
-      "pricing": {
-        "title": "Tarification & Facturation",
-        "questions": {
-          "plans": {
-            "question": "Quels sont les plans tarifaires disponibles?",
-            "answer": "Nous proposons 3 formules: Essential (jusqu'à 300 élèves), Professional (jusqu'à 1000 élèves) avec analyses avancées, et Enterprise (illimité) avec support dédié. Contactez-nous pour un devis personnalisé."
-          },
-          "trial": {
-            "question": "Y a-t-il une période d'essai gratuit?",
-            "answer": "Oui, toutes les formules incluent 30 jours d'essai gratuit sans engagement. Aucune carte bancaire demandée pour la période d'essai."
-          },
-          "billing": {
-            "question": "Comment se passe la facturation?",
-            "answer": "Facturation annuelle ou mensuelle au choix. Paiement par carte bancaire, virement ou chèque. Réduction de 15% pour engagement annuel. Factures disponibles dans l'espace administrateur."
-          }
-        }
-      },
-      "reports": {
-        "title": "Signalements",
-        "subtitle": "Gérer et consulter tous les signalements",
-        "loading": "Chargement...",
-        "error": "Une erreur est survenue",
-        "noReports": "Aucun signalement trouvé",
-        "newReport": "Nouveau signalement",
-        "createReport": "Créer un signalement",
-        "viewDetails": "Voir détails",
-        "filters": {
-          "status": "Statut",
-          "category": "Catégorie",
-          "dateFrom": "Date de début",
-          "allStatuses": "Tous les statuts",
-          "allCategories": "Toutes les catégories",
-          "all": "Tous"
-        },
-        "status": {
-          "new": "Nouveau",
-          "in_review": "En cours",
-          "resolved": "Résolu",
-          "dismissed": "Rejeté"
-        },
-        "category": {
-          "harassment": "Harcèlement",
-          "behavior": "Comportement",
-          "material": "Matériel",
-          "security": "Sécurité",
-          "teacher_absence": "Absence enseignant",
-          "other": "Autre"
-        },
-        "form": {
-          "title": "Créer un signalement",
-          "category": "Catégorie",
-          "categoryPlaceholder": "Sélectionner une catégorie",
-          "otherCategory": "Autre catégorie",
-          "otherCategoryPlaceholder": "Précisez la catégorie",
-          "description": "Description",
-          "descriptionPlaceholder": "Décrivez le signalement...",
-          "involvedPerson": "Personne concernée (optionnel)",
-          "involvedPersonPlaceholder": "Nom de la personne",
-          "involvedPersonRole": "Rôle de la personne (optionnel)",
-          "rolePlaceholder": "Sélectionner un rôle",
-          "isAnonymous": "Signalement anonyme",
-          "cancel": "Annuler",
-          "submit": "Envoyer",
-          "submitting": "Envoi..."
-        },
-        "role": {
-          "teacher": "Enseignant",
-          "staff": "Personnel",
-          "director": "Directeur",
-          "student": "Élève",
-          "other": "Autre"
-        },
-        "detail": {
-          "title": "Détails du signalement",
-          "category": "Catégorie",
-          "description": "Description",
-          "involvedPerson": "Personne concernée",
-          "createdAt": "Date de création",
-          "isAnonymous": "Anonyme",
-          "yes": "Oui",
-          "no": "Non",
-          "resolutionNote": "Note de résolution",
-          "resolvedAt": "Résolu le",
-          "updateStatus": "Changer le statut",
-          "newStatus": "Nouveau statut",
-          "newStatusPlaceholder": "Nouveau statut",
-          "note": "Note (optionnel)",
-          "notePlaceholder": "Note...",
-          "update": "Mettre à jour",
-          "updating": "Mise à jour...",
-          "loading": "Chargement..."
-        },
-        "list": {
-          "anonymous": "Anonyme",
-          "identified": "Identifié"
         }
       }
-    },
-    "questionsCount": "{{count}} questions"
+    }
   },
   "verifyDocument": {
     "heading": "Vérification de document",
@@ -2794,5 +2690,156 @@
     "noSchoolFound": "Aucune école trouvée",
     "searchSchool": "Rechercher une école…",
     "selectSchool": "Choisir une école"
+  },
+  "features": {
+    "hero": {
+      "badge": "Fonctionnalités",
+      "title": "Tout pour gérer votre école, au même endroit",
+      "description": "EcoLinga réunit la vie scolaire, les notes, les documents officiels et le suivi des élèves. Chaque école garde le contrôle de ses données, même quand la connexion est instable."
+    },
+    "groups": {
+      "academic": {
+        "title": "Vie scolaire",
+        "description": "L'organisation de l'année, de la classe aux événements.",
+        "items": {
+          "i1": "Classes, élèves et inscriptions, avec la classe de chaque élève",
+          "i2": "Emplois du temps par classe et par enseignant",
+          "i3": "Présences des élèves et des enseignants, avec des rapports",
+          "i4": "Événements de l'école et programmes scolaires par classe"
+        }
+      },
+      "grades": {
+        "title": "Notes et bulletins",
+        "description": "De la saisie des notes à la remise du bulletin.",
+        "items": {
+          "i1": "Évaluations et notes saisies par les enseignants",
+          "i2": "Périodes de notes que la direction peut clôturer",
+          "i3": "Feuille de notes imprimable",
+          "i4": "Bulletin officiel généré à partir des notes, puis signé"
+        }
+      },
+      "documents": {
+        "title": "Documents officiels",
+        "description": "Des documents propres, signés et vérifiables.",
+        "items": {
+          "i1": "Bulletins, fiches d'inscription, contrats d'enseignants, attestations, certificats, reçus et diplômes",
+          "i2": "Modèles que chaque école adapte avec l'éditeur",
+          "i3": "Numéro unique et signature de la personne autorisée",
+          "i4": "PDF figé à l'émission et QR code pour vérifier l'authenticité en ligne"
+        }
+      },
+      "people": {
+        "title": "Personnes et accès",
+        "description": "Chacun voit ce qui le concerne, rien de plus.",
+        "items": {
+          "i1": "Fiches des élèves, des enseignants et des parents",
+          "i2": "Dossiers de pièces justificatives à valider (inscription, recrutement)",
+          "i3": "Rôles : direction, secrétariat, enseignant, parent, élève",
+          "i4": "Délégation : la direction autorise le secrétariat à émettre certains documents"
+        }
+      },
+      "communication": {
+        "title": "Communication et cours en ligne",
+        "description": "Disponibles avec la version en ligne d'EcoLinga.",
+        "items": {
+          "i1": "Messagerie interne entre les membres de l'école",
+          "i2": "Cours en direct en visioconférence",
+          "i3": "Notifications dans l'application"
+        }
+      },
+      "platform": {
+        "title": "Plusieurs écoles, même sans internet",
+        "description": "Pensé pour des connexions instables.",
+        "items": {
+          "i1": "Plusieurs établissements sous une même direction",
+          "i2": "Un serveur installé à l'école : l'application reste disponible sans internet puis se synchronise avec le cloud",
+          "i3": "Historique des modifications : qui a changé quoi, et quand",
+          "i4": "Interface en français, anglais, russe et lingala"
+        }
+      }
+    }
+  },
+  "users": {
+    "hero": {
+      "badge": "Utilisateurs",
+      "title": "Une application, un espace pour chacun",
+      "description": "Chaque rôle voit les outils dont il a besoin. Les droits dépendent du rôle, et chaque école ne voit que ses propres données."
+    },
+    "roles": {
+      "direction": {
+        "title": "Direction",
+        "subtitle": "Directeur et administrateurs",
+        "items": {
+          "i1": "Gère les classes, les enseignants, les élèves et les parents",
+          "i2": "Valide les dossiers et clôture les périodes de notes",
+          "i3": "Signe les bulletins et les documents officiels",
+          "i4": "Adapte les modèles de documents et délègue leur émission"
+        }
+      },
+      "secretary": {
+        "title": "Secrétariat",
+        "subtitle": "La gestion administrative au quotidien",
+        "items": {
+          "i1": "Suit les inscriptions et les dossiers",
+          "i2": "Émet et signe les documents que la direction lui a délégués",
+          "i3": "Gère les enseignants, les parents et les événements",
+          "i4": "Suit les présences"
+        }
+      },
+      "teacher": {
+        "title": "Enseignants",
+        "subtitle": "Le travail en classe",
+        "items": {
+          "i1": "Consultent leur emploi du temps et leurs cours",
+          "i2": "Saisissent les notes et les présences",
+          "i3": "Consultent les programmes scolaires",
+          "i4": "Échangent par la messagerie interne"
+        }
+      },
+      "parent": {
+        "title": "Parents",
+        "subtitle": "Le suivi de leurs enfants",
+        "items": {
+          "i1": "Retrouvent leurs enfants et leur emploi du temps",
+          "i2": "Consultent les notes, les présences et les bulletins",
+          "i3": "Accèdent aux documents de leurs enfants",
+          "i4": "Écrivent à l'école par la messagerie"
+        }
+      },
+      "student": {
+        "title": "Élèves",
+        "subtitle": "Leur scolarité",
+        "items": {
+          "i1": "Consultent leur emploi du temps, leurs cours et les programmes",
+          "i2": "Suivent leurs notes et leurs présences",
+          "i3": "Téléchargent leurs documents",
+          "i4": "Consultent le calendrier des événements"
+        }
+      }
+    },
+    "start": {
+      "title": "Comment démarre une école",
+      "description": "Quelques étapes, sans rien installer.",
+      "steps": {
+        "s1": {
+          "title": "L'école s'inscrit",
+          "description": "Le formulaire demande l'école, sa localisation et son directeur."
+        },
+        "s2": {
+          "title": "La demande est examinée",
+          "description": "L'équipe de la plateforme accepte ou refuse la demande, avec un motif en cas de refus."
+        },
+        "s3": {
+          "title": "Le directeur prend la main",
+          "description": "Il reçoit un code d'accès temporaire et choisit son mot de passe. Les modèles de documents de base sont déjà installés : il crée ses classes, ses enseignants et ses élèves."
+        }
+      }
+    }
+  },
+  "publicCta": {
+    "title": "Prêt à essayer EcoLinga ?",
+    "description": "Inscrivez votre école : votre demande est examinée, puis le directeur reçoit un code d'accès pour commencer.",
+    "register": "Inscrire mon école",
+    "login": "Se connecter"
   }
 }
