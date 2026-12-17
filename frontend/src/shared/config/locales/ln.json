@@ -76,7 +76,9 @@
     "settings": "Ba paramètre",
     "events": "Ba évenement",
     "curricula": "Ba programme",
-    "attendances": "Présence"
+    "attendances": "Présence",
+    "documentTemplates": "Modèles ya mikanda",
+    "documents": "Mikanda"
   },
   "home": {
     "hero_section": {
@@ -145,13 +147,13 @@
     }
   },
   "header": {
-    "search": "Rechercher...",
-    "notifications": "Notifications",
+    "search": "Luka...",
+    "notifications": "Ba notification",
     "calendar": "Kalandriye"
   },
   "dashboard": {
     "title": "Tableau de bord",
-    "subtitle": "Vue d'ensemble",
+    "subtitle": "Botali ya mobimba",
     "tagline": "Bokambi ya Eteyelo",
     "live": "Na ntango oyo",
     "aria": {
@@ -165,12 +167,12 @@
       "evening": "Mbote na pokwa"
     },
     "stats": {
-      "schools": "Établissements",
-      "classes": "Classes",
-      "levels": "Niveaux",
-      "courses": "Cours",
-      "exams": "Examens",
-      "students": "Élèves",
+      "schools": "Ba eteyelo",
+      "classes": "Bakelasi",
+      "levels": "Ba niveau",
+      "courses": "Mateya",
+      "exams": "Ba ekzame",
+      "students": "Bayekoli",
       "teachers": "Ba Enseignant",
       "events": "Ba évenement",
       "attendances": "Présences",
@@ -178,15 +180,15 @@
       "period": "Ngonga {{number}}"
     },
     "schedule": {
-      "title": "Cours du jour",
-      "viewAll": "Voir tout"
+      "title": "Mateya ya lelo",
+      "viewAll": "Tala nyonso"
     },
     "activity": {
-      "title": "Activité récente",
-      "viewAll": "Tout voir"
+      "title": "Makambo ya sika",
+      "viewAll": "Tala nyonso"
     },
     "enrollment": {
-      "title": "Inscriptions par niveau",
+      "title": "Bokomisi na niveau",
       "students": {
         "loading": "Kozwa makambo ya kokoma...",
         "title": "Kokoma na kelasi",
@@ -375,7 +377,7 @@
         "phone": "Telefone",
         "gender": "Bokolo",
         "dateOfBirth": "Mokolo ya kobotama",
-        "address": "Adresse",
+        "address": "Adrɛsi",
         "hireDate": "Mokolo ya kosalela",
         "qualification": "Bonsomi ya mosala",
         "specialization": "Sujet ya koteya"
@@ -502,7 +504,10 @@
         "address": "Adilesi",
         "image": "Image",
         "isActive": "Moyindami ya active",
-        "children": "Bana"
+        "children": "Bana",
+        "contact": "contact",
+        "parent": "Moboti",
+        "status": "Etat"
       },
       "columns": {
         "firstName": "Nkombo ya liboso",
@@ -525,7 +530,12 @@
         "title": "Moyekoli ya sika",
         "description": "Tondela bisaleli oyo basengeli.",
         "confirm": "Kokima mpona kozwa moyekoli",
-        "cancel": "Kokima"
+        "cancel": "Kokima",
+        "dates": "Mikolo",
+        "noParents": "Moboti moko te asangisami",
+        "parentId": "Nimero",
+        "parents": "Baboti basangisami",
+        "personalInfo": "Boyebi ya moto"
       },
       "stats": {
         "total": "Motango nyonso ya moboti",
@@ -547,7 +557,8 @@
       "status": {
         "active": "Ya mosala",
         "inactive": "Ya solo te"
-      }
+      },
+      "add": "Kobakisa"
     },
     "classes": {
       "title": "Baklasi",
@@ -655,7 +666,7 @@
         "editDescription": "Sesa makambo ya esika ya programme."
       },
       "fields": {
-        "class": "Classe",
+        "class": "Kelasi",
         "course": "Matière",
         "teacher": "Molakisi",
         "day": "Mokolo ya pɔ́sɔ",
@@ -676,7 +687,8 @@
         "friday": "Mokɔlɔ ya mitano",
         "saturday": "Mokɔlɔ ya motoba",
         "sunday": "Lomposo"
-      }
+      },
+      "task_one": "Mosala {{count}}"
     },
     "common": {
       "cancel": "Koboya",
@@ -706,7 +718,7 @@
         "filter": "Kokata",
         "status": "État",
         "noResults": "Ezalí te.",
-        "results": "{{count}} résultat(s)",
+        "results": "Mbuma {{count}}",
         "loading": "Kozela...",
         "error": "Likambo ezalí"
       },
@@ -775,9 +787,9 @@
       "noConversationsFound": "Conversation moko te elongi",
       "types": {
         "dm": "MD",
-        "group": "Groupe",
-        "class": "Classe",
-        "course": "Cours",
+        "group": "Etuluku",
+        "class": "Kelasi",
+        "course": "Mateya",
         "announcement": "Likanisi",
         "parentGroup": "Etuluku ya baboti"
       },
@@ -943,8 +955,8 @@
         "allPeriods": "Tango ya koyekola"
       },
       "columns": {
-        "title": "Examen",
-        "course": "Cours",
+        "title": "Ekzame",
+        "course": "Mateya",
         "date": "Mokolo",
         "type": "Lolenge",
         "status": "État",
@@ -957,7 +969,7 @@
         "final": "Ya suka",
         "homework": "Mosala ya ndako",
         "oral": "Ya monoko",
-        "exam": "Examen"
+        "exam": "Ekzame"
       },
       "statuses": {
         "scheduled": "Etiamé",
@@ -1028,7 +1040,16 @@
         "maxScore": "Note ya mpenza",
         "retake": "Kozongela",
         "enteredBy": "Ekomami na {{name}} mokolo {{date}}",
-        "enteredByOther": "Ekomami na compte mosusu mokolo {{date}}"
+        "enteredByOther": "Ekomami na compte mosusu mokolo {{date}}",
+        "reportCard": {
+          "description": "Landa mbuma ya bana na yo",
+          "empty": "Mbuma moko te sikoyo",
+          "loading": "Ezali kozwa mbuma...",
+          "noChildren": "Mwana moko te akangami na compte oyo",
+          "pending": "Ezali kozela",
+          "subtitle": "Mbuma ya ba ekzame",
+          "title": "Bulletin ya ba notes"
+        }
       },
       "results": {
         "title": "Bulletin ya barésulta",
@@ -1147,13 +1168,13 @@
         "students": "bana-ôle",
         "live": "EN DIRECT",
         "status": {
-          "present": "Présent",
+          "present": "Azali",
           "late": "Na molili",
-          "excused": "Excusé",
-          "absent": "Absent",
+          "excused": "Apesi ntina",
+          "absent": "Azali te",
           "notRecorded": "Ekotíyamí te"
         },
-        "present": "Présent",
+        "present": "Azali",
         "needAttention": "Tálá malamu"
       },
       "scheduleWidget": {
@@ -1163,7 +1184,7 @@
         "newEvent": "Eveniment ya sika",
         "noSchedule": "Kalendrie te ya lobi",
         "noRoomAssigned": "Salle ekabwaní te",
-        "course": "Cours",
+        "course": "Mateya",
         "class": "Klasse"
       },
       "gradeDistribution": {
@@ -1188,14 +1209,14 @@
         "pendingLabel": "Na koyoka",
         "awaitingScore": "Na koyoka score",
         "gradeTypes": {
-          "homework": "Devoir",
+          "homework": "Mosala ya ndako",
           "participation": "Participation",
           "project": "Projet",
           "oral": "Oral"
         }
       },
       "recentActivity": {
-        "title": "Fil d'activité",
+        "title": "Makambo oyo ezali kosalema",
         "loading": "Kotíya...",
         "all": "Mobimba",
         "studentClassUpdates": "Mises à jour bana-ôle & klasses · 24h ya libosó",
@@ -1567,7 +1588,10 @@
     "empty": "Notification moko te.",
     "readAll": "Tia nyonso ebalukami",
     "title": "Ba notification",
-    "unread": "{{total}} ebalukami naino te"
+    "unread": "{{total}} ebalukami naino te",
+    "document_ready": "Mokanda ebongi mpo na {{studentName}}: {{title}}",
+    "document_refused": "Demande eboyami mpo na {{studentName}} ({{title}}): {{reason}}",
+    "document_requested": "{{studentName}} asengi: {{title}}"
   },
   "password": {
     "title": "Libanga na ngai",
@@ -1830,13 +1854,21 @@
   "authLayout": {
     "rights": "Makoki nyonso ebombami.",
     "subtitle": "Bisika mingi na compte moko, kokɔta na e-mail, telefone to nkombo, mpe mikanda ya mosuni oyo ekoki kotalelama.",
-    "title": "Ndenge ya kobongisa kelasi esalemi mpo na Afrika"
+    "title": "Ndenge ya kobongisa kelasi esalemi mpo na Afrika",
+    "languages_one": "Monɔkɔ",
+    "languages_other": "Minɔkɔ",
+    "roles_one": "Rôle",
+    "roles_other": "Ba rôle"
   },
   "curriculaPage": {
     "actions": {
       "delete": "Longola",
       "deleted": "Programme elongwe.",
-      "edit": "Bongisa"
+      "edit": "Bongisa",
+      "publish": "Kobimisa",
+      "published": "Programme ebimisami: balakisi, baboti mpe bayekoli bakoki komona yango sikoyo.",
+      "unpublish": "Kolongola na miso ya bato",
+      "unpublished": "Programme elongwe: kaka bokambi nde emonaka yango."
     },
     "add": "Bakisa programme",
     "detail": {
@@ -1885,7 +1917,13 @@
       "subtitle": "Okoki kobakisa ba fichier nsima ya kobomba programme.",
       "title": "Lokumu",
       "titlePlaceholder": "Programme ya matematiki, mbula ya 7",
-      "type": "Lolenge"
+      "type": "Lolenge",
+      "createTitle": "Programme ya sika",
+      "created": "Programme esalemi. Bakisa sikoyo ba fichier na yango.",
+      "editTitle": "Bongisa programme",
+      "selected_one": "{{count}} eponami",
+      "selected_other": "{{count}} eponami",
+      "updated": "Programme ebongisami."
     },
     "loadFailed": "Tokoki kozwa ba programme te.",
     "retry": "Meká lisusu",
@@ -1897,7 +1935,14 @@
     "type": {
       "national": "Programme ya leta",
       "school": "Programme ya eteyelo"
-    }
+    },
+    "emptyManager": "Programme moko te sikoyo. Bakisa programme ya leta to oyo ya eteyelo.",
+    "emptyReader": "Programme moko te ebimisami naino.",
+    "fileCount_one": "Fichier {{count}}",
+    "fileCount_other": "Ba fichier {{count}}",
+    "noMatch": "Programme moko te ekokani na ba filtre oyo.",
+    "subtitleManager": "Bakisa programme ya leta mpe ba programme ya eteyelo mpo na kelasi moko na moko. Soki ebimisami, balakisi, baboti mpe bayekoli bakoki kotala mpe kokitisa yango.",
+    "subtitleReader": "Ba programme ya leta mpe oyo ya eteyelo, ya kotala mpe kokitisa."
   },
   "documentRequests": {
     "answering": "Nsango ya demande : {{note}}",
@@ -1933,7 +1978,14 @@
       "none": "Bimisa modèle liboso.",
       "title": "Mikanda oyo mabota makoki kosenga ({{total}})"
     },
-    "sent": "Demande etindami"
+    "sent": "Demande etindami",
+    "status": {
+      "cancelled": "Elongolami",
+      "issued": "Mokanda esili kobongisama",
+      "pending": "Ezali kozela",
+      "rejected": "Eboyami",
+      "revoked": "Mokanda ebwakami"
+    }
   },
   "documentsPage": {
     "actions": {
@@ -2010,7 +2062,9 @@
     },
     "futureOnly": "Bobongisi ekosalela mikanda ya sika ; oyo ebimisami déjà ebongwanaka te.",
     "history": {
-      "title": "Bobongisi ya suka"
+      "title": "Bobongisi ya suka",
+      "changed": "ebongisami na {{name}}",
+      "reset": "elongolami na {{name}}"
     },
     "levels": {
       "passed": "Kolonga na mention te"
@@ -2075,7 +2129,9 @@
       "label": "Moyekoli oyo etali",
       "none": "Moyekoli moko te (mokanda ya kati)"
     },
-    "title": "Mokanda ya sika"
+    "title": "Mokanda ya sika",
+    "remaining_one": "Etikali esika {{count}} oyo esengeli",
+    "remaining_other": "Etikali bisika {{count}} oyo esengeli"
   },
   "myDocuments": {
     "bulletin": "Bulletin",
@@ -2115,7 +2171,25 @@
       "revoked": "Ebwakami"
     },
     "title": "Serveur ya eteyelo",
-    "version": "Version"
+    "version": "Version",
+    "generate": "Kobimisa kode ya activation",
+    "generateReplacement": "Kobimisa kode mpo na PC ya sika",
+    "lastSeenAt": "Connexion ya suka",
+    "newCancelsOld": "Kode ya sika elongolaka oyo ezali kozela.",
+    "replaceNote": "Soki osaleli PC ya sika na kode, serveur ya lelo ebwakami yango moko.",
+    "revokedAt": "Ebwakami mokolo",
+    "tables": {
+      "data_history": "Lisolo",
+      "enrollments": "Bokomisi",
+      "exam_results": "Mbuma ya ba ekzame",
+      "exams": "Ba ekzame",
+      "grades": "Ba notes",
+      "issued_documents": "Mikanda ebimisami",
+      "student_attendances": "Présence ya bayekoli",
+      "teacher_attendances": "Présence ya balakisi",
+      "users": "Ba compte",
+      "students": "Bayekoli"
+    }
   },
   "serverMode": {
     "addressLabel": "Adresse ya serveur ya eteyelo",
@@ -2130,10 +2204,14 @@
     "othersConnectTo": "Ba poste mosusu ya eteyelo ekangami na :",
     "signsOut": "Kobongola serveur ekobimisa yo.",
     "test": "Komeka",
-    "use": "Salela serveur oyo"
+    "use": "Salela serveur oyo",
+    "notEcolinga": "Adresse oyo ezali koyanola, kasi ezali serveur EcoLinga te",
+    "school": "Serveur ya eteyelo",
+    "unreachable": "Eyano moko te na adresse oyo: tala soki ezali malamu mpe serveur ezali kosala"
   },
   "settingsPage": {
-    "title": "Ba paramètre"
+    "title": "Ba paramètre",
+    "nothingYet": "Paramètre moko te ya kobongisa mpo na rôle na yo sikoyo."
   },
   "syncBanner": {
     "blocked_one": "Synchronisation ekangami : cloud eboyi kozwa ({{count}} bobongisi ezali kozela). Yebisa administrateur.",
@@ -2280,7 +2358,11 @@
       "published": "Ebimisami na v{{version}}",
       "save": "Kobomba",
       "unsaved": "Bobongisi ebombami te",
-      "versions": "Ba version"
+      "versions": "Ba version",
+      "fields_one": "Esika {{count}}",
+      "fields_other": "Bisika {{count}}",
+      "required_one": "{{count}} esengeli",
+      "required_other": "{{count}} esengeli"
     },
     "menu": {
       "blockSettings": "Bobongisi ya bloc",
@@ -2342,6 +2424,57 @@
       "student": "Moyekoli",
       "teacher": "Molakisi",
       "totals": "Mbuma"
+    },
+    "variables": {
+      "class_level": "Niveau",
+      "class_name": "Kelasi",
+      "contract_clauses": "Mibeko ya sipesiale",
+      "contract_endDate": "Mokolo ya nsuka",
+      "contract_hireDate": "Mokolo ya kozwa mosala",
+      "contract_id": "Nimero ya contrat",
+      "contract_salary": "Lifuta ya sanza",
+      "contract_schoolYear": "Mbula ya kelasi",
+      "contract_subjects": "Mateya oyo alakisaka",
+      "contract_type": "Lolenge ya contrat",
+      "contract_typeLabel": "Lolenge ya contrat (na makomi)",
+      "contract_weeklyHours": "Bangonga na mposo",
+      "decision": "Mokano",
+      "document_issuedAt": "Mokolo ya kobimisa",
+      "document_number": "Nimero ya mokanda",
+      "document_signerName": "Nkombo ya moto asaini",
+      "document_signerTitle": "Mosala ya moto asaini",
+      "enrollment_date": "Mokolo ya bokomisi",
+      "enrollment_id": "Nimero ya bokomisi",
+      "enrollment_schoolYear": "Mbula ya kelasi",
+      "mention": "Mention",
+      "parent_address": "Adrɛsi ya moboti",
+      "parent_email": "E-mail ya moboti",
+      "parent_fullName": "Nkombo ya moboti",
+      "parent_phone": "Telefɔne ya moboti",
+      "period_name": "Ntango",
+      "period_schoolYear": "Mbula ya kelasi",
+      "rank_of": "Motango ya bayekoli na molɔngɔ",
+      "rank_position": "Rang",
+      "school_city": "Engumba ya eteyelo",
+      "school_code": "Kode ya eteyelo",
+      "school_headName": "Mokambi ya eteyelo",
+      "school_name": "Nkombo ya eteyelo",
+      "student_age": "Mibu",
+      "student_birthDate": "Mokolo ya kobotama",
+      "student_birthPlace": "Esika ya kobotama",
+      "student_fullName": "Nkombo ya moyekoli",
+      "student_gender": "Mobali to mwasi",
+      "student_matricule": "Matricule",
+      "teacher_birthDate": "Mokolo ya kobotama",
+      "teacher_fullName": "Nkombo ya molakisi",
+      "teacher_gender": "Mobali to mwasi",
+      "teacher_id": "Nimero ya molakisi",
+      "teacher_qualification": "Diplôme ya mosala",
+      "teacher_specialization": "Mosala ya sipesiale",
+      "teacher_yearsOfExperience": "Mibu ya mosala",
+      "totals_max": "Motango ya likolo",
+      "totals_obtained": "Motango ezwami",
+      "totals_percent": "Pourcentage"
     }
   },
   "templatesPage": {
@@ -2351,7 +2484,14 @@
     "archive": "Kobomba na archive",
     "archiveDone": "Modèle ebombami na archive",
     "create": {
-      "submit": "Kosala"
+      "submit": "Kosala",
+      "button": "Modèle ya sika",
+      "done": "Modèle esalemi",
+      "name": "Nkombo",
+      "scope": "Mpo na",
+      "starter": "Modèle ya kobanda",
+      "text": "Modèle ebandaka na design oyo ebongi déjà, okoki kobongisa yango sima mpe kobimisa yango.",
+      "title": "Modèle ya sika"
     },
     "delegation": {
       "hint": "Bakosalela yango « Mpo na Director mpe na délégation ». Director kaka akoki kobongola likambo oyo. Elongolami soki sekretɛ abimisi to asaleli lisusu version.",
@@ -2421,7 +2561,9 @@
       "root": "Ebandeli (dossier moko te)",
       "save": "Kobomba",
       "search": "Luka modèle",
-      "subtitle": "Sala ba modèle ya eteyelo na yo : certificat, attestation, contrat, reçu. Fina na loboko ya mobali na dossier to modèle mpo na misala mosusu."
+      "subtitle": "Sala ba modèle ya eteyelo na yo : certificat, attestation, contrat, reçu. Fina na loboko ya mobali na dossier to modèle mpo na misala mosusu.",
+      "models_one": "Modèle {{count}}",
+      "models_other": "Ba modèle {{count}}"
     },
     "newTemplate": {
       "blank": "Lokasa ya pete (en-tête, boyebi ya moyekoli, tableau ya manote, bilembo)",
@@ -2438,7 +2580,8 @@
       "singleExists": "Eteyelo na yo ezali na « {{name}} » déjà. Fungola yango mpo na kobongisa, to bomba yango na archive mpo na kosala ya sika.",
       "start": "Banda na",
       "teacherContract": "Contrat ya molakisi",
-      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta."
+      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta.",
+      "bulletinExists": "Eteyelo na yo ezali déjà na bulletin, « {{name}} ». Fungola yango mpo na kobongisa, to bomba yango na archive mpo na kosala ya sika."
     },
     "noDraft": "Modèle oyo ezali na brouillon te.",
     "noVersions": "Version ebimisami naino te.",
@@ -2462,7 +2605,10 @@
       "versions": "Ba version"
     },
     "title": "Modèles ya mikanda",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "archived": "Ebombami na archive",
+    "empty": "Modèle moko te sikoyo. Sala moko na modèle ya kobanda.",
+    "unpublished": "Ebimisami naino te"
   },
   "verifyDocument": {
     "error": {
@@ -2482,7 +2628,9 @@
     "privacy": "Linganisá boyebi oyo na mokanda ya papier. Nkombo ya nkolo ya mokanda ebombami mpo na kobatela bomoi na ye ya sekele, mpe manote to mbongo moko te emonisami awa.",
     "replacedBy": "Etiamaki na",
     "revoked": {
-      "title": "Mokanda ebwakami"
+      "title": "Mokanda ebwakami",
+      "text": "Eteyelo ebimisaki mokanda oyo, na sima elongoli yango. Ezali lisusu na motuya te.",
+      "textReplaced": "Mokanda oyo elongolami mpe etiamaki na version oyo ebongisami. Kaka mokanda ya sika nde ezali na motuya."
     },
     "revokedAt": "Mokolo ya kobwaka",
     "school": "Eteyelo",
