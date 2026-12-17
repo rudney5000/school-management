@@ -18,13 +18,24 @@ export const languages = [
 
 export type Language = (typeof languages)[number];
 
-export function LanguageSwitcher() {
+// Where the four languages are shown side by side instead of behind the flag.
+const EXPAND = {
+  md: { list: 'md:flex', flag: 'md:hidden' },
+  lg: { list: 'lg:flex', flag: 'lg:hidden' },
+};
+
+export function LanguageSwitcher({ expandFrom = 'md' }: { expandFrom?: keyof typeof EXPAND }) {
   const { locale, switchLanguage } = useLanguageSwitcher();
   const active = languages.find((l) => l.code === locale) ?? languages[0];
 
   return (
     <>
-      <div className="hidden md:flex items-center gap-1 bg-muted/50 rounded-lg p-1">
+      <div
+        className={cn(
+          'hidden items-center gap-1 bg-muted/50 rounded-lg p-1',
+          EXPAND[expandFrom].list,
+        )}
+      >
         <Languages className="h-3.5 w-3.5 text-muted-foreground mx-1 shrink-0" />
         {languages.map(({ code, label, flag }) => (
           <button
@@ -47,7 +58,8 @@ export function LanguageSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             className={cn(
-              'md:hidden flex items-center justify-center h-9 w-9 rounded-xl',
+              'flex items-center justify-center h-9 w-9 rounded-xl',
+              EXPAND[expandFrom].flag,
               'bg-muted/50 text-foreground hover:bg-muted transition-colors',
             )}
             aria-label="Changer de langue"
