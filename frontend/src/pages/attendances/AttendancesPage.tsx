@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search } from 'lucide-react';
-import { useParams } from '@tanstack/react-router';
+import { Loader2, Search } from 'lucide-react';
+import { useBlocker, useParams } from '@tanstack/react-router';
+import { Button } from '@/shared/ui';
 import { useDispatch, useSelector } from 'react-redux';
 import { format } from 'date-fns';
 import { endOfMonth } from 'date-fns/endOfMonth';
@@ -12,11 +13,12 @@ import {
   useAttendancePeople,
   useAttendanceRecords,
 } from '@/pages/attendances/lib/useAttendanceData';
+import { useSaveAttendance } from '@/pages/attendances/lib/useSaveAttendance';
 import { getWorkdays } from '@/pages/attendances/lib/dateUtils';
 import { useClasses } from '@entities/class';
-import { useParents } from '@entities/parent';
 import { useTeachers } from '@entities/teacher';
 import { selectActiveTab } from '@entities/attendances';
+import { clearPendingChanges } from '@entities/attendances/model/slice';
 import { useDateLocale } from '@shared/lib/date';
 import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
@@ -71,7 +73,6 @@ export default function AttendancePage() {
   const toDate = format(endOfMonth(new Date(selectedYear, selectedMonth - 1)), 'yyyy-MM-dd');
 
   const { data: classes = [] } = useClasses(isParent ? undefined : subSchoolId);
-  const { data: parents = [] } = useParents(isParent ? undefined : subSchoolId);
   const { data: teachers = [] } = useTeachers(isParent ? undefined : subSchoolId);
   const {
     students,
@@ -132,16 +133,10 @@ export default function AttendancePage() {
           name: `${t.firstName} ${t.lastName}`,
           type: 'teacher' as const,
         }));
-      case 'staff':
-        return parents.map((p) => ({
-          id: p.id,
-          name: `${p.firstName} ${p.lastName}`,
-          type: 'parent' as const,
-        }));
       default:
         return [];
     }
-  }, [activeTab, students, teachers, parents, isParent, parentTeacherRecords, selectedClass]);
+  }, [activeTab, students, teachers, isParent, parentTeacherRecords, selectedClass]);
 
   const totalPages = Math.ceil(tabData.length / pageSize);
   const pagedTabData = tabData.slice((page - 1) * pageSize, page * pageSize);
@@ -156,9 +151,24 @@ export default function AttendancePage() {
     },
   );
 
+  const { pendingCount, save, saving } = useSaveAttendance(subSchoolId, students);
+
+  // Unsaved cells are lost by leaving the page: ask first.
+  useBlocker({
+    shouldBlockFn: () => !window.confirm(t('dashboard.attendance.save.leave')),
+    enableBeforeUnload: () => pendingCount > 0,
+    disabled: pendingCount === 0,
+  });
+  useEffect(
+    () => () => {
+      dispatch(clearPendingChanges(undefined));
+    },
+    [dispatch, subSchoolId],
+  );
+
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <div className="flex bg-background">
+      <div className="flex-1 flex flex-col min-w-0">
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-border shrink-0">
           <div>
             <h1 className="text-lg sm:text-xl font-bold text-foreground">
@@ -174,7 +184,7 @@ export default function AttendancePage() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 sm:p-6">
+        <main className="flex-1 p-4 sm:p-6">
           {/* School-wide figures: not shown to parents, who only see their children. */}
           {!isParent && (
             <div className="flex flex-col lg:flex-row gap-5 mb-5">
@@ -213,6 +223,27 @@ export default function AttendancePage() {
             monthOptions={monthOptions.map((o) => o.label)}
             isParent={isParent}
           />
+
+          {pendingCount > 0 && (
+            <div className="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-card px-4 py-3 shadow-lg">
+              <p className="text-sm font-medium text-foreground" role="status">
+                {t('dashboard.attendance.save.pending', { count: pendingCount })}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() => dispatch(clearPendingChanges(undefined))}
+                >
+                  {t('dashboard.attendance.save.discard')}
+                </Button>
+                <Button disabled={saving} onClick={() => void save()}>
+                  {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+                  {t('dashboard.attendance.save.submit')}
+                </Button>
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

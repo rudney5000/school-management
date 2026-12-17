@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { AppDispatch } from '@shared/store';
 import { useAppSelector } from '@shared/store/hooks';
 import {
+  discardPendingDate,
   markPendingAttendance,
   setActiveTab,
   setEditingDate,
@@ -59,7 +60,9 @@ export function AttendanceTable({
   isParent = false,
 }: AttendanceTableProps) {
   const { t } = useTranslation();
-  const { canEdit } = useAppSelector(selectAttendancePermission);
+  const { canEditStudents, canEditTeachers } = useAppSelector(selectAttendancePermission);
+  const kind = activeTab === 'teachers' ? 'teacher' : 'student';
+  const canEdit = kind === 'teacher' ? canEditTeachers : canEditStudents;
   const editingDate = useAppSelector(selectEditingDate);
   const pendingChanges = useAppSelector((state) => state.attendance.pendingChanges);
 
@@ -71,11 +74,18 @@ export function AttendanceTable({
     return merged;
   }, [attendanceMap, pendingChanges]);
 
+  const unsavedKeys = useMemo(
+    () => new Set(pendingChanges.map((change) => `${change.personId}__${change.date}`)),
+    [pendingChanges],
+  );
+
   const handleStatusChange = (personId: string, date: string, status: AttendanceStatus) => {
-    dispatch(markPendingAttendance({ personId, date, status }));
+    dispatch(markPendingAttendance({ kind, personId, date, status }));
   };
 
+  // "Cancel" on the day being corrected gives up its unsaved cells.
   const handleToggleEdit = (dateKey: string) => {
+    if (editingDate === dateKey) dispatch(discardPendingDate({ kind, date: dateKey }));
     dispatch(setEditingDate(editingDate === dateKey ? null : dateKey));
   };
 
@@ -100,7 +110,7 @@ export function AttendanceTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40">
-              <th className="sticky left-0 bg-muted/40 text-left px-3 sm:px-5 py-3 font-medium text-muted-foreground text-xs w-[150px] sm:w-[200px]">
+              <th className="sticky left-0 z-10 bg-muted text-left px-3 sm:px-5 py-3 font-medium text-muted-foreground text-xs w-[150px] sm:w-[200px]">
                 {t(`dashboard.attendance.table.columns.${activeTab}`)}
               </th>
               {workdays.map((day) => (
@@ -132,6 +142,7 @@ export function AttendanceTable({
                   resolvedMap={resolvedMap}
                   canEdit={canEdit}
                   editingDate={editingDate}
+                  unsavedKeys={unsavedKeys}
                   onStatusChange={handleStatusChange}
                 />
               ))

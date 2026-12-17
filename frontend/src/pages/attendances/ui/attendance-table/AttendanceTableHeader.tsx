@@ -14,7 +14,7 @@ import { ALL_CLASSES } from '@/pages/attendances/lib/classFilter';
 
 interface AttendanceTableHeaderProps {
   activeTab: string;
-  onTabChange: (tab: 'students' | 'teachers' | 'staff') => void;
+  onTabChange: (tab: 'students' | 'teachers') => void;
   classes: Class[];
   selectedClass: string;
   setSelectedClass: (value: string) => void;
@@ -41,10 +41,7 @@ export function AttendanceTableHeader({
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-border">
       <h2 className="text-sm font-semibold text-foreground">{t('dashboard.attendance.title')}</h2>
       <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => onTabChange(v as 'students' | 'teachers' | 'staff')}
-        >
+        <Tabs value={activeTab} onValueChange={(v) => onTabChange(v as 'students' | 'teachers')}>
           <TabsList className="h-8 bg-muted p-0.5">
             <TabsTrigger
               value="students"
@@ -64,11 +61,6 @@ export function AttendanceTableHeader({
             >
               {t('dashboard.attendance.table.tabs.teachers')}
             </TabsTrigger>
-            {!isParent && (
-              <TabsTrigger value="staff" className="h-7 px-3 text-xs">
-                {t('dashboard.attendance.table.tabs.staff')}
-              </TabsTrigger>
-            )}
           </TabsList>
         </Tabs>
 

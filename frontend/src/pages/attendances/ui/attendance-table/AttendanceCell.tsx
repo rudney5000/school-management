@@ -8,6 +8,7 @@ interface AttendanceCellProps {
   status?: AttendanceStatus;
   canEdit: boolean;
   editingDate: string | null;
+  unsaved: boolean;
   onChange: (date: string, status: AttendanceStatus) => void;
 }
 
@@ -16,6 +17,7 @@ export function AttendanceCell({
   status,
   canEdit,
   editingDate,
+  unsaved,
   onChange,
 }: AttendanceCellProps) {
   const { dateKey, isPast, isFutureDay, isToday, isEditingThisDate } = getDayMeta(day, editingDate);
@@ -26,15 +28,17 @@ export function AttendanceCell({
   return (
     <td className="px-2 py-3 text-center">
       <div className="flex justify-center">
-        {editable ? (
-          <StatusToggle
-            status={status}
-            onChange={(newStatus) => onChange(dateKey, newStatus)}
-            allowedStatuses={isFutureDay ? ['PRESENT', 'ABSENT', 'EXCUSED'] : undefined}
-          />
-        ) : (
-          <StatusIcon status={status} />
-        )}
+        <div className={unsaved ? 'rounded-full ring-2 ring-amber-400' : undefined}>
+          {editable ? (
+            <StatusToggle
+              status={status}
+              onChange={(newStatus) => onChange(dateKey, newStatus)}
+              allowedStatuses={isFutureDay ? ['PRESENT', 'ABSENT', 'EXCUSED'] : undefined}
+            />
+          ) : (
+            <StatusIcon status={status} />
+          )}
+        </div>
       </div>
     </td>
   );

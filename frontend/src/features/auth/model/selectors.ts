@@ -9,11 +9,17 @@ export const selectIsAdminOrDirector: (state: RootState) => boolean = createSele
   (role) => role === 'admin' || role === 'director',
 );
 
+// Who may write what follows the API: a teacher records students, not teachers.
+const RECORDS_STUDENTS: UserRole[] = ['admin', 'director', 'secretary', 'super_admin', 'teacher'];
+const RECORDS_TEACHERS: UserRole[] = ['admin', 'director', 'secretary', 'super_admin'];
+
 export const selectAttendancePermission: (state: RootState) => {
-  canEdit: boolean;
+  canEditStudents: boolean;
+  canEditTeachers: boolean;
   canView: boolean;
 } = createSelector(selectRole, (role) => ({
-  canEdit: role === 'teacher',
+  canEditStudents: role !== null && RECORDS_STUDENTS.includes(role),
+  canEditTeachers: role !== null && RECORDS_TEACHERS.includes(role),
   canView:
     role !== null &&
     (['admin', 'director', 'secretary', 'teacher', 'student', 'parent'] as UserRole[]).includes(
