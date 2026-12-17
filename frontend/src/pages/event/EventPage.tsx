@@ -32,6 +32,7 @@ import {
 } from '@/shared/ui';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useAppSelector } from '@shared/store/hooks';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { cn, useTranslation } from '@shared/lib';
 import { useDateLocale } from '@shared/lib/date';
 import { AddEventForm, DeleteAlertEvent, EditEventForm } from '@features/event';
@@ -48,7 +49,7 @@ export default function EventsPage() {
   const { t } = useTranslation();
   const dateLocale = useDateLocale();
 
-  const selectedSubSchoolId = useAppSelector((state) => state.subSchool.selectedSubSchoolId);
+  const selectedSubSchoolId = useCurrentSubSchoolId();
   const role = useAppSelector((state) => state.auth.role);
   const isParent = role === 'parent';
 

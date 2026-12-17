@@ -1,8 +1,9 @@
-import { Outlet, useRouterState } from '@tanstack/react-router';
+import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
+import { setSelectedSubSchoolId } from '@entities/sub-school/model/slice';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
 import { Sidebar } from '@/widgets/sidebar/sidebar';
 import { Header } from '@/widgets/header/Header';
-import { useAppSelector } from '@shared/store/hooks';
+import { useAppDispatch, useAppSelector } from '@shared/store/hooks';
 import { useState, useEffect } from 'react';
 import { VideoCallOverlay } from '@features/video-call/ui/VideoCallOverlay';
 import { useCapabilities } from '@entities/capabilities';
@@ -33,6 +34,20 @@ export function DashboardLayout() {
   useEffect(() => {
     if (window.matchMedia('(max-width: 1023px)').matches) setSidebarOpen(false);
   }, [pathname]);
+
+  // An account tied to a school only ever receives that school's data: an address
+  // naming another one would show its own figures under the wrong name.
+  const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  useEffect(() => {
+    if (!subSchoolId || subSchoolId === 'select') return;
+    if (auth.subSchoolId && auth.subSchoolId !== subSchoolId) {
+      router.history.replace(pathname.replace(subSchoolId, auth.subSchoolId));
+      return;
+    }
+    dispatch(setSelectedSubSchoolId(subSchoolId));
+  }, [auth.subSchoolId, subSchoolId, pathname, dispatch, router]);
 
   const role: UserRole = auth.role || 'admin';
   const rawName = auth.email?.split('@')[0] || 'Admin';

@@ -10,8 +10,7 @@ import {
 } from '@entities/attendances';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { format } from 'date-fns';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
-import { useAppSelector } from '@shared/store/hooks';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import type { Grade } from '@entities/grades';
 import { studentApi } from '@/entities/student';
@@ -30,7 +29,7 @@ interface Stats {
 
 export function StatsCards() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
 

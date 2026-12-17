@@ -104,6 +104,7 @@ export const authSlice: Slice<AuthState> = createSlice({
       state.isAuthenticated = false;
 
       PERSISTED_KEYS.forEach((key) => localStorage.removeItem(key));
+      localStorage.removeItem('selectedSubSchoolId');
     },
   },
 });

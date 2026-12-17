@@ -15,6 +15,7 @@ export default function SchoolsPage() {
     subSchoolId: string;
   };
   const schoolId = useAppSelector((state) => state.auth.schoolId);
+  const own = useAppSelector((state) => state.auth.subSchoolId);
   const { data: schools = [], isLoading, isError } = useSubSchools(schoolId || '');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -82,9 +83,16 @@ export default function SchoolsPage() {
                   )}
                 </dl>
 
-                <Button variant="outline" className="mt-auto" onClick={() => open(school.id)}>
-                  {t('schoolsPage.open')}
-                </Button>
+                {/* An account tied to a school only receives that school's data. */}
+                {own && own !== school.id ? (
+                  <p className="mt-auto text-xs text-muted-foreground">
+                    {t('schoolsPage.notYours')}
+                  </p>
+                ) : (
+                  <Button variant="outline" className="mt-auto" onClick={() => open(school.id)}>
+                    {t('schoolsPage.open')}
+                  </Button>
+                )}
               </Card>
             </li>
           ))}

@@ -16,8 +16,7 @@ import { cn } from '@/shared/lib/utils';
 import { gradeApi } from '@/entities/grades/api/grade.api';
 import { Status } from '@shared/helperClass/CommonResponse';
 import type { Grade } from '@entities/grades';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { type Course, courseApi } from '@entities/courses';
 
@@ -92,7 +91,7 @@ function computeGradeData(grades: Grade[]): GradeData {
 
 export function GradeDistributionChart() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [allGrades, setAllGrades] = useState<Grade[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);

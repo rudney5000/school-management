@@ -6,8 +6,7 @@ import { fetchAllPages } from '@entities/attendances/lib/fetchAllPages';
 import { classApi } from '@/entities/class/api/class.api';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { endOfDay, format, startOfDay } from 'date-fns';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { studentApi } from '@entities/student';
 import type { AttendanceStatus, StudentAttendance } from '@entities/attendances';
@@ -48,7 +47,7 @@ const pulseColors: Record<PulseStatus, string> = {
 
 export function ClassroomPulse() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [pulseData, setPulseData] = useState<PulseData | null>(null);
   const [loading, setLoading] = useState(true);
 

@@ -7,6 +7,8 @@ import { useTranslation } from '@/shared/lib/useTranslation';
 import { useSubSchools } from '@entities/sub-school/lib/useSubSchools.ts';
 import type { SubSchool } from '@entities/sub-school/model/types';
 import { setSelectedSubSchoolId } from '@entities/sub-school/model/slice';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
+import { useRouter } from '@tanstack/react-router';
 import {
   Button,
   Command,
@@ -27,11 +29,13 @@ import { SchoolAvatar } from '@features/school/ui/SchoolAvatar';
 
 export function SchoolSwitcher() {
   const { t } = useTranslation();
-  const [open, setOpen] = React.useState(false);
+  const [isOpen, setOpen] = React.useState(false);
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
 
   const dispatch = useAppDispatch();
+  const currentSubSchoolId = useCurrentSubSchoolId();
   const selectedSubSchoolId = useAppSelector((state) => state.subSchool.selectedSubSchoolId);
+  const router = useRouter();
 
   const auth = useAppSelector((state) => state.auth);
   const userSchoolId = auth.schoolId;
@@ -39,9 +43,25 @@ export function SchoolSwitcher() {
   const { data: subSchools, isLoading } = useSubSchools(userSchoolId || '');
 
   const selectedSubSchool = React.useMemo<SubSchool | null>(() => {
-    if (!selectedSubSchoolId || !subSchools) return null;
-    return subSchools.find((sub) => sub.id === selectedSubSchoolId) ?? null;
-  }, [selectedSubSchoolId, subSchools]);
+    if (!currentSubSchoolId || !subSchools) return null;
+    return subSchools.find((sub) => sub.id === currentSubSchoolId) ?? null;
+  }, [currentSubSchoolId, subSchools]);
+
+  // The same section of the other school. What belongs to this one (a student,
+  // a template...) does not exist there, so the address stops before it.
+  const open = (id: string) => {
+    dispatch(setSelectedSubSchoolId(id));
+    setOpen(false);
+    const { pathname } = router.state.location;
+    if (!currentSubSchoolId || !pathname.includes(currentSubSchoolId)) return;
+    const [start, rest = ''] = pathname.split(currentSubSchoolId);
+    const kept: string[] = [];
+    for (const part of rest.split('/').filter(Boolean)) {
+      if (/^[0-9a-f]{8}-/i.test(part) || part === 'new') break;
+      kept.push(part);
+    }
+    router.history.push(`${start}${id}/${kept.join('/') || 'dashboard'}`);
+  };
 
   React.useEffect(() => {
     if (subSchools?.length && !selectedSubSchoolId) {
@@ -67,12 +87,12 @@ export function SchoolSwitcher() {
 
   return (
     <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={isOpen} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
             role="combobox"
-            aria-expanded={open}
+            aria-expanded={isOpen}
             aria-label={t('school.selectSchool')}
             className="w-[260px] min-w-0 shrink justify-between rounded-xl border-zinc-200/80 hover:bg-zinc-50/80 shadow-sm"
           >
@@ -99,17 +119,15 @@ export function SchoolSwitcher() {
               <CommandEmpty>{t('school.noSchoolFound')}</CommandEmpty>
 
               {Array.from(groupedSubSchools.entries()).map(([schoolId, subs]) => (
-                <CommandGroup key={schoolId} heading={`École ${schoolId.slice(0, 8)}...`}>
+                <CommandGroup key={schoolId}>
                   {subs.map((subSchool) => {
-                    const isSelected = selectedSubSchoolId === subSchool.id;
+                    const isSelected = currentSubSchoolId === subSchool.id;
 
                     return (
                       <CommandItem
                         key={subSchool.id}
-                        onSelect={() => {
-                          dispatch(setSelectedSubSchoolId(subSchool.id));
-                          setOpen(false);
-                        }}
+                        disabled={!!auth.subSchoolId && auth.subSchoolId !== subSchool.id}
+                        onSelect={() => open(subSchool.id)}
                         className="text-sm"
                       >
                         <SchoolAvatar

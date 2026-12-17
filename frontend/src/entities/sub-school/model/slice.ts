@@ -7,12 +7,12 @@ type SubSchoolState = {
 export const subSchoolSlice: Slice<SubSchoolState> = createSlice({
   name: 'sub-school',
   initialState: {
-    selectedSubSchoolId: localStorage.getItem('subSchoolId') ?? null,
+    selectedSubSchoolId: localStorage.getItem('selectedSubSchoolId') ?? null,
   },
   reducers: {
     setSelectedSubSchoolId(state, action: PayloadAction<string>) {
       state.selectedSubSchoolId = action.payload;
-      localStorage.setItem('subSchoolId', action.payload);
+      localStorage.setItem('selectedSubSchoolId', action.payload);
     },
   },
 });
