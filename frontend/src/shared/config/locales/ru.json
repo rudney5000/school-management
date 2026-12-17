@@ -2088,10 +2088,6 @@
     "roles_few": "Роли",
     "roles_many": "Ролей",
     "roles_other": "Роли",
-    "platforms_one": "Платформа",
-    "platforms_few": "Платформы",
-    "platforms_many": "Платформ",
-    "platforms_other": "Платформы",
     "rights": "Все права защищены."
   },
   "serverMode": {
