@@ -1,6 +1,15 @@
 import React from 'react';
 import { useParams } from '@tanstack/react-router';
-import { Search, UserCheck, UserPlus, Users, UserX, MoreVertical, Filter } from 'lucide-react';
+import {
+  ArrowLeft,
+  Search,
+  UserCheck,
+  UserPlus,
+  Users,
+  UserX,
+  MoreVertical,
+  Filter,
+} from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage, Button, Input, Spinner } from '@shared/ui';
 import { type StatCardItem } from '@shared/ui/data-table';
 import { type Teacher, useTeachers } from '@entities/teacher';
@@ -19,6 +28,14 @@ const TeachersPage = () => {
   const [selectedTeacher, setSelectedTeacher] = React.useState<Teacher | null>(null);
   const [searchQuery, setSearchQuery] = React.useState('');
   const { t } = useTranslation();
+
+  // Below xl the profile takes the place of the list: show it from its top.
+  const profileRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (selectedTeacher && window.matchMedia('(max-width: 1279px)').matches) {
+      profileRef.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [selectedTeacher]);
 
   const { subSchoolId } = useParams({
     from: '/$locale/dashboard/sub-schools/$subSchoolId/teachers',
@@ -101,10 +118,10 @@ const TeachersPage = () => {
   if (isError) return <div>{t('dashboard.teachers.error')}</div>;
 
   return (
-    <div className="flex h-screen bg-zinc-50">
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="bg-white border-b border-zinc-200 px-8 py-6">
-          <div className="flex items-center justify-between mb-6">
+    <div className="flex items-start bg-zinc-50">
+      <div className={cn('flex-1 min-w-0 flex-col', selectedTeacher ? 'hidden xl:flex' : 'flex')}>
+        <div className="bg-white border-b border-zinc-200 px-4 py-4 sm:px-8 sm:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
               <h1 className="text-2xl font-bold text-zinc-900">{t('dashboard.teachers.title')}</h1>
               <p className="text-sm text-zinc-500 mt-1">{t('dashboard.teachers.subtitle')}</p>
@@ -134,8 +151,8 @@ const TeachersPage = () => {
           </div>
         </div>
 
-        <div className="px-8 py-6">
-          <div className="grid grid-cols-4 gap-4">
+        <div className="px-4 py-4 sm:px-8 sm:py-6">
+          <div className="grid grid-cols-2 gap-4 2xl:grid-cols-4">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
@@ -166,8 +183,8 @@ const TeachersPage = () => {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-8 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="px-4 pb-4 sm:px-8 sm:pb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4">
             {filteredTeachers.map((teacher) => {
               const fullName = `${teacher.firstName} ${teacher.lastName}`;
               const image = teacher.image ?? `https://i.pravatar.cc/150?u=${teacher.id}`;
@@ -243,7 +260,17 @@ const TeachersPage = () => {
         </div>
       </div>
 
-      <div className="w-[400px] bg-white border-l border-zinc-200 overflow-y-auto">
+      <div
+        ref={profileRef}
+        className={cn(
+          'w-full bg-white xl:sticky xl:top-0 xl:block xl:w-[360px] xl:shrink-0 xl:border-l xl:border-zinc-200 2xl:w-[400px]',
+          !selectedTeacher && 'hidden',
+        )}
+      >
+        <Button variant="ghost" className="m-2 xl:hidden" onClick={() => setSelectedTeacher(null)}>
+          <ArrowLeft className="h-4 w-4" />
+          {t('dashboard.teachers.backToList')}
+        </Button>
         <TeacherOverviewPanel
           teacher={selectedTeacher}
           onEdit={setTeacherToUpdate}

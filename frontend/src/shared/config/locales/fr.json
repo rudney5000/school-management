@@ -469,7 +469,8 @@
           "drawerDescription": "Pièces justificatives et validation"
         }
       },
-      "noClass": "Aucune classe"
+      "noClass": "Aucune classe",
+      "backToList": "Retour à la liste"
     },
     "parents": {
       "title": "Parents",
@@ -2788,5 +2789,13 @@
     "description": "Inscrivez votre école : votre demande est examinée, puis le directeur reçoit un code d'accès pour commencer.",
     "register": "Inscrire mon école",
     "login": "Se connecter"
+  },
+  "schoolsPage": {
+    "title": "Établissements",
+    "subtitle": "Les écoles de votre groupe. Ouvrez-en une pour travailler dessus.",
+    "current": "École affichée",
+    "open": "Ouvrir le tableau de bord",
+    "empty": "Aucun établissement pour l'instant.",
+    "loadFailed": "Impossible de charger les établissements."
   }
 }
