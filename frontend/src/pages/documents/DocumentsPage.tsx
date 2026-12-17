@@ -387,31 +387,56 @@ export default function DocumentsPage() {
               {t('documentsPage.list.empty')}
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="@container overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t('documentsPage.list.number')}</TableHead>
-                    <TableHead>{t('documentsPage.list.student')}</TableHead>
-                    <TableHead>{t('documentsPage.list.period')}</TableHead>
-                    <TableHead>{t('documentsPage.list.issuedAt')}</TableHead>
-                    <TableHead>{t('documentsPage.list.status')}</TableHead>
+                    <TableHead className="hidden @3xl:table-cell">
+                      {t('documentsPage.list.number')}
+                    </TableHead>
+                    <TableHead className="w-full max-w-0">
+                      {t('documentsPage.list.student')}
+                    </TableHead>
+                    <TableHead className="hidden @3xl:table-cell">
+                      {t('documentsPage.list.period')}
+                    </TableHead>
+                    <TableHead className="hidden @3xl:table-cell">
+                      {t('documentsPage.list.issuedAt')}
+                    </TableHead>
+                    <TableHead className="hidden @lg:table-cell">
+                      {t('documentsPage.list.status')}
+                    </TableHead>
                     <TableHead className="text-right">{t('documentsPage.list.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {documents.map((doc) => (
                     <TableRow key={doc.id}>
-                      <TableCell className="font-mono text-xs">{doc.number}</TableCell>
-                      <TableCell>
-                        {doc.payload.student?.fullName ?? templateName(doc.templateId) ?? '—'}
+                      <TableCell className="hidden font-mono text-xs @3xl:table-cell">
+                        {doc.number}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="w-full max-w-0 whitespace-normal">
+                        <span className="block">
+                          {doc.payload.student?.fullName ?? templateName(doc.templateId) ?? '—'}
+                        </span>
+                        <span className="block break-all font-mono text-[11px] text-muted-foreground @3xl:hidden">
+                          {doc.number}
+                        </span>
+                        <span className="block text-xs text-muted-foreground @3xl:hidden">
+                          {formatDate(doc.issuedAt, locale)}
+                        </span>
+                        <span className="mt-1 block @lg:hidden">
+                          <Badge variant={doc.status === 'issued' ? 'secondary' : 'destructive'}>
+                            {t(`documentsPage.status.${doc.status}`)}
+                          </Badge>
+                        </span>
+                      </TableCell>
+                      <TableCell className="hidden @3xl:table-cell">
                         {doc.payload.period
                           ? `${doc.payload.period.name} ${doc.payload.period.schoolYear}`
                           : '—'}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden @3xl:table-cell">
                         {formatDate(doc.issuedAt, locale)}
                         {doc.issuedByAccount && (
                           <span className="block text-xs text-muted-foreground">
@@ -419,7 +444,7 @@ export default function DocumentsPage() {
                           </span>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden @lg:table-cell">
                         {doc.status === 'issued' ? (
                           <Badge variant="secondary">{t('documentsPage.status.issued')}</Badge>
                         ) : (
@@ -428,7 +453,7 @@ export default function DocumentsPage() {
                           </Badge>
                         )}
                         {doc.status === 'revoked' && (
-                          <span className="mt-1 block text-xs text-muted-foreground">
+                          <span className="mt-1 hidden text-xs text-muted-foreground @3xl:block">
                             {doc.revokedByAccount
                               ? t('documentsPage.list.by', { name: nameOf(doc.revokedByAccount) })
                               : null}
@@ -453,7 +478,7 @@ export default function DocumentsPage() {
                             ) : (
                               <Download className="size-4" />
                             )}
-                            <span className="sr-only sm:not-sr-only sm:ml-1.5">
+                            <span className="sr-only @5xl:not-sr-only @5xl:ml-1.5">
                               {t('documentsPage.actions.download')}
                             </span>
                           </Button>
@@ -465,7 +490,7 @@ export default function DocumentsPage() {
                               title={t('documentsPage.actions.verify')}
                             >
                               <ExternalLink className="size-4" />
-                              <span className="sr-only sm:not-sr-only sm:ml-1.5">
+                              <span className="sr-only @5xl:not-sr-only @5xl:ml-1.5">
                                 {t('documentsPage.actions.verify')}
                               </span>
                             </a>
@@ -479,7 +504,7 @@ export default function DocumentsPage() {
                               title={t('documentsPage.actions.revoke')}
                             >
                               <Ban className="size-4" />
-                              <span className="sr-only sm:not-sr-only sm:ml-1.5">
+                              <span className="sr-only @5xl:not-sr-only @5xl:ml-1.5">
                                 {t('documentsPage.actions.revoke')}
                               </span>
                             </Button>

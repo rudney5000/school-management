@@ -16,6 +16,7 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
   return [
     {
       accessorKey: 'name',
+      meta: { primary: true },
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -30,12 +31,18 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-semibold flex-shrink-0">
             {(row.getValue('name') as string)?.[0]}
           </div>
-          <span className="font-medium text-foreground">{row.getValue('name')}</span>
+          <div className="min-w-0">
+            <p className="whitespace-normal font-medium text-foreground">{row.getValue('name')}</p>
+            <p className="truncate text-xs text-muted-foreground @lg:hidden">
+              {row.original.gradeLevel} · {row.original.studentsCount ?? 0}/{row.original.capacity}
+            </p>
+          </div>
         </div>
       ),
     },
     {
       accessorKey: 'gradeLevel',
+      meta: { from: 'S' },
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -53,6 +60,7 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
     },
     {
       accessorKey: 'teacher',
+      meta: { from: 'M' },
       header: 'Enseignant',
       // A class can have several teachers, or none yet.
       cell: ({ row }) => {
@@ -80,6 +88,7 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
     },
     {
       accessorKey: 'studentsCount',
+      meta: { from: 'S' },
       header: 'Effectif',
       cell: ({ row }) => {
         const count = row.getValue('studentsCount') as number;
@@ -108,6 +117,7 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
     },
     {
       accessorKey: 'isActive',
+      meta: { from: 'M' },
       header: 'Statut',
       cell: ({ row }) => (
         <Badge

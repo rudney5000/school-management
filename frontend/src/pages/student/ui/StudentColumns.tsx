@@ -32,6 +32,7 @@ export function getStudentColumns({
   return [
     {
       id: 'select',
+      meta: { from: 'M' },
       header: ({ table }) => (
         <Checkbox
           checked={
@@ -49,6 +50,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'firstName',
+      meta: { primary: true },
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -67,7 +69,7 @@ export function getStudentColumns({
         const image = row.original.image ?? `https://i.pravatar.cc/150?u=${row.original.id}`;
 
         return (
-          <div className="flex items-center gap-3 min-w-[200px]">
+          <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
               <AvatarImage src={image} alt={fullName} />
               <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-xs font-semibold">
@@ -77,6 +79,11 @@ export function getStudentColumns({
             <div className="min-w-0">
               <p className="text-sm font-semibold text-zinc-900 truncate">{fullName}</p>
               <p className="text-xs text-zinc-400 truncate lowercase">{email}</p>
+              {/* What the hidden columns would say, on a narrow table. */}
+              <p className="text-xs text-zinc-500 truncate @lg:hidden">
+                {row.original.className ?? t('dashboard.students.fields.noClass')}
+                {!row.original.isActive && ` · ${t('dashboard.students.status.inactive')}`}
+              </p>
             </div>
           </div>
         );
@@ -84,6 +91,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'id',
+      meta: { from: 'L' },
       header: 'ID',
       cell: ({ row }) => (
         <span className="text-xs font-mono text-zinc-400">
@@ -93,6 +101,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'className',
+      meta: { from: 'S' },
       header: t('dashboard.students.columns.class'),
       cell: ({ row }) => {
         const className = row.original.className;
@@ -105,6 +114,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'gender',
+      meta: { from: 'L' },
       header: t('dashboard.students.columns.gender'),
       cell: ({ row }) => {
         const gender = row.getValue('gender') as string;
@@ -119,6 +129,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'enrollmentDate',
+      meta: { from: 'L' },
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -140,6 +151,7 @@ export function getStudentColumns({
     },
     {
       id: 'contact',
+      meta: { from: 'M' },
       header: t('dashboard.students.columns.contact'),
       enableSorting: false,
       cell: ({ row }) => {
@@ -177,6 +189,7 @@ export function getStudentColumns({
     },
     {
       accessorKey: 'isActive',
+      meta: { from: 'S' },
       header: t('dashboard.students.columns.status'),
       filterFn: (row, id, value) => {
         if (value === undefined || value === '') return true;
