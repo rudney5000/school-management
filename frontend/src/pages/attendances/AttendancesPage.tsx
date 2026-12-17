@@ -7,6 +7,7 @@ import { endOfMonth } from 'date-fns/endOfMonth';
 import { AttendanceSummary } from '@/pages/attendances/ui/AttendanceSummary';
 import { AttendanceOverview } from '@/pages/attendances/ui/AttendanceOverview';
 import { AttendanceTable } from '@/pages/attendances/ui/attendance-table/AttendanceTable.tsx';
+import { ALL_CLASSES } from '@/pages/attendances/lib/classFilter';
 import {
   useAttendancePeople,
   useAttendanceRecords,
@@ -80,9 +81,15 @@ export default function AttendancePage() {
 
   useEffect(() => {
     if (!isParent && classes.length > 0 && !selectedClass) {
-      setSelectedClass(classes[0].id);
+      // The first class that has students, so the table does not open empty.
+      setSelectedClass((classes.find((c) => c.studentsCount) ?? classes[0]).id);
     }
   }, [classes, selectedClass, isParent]);
+
+  // A new list starts on its first page.
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, selectedClass]);
 
   const tabData = useMemo(() => {
     if (isParent) {
@@ -112,11 +119,13 @@ export default function AttendancePage() {
 
     switch (activeTab) {
       case 'students':
-        return students.map((s) => ({
-          id: s.id,
-          name: `${s.firstName} ${s.lastName}`,
-          type: 'student' as const,
-        }));
+        return students
+          .filter((s) => selectedClass === ALL_CLASSES || s.classId === selectedClass)
+          .map((s) => ({
+            id: s.id,
+            name: `${s.firstName} ${s.lastName}`,
+            type: 'student' as const,
+          }));
       case 'teachers':
         return teachers.map((t) => ({
           id: t.id,
@@ -132,7 +141,7 @@ export default function AttendancePage() {
       default:
         return [];
     }
-  }, [activeTab, students, teachers, parents, isParent, parentTeacherRecords]);
+  }, [activeTab, students, teachers, parents, isParent, parentTeacherRecords, selectedClass]);
 
   const totalPages = Math.ceil(tabData.length / pageSize);
   const pagedTabData = tabData.slice((page - 1) * pageSize, page * pageSize);

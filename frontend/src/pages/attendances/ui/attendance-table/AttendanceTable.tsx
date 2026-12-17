@@ -117,6 +117,12 @@ export function AttendanceTable({
           <tbody>
             {loading ? (
               <AttendanceTableSkeleton workdays={workdays} />
+            ) : pagedTabData.length === 0 ? (
+              <tr>
+                <td className="sticky left-0 px-5 py-8 text-sm text-muted-foreground" colSpan={4}>
+                  {t('dashboard.attendance.table.nobody')}
+                </td>
+              </tr>
             ) : (
               pagedTabData.map((item) => (
                 <AttendanceRow
