@@ -4,8 +4,7 @@ import { studentAttendanceApi } from '@/entities/attendances/api/studentAttendan
 import { useEffect, useState } from 'react';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { formatDistanceToNow, subDays, format } from 'date-fns';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import type { Grade } from '@entities/grades';
 import type { StudentAttendance } from '@entities/attendances';
@@ -20,7 +19,7 @@ interface Activity {
 
 export function RecentActivity() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 

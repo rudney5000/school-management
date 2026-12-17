@@ -2822,6 +2822,7 @@
     "current": "Eteyelo oyo emonani",
     "open": "Fungola tableau de bord",
     "empty": "Eteyelo moko te sikoyo.",
-    "loadFailed": "Tokoki kozwa biteyelo te."
+    "loadFailed": "Tokoki kozwa biteyelo te.",
+    "notYours": "Compte na yo ekangami na eteyelo mosusu."
   }
 }

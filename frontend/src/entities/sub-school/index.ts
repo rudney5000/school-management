@@ -8,3 +8,4 @@ export * from './lib/useSubSchool';
 export * from './lib/useCreateSubSchool';
 export * from './lib/useDeleteSubSchool';
 export * from './lib/useUpdateSubSchool';
+export * from './lib/useCurrentSubSchoolId';

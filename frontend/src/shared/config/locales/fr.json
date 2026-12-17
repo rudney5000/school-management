@@ -2808,6 +2808,7 @@
     "current": "École affichée",
     "open": "Ouvrir le tableau de bord",
     "empty": "Aucun établissement pour l'instant.",
-    "loadFailed": "Impossible de charger les établissements."
+    "loadFailed": "Impossible de charger les établissements.",
+    "notYours": "Votre compte est rattaché à une autre école."
   }
 }

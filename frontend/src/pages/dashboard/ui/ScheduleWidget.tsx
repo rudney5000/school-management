@@ -7,8 +7,7 @@ import { ScheduleBadge } from './ScheduleBadge';
 import { scheduleApi } from '@/entities/schedule/api/schedule.api';
 import { Status } from '@shared/helperClass/CommonResponse';
 import type { Schedule } from '@entities/schedule';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { classApi } from '@entities/class';
 import { courseApi } from '@entities/courses';
@@ -48,7 +47,7 @@ function timeStringToMinutes(time: string): number {
 
 export function ScheduleWidget() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
   const [loading, setLoading] = useState(true);
 

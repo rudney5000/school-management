@@ -5,8 +5,7 @@ import { classApi } from '@/entities/class/api/class.api';
 import { useEffect, useState } from 'react';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { type Grade, GradeType } from '@entities/grades';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { courseApi } from '@entities/courses';
 
@@ -36,7 +35,7 @@ const colors = [
 
 export function PendingGradingWidget() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [pendingGrading, setPendingGrading] = useState<PendingGradingItem[]>([]);
   const [loading, setLoading] = useState(true);
 

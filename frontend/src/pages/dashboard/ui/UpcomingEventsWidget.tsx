@@ -6,8 +6,7 @@ import { eventApi } from '@/entities/event/api/event.api';
 import { useEffect, useState } from 'react';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { addDays, format, isPast } from 'date-fns';
-import { useAppSelector } from '@shared/store/hooks';
-import { selectSubSchoolId } from '@features/auth/model/selectors';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { TYPE_CONFIG } from '@entities/event';
 import type { SchoolEvent } from '@/pages/event/ui';
@@ -23,7 +22,7 @@ interface UpcomingEventItem {
 }
 export function UpcomingEventsWidget() {
   const { t } = useTranslation();
-  const subSchoolId = useAppSelector(selectSubSchoolId);
+  const subSchoolId = useCurrentSubSchoolId();
   const [events, setEvents] = useState<UpcomingEventItem[]>([]);
   const [loading, setLoading] = useState(true);
 

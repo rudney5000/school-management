@@ -9,7 +9,7 @@ import {
 } from '@shared/ui';
 import { useContactableStaff } from '@entities/chat';
 import { useCreateConversation } from '@entities/chat';
-import { useAppSelector } from '@shared/store/hooks';
+import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 
 interface NewConversationDialogProps {
@@ -28,7 +28,7 @@ export function NewConversationDialog({ open, onClose }: NewConversationDialogPr
   const { t } = useTranslation();
   const { staff, teachers, isLoading } = useContactableStaff();
   const { mutate: createConversation, isPending } = useCreateConversation();
-  const subSchoolId = useAppSelector((state) => state.auth.subSchoolId); // à ajuster selon ton vrai sélecteur
+  const subSchoolId = useCurrentSubSchoolId();
 
   const handleSelect = (userId: string) => {
     if (!subSchoolId) return;
