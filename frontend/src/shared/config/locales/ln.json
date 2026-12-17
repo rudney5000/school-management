@@ -114,7 +114,8 @@
       "in_browser": "Na navigateur",
       "on_any_device": "Ordinateur, tablette, telefɔne",
       "offline": "Ata internet ezali te",
-      "offline_description": "Serveur oyo etiami na eteyelo epesaka nzela ya kokoba kosala ata internet ezali te."
+      "offline_description": "Serveur oyo etiami na eteyelo epesaka nzela ya kokoba kosala ata internet ezali te.",
+      "menu": "Menu"
     },
     "users": {
       "platform_for_all": "Plateforme mpo na bato nyonso",

@@ -96,7 +96,8 @@
       "in_browser": "Dans le navigateur",
       "on_any_device": "Ordinateur, tablette, téléphone",
       "offline": "Même sans internet",
-      "offline_description": "Un serveur installé dans l'école permet de continuer à travailler hors ligne."
+      "offline_description": "Un serveur installé dans l'école permet de continuer à travailler hors ligne.",
+      "menu": "Menu"
     }
   },
   "notFound": {

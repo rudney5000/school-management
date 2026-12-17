@@ -96,7 +96,8 @@
       "in_browser": "In the browser",
       "on_any_device": "Computer, tablet, phone",
       "offline": "Even without internet",
-      "offline_description": "A server installed in the school lets people keep working offline."
+      "offline_description": "A server installed in the school lets people keep working offline.",
+      "menu": "Menu"
     }
   },
   "notFound": {

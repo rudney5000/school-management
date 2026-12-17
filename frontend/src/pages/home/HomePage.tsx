@@ -5,7 +5,7 @@ import { FeaturesSection } from '@/pages/home/ui/FeaturesSection.tsx';
 
 export function HomePage() {
   return (
-    <main className="min-h-screen bg-[#eef1f7] text-slate-950">
+    <main className="min-h-screen overflow-x-clip bg-[#eef1f7] text-slate-950">
       <HeroSection />
       <UsersSection />
       <FeaturesSection />
