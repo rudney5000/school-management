@@ -723,7 +723,8 @@
           "onTime": "À l'heure",
           "late": "En retard",
           "absent": "Absents"
-        }
+        },
+        "noRecords": "Aucune présence enregistrée"
       }
     },
     "exams": {

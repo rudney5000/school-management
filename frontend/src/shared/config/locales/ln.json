@@ -931,7 +931,8 @@
           "onTime": "Na ngonga",
           "late": "Bawei",
           "absent": "Bazangi"
-        }
+        },
+        "noRecords": "Présence moko te ekomami"
       },
       "overview": {
         "title": "Botali ya bozali",

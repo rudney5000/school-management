@@ -12,9 +12,8 @@ import { useTranslation } from '@shared/lib';
 
 interface ChartData {
   month: string;
-  students: number;
-  teachers: number;
-  staff: number;
+  students: number | null;
+  teachers: number | null;
 }
 
 interface AttendanceOverviewChartProps {
@@ -36,10 +35,6 @@ export function AttendanceOverviewChart({ data }: AttendanceOverviewChartProps) 
             <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.3} />
             <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
           </linearGradient>
-          <linearGradient id="colorStaff" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#1755EC" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#1755EC" stopOpacity={0} />
-          </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
         <XAxis
@@ -57,7 +52,7 @@ export function AttendanceOverviewChart({ data }: AttendanceOverviewChartProps) 
           tickFormatter={(v) => `${v}%`}
         />
         <Tooltip
-          formatter={(value: any) => [`${Number(value) ?? 0}%`]}
+          formatter={(value) => [`${value}%`]}
           contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }}
         />
         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} iconType="circle" iconSize={8} />
@@ -68,7 +63,7 @@ export function AttendanceOverviewChart({ data }: AttendanceOverviewChartProps) 
           stroke="#f472b6"
           strokeWidth={2}
           fill="url(#colorStudents)"
-          dot={false}
+          dot={{ r: 2 }}
         />
         <Area
           type="monotone"
@@ -77,16 +72,7 @@ export function AttendanceOverviewChart({ data }: AttendanceOverviewChartProps) 
           stroke="#22d3ee"
           strokeWidth={2}
           fill="url(#colorTeachers)"
-          dot={false}
-        />
-        <Area
-          type="monotone"
-          dataKey="staff"
-          name={t('dashboard.attendance.table.tabs.staff')}
-          stroke="#1755EC"
-          strokeWidth={2}
-          fill="url(#colorStaff)"
-          dot={false}
+          dot={{ r: 2 }}
         />
       </AreaChart>
     </ResponsiveContainer>

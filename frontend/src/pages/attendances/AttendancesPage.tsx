@@ -69,7 +69,7 @@ export default function AttendancePage() {
   const { data: classes = [] } = useClasses(isParent ? undefined : subSchoolId);
   const { data: parents = [] } = useParents(isParent ? undefined : subSchoolId);
   const { data: teachers = [] } = useTeachers(isParent ? undefined : subSchoolId);
-  const { students, teacherAttendances, attendanceMap, chartData, loading } = useAttendanceData(
+  const { students, teacherAttendances, attendanceMap, loading } = useAttendanceData(
     subSchoolId,
     fromDate,
     toDate,
@@ -153,19 +153,23 @@ export default function AttendancePage() {
         </header>
 
         <main className="flex-1 overflow-auto p-4 sm:p-6">
-          <div className="flex flex-col lg:flex-row gap-5 mb-5">
-            <AttendanceSummary
-              summaryPeriod={summaryPeriod}
-              onSummaryPeriodChange={setSummaryPeriod}
-            />
+          {/* School-wide figures: not shown to parents, who only see their children. */}
+          {!isParent && (
+            <div className="flex flex-col lg:flex-row gap-5 mb-5">
+              <AttendanceSummary
+                subSchoolId={subSchoolId ?? ''}
+                summaryPeriod={summaryPeriod}
+                onSummaryPeriodChange={setSummaryPeriod}
+              />
 
-            <AttendanceOverview
-              overviewPeriod={overviewPeriod}
-              onOverviewPeriodChange={setOverviewPeriod}
-              chartData={chartData}
-              accent={ACCENT}
-            />
-          </div>
+              <AttendanceOverview
+                subSchoolId={subSchoolId ?? ''}
+                overviewPeriod={overviewPeriod}
+                onOverviewPeriodChange={setOverviewPeriod}
+                accent={ACCENT}
+              />
+            </div>
+          )}
 
           <AttendanceTable
             activeTab={activeTab}

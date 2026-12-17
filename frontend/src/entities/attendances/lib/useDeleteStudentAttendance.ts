@@ -21,6 +21,7 @@ export const useDeleteStudentAttendance = () => {
     },
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-summary'] });
       queryClient.removeQueries({ queryKey: ['student-attendance', id] });
     },
     onError: (error) => {
