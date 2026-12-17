@@ -3,6 +3,7 @@ import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import {
   attendanceQuerySchema,
+  attendanceSummaryQuerySchema,
   BulkUpsertStudentAttendanceDto,
   BulkUpsertTeacherAttendanceDto,
   CreateStudentAttendanceDto,
@@ -11,6 +12,7 @@ import {
   UpdateTeacherAttendanceDto,
 } from '@/modules/attendances/attendances.schema';
 import {
+  AttendanceSummaryService,
   StudentAttendanceService,
   TeacherAttendanceService,
 } from '@/modules/attendances/attendances.service';
@@ -170,5 +172,15 @@ export class TeacherAttendanceController {
     const subSchoolId = await resolveSubSchoolId(req);
     await this.service.delete(req.params.id, subSchoolId);
     res.status(204).send();
+  });
+}
+
+export class AttendanceSummaryController {
+  private readonly service = new AttendanceSummaryService();
+
+  get = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const query = attendanceSummaryQuerySchema.parse({ ...req.query, subSchoolId });
+    respond(res, await this.service.summarize(query));
   });
 }

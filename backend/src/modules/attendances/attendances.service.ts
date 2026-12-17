@@ -19,6 +19,7 @@ import {
   CreateTeacherAttendanceDto,
   UpdateStudentAttendanceDto,
   UpdateTeacherAttendanceDto,
+  AttendanceSummaryQueryDto,
 } from '@/modules/attendances/attendances.schema';
 
 export type StudentAttendanceRecord = typeof studentAttendances.$inferSelect;
@@ -441,5 +442,62 @@ export class TeacherAttendanceService {
     await db
       .delete(teacherAttendances)
       .where(and(eq(teacherAttendances.id, id), eq(teacherAttendances.subSchoolId, subSchoolId)));
+  }
+}
+
+export type AttendanceCounts = Record<'present' | 'absent' | 'late' | 'excused', number>;
+
+export interface AttendanceSummary {
+  students: AttendanceCounts;
+  teachers: AttendanceCounts;
+  /** Only the months that have at least one record, oldest first. */
+  months: { month: string; students: AttendanceCounts; teachers: AttendanceCounts }[];
+}
+
+const noCounts = (): AttendanceCounts => ({ present: 0, absent: 0, late: 0, excused: 0 });
+
+/**
+ * Counts of a period, made by the database: the lists above are paged, so a
+ * total computed from them would stop at the first page.
+ */
+export class AttendanceSummaryService {
+  private countByMonth(
+    table: typeof studentAttendances | typeof teacherAttendances,
+    { subSchoolId, from, to }: AttendanceSummaryQueryDto,
+  ) {
+    const month = sql<string>`to_char(${table.date}, 'YYYY-MM')`;
+    return db
+      .select({ month, status: table.status, count: sql<number>`count(*)::int` })
+      .from(table)
+      .where(and(eq(table.subSchoolId, subSchoolId), between(table.date, from, to)))
+      .groupBy(month, table.status);
+  }
+
+  async summarize(query: AttendanceSummaryQueryDto): Promise<AttendanceSummary> {
+    const [studentRows, teacherRows] = await Promise.all([
+      this.countByMonth(studentAttendances, query),
+      this.countByMonth(teacherAttendances, query),
+    ]);
+
+    const summary: AttendanceSummary = { students: noCounts(), teachers: noCounts(), months: [] };
+    const months = new Map<string, AttendanceSummary['months'][number]>();
+    for (const [who, rows] of [
+      ['students', studentRows],
+      ['teachers', teacherRows],
+    ] as const) {
+      for (const row of rows) {
+        const month = months.get(row.month) ?? {
+          month: row.month,
+          students: noCounts(),
+          teachers: noCounts(),
+        };
+        months.set(row.month, month);
+        const status = row.status.toLowerCase() as keyof AttendanceCounts;
+        month[who][status] += row.count;
+        summary[who][status] += row.count;
+      }
+    }
+    summary.months = [...months.values()].sort((a, b) => a.month.localeCompare(b.month));
+    return summary;
   }
 }

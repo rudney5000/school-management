@@ -2,15 +2,22 @@ import { useEffect, useState } from 'react';
 import { StatCard } from '@/pages/dashboard/ui/';
 import { classApi } from '@/entities/class/api/class.api';
 import { gradeApi } from '@/entities/grades/api/grade.api';
-import { studentAttendanceApi } from '@/entities/attendances/api/studentAttendanceApi';
+import {
+  attendanceRate,
+  attendanceSummaryApi,
+  type AttendanceSummary,
+  recordedCount,
+} from '@entities/attendances';
 import { Status } from '@shared/helperClass/CommonResponse';
-import { startOfDay, endOfDay, format } from 'date-fns';
+import { format } from 'date-fns';
 import { selectSubSchoolId } from '@features/auth/model/selectors';
 import { useAppSelector } from '@shared/store/hooks';
 import { useTranslation } from '@shared/lib';
-import type { StudentAttendance } from '@entities/attendances';
 import type { Grade } from '@entities/grades';
 import { studentApi } from '@/entities/student';
+
+// The threshold the card announces.
+const AT_RISK_BELOW = 60;
 
 interface Stats {
   classAverageScore: string;
@@ -33,14 +40,13 @@ export function StatsCards() {
     const fetchStats = async () => {
       try {
         const today = new Date();
-        const from = format(startOfDay(today), 'yyyy-MM-dd');
-        const to = format(endOfDay(today), 'yyyy-MM-dd');
+        const day = format(today, 'yyyy-MM-dd');
 
         const [classesResponse, gradesResponse, attendanceResponse, studentsResponse] =
           await Promise.all([
             classApi.getAll({ subSchoolId }),
             gradeApi.getAll({ subSchoolId }),
-            studentAttendanceApi.getAll({ subSchoolId, from, to }),
+            attendanceSummaryApi.get({ subSchoolId, from: day, to: day }),
             studentApi.getAll({ subSchoolId }),
           ]);
 
@@ -54,10 +60,10 @@ export function StatsCards() {
             ? gradesResponse.result
             : [];
 
-        const attendances: StudentAttendance[] =
-          attendanceResponse.status === Status.Success && attendanceResponse.result
-            ? (attendanceResponse.result.data as StudentAttendance[])
-            : [];
+        const recordedToday =
+          attendanceResponse.status === Status.Success
+            ? (attendanceResponse.result as AttendanceSummary).students
+            : null;
 
         const students =
           studentsResponse.status === Status.Success && Array.isArray(studentsResponse.result)
@@ -83,24 +89,30 @@ export function StatsCards() {
           averageScore = totalCoefficient > 0 ? (weightedSum / totalCoefficient).toFixed(1) : '0';
         }
 
-        const atRiskStudents = grades.filter((g) => {
+        // Students, not grades: those whose weighted average is under the threshold.
+        const byStudent = new Map<string, { sum: number; weight: number }>();
+        for (const g of grades) {
           const score = parseFloat(g.score);
           const maxScore = parseFloat(g.maxScore);
-          if (isNaN(score) || isNaN(maxScore) || maxScore === 0) return false;
-          return (score / maxScore) * 100 < 60;
-        }).length;
+          const coefficient = parseFloat(g.coefficient) || 1;
+          if (isNaN(score) || isNaN(maxScore) || maxScore <= 0) continue;
+          const total = byStudent.get(g.studentId) ?? { sum: 0, weight: 0 };
+          total.sum += (score / maxScore) * 100 * coefficient;
+          total.weight += coefficient;
+          byStudent.set(g.studentId, total);
+        }
+        const atRiskStudents = [...byStudent.values()].filter(
+          (s) => s.sum / s.weight < AT_RISK_BELOW,
+        ).length;
 
-        const presentCount = attendances.filter((a) => a.status === 'PRESENT').length;
-        const attendanceRate =
-          attendances.length > 0 ? ((presentCount / attendances.length) * 100).toFixed(1) : '0';
-
-        const attendanceRecordedRate =
-          totalStudents > 0 ? ((attendances.length / totalStudents) * 100).toFixed(1) : '0';
+        const rate = recordedToday ? attendanceRate(recordedToday) : null;
+        const recorded = recordedToday ? recordedCount(recordedToday) : 0;
 
         setStats({
           classAverageScore: `${averageScore}%`,
-          attendanceRate: `${attendanceRate}%`,
-          attendanceRecordedRate: `${attendanceRecordedRate}%`,
+          attendanceRate: rate === null ? '—' : `${rate.toFixed(1)}%`,
+          attendanceRecordedRate:
+            totalStudents > 0 ? `${((recorded / totalStudents) * 100).toFixed(1)}%` : '—',
           atRiskStudents,
           totalClasses: classes.length,
           totalStudents,

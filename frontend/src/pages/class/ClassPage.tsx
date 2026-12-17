@@ -31,21 +31,18 @@ const ClassesPage = () => {
       label: 'Total classes',
       value: classes.length,
       icon: GraduationCap,
-      trend: { value: '+12%', positive: true },
       accent: 'primary' as const,
     },
     {
       label: 'Élèves inscrits',
       value: classes.reduce((acc, c) => acc + (c.studentsCount || 0), 0),
       icon: Users,
-      trend: { value: '+8%', positive: true },
       accent: 'info' as const,
     },
     {
       label: 'Enseignants',
       value: new Set(classes.flatMap((c) => c.teacher ?? [])).size,
       icon: Presentation,
-      trend: { value: '+3%', positive: true },
       accent: 'success' as const,
     },
     {

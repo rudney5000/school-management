@@ -3,11 +3,13 @@ import { validate } from '@/shared/utils/validate';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import {
+  AttendanceSummaryController,
   StudentAttendanceController,
   TeacherAttendanceController,
 } from '@/modules/attendances/attendances.controller';
 import {
   attendanceQuerySchema,
+  attendanceSummaryQuerySchema,
   bulkUpsertStudentAttendanceSchema,
   bulkUpsertTeacherAttendanceSchema,
   createStudentAttendanceSchema,
@@ -171,5 +173,20 @@ teacherRouter.delete(
   teacherController.remove,
 );
 
+const summaryRouter = Router();
+const summaryController = new AttendanceSummaryController();
+
+// School-wide figures: for the staff, not for students or parents.
+summaryRouter.get(
+  '/',
+  authenticate,
+  authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
+  validate({
+    query: attendanceSummaryQuerySchema,
+  }),
+  summaryController.get,
+);
+
+export { summaryRouter as attendanceSummaryRouter };
 export { studentRouter as studentAttendanceRouter };
 export { teacherRouter as teacherAttendanceRouter };

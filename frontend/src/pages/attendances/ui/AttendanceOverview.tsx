@@ -1,21 +1,53 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui';
 import { AttendanceOverviewChart } from './AttendanceOverviewChart';
+import {
+  eachMonthOfInterval,
+  endOfMonth,
+  format,
+  startOfMonth,
+  startOfYear,
+  subMonths,
+} from 'date-fns';
+import { attendanceRate, useAttendanceSummary } from '@entities/attendances';
 import { useTranslation } from '@shared/lib';
+import { useDateLocale } from '@shared/lib/date';
 
 interface AttendanceOverviewProps {
   overviewPeriod: string;
   onOverviewPeriodChange: (value: string) => void;
-  chartData: any;
+  subSchoolId: string;
   accent: string;
 }
 
 export function AttendanceOverview({
   overviewPeriod,
   onOverviewPeriodChange,
-  chartData,
+  subSchoolId,
   accent,
 }: AttendanceOverviewProps) {
   const { t } = useTranslation();
+  const locale = useDateLocale();
+  const now = new Date();
+  const start = overviewPeriod === 'This Year' ? startOfYear(now) : startOfMonth(subMonths(now, 5));
+  const { data } = useAttendanceSummary({
+    subSchoolId,
+    from: format(start, 'yyyy-MM-dd'),
+    to: format(endOfMonth(now), 'yyyy-MM-dd'),
+  });
+
+  // A month without any record is a gap in the curve, not a month at 0%.
+  const chartData = eachMonthOfInterval({ start, end: now }).map((date) => {
+    const found = data?.months.find((m) => m.month === format(date, 'yyyy-MM'));
+    const rate = found && {
+      students: attendanceRate(found.students),
+      teachers: attendanceRate(found.teachers),
+    };
+    return {
+      month: format(date, 'MMM', { locale }),
+      students: rate?.students == null ? null : Math.round(rate.students),
+      teachers: rate?.teachers == null ? null : Math.round(rate.teachers),
+    };
+  });
 
   return (
     <div

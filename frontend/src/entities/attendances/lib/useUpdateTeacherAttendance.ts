@@ -24,6 +24,7 @@ export const useUpdateTeacherAttendance = () => {
     },
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['teacher-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-summary'] });
       queryClient.invalidateQueries({ queryKey: ['teacher-attendance', id] });
     },
     onError: (error) => {

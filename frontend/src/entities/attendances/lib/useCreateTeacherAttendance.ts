@@ -18,6 +18,7 @@ export const useCreateTeacherAttendance = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teacher-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-summary'] });
     },
     onError: (error) => {
       handleApiError(error);
