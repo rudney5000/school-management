@@ -2051,7 +2051,7 @@
   },
   "authLayout": {
     "title": "School management, built for Africa",
-    "subtitle": "Several campuses under one account, sign-in by email, phone number or username, and official documents anyone can verify.",
+    "subtitle": "Sign in by email, phone or username, verifiable official documents, and work that goes on without internet.",
     "languages_one": "Language",
     "languages_other": "Languages",
     "roles_one": "Role",
@@ -2684,10 +2684,10 @@
         }
       },
       "platform": {
-        "title": "Several schools, even without internet",
+        "title": "Works even without internet",
         "description": "Designed for unreliable connections.",
         "items": {
-          "i1": "Several schools under the same management",
+          "i1": "Each school only sees its own data",
           "i2": "A server installed at the school: the application stays available without internet, then syncs with the cloud",
           "i3": "Change history: who changed what, and when",
           "i4": "Interface in French, English, Russian and Lingala"
@@ -2780,7 +2780,7 @@
   },
   "schoolsPage": {
     "title": "Schools",
-    "subtitle": "The schools of your group. Open one to work on it.",
+    "subtitle": "The schools of your group. Your account only opens its own.",
     "current": "Current school",
     "open": "Open the dashboard",
     "empty": "No school yet.",

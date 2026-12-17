@@ -21,9 +21,9 @@ One platform for administrators, teachers, parents and students — on the web, 
 
 ## Why EcoLinga
 
-Most school software assumes stable internet, card payments and one school per account. Schools across Africa work differently: connections drop, families pay by Mobile Money, and one school group often runs several campuses. EcoLinga is designed around those realities:
+Most school software assumes stable internet and card payments. Schools across Africa work differently: connections drop, families pay by Mobile Money, and one school group often runs several campuses. EcoLinga is designed around those realities:
 
-- **Multi-school by design** — a school group manages all its campuses (sub-schools) from one account, with each campus's data strictly isolated from the others.
+- **Campus isolation** — a school group can hold several campuses (sub-schools), each with its data strictly isolated from the others. An account works in one campus; there is no group-wide account yet.
 - **Log in with what people actually have** — an email, a phone number or a username. Students and staff without an email address are first-class users.
 - **Local languages** — the interface is available in French, English, Lingala and Russian.
 - **Official documents that can be trusted** — report cards and certificates are issued with a number, a QR code anyone can scan to verify them, and an audit trail.
