@@ -62,7 +62,7 @@ export function SchoolSwitcher() {
   }, [subSchools]);
 
   if (!userSchoolId || isLoading) {
-    return <div className="w-[260px] h-9 animate-pulse bg-zinc-100 rounded" />;
+    return <div className="w-[260px] min-w-0 h-9 animate-pulse bg-zinc-100 rounded" />;
   }
 
   return (
@@ -74,7 +74,7 @@ export function SchoolSwitcher() {
             role="combobox"
             aria-expanded={open}
             aria-label={t('school.selectSchool')}
-            className="w-[260px] justify-between rounded-xl border-zinc-200/80 hover:bg-zinc-50/80 shadow-sm"
+            className="w-[260px] min-w-0 shrink justify-between rounded-xl border-zinc-200/80 hover:bg-zinc-50/80 shadow-sm"
           >
             {selectedSubSchool ? (
               <>
