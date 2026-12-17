@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { handleApiError } from '@shared/lib';
 import { teacherAttendanceApi } from '@entities/attendances';
-import type { CommonError } from '@shared/helperClass/CommonError';
+import { fetchAllPages } from '@entities/attendances/lib/fetchAllPages';
 import type {
   TeacherAttendance,
   PaginatedAttendance,
@@ -12,14 +12,11 @@ import type {
 export const useMyChildrenTeacherAttendances = (params: AttendanceQueryDto) => {
   const query = useQuery<PaginatedAttendance<TeacherAttendance>, Error>({
     queryKey: ['my-children-teacher-attendances', params],
-    queryFn: async () => {
-      const response = await teacherAttendanceApi.getMyChildrenTeachers(params);
-      if (!response.IsSuccess) {
-        const apiError = response.result as CommonError;
-        throw new Error(apiError.Message);
-      }
-      return response.result as PaginatedAttendance<TeacherAttendance>;
-    },
+    queryFn: () =>
+      fetchAllPages<TeacherAttendance>(
+        (page) => teacherAttendanceApi.getMyChildrenTeachers(page),
+        params,
+      ),
     enabled: !!params.subSchoolId,
   });
 

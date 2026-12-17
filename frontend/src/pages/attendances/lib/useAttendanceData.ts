@@ -13,7 +13,8 @@ import type {
 } from '@entities/attendances/model/types';
 import { useAppSelector } from '@shared/store/hooks';
 
-export function useAttendanceData(
+/** Who the table can list. A parent's teachers are those found in their children's records. */
+export function useAttendancePeople(
   subSchoolId: string | undefined,
   fromDate: string,
   toDate: string,
@@ -27,49 +28,71 @@ export function useAttendanceData(
   const { data: myChildren = [], isLoading: loadingMyChildren } = useMyChildren(
     isParent ? (subSchoolId ?? '') : '',
   );
+  const { data: childrenTeacherRecords, isLoading: loadingChildrenTeachers } =
+    useMyChildrenTeacherAttendances({
+      subSchoolId: isParent ? (subSchoolId ?? '') : '',
+      from: fromDate,
+      to: toDate,
+    });
 
-  const commonParams = {
-    subSchoolId: subSchoolId || '',
-    from: fromDate,
-    to: toDate,
-    page: 1,
-    limit: 100,
+  return {
+    students: isParent ? myChildren : allStudents,
+    parentTeacherRecords: childrenTeacherRecords?.data ?? [],
+    loading: isParent ? loadingMyChildren || loadingChildrenTeachers : loadingAllStudents,
   };
+}
 
-  const { data: studentAttendancesAll, isLoading: loadingStudentsAll } = useStudentAttendances(
-    isParent ? { ...commonParams, subSchoolId: '' } : commonParams,
+/**
+ * The records behind the cells on screen. The staff asks only for the people of
+ * the page shown, so that all of their records come back, however big the school.
+ */
+export function useAttendanceRecords(
+  subSchoolId: string | undefined,
+  fromDate: string,
+  toDate: string,
+  shown: { studentIds: string[]; teacherIds: string[] },
+) {
+  const role = useAppSelector((s) => s.auth.role);
+  const isParent = role === 'parent';
+  const period = { from: fromDate, to: toDate };
+
+  // An empty `subSchoolId` leaves a query idle.
+  const staff = (ids: string[]) => ({
+    ...period,
+    ids,
+    subSchoolId: !isParent && ids.length > 0 ? (subSchoolId ?? '') : '',
+  });
+  const family = { ...period, subSchoolId: isParent ? (subSchoolId ?? '') : '' };
+
+  const { data: studentsAll, isLoading: loadingStudentsAll } = useStudentAttendances(
+    staff(shown.studentIds),
   );
-  const { data: studentAttendancesMine, isLoading: loadingStudentsMine } =
-    useMyChildrenStudentAttendances(isParent ? commonParams : { ...commonParams, subSchoolId: '' });
-
-  const { data: teacherAttendancesAll, isLoading: loadingTeachersAll } = useTeacherAttendances(
-    isParent ? { ...commonParams, subSchoolId: '' } : commonParams,
+  const { data: teachersAll, isLoading: loadingTeachersAll } = useTeacherAttendances(
+    staff(shown.teacherIds),
   );
-  const { data: teacherAttendancesMine, isLoading: loadingTeachersMine } =
-    useMyChildrenTeacherAttendances(isParent ? commonParams : { ...commonParams, subSchoolId: '' });
+  const { data: studentsMine, isLoading: loadingStudentsMine } =
+    useMyChildrenStudentAttendances(family);
+  const { data: teachersMine, isLoading: loadingTeachersMine } =
+    useMyChildrenTeacherAttendances(family);
 
-  const students = isParent ? myChildren : allStudents;
-  const studentAttendances = isParent ? studentAttendancesMine : studentAttendancesAll;
-  const teacherAttendances = isParent ? teacherAttendancesMine : teacherAttendancesAll;
+  const students = isParent ? studentsMine : studentsAll;
+  const teachers = isParent ? teachersMine : teachersAll;
 
   const attendanceMap = useMemo(() => {
     const map = new Map<string, AttendanceStatus>();
-    studentAttendances?.data?.forEach((r: StudentAttendance) => {
+    students?.data?.forEach((r: StudentAttendance) => {
       map.set(`${r.studentId}__${r.date}`, r.status);
     });
-    teacherAttendances?.data?.forEach((r: TeacherAttendance) => {
+    teachers?.data?.forEach((r: TeacherAttendance) => {
       map.set(`${r.teacherId}__${r.date}`, r.status);
     });
     return map;
-  }, [studentAttendances?.data, teacherAttendances?.data]);
+  }, [students?.data, teachers?.data]);
 
   return {
-    students,
-    studentAttendances: studentAttendances?.data || [],
-    teacherAttendances: teacherAttendances?.data || [],
     attendanceMap,
     loading: isParent
-      ? loadingStudentsMine || loadingTeachersMine || loadingMyChildren
-      : loadingStudentsAll || loadingTeachersAll || loadingAllStudents,
+      ? loadingStudentsMine || loadingTeachersMine
+      : loadingStudentsAll || loadingTeachersAll,
   };
 }

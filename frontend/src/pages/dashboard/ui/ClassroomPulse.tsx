@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, Spinner } from '@shared/ui';
 import { cn } from '@shared/lib/utils';
 import { studentAttendanceApi } from '@/entities/attendances/api/studentAttendanceApi';
+import { fetchAllPages } from '@entities/attendances/lib/fetchAllPages';
 import { classApi } from '@/entities/class/api/class.api';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { endOfDay, format, startOfDay } from 'date-fns';
@@ -86,7 +87,15 @@ export function ClassroomPulse() {
         const from = format(startOfDay(today), 'yyyy-MM-dd');
         const to = format(endOfDay(today), 'yyyy-MM-dd');
 
-        const attendanceResponse = await studentAttendanceApi.getAll({ subSchoolId, from, to });
+        // Today's records of this class only, all of them (50 ids is what one call takes).
+        const attendanceRecords: StudentAttendance[] = [];
+        for (let i = 0; i < studentIds.length; i += 50) {
+          const found = await fetchAllPages<StudentAttendance>(
+            (page) => studentAttendanceApi.getAll(page),
+            { subSchoolId, from, to, ids: studentIds.slice(i, i + 50) },
+          );
+          attendanceRecords.push(...found.data);
+        }
 
         const studentsResponse = await studentApi.getAll({ subSchoolId });
         if (studentsResponse.status !== Status.Success || !Array.isArray(studentsResponse.result)) {
@@ -96,16 +105,9 @@ export function ClassroomPulse() {
 
         const roster = studentsResponse.result.filter((s) => studentIds.includes(s.id));
 
-        const attendanceRecords: StudentAttendance[] =
-          attendanceResponse.status === Status.Success && attendanceResponse.result
-            ? (attendanceResponse.result.data as StudentAttendance[])
-            : [];
-
         const attendanceByStudentId = new Map<string, AttendanceStatus>();
         for (const record of attendanceRecords) {
-          if (studentIds.includes(record.studentId)) {
-            attendanceByStudentId.set(record.studentId, record.status);
-          }
+          attendanceByStudentId.set(record.studentId, record.status);
         }
 
         const students: PulseStudent[] = roster.map((student) => {

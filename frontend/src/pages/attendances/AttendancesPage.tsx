@@ -7,7 +7,10 @@ import { endOfMonth } from 'date-fns/endOfMonth';
 import { AttendanceSummary } from '@/pages/attendances/ui/AttendanceSummary';
 import { AttendanceOverview } from '@/pages/attendances/ui/AttendanceOverview';
 import { AttendanceTable } from '@/pages/attendances/ui/attendance-table/AttendanceTable.tsx';
-import { useAttendanceData } from '@/pages/attendances/lib/useAttendanceData';
+import {
+  useAttendancePeople,
+  useAttendanceRecords,
+} from '@/pages/attendances/lib/useAttendanceData';
 import { getWorkdays } from '@/pages/attendances/lib/dateUtils';
 import { useClasses } from '@entities/class';
 import { useParents } from '@entities/parent';
@@ -69,11 +72,11 @@ export default function AttendancePage() {
   const { data: classes = [] } = useClasses(isParent ? undefined : subSchoolId);
   const { data: parents = [] } = useParents(isParent ? undefined : subSchoolId);
   const { data: teachers = [] } = useTeachers(isParent ? undefined : subSchoolId);
-  const { students, teacherAttendances, attendanceMap, loading } = useAttendanceData(
-    subSchoolId,
-    fromDate,
-    toDate,
-  );
+  const {
+    students,
+    parentTeacherRecords,
+    loading: loadingPeople,
+  } = useAttendancePeople(subSchoolId, fromDate, toDate);
 
   useEffect(() => {
     if (!isParent && classes.length > 0 && !selectedClass) {
@@ -86,7 +89,7 @@ export default function AttendancePage() {
       switch (activeTab) {
         case 'teachers': {
           const seen = new Map<string, { id: string; name: string; type: 'teacher' }>();
-          teacherAttendances.forEach((a) => {
+          parentTeacherRecords.forEach((a) => {
             if (!seen.has(a.teacherId) && a.firstName && a.lastName) {
               seen.set(a.teacherId, {
                 id: a.teacherId,
@@ -129,10 +132,20 @@ export default function AttendancePage() {
       default:
         return [];
     }
-  }, [activeTab, students, teachers, parents, isParent, teacherAttendances]);
+  }, [activeTab, students, teachers, parents, isParent, parentTeacherRecords]);
 
   const totalPages = Math.ceil(tabData.length / pageSize);
   const pagedTabData = tabData.slice((page - 1) * pageSize, page * pageSize);
+  const shownIds = pagedTabData.map((person) => person.id);
+  const { attendanceMap, loading: loadingRecords } = useAttendanceRecords(
+    subSchoolId,
+    fromDate,
+    toDate,
+    {
+      studentIds: activeTab === 'students' ? shownIds : [],
+      teacherIds: activeTab === 'teachers' ? shownIds : [],
+    },
+  );
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -179,7 +192,7 @@ export default function AttendancePage() {
             selectedMonth={selectedMonthLabel}
             setSelectedMonth={setSelectedMonthLabel}
             workdays={workdays}
-            loading={loading}
+            loading={loadingPeople || loadingRecords}
             pagedTabData={pagedTabData}
             attendanceMap={attendanceMap}
             tabData={tabData}

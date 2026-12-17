@@ -57,9 +57,14 @@ export type AttendanceQueryDto = {
   from?: string;
   to?: string;
   status?: AttendanceStatus;
+  /** Only the records of these students or teachers. */
+  ids?: string[];
   page?: number;
   limit?: number;
 };
+
+/** The same, as written in the address: the ids joined with commas. */
+export type AttendanceListParams = Omit<AttendanceQueryDto, 'ids'> & { ids?: string };
 
 export type StudentAttendanceParamsDto = { id: string };
 export type TeacherAttendanceParamsDto = { id: string };

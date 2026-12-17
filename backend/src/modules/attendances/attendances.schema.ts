@@ -16,7 +16,14 @@ export const subSchoolQuerySchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });
 
+/** Ids written `a,b,c` in the address: only the records of these people. */
+const idList = z.preprocess(
+  (value) => (typeof value === 'string' ? value.split(',') : value),
+  z.array(z.string().uuid('Invalid ID')).min(1).max(50),
+);
+
 export const attendanceQuerySchema = z.object({
+  ids: idList.optional(),
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
   from: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD').optional(),
   to: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD').optional(),

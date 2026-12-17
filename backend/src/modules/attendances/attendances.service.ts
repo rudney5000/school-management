@@ -1,4 +1,4 @@
-import { and, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, between, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { asActor } from '@/lib/sync/as-actor';
 import { assertDirectEditAllowed } from '@/lib/sync/direct-edit';
@@ -51,7 +51,7 @@ async function assertStudentsIn(subSchoolId: string, studentIds: string[]): Prom
 
 export class StudentAttendanceService {
   async findAll(query: AttendanceQueryDto): Promise<PaginatedResult<StudentAttendanceRecord>> {
-    const { subSchoolId, from, to, status, page, limit } = query;
+    const { subSchoolId, from, to, status, page, limit, ids } = query;
     const offset = (page - 1) * limit;
 
     const conditions = [eq(studentAttendances.subSchoolId, subSchoolId)];
@@ -59,12 +59,15 @@ export class StudentAttendanceService {
     else if (from) conditions.push(gte(studentAttendances.date, from));
     else if (to) conditions.push(lte(studentAttendances.date, to));
     if (status) conditions.push(eq(studentAttendances.status, status));
+    if (ids) conditions.push(inArray(studentAttendances.studentId, ids));
 
     const [rows, [{ total }]] = await Promise.all([
       db
         .select()
         .from(studentAttendances)
         .where(and(...conditions))
+        // A stable order, or two pages could repeat a record and skip another.
+        .orderBy(asc(studentAttendances.date), asc(studentAttendances.id))
         .limit(limit)
         .offset(offset),
       db
@@ -100,7 +103,7 @@ export class StudentAttendanceService {
       return { data: [], total: 0, page: query.page, limit: query.limit };
     }
 
-    const { subSchoolId, from, to, status, page, limit } = query;
+    const { subSchoolId, from, to, status, page, limit, ids } = query;
     const offset = (page - 1) * limit;
 
     const conditions = [
@@ -111,12 +114,15 @@ export class StudentAttendanceService {
     else if (from) conditions.push(gte(studentAttendances.date, from));
     else if (to) conditions.push(lte(studentAttendances.date, to));
     if (status) conditions.push(eq(studentAttendances.status, status));
+    if (ids) conditions.push(inArray(studentAttendances.studentId, ids));
 
     const [rows, [{ total }]] = await Promise.all([
       db
         .select()
         .from(studentAttendances)
         .where(and(...conditions))
+        // A stable order, or two pages could repeat a record and skip another.
+        .orderBy(asc(studentAttendances.date), asc(studentAttendances.id))
         .limit(limit)
         .offset(offset),
       db
@@ -266,7 +272,7 @@ export class StudentAttendanceService {
 
 export class TeacherAttendanceService {
   async findAll(query: AttendanceQueryDto): Promise<PaginatedResult<TeacherAttendanceRecord>> {
-    const { subSchoolId, from, to, status, page, limit } = query;
+    const { subSchoolId, from, to, status, page, limit, ids } = query;
     const offset = (page - 1) * limit;
 
     const conditions = [eq(teacherAttendances.subSchoolId, subSchoolId)];
@@ -274,12 +280,15 @@ export class TeacherAttendanceService {
     else if (from) conditions.push(gte(teacherAttendances.date, from));
     else if (to) conditions.push(lte(teacherAttendances.date, to));
     if (status) conditions.push(eq(teacherAttendances.status, status));
+    if (ids) conditions.push(inArray(teacherAttendances.teacherId, ids));
 
     const [rows, [{ total }]] = await Promise.all([
       db
         .select()
         .from(teacherAttendances)
         .where(and(...conditions))
+        // A stable order, or two pages could repeat a record and skip another.
+        .orderBy(asc(teacherAttendances.date), asc(teacherAttendances.id))
         .limit(limit)
         .offset(offset),
       db
@@ -328,7 +337,7 @@ export class TeacherAttendanceService {
       return { data: [], total: 0, page: query.page, limit: query.limit };
     }
 
-    const { subSchoolId, from, to, status, page, limit } = query;
+    const { subSchoolId, from, to, status, page, limit, ids } = query;
     const offset = (page - 1) * limit;
 
     const conditions = [
@@ -339,6 +348,7 @@ export class TeacherAttendanceService {
     else if (from) conditions.push(gte(teacherAttendances.date, from));
     else if (to) conditions.push(lte(teacherAttendances.date, to));
     if (status) conditions.push(eq(teacherAttendances.status, status));
+    if (ids) conditions.push(inArray(teacherAttendances.teacherId, ids));
 
     const [rows, [{ total }]] = await Promise.all([
       db
@@ -356,6 +366,8 @@ export class TeacherAttendanceService {
         .from(teacherAttendances)
         .innerJoin(teachers, eq(teacherAttendances.teacherId, teachers.id))
         .where(and(...conditions))
+        // A stable order, or two pages could repeat a record and skip another.
+        .orderBy(asc(teacherAttendances.date), asc(teacherAttendances.id))
         .limit(limit)
         .offset(offset),
       db

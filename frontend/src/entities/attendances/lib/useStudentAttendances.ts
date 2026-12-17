@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { handleApiError } from '@shared/lib';
 import { studentAttendanceApi } from '@entities/attendances';
-import type { CommonError } from '@shared/helperClass/CommonError';
+import { fetchAllPages } from '@entities/attendances/lib/fetchAllPages';
 import type {
   StudentAttendance,
   PaginatedAttendance,
@@ -12,14 +12,8 @@ import { useEffect } from 'react';
 export const useStudentAttendances = (params: AttendanceQueryDto) => {
   const query = useQuery<PaginatedAttendance<StudentAttendance>, Error>({
     queryKey: ['student-attendances', params],
-    queryFn: async () => {
-      const response = await studentAttendanceApi.getAll(params);
-      if (!response.IsSuccess) {
-        const apiError = response.result as CommonError;
-        throw new Error(apiError.Message);
-      }
-      return response.result as PaginatedAttendance<StudentAttendance>;
-    },
+    queryFn: () =>
+      fetchAllPages<StudentAttendance>((page) => studentAttendanceApi.getAll(page), params),
     enabled: !!params.subSchoolId,
   });
 
