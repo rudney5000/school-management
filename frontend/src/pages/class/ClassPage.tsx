@@ -43,7 +43,7 @@ const ClassesPage = () => {
     },
     {
       label: 'Enseignants',
-      value: new Set(classes.map((c) => c.teacher).filter(Boolean)).size,
+      value: new Set(classes.flatMap((c) => c.teacher ?? [])).size,
       icon: Presentation,
       trend: { value: '+3%', positive: true },
       accent: 'success' as const,

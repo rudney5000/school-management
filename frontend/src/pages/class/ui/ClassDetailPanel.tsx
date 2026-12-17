@@ -22,9 +22,7 @@ export const ClassDetailPanel = ({ classItem }: { classItem: Class }) => {
     { label: 'Effectif', value: classItem.studentsCount?.toString() || '0' },
     {
       label: 'Enseignant',
-      value: Array.isArray(classItem.teacher)
-        ? classItem.teacher.join(', ')
-        : classItem.teacher || '-',
+      value: classItem.teacher?.join(', ') || '-',
     },
   ];
 
