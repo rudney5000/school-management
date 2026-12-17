@@ -54,18 +54,29 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
     {
       accessorKey: 'teacher',
       header: 'Enseignant',
-      cell: ({ row }) => (
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-muted-foreground text-[11px] font-medium flex-shrink-0">
-            {(row.getValue('teacher') as string)
-              ?.split(' ')
-              .map((n) => n[0])
-              .join('')
-              .slice(0, 2)}
+      // A class can have several teachers, or none yet.
+      cell: ({ row }) => {
+        const teachers = row.original.teacher ?? [];
+        if (teachers.length === 0) {
+          return <span className="text-sm text-muted-foreground">—</span>;
+        }
+        return (
+          <div className="flex flex-col gap-1">
+            {teachers.map((name) => (
+              <div key={name} className="flex items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-muted-foreground text-[11px] font-medium flex-shrink-0">
+                  {name
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)}
+                </div>
+                <span className="text-sm text-foreground">{name}</span>
+              </div>
+            ))}
           </div>
-          <span className="text-sm text-foreground">{row.getValue('teacher')}</span>
-        </div>
-      ),
+        );
+      },
     },
     {
       accessorKey: 'studentsCount',
