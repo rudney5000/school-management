@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { AppDispatch } from '@shared/store';
 import { useAppSelector } from '@shared/store/hooks';
 import {
@@ -74,6 +74,23 @@ export function AttendanceTable({
     return merged;
   }, [attendanceMap, pendingChanges]);
 
+  // The table opens on today: on a phone its column is far to the right. In a
+  // week-end, on the last day before it; in another month, at the start or the end.
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (!box || loading) return;
+    const name = box.querySelector('th');
+    const reached = box.querySelectorAll<HTMLElement>('th[data-reached]');
+    const day = reached[reached.length - 1];
+    if (!name || !day) {
+      box.scrollLeft = 0;
+      return;
+    }
+    const room = box.clientWidth - name.offsetWidth;
+    box.scrollLeft = day.offsetLeft - name.offsetWidth - (room - day.offsetWidth) / 2;
+  }, [loading, selectedMonth, activeTab]);
+
   const unsavedKeys = useMemo(
     () => new Set(pendingChanges.map((change) => `${change.personId}__${change.date}`)),
     [pendingChanges],
@@ -106,7 +123,7 @@ export function AttendanceTable({
         isParent={isParent}
       />
 
-      <div className="overflow-x-auto">
+      <div ref={scroller} className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40">
