@@ -473,7 +473,8 @@
           "drawerDescription": "Supporting documents and validation"
         }
       },
-      "noClass": "No class"
+      "noClass": "No class",
+      "backToList": "Back to the list"
     },
     "parents": {
       "title": "Parents",
@@ -2764,5 +2765,13 @@
     "description": "Sign your school up: your request is reviewed, then the director receives an access code to get started.",
     "register": "Sign my school up",
     "login": "Sign in"
+  },
+  "schoolsPage": {
+    "title": "Schools",
+    "subtitle": "The schools of your group. Open one to work on it.",
+    "current": "Current school",
+    "open": "Open the dashboard",
+    "empty": "No school yet.",
+    "loadFailed": "The schools could not be loaded."
   }
 }

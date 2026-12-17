@@ -477,7 +477,8 @@
           "drawerDescription": "Mikanda ya lisungi mpe kondimama"
         }
       },
-      "noClass": "Kelasi ezali te"
+      "noClass": "Kelasi ezali te",
+      "backToList": "Zonga na liste"
     },
     "parents": {
       "title": "Baboti",
@@ -2802,5 +2803,13 @@
     "description": "Komisa nkombo ya eteyelo na yo: bondeli ekotalama, na sima directeur akozwa kode ya kokɔta mpo na kobanda.",
     "register": "Komisa eteyelo na ngai",
     "login": "Kokɔta"
+  },
+  "schoolsPage": {
+    "title": "Biteyelo",
+    "subtitle": "Biteyelo ya etuluku na yo. Fungola moko mpo na kosala na yango.",
+    "current": "Eteyelo oyo emonani",
+    "open": "Fungola tableau de bord",
+    "empty": "Eteyelo moko te sikoyo.",
+    "loadFailed": "Tokoki kozwa biteyelo te."
   }
 }
