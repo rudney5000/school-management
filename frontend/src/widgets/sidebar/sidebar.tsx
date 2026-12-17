@@ -53,6 +53,8 @@ export function Sidebar({
   const currentPath = routerState.location.pathname;
   const dispatch = useAppDispatch();
   const { localeRoute } = useLocaleRoute();
+  // The narrow rail of icons. On a phone, a closed sidebar is off screen instead.
+  const mini = collapsed && !isMobile;
 
   const handleLogout = () => {
     // logout() removes the session's keys; the rest (language, chosen server)
@@ -85,28 +87,28 @@ export function Sidebar({
     <TooltipProvider delayDuration={0}>
       <aside
         className={cn(
-          'flex flex-col shrink-0 h-screen bg-gradient-to-b from-[#1755EC] to-[#4F46E5]',
+          'flex flex-col shrink-0 h-dvh bg-gradient-to-b from-[#1755EC] to-[#4F46E5]',
           'transition-[width,transform] duration-200 ease-in-out overflow-hidden',
-          'z-30',
           isMobile
             ? cn(
-                'fixed inset-y-0 left-0 w-[260px]',
+                // Above the dimmed page, which is itself above the sticky header.
+                'fixed inset-y-0 left-0 z-40 w-[260px]',
                 collapsed ? '-translate-x-full' : 'translate-x-0',
               )
-            : cn('sticky top-0 lg:relative', collapsed ? 'w-[64px]' : 'w-[260px]'),
+            : cn('sticky top-0 z-30 lg:relative', collapsed ? 'w-[64px]' : 'w-[260px]'),
         )}
       >
-        <div className="relative flex items-center gap-3 px-4 h-16 shrink-0 border-b border-white/10">
+        <div
+          className={cn(
+            'relative flex items-center shrink-0 border-b border-white/10',
+            mini ? 'flex-col gap-2 py-3' : 'gap-3 px-4 h-16',
+          )}
+        >
           <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-sm">
             <School className="w-5 h-5 text-white" />
           </div>
 
-          <div
-            className={cn(
-              'flex flex-col leading-tight min-w-0 transition-[opacity,width] duration-200',
-              collapsed ? 'opacity-0 w-0' : 'opacity-100',
-            )}
-          >
+          <div className={cn('flex flex-col leading-tight min-w-0', mini && 'hidden')}>
             <LocaleLink
               to="/"
               className="flex items-center gap-3 hover:opacity-80 transition-opacity"
@@ -134,8 +136,8 @@ export function Sidebar({
             <button
               onClick={onToggle}
               className={cn(
-                'absolute right-1 top-1/2 -translate-y-1/2 z-10',
-                'w-6 h-6 rounded-full bg-[#1755EC] border border-white/30',
+                !mini && 'absolute right-1 top-1/2 -translate-y-1/2 z-10',
+                'shrink-0 w-6 h-6 rounded-full bg-[#1755EC] border border-white/30',
                 'flex items-center justify-center',
                 'hover:bg-[#1245cc] transition-colors',
               )}
@@ -154,15 +156,13 @@ export function Sidebar({
         <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-5 scrollbar-thin">
           {groups.map((group) => (
             <div key={group.groupKey}>
-              <p
-                className={cn(
-                  'px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/40',
-                  'transition-[opacity] duration-200',
-                  collapsed && 'opacity-0',
-                )}
-              >
-                {t(group.groupKey)}
-              </p>
+              {mini ? (
+                <div className="mx-2 mb-2 h-px bg-white/15" />
+              ) : (
+                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                  {t(group.groupKey)}
+                </p>
+              )}
               <ul className="space-y-1">
                 {group.items.map((item) => {
                   const fullPath = `/${locale}${item.path}`;
@@ -174,7 +174,8 @@ export function Sidebar({
                     <LocaleLink
                       to={item.path}
                       className={cn(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-all duration-200 group',
+                        'flex items-center py-2.5 rounded-xl text-[13px] transition-all duration-200 group',
+                        mini ? 'justify-center' : 'gap-3 px-3',
                         isActive
                           ? 'bg-white text-[#1755EC] font-semibold shadow-sm'
                           : 'text-white/75 hover:bg-white/10 hover:text-white',
@@ -186,15 +187,10 @@ export function Sidebar({
                           isActive ? 'text-[#1755EC]' : 'text-white/60 group-hover:text-white',
                         )}
                       />
-                      <span
-                        className={cn(
-                          'flex-1 truncate transition-[opacity,width] duration-200',
-                          collapsed ? 'opacity-0 w-0' : 'opacity-100',
-                        )}
-                      >
+                      <span className={mini ? 'sr-only' : 'flex-1 truncate'}>
                         {t(item.labelKey)}
                       </span>
-                      {item.badge && !collapsed && (
+                      {item.badge && !mini && (
                         <span
                           className={cn(
                             'flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold',
@@ -209,7 +205,7 @@ export function Sidebar({
 
                   return (
                     <li key={item.path}>
-                      {collapsed ? (
+                      {mini ? (
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="block">{linkContent}</span>
@@ -237,7 +233,7 @@ export function Sidebar({
 
         {liveClass && (
           <div className="shrink-0 mx-2.5 mb-2 px-3 py-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
-            {collapsed ? (
+            {mini ? (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse block mx-auto" />
@@ -263,17 +259,27 @@ export function Sidebar({
           </div>
         )}
 
-        <div className="shrink-0 mx-2.5 mb-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 p-3">
-          <div className="flex items-center gap-3">
+        <div
+          className={cn(
+            'shrink-0 mx-2.5 mb-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10',
+            mini ? 'py-2' : 'p-3',
+          )}
+        >
+          <div className={cn('flex items-center', mini ? 'flex-col gap-2' : 'gap-3')}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0 ring-2 ring-white/20 cursor-default">
+                <div
+                  className={cn(
+                    'rounded-full bg-white/20 flex items-center justify-center shrink-0 ring-2 ring-white/20 cursor-default',
+                    mini ? 'w-8 h-8' : 'w-9 h-9',
+                  )}
+                >
                   <span className="text-[12px] font-semibold text-white">
                     {getInitials(userName)}
                   </span>
                 </div>
               </TooltipTrigger>
-              {collapsed && (
+              {mini && (
                 <TooltipContent side="right">
                   <p className="font-medium">{userName}</p>
                   {userEmail && <p className="text-xs opacity-70">{userEmail}</p>}
@@ -281,31 +287,30 @@ export function Sidebar({
               )}
             </Tooltip>
 
-            <div
-              className={cn(
-                'flex-1 min-w-0 transition-[opacity,width] duration-200',
-                collapsed ? 'opacity-0 w-0' : 'opacity-100',
-              )}
-            >
+            <div className={cn('flex-1 min-w-0', mini && 'hidden')}>
               <p className="text-[13px] font-semibold text-white truncate">{userName}</p>
               {userEmail && <p className="text-[11px] text-white/50 truncate">{userEmail}</p>}
             </div>
 
-            <button
-              onClick={handleLogout}
-              className={cn(
-                'shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20',
-                'flex items-center justify-center transition-colors',
-                'text-white/70 hover:text-white',
-                collapsed ? 'hidden' : 'flex',
-              )}
-              aria-label={t('user.logout')}
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={handleLogout}
+                  className={cn(
+                    'shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20',
+                    'flex items-center justify-center transition-colors',
+                    'text-white/70 hover:text-white',
+                  )}
+                  aria-label={t('user.logout')}
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </TooltipTrigger>
+              {mini && <TooltipContent side="right">{t('user.logout')}</TooltipContent>}
+            </Tooltip>
           </div>
 
-          {stats && !collapsed && (
+          {stats && !mini && (
             <div className="grid grid-cols-3 divide-x divide-white/15 mt-3 pt-3 border-t border-white/10">
               <div className="flex flex-col items-center px-1">
                 <span className="text-[14px] font-bold text-white">{stats.classes}</span>

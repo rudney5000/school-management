@@ -22,6 +22,7 @@ export type Language = (typeof languages)[number];
 const EXPAND = {
   md: { list: 'md:flex', flag: 'md:hidden' },
   lg: { list: 'lg:flex', flag: 'lg:hidden' },
+  '2xl': { list: '2xl:flex', flag: '2xl:hidden' },
 };
 
 export function LanguageSwitcher({ expandFrom = 'md' }: { expandFrom?: keyof typeof EXPAND }) {
