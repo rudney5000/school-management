@@ -792,6 +792,15 @@
           "lastSemester": "Last Semester",
           "thisYear": "This Year"
         }
+      },
+      "save": {
+        "pending_one": "{{count}} unsaved cell",
+        "pending_other": "{{count}} unsaved cells",
+        "submit": "Save",
+        "discard": "Discard",
+        "done_one": "{{count}} attendance saved",
+        "done_other": "{{count}} attendances saved",
+        "leave": "Some attendance is not saved. Leave anyway?"
       }
     },
     "exams": {

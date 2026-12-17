@@ -727,6 +727,15 @@
           "absent": "Absents"
         },
         "noRecords": "Aucune présence enregistrée"
+      },
+      "save": {
+        "pending_one": "{{count}} case non enregistrée",
+        "pending_other": "{{count}} cases non enregistrées",
+        "submit": "Enregistrer",
+        "discard": "Abandonner",
+        "done_one": "{{count}} présence enregistrée",
+        "done_other": "{{count}} présences enregistrées",
+        "leave": "Des présences ne sont pas enregistrées. Quitter quand même ?"
       }
     },
     "exams": {

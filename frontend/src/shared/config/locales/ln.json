@@ -942,6 +942,15 @@
           "lastSemester": "Semestre eleki",
           "thisYear": "Mobu oyo"
         }
+      },
+      "save": {
+        "pending_one": "Esika {{count}} ebombami te",
+        "pending_other": "Bisika {{count}} ebombami te",
+        "submit": "Kobomba",
+        "discard": "Kotika",
+        "done_one": "Présence {{count}} ebombami",
+        "done_other": "Présence {{count}} ebombami",
+        "leave": "Présence mosusu ebombami te. Kobima mpe boye?"
       }
     },
     "exams": {

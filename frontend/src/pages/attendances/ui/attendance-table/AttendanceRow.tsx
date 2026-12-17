@@ -8,6 +8,8 @@ interface AttendanceRowProps {
   resolvedMap: Map<string, AttendanceStatus>;
   canEdit: boolean;
   editingDate: string | null;
+  /** `personId__date` of the cells not saved yet. */
+  unsavedKeys: Set<string>;
   onStatusChange: (personId: string, date: string, status: AttendanceStatus) => void;
 }
 
@@ -17,6 +19,7 @@ export function AttendanceRow({
   resolvedMap,
   canEdit,
   editingDate,
+  unsavedKeys,
   onStatusChange,
 }: AttendanceRowProps) {
   return (
@@ -39,6 +42,7 @@ export function AttendanceRow({
             status={status}
             canEdit={canEdit}
             editingDate={editingDate}
+            unsaved={unsavedKeys.has(`${item.id}__${dateKey}`)}
             onChange={(date, newStatus) => onStatusChange(item.id, date, newStatus)}
           />
         );

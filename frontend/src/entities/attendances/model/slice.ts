@@ -3,7 +3,9 @@ import type { AttendanceStatus } from '@entities/attendances';
 
 type AttendanceTab = 'students' | 'teachers' | 'staff';
 
-type PendingChange = {
+export type PendingChange = {
+  /** Which record it becomes once saved. */
+  kind: 'student' | 'teacher';
   personId: string;
   date: string;
   status: AttendanceStatus;
@@ -84,7 +86,24 @@ export const attendanceSlice: Slice<AttendanceState> = createSlice({
     },
     setEditingDate: (state, action: PayloadAction<string | null>) => {
       state.editingDate = action.payload;
-      state.pendingChanges = [];
+    },
+    /** Gives up the unsaved cells of one day. */
+    discardPendingDate: (state, action: PayloadAction<Pick<PendingChange, 'kind' | 'date'>>) => {
+      const { kind, date } = action.payload;
+      state.pendingChanges = state.pendingChanges.filter((c) => c.kind !== kind || c.date !== date);
+    },
+    /** Drops what has been saved; a cell changed again meanwhile stays unsaved. */
+    forgetSavedChanges: (state, action: PayloadAction<PendingChange[]>) => {
+      state.pendingChanges = state.pendingChanges.filter(
+        (c) =>
+          !action.payload.some(
+            (saved) =>
+              saved.kind === c.kind &&
+              saved.personId === c.personId &&
+              saved.date === c.date &&
+              saved.status === c.status,
+          ),
+      );
     },
   },
 });
@@ -97,5 +116,7 @@ export const {
   resetFilters,
   markPendingAttendance,
   clearPendingChanges,
+  discardPendingDate,
+  forgetSavedChanges,
   setEditingDate,
 } = attendanceSlice.actions;
