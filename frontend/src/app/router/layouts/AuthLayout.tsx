@@ -20,11 +20,10 @@ export function AuthLayout() {
           <h1 className="text-4xl font-bold leading-tight mb-4">{t('authLayout.title')}</h1>
           <p className="text-blue-200 text-lg leading-relaxed">{t('authLayout.subtitle')}</p>
 
-          <div className="mt-10 grid grid-cols-3 gap-6">
+          <div className="mt-10 grid grid-cols-2 gap-6">
             {[
               { value: 4, label: t('authLayout.languages', { count: 4 }) },
-              { value: 7, label: t('authLayout.roles', { count: 7 }) },
-              { value: 4, label: t('authLayout.platforms', { count: 4 }) },
+              { value: 5, label: t('authLayout.roles', { count: 5 }) },
             ].map(({ value, label }) => (
               <div key={label} className="bg-white/10 rounded-xl p-4 text-center">
                 <p className="text-2xl font-bold">{value}</p>
