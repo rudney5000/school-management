@@ -116,3 +116,48 @@ describe('GET /api/attendances/summary', () => {
     await summary(tenant, '2026-12-31', '2026-12-01').expect(400);
   });
 });
+
+describe('attendance lists, paged and filtered by person', () => {
+  it('gives every record of the people asked for, each once, across pages', async () => {
+    const tenant = await createTenant();
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03'];
+    const ids: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const student = await createStudent(tenant.subSchoolId);
+      ids.push(student.id);
+      await db.insert(studentAttendances).values(
+        days.map((date) => ({
+          subSchoolId: tenant.subSchoolId,
+          studentId: student.id,
+          date,
+          status: 'PRESENT' as const,
+        })),
+      );
+    }
+    const asked = ids.slice(0, 3);
+
+    const seen: { id: string; studentId: string }[] = [];
+    for (let page = 1; page <= 3; page++) {
+      const res = await request(app)
+        .get(
+          `/api/attendances/students?subSchoolId=${tenant.subSchoolId}&ids=${asked.join(',')}&page=${page}&limit=4`,
+        )
+        .set('Authorization', as(tenant, 'director'))
+        .expect(200);
+      expect(res.body.data.total).toBe(9);
+      seen.push(...res.body.data.data);
+    }
+
+    expect(new Set(seen.map((r) => r.id)).size).toBe(9);
+    expect(new Set(seen.map((r) => r.studentId))).toEqual(new Set(asked));
+  });
+
+  it('refuses ids that are not ids', async () => {
+    const tenant = await createTenant();
+
+    await request(app)
+      .get(`/api/attendances/students?subSchoolId=${tenant.subSchoolId}&ids=abc`)
+      .set('Authorization', as(tenant, 'director'))
+      .expect(400);
+  });
+});

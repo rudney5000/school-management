@@ -5,7 +5,7 @@ import type {
   CreateStudentAttendanceDto,
   UpdateStudentAttendanceDto,
   BulkUpsertStudentAttendanceDto,
-  AttendanceQueryDto,
+  AttendanceListParams,
 } from '@entities/attendances/model/dto';
 import type { StudentAttendance, PaginatedAttendance } from '@entities/attendances';
 
@@ -14,7 +14,7 @@ export class StudentAttendanceApi extends ApiWrapper {
     super(baseApi);
   }
 
-  getAll(params: AttendanceQueryDto) {
+  getAll(params: AttendanceListParams) {
     return this.handleRequest<PaginatedAttendance<StudentAttendance>>(
       this._baseApi.get('/attendances/students', params),
       (raw) => raw as PaginatedAttendance<StudentAttendance>,
@@ -30,7 +30,7 @@ export class StudentAttendanceApi extends ApiWrapper {
     );
   }
 
-  getMyChildren(params: AttendanceQueryDto) {
+  getMyChildren(params: AttendanceListParams) {
     return this.handleRequest<PaginatedAttendance<StudentAttendance>>(
       this._baseApi.get('/attendances/students/my-children', params),
       (raw) => raw as PaginatedAttendance<StudentAttendance>,
