@@ -88,15 +88,15 @@
       "available_now": "Ezali sikoyo",
       "complete_platform": "Plateforme ya kelasi ya mobimba",
       "platform_description": "Bayekoli, balakisi, bakelasi, ba nɔtɛ, bulletins mpe bapapye ya molɔngɔ esika moko, uta maternelle tii secondaire.",
-      "start_free": "Koma kelasi na ngai",
+      "start_free": "Komisa eteyelo na ngai",
       "view_demo": "Tala misala ya yango",
       "security_guaranteed": "Bapapye oyo ekoki kotalama",
       "security_description": "Papye nyonso ya molɔngɔ ezali na QR code oyo ekopesa nzela ya kotala yango.",
       "fluid_communication": "Mesaje mpe mateya na internet",
-      "communication_description": "Biyano kati na bato ya kelasi.",
+      "communication_description": "Biyano kati na bato ya eteyelo.",
       "everything_to_succeed": "Nyonso mpo na kolonga mobu ya kelasi",
       "real_time_grades": "Kolanda ba nɔtɛ",
-      "real_time_grades_description": "Balakisi batiaka ba nɔtɛ, kelasi ebimisaka bulletins.",
+      "real_time_grades_description": "Balakisi batiaka ba nɔtɛ, eteyelo ebimisaka bulletins.",
       "interactive_schedule": "Ntango ya mateya",
       "interactive_schedule_description": "Ntango ya mateya na kelasi mpe na molakisi.",
       "digital_classroom": "Mateya na internet",
@@ -112,7 +112,7 @@
       "in_browser": "Na navigateur",
       "on_any_device": "Ordinateur, tablette, telefɔne",
       "offline": "Ata internet ezali te",
-      "offline_description": "Serveur oyo ebandami na kelasi epesaka nzela ya kokoba kosala na internet te."
+      "offline_description": "Serveur oyo etiami na eteyelo epesaka nzela ya kokoba kosala ata internet ezali te."
     },
     "users": {
       "platform_for_all": "Plateforme mpo na bato nyonso",
@@ -122,26 +122,26 @@
       "teachers": "Balakisi",
       "teachers_description": "Bakambaka bakelasi na bango, batiaka ba nɔtɛ mpe balandaka bayekoli.",
       "parents": "Baboti",
-      "parents_description": "Balandaka bokoli ya mwana mpe bayebisanaka na kelasi.",
+      "parents_description": "Balandaka bokoli ya mwana mpe bayebisanaka na eteyelo.",
       "administration": "Administration",
       "administration_description": "Tableau de bord, kokoma, bapapye ya molɔngɔ mpe kopesa mosala na secrétariat."
     },
     "showcase": {
-      "designed_for_modern_education": "Esalemi mpo na bakelasi",
-      "designed_description": "Plateforme ekambaka bakelasi uta maternelle tii secondaire. Liyekoli ya likolo ekomami kasi ezali naino te.",
-      "ready_to_transform": "Olingi kotɛlɛma EcoLinga?",
-      "ready_description": "Koma kelasi na yo: bakotala ye, sima mokambi akozwa kode ya kokóta mpo na kobanda.",
-      "request_demo": "Koma kelasi na ngai"
+      "designed_for_modern_education": "Esalemi mpo na ba eteyelo",
+      "designed_description": "Plateforme ekambaka ba eteyelo uta maternelle tii secondaire. Liyekoli ya likolo ekomami kasi ezali naino te.",
+      "ready_to_transform": "Olingi komeka EcoLinga?",
+      "ready_description": "Komisa nkombo ya eteyelo na yo: bondeli ekotalama, na sima directeur akozwa kode ya kokɔta mpo na kobanda.",
+      "request_demo": "Komisa eteyelo na ngai"
     },
     "features": {
       "all_in_one": "Nyonso esika moko",
       "all_in_one_description": "Bayekoli, balakisi, bakelasi, ba nɔtɛ mpe mesaje na esaleli moko.",
       "levels": "Uta maternelle tii secondaire",
-      "levels_description": "Kelasi ya maternelle, primaire mpe secondaire ezali.",
+      "levels_description": "Ba eteyelo ya maternelle, primaire mpe secondaire ezali.",
       "documents": "Bapapye ya molɔngɔ",
       "documents_description": "Contrats, bulletins mpe fɔrmile ya kokoma, na QR code ya kotala.",
-      "offline": "Esalaka na internet te",
-      "offline_description": "Serveur ya mboka na kelasi epesaka nzela ya kosala na internet te."
+      "offline": "Esalaka ata internet ezali te",
+      "offline_description": "Serveur oyo etiami na eteyelo epesaka nzela ya kokoba kosala ata internet ezali te."
     }
   },
   "header": {
@@ -803,7 +803,7 @@
     "events": {
       "title": "Makambo ya Kelasi",
       "titleWithoutS": "Makambo ya Kelasi",
-      "subtitle": "Kotambwisa mpe komona makambo nyonso ya kelasi",
+      "subtitle": "Kotambwisa mpe komona makambo nyonso ya eteyelo",
       "loading": "Ezali kocharger...",
       "error": "Libunga moko esalemi",
       "eventCount": "{count} likambo(bo)",
@@ -828,7 +828,7 @@
       "start": "Ebandeli *",
       "end": "Nsuka *",
       "location": "Esika",
-      "locationPlaceholder": "Ndakisa: terrain ya masano ya kelasi",
+      "locationPlaceholder": "Ndakisa: terrain ya masano ya eteyelo",
       "public": "Ya bato nyonso",
       "publicEvent": "Likambo ya bato nyonso",
       "publicEventDescription": "Emonanaka na bayekoli mpe baboti nyonso",
@@ -1297,7 +1297,7 @@
         "columns": {
           "date": "Mokolo",
           "category": "Lolenge",
-          "subSchool": "Kelasi",
+          "subSchool": "Eteyelo",
           "status": "Etata",
           "reporter": "Oyo apesi sango",
           "actions": "Misala"
@@ -1369,7 +1369,7 @@
     "hero": {
       "badge": "Esika ya lisalisi",
       "title": "Mituna oyo etunamaka mingi",
-      "description": "Biyano na likambo ya kokomisa eteyelo, ba rôle, ba documents mpe kosala na internet te."
+      "description": "Biyano na likambo ya kokomisa eteyelo, ba rôle, ba documents mpe kosala ata internet ezali te."
     },
     "questionsCount": "{{count}} mituna",
     "categories": {
@@ -1433,10 +1433,10 @@
         }
       },
       "offline": {
-        "title": "Internet te mpe ba données",
+        "title": "Internet ezali te mpe ba données",
         "questions": {
           "q1": {
-            "question": "Application esalaka na internet te?",
+            "question": "Application esalaka ata internet ezali te?",
             "answer": "Iyo, na serveur oyo etiami na eteyelo: esalaka ata na internet te, mpe esangisami na cloud tango internet ezongi. Ba message mpe mateya na tango ya solo esengi internet."
           },
           "q2": {
@@ -2121,7 +2121,7 @@
     "addressLabel": "Adresse ya serveur ya eteyelo",
     "cancel": "Kolongola",
     "change": "Kobongola",
-    "chatUnavailableBody": "Poste oyo esangisami na serveur ya eteyelo, oyo esalaka na internet te. Messagerie, visio mpe mateya ya live eleli na cloud : salela EcoLinga ya internet soki ozali na connexion.",
+    "chatUnavailableBody": "Poste oyo esangisami na serveur ya eteyelo, oyo esalaka ata internet ezali te. Messagerie, visio mpe mateya ya live eleli na cloud : salela EcoLinga ya internet soki ozali na connexion.",
     "chatUnavailableTitle": "Messagerie ezali te na serveur oyo",
     "cloud": "EcoLinga na internet",
     "current": "Serveur",
@@ -2138,8 +2138,8 @@
   "syncBanner": {
     "blocked_one": "Synchronisation ekangami : cloud eboyi kozwa ({{count}} bobongisi ezali kozela). Yebisa administrateur.",
     "blocked_other": "Synchronisation ekangami : cloud eboyi kozwa ({{count}} bobongisi ezali kozela). Yebisa administrateur.",
-    "offline_one": "Na internet te : {{count}} bobongisi ezali kozela internet. Eteyelo ezali kosala malamu.",
-    "offline_other": "Na internet te : {{count}} bobongisi ezali kozela internet. Eteyelo ezali kosala malamu.",
+    "offline_one": "Internet ezali te : {{count}} bobongisi ezali kozela internet. Eteyelo ezali kosala malamu.",
+    "offline_other": "Internet ezali te : {{count}} bobongisi ezali kozela internet. Eteyelo ezali kosala malamu.",
     "receiveBlocked": "Synchronisation ekangami : bobongisi euti na cloud ekokaki kosalelama awa te. Yebisa administrateur.",
     "revoked": "Serveur oyo ezali na ndingisa lisusu te ya kosangisama na cloud. Yebisa administrateur.",
     "sending_one": "Synchronisation : {{count}} bobongisi ya kotinda…",
@@ -2546,7 +2546,7 @@
         "items": {
           "i1": "Ba fiche ya bayekoli, balakisi mpe baboti",
           "i2": "Ba dossier ya mikanda oyo esengeli kondimama (bokomisi, bokomi na mosala)",
-          "i3": "Ba rôle: bokambi, secrétariat, molakisi, mobali to mwasi oyo aboti, moyekoli",
+          "i3": "Ba rôle: bokambi, secrétariat, molakisi, moboti, moyekoli",
           "i4": "Délégation: bokambi epesi secrétariat nzela ya kobimisa ba documents mosusu"
         }
       },
