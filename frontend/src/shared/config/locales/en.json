@@ -767,7 +767,9 @@
           "show": "Show",
           "of": "of",
           "results": "results"
-        }
+        },
+        "allClasses": "All classes",
+        "nobody": "Nobody to show."
       },
       "summary": {
         "title": "Attendance Summary",

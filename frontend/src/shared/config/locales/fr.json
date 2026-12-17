@@ -700,7 +700,9 @@
           "show": "Afficher",
           "of": "sur",
           "results": "résultats"
-        }
+        },
+        "allClasses": "Toutes les classes",
+        "nobody": "Personne à afficher."
       },
       "title": "Résumé des Présences",
       "search": "Rechercher un ...",

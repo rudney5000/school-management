@@ -10,6 +10,7 @@ import {
 } from '@/shared/ui';
 import type { Class } from '@entities/class';
 import { useTranslation } from '@shared/lib';
+import { ALL_CLASSES } from '@/pages/attendances/lib/classFilter';
 
 interface AttendanceTableHeaderProps {
   activeTab: string;
@@ -71,12 +72,16 @@ export function AttendanceTableHeader({
           </TabsList>
         </Tabs>
 
-        {!isParent && (
+        {/* Only students belong to a class. */}
+        {!isParent && activeTab === 'students' && (
           <Select value={selectedClass} onValueChange={setSelectedClass}>
-            <SelectTrigger className="h-8 w-full sm:w-28 text-xs border border-border rounded-lg">
+            <SelectTrigger className="h-8 w-full sm:w-52 text-xs border border-border rounded-lg">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value={ALL_CLASSES}>
+                {t('dashboard.attendance.table.allClasses')}
+              </SelectItem>
               {classes.map((cls) => (
                 <SelectItem key={cls.id} value={cls.id}>
                   {cls.name}
