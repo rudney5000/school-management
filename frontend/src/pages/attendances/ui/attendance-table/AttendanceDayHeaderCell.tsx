@@ -18,10 +18,13 @@ export function AttendanceDayHeaderCell({
 }: AttendanceDayHeaderCellProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
-  const { dateKey, isPast, isFutureDay, isEditingThisDate } = getDayMeta(day, editingDate);
+  const { dateKey, isPast, isFutureDay, isToday, isEditingThisDate } = getDayMeta(day, editingDate);
 
   return (
-    <th className="text-center px-2 py-3 font-medium text-muted-foreground text-xs whitespace-nowrap min-w-[90px]">
+    <th
+      data-reached={isPast || isToday ? '' : undefined}
+      className="text-center px-2 py-3 font-medium text-muted-foreground text-xs whitespace-nowrap min-w-[90px]"
+    >
       <div className="flex flex-col items-center gap-1">
         <span>{formatDateLabel(day, locale)}</span>
         {canEdit && isPast && (
