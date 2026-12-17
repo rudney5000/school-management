@@ -1867,7 +1867,7 @@
   },
   "authLayout": {
     "rights": "Makoki nyonso ebombami.",
-    "subtitle": "Bisika mingi na compte moko, kokɔta na e-mail, telefone to nkombo, mpe mikanda ya mosuni oyo ekoki kotalelama.",
+    "subtitle": "Kokɔta na e-mail, telefɔne to nkombo, mikanda ya solo oyo ekoki kotalama, mpe mosala ata internet ezali te.",
     "title": "Ndenge ya kobongisa kelasi esalemi mpo na Afrika",
     "languages_one": "Monɔkɔ",
     "languages_other": "Minɔkɔ",
@@ -2722,10 +2722,10 @@
         }
       },
       "platform": {
-        "title": "Ba eteyelo mingi, ata na internet te",
+        "title": "Esalaka ata internet ezali te",
         "description": "Esalemi mpo na internet oyo ezali malamu te.",
         "items": {
-          "i1": "Ba eteyelo mingi na se ya bokambi moko",
+          "i1": "Eteyelo moko na moko emonaka kaka ba données na yango",
           "i2": "Serveur oyo etiami na eteyelo: application ezali kosala ata na internet te, na sima esangisami na cloud",
           "i3": "Lisolo ya mbongwana: nani abongoli nini, mpe ntango nini",
           "i4": "Interface na lifalansé, lingelesi, lirusi mpe lingála"
@@ -2818,7 +2818,7 @@
   },
   "schoolsPage": {
     "title": "Biteyelo",
-    "subtitle": "Biteyelo ya etuluku na yo. Fungola moko mpo na kosala na yango.",
+    "subtitle": "Biteyelo ya etuluku na yo. Compte na yo efungolaka kaka eteyelo na yango.",
     "current": "Eteyelo oyo emonani",
     "open": "Fungola tableau de bord",
     "empty": "Eteyelo moko te sikoyo.",

@@ -2075,7 +2075,7 @@
   },
   "authLayout": {
     "title": "La gestion scolaire pensée pour l'Afrique",
-    "subtitle": "Plusieurs établissements sous un même compte, connexion par e-mail, téléphone ou identifiant, et des documents officiels vérifiables.",
+    "subtitle": "Connexion par e-mail, téléphone ou identifiant, des documents officiels vérifiables et un travail possible même sans internet.",
     "languages_one": "Langue",
     "languages_other": "Langues",
     "roles_one": "Rôle",
@@ -2708,10 +2708,10 @@
         }
       },
       "platform": {
-        "title": "Plusieurs écoles, même sans internet",
+        "title": "Fonctionne même sans internet",
         "description": "Pensé pour des connexions instables.",
         "items": {
-          "i1": "Plusieurs établissements sous une même direction",
+          "i1": "Chaque école ne voit que ses propres données",
           "i2": "Un serveur installé à l'école : l'application reste disponible sans internet puis se synchronise avec le cloud",
           "i3": "Historique des modifications : qui a changé quoi, et quand",
           "i4": "Interface en français, anglais, russe et lingala"
@@ -2804,7 +2804,7 @@
   },
   "schoolsPage": {
     "title": "Établissements",
-    "subtitle": "Les écoles de votre groupe. Ouvrez-en une pour travailler dessus.",
+    "subtitle": "Les écoles de votre groupe. Votre compte n'ouvre que la sienne.",
     "current": "École affichée",
     "open": "Ouvrir le tableau de bord",
     "empty": "Aucun établissement pour l'instant.",
