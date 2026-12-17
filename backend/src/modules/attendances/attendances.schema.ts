@@ -105,3 +105,16 @@ export type BulkUpsertTeacherAttendanceDto = z.infer<typeof bulkUpsertTeacherAtt
 
 export type StudentAttendanceParamsDto = z.infer<typeof studentAttendanceParamsSchema>;
 export type TeacherAttendanceParamsDto = z.infer<typeof teacherAttendanceParamsSchema>;
+
+export const attendanceSummaryQuerySchema = z
+  .object({
+    subSchoolId: z.string().uuid('Invalid sub-school ID'),
+    from: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
+    to: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
+  })
+  .refine((query) => query.from <= query.to, {
+    message: 'from must not be after to',
+    path: ['to'],
+  });
+
+export type AttendanceSummaryQueryDto = z.infer<typeof attendanceSummaryQuerySchema>;

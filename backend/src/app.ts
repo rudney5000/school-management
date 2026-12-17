@@ -24,6 +24,7 @@ import { paymentsRouter } from '@/modules/payments/payments.router';
 import { subSchoolsRouter } from '@/modules/sub-schools/sub-schools.router';
 import { eventsRouter } from '@/modules/events/events.router';
 import {
+  attendanceSummaryRouter,
   studentAttendanceRouter,
   teacherAttendanceRouter,
 } from '@/modules/attendances/attendances.router';
@@ -89,6 +90,7 @@ export function createApp(): express.Application {
   app.use('/api/payments', paymentsRouter);
   app.use('/api/sub-schools', subSchoolsRouter);
   app.use('/api/events', eventsRouter);
+  app.use('/api/attendances/summary', attendanceSummaryRouter);
   app.use('/api/attendances/students', studentAttendanceRouter);
   app.use('/api/attendances/teachers', teacherAttendanceRouter);
   app.use('/api/exams', examsRouter);
