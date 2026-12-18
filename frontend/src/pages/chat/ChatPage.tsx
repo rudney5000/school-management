@@ -2,13 +2,12 @@ import React from 'react';
 import { useChatPage } from '@/pages/chat/lib/useChatPage';
 import { useFilteredConversations } from '@/pages/chat/lib/useFilteredConversations';
 import { ChatHeader } from '@/pages/chat/ui/ChatHeader';
-import { ChatSidebar } from '@/pages/chat/ui/ChatSidebar';
+import { ChatCategoryBar, ChatSidebar } from '@/pages/chat/ui/ChatSidebar';
 import { ConversationList } from '@/pages/chat/ui/ConversationList';
 import { ChatWindow } from '@/pages/chat/ui/ChatWindow';
 import { Button } from '@shared/ui';
 
 export function ChatPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [showConversationList, setShowConversationList] = React.useState(true);
 
   const {
@@ -47,15 +46,11 @@ export function ChatPage() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <ChatHeader
-        onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-        isSidebarOpen={isSidebarOpen}
-      />
+    // The dashboard around this page takes its header and its padding out of the screen.
+    <div className="flex h-[calc(100dvh-7.5rem)] flex-col overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] lg:h-[calc(100dvh-10.25rem)]">
+      <ChatHeader />
       <div className="flex flex-1 overflow-hidden relative">
-        <div
-          className={`${isSidebarOpen ? 'flex' : 'hidden'} lg:flex flex-col border-r border-zinc-200 bg-white absolute lg:relative z-10 lg:z-0 h-full w-64 lg:w-auto`}
-        >
+        <div className="hidden lg:flex flex-col border-r border-zinc-200 bg-white h-full">
           <ChatSidebar
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
@@ -66,6 +61,13 @@ export function ChatPage() {
         <div
           className={`${showConversationList || !activeConversation ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-80 border-r border-zinc-200 bg-white`}
         >
+          <div className="lg:hidden">
+            <ChatCategoryBar
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              counts={counts}
+            />
+          </div>
           <ConversationList
             conversations={filteredConversations}
             activeConversationId={activeConversationId}
@@ -80,7 +82,9 @@ export function ChatPage() {
         </div>
 
         {activeConversation && (
-          <div className={`${!showConversationList ? 'flex' : 'hidden'} lg:flex flex-1 flex-col`}>
+          <div
+            className={`${!showConversationList ? 'flex' : 'hidden'} lg:flex min-h-0 min-w-0 flex-1 flex-col`}
+          >
             <div className="lg:hidden flex items-center gap-2 p-4 border-b border-zinc-200 bg-white">
               <Button
                 onClick={handleBackToList}
