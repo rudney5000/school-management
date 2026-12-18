@@ -263,7 +263,12 @@
           "deleteValidatedFile": "Удалить этот уже проверенный файл",
           "deleting": "Удаление…",
           "validatedDeleteWarning": "Этот файл уже проверен: при удалении он будет убран из дела, и потребуется новая проверка."
-        }
+        },
+        "previewDrawerTitle": "Предпросмотр личного дела",
+        "previewDrawerDescription": "Проверьте содержимое перед подтверждением подписи.",
+        "previewIframeTitle": "PDF-предпросмотр личного дела",
+        "preview": "Предпросмотр документа",
+        "previewDisabled": "Для предпросмотра необходимо подтвердить все обязательные документы"
       },
       "create": {
         "chooseClass": "Выберите класс",
@@ -335,7 +340,8 @@
         "enrollmentDate": "Зачисление",
         "status": "Статус",
         "contact": "Контакт",
-        "class": "Класс"
+        "class": "Класс",
+        "student": "Ученик"
       },
       "status": {
         "active": "Активный",
@@ -526,7 +532,9 @@
         "image": "Фото",
         "dateOfBirth": "Дата рождения",
         "createdAt": "Зарегистрирован",
-        "contact": "Контакт"
+        "contact": "Контакт",
+        "status": "Статус",
+        "parent": "Родитель"
       },
       "gender": {
         "male": "Мужской",
@@ -559,7 +567,8 @@
         "thisMonth": "В этом месяце",
         "quickActions": "Быстрые действия",
         "children": "Дети"
-      }
+      },
+      "add": "Добавить"
     },
     "classes": {
       "title": "Классы",
@@ -601,7 +610,8 @@
         "name": "Название",
         "description": "Описание",
         "teacher": "Учитель",
-        "credits": "Кредиты"
+        "credits": "Кредиты",
+        "code": "Код"
       },
       "columns": {
         "name": "Название",
@@ -649,6 +659,9 @@
       "view": {
         "grid": "Карточки",
         "list": "Список"
+      },
+      "live": {
+        "available": "Доступна трансляция"
       }
     },
     "schedules": {
@@ -1342,7 +1355,8 @@
         "involvedPersonPlaceholder": "Имя учителя, сотрудника, директора или одноклассника",
         "rolePlaceholder": "Выберите роль",
         "isAnonymous": "Анонимное обращение",
-        "cancel": "Отмена"
+        "cancel": "Отмена",
+        "otherCategory": "Уточните категорию"
       },
       "table": {
         "columns": {

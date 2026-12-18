@@ -51,8 +51,15 @@ export class SchedulesService {
     }));
   }
 
-  async findAll(subSchoolId: string): Promise<ScheduleWithNames[]> {
-    return this.listWithNames(eq(schedules.subSchoolId, subSchoolId));
+  /** `onlyClassIds`: a student or a parent reads only the timetable of the classes it concerns. */
+  async findAll(subSchoolId: string, onlyClassIds?: string[] | null): Promise<ScheduleWithNames[]> {
+    if (onlyClassIds && onlyClassIds.length === 0) return [];
+    return this.listWithNames(
+      and(
+        eq(schedules.subSchoolId, subSchoolId),
+        onlyClassIds ? inArray(schedules.classId, onlyClassIds) : undefined,
+      ),
+    );
   }
 
   async findById(id: string, subSchoolId: string): Promise<ScheduleRecord> {

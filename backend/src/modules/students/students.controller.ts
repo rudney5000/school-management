@@ -15,7 +15,7 @@ export class StudentsController {
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.findAll(subSchoolId);
+    const data = await this.service.findAll(subSchoolId, await readableStudentIds(req.user!));
     respond(res, data);
   });
 

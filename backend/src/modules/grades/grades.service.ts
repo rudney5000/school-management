@@ -29,8 +29,10 @@ export class GradesService {
     },
     /** When set, only the grades of these students: what a student or a parent may read. */
     onlyStudentIds?: string[],
+    /** When set, only the grades of these courses: what a teacher may read. */
+    onlyCourseIds?: string[],
   ): Promise<GradeRecord[]> {
-    if (onlyStudentIds?.length === 0) return [];
+    if (onlyStudentIds?.length === 0 || onlyCourseIds?.length === 0) return [];
     return db
       .select()
       .from(grades)
@@ -45,6 +47,7 @@ export class GradesService {
             : undefined,
           filters?.studentId ? eq(grades.studentId, filters.studentId) : undefined,
           onlyStudentIds ? inArray(grades.studentId, onlyStudentIds) : undefined,
+          onlyCourseIds ? inArray(grades.courseId, onlyCourseIds) : undefined,
         ),
       )
       .then((rows) => rows.map((r) => r.grades));
