@@ -1,37 +1,27 @@
-import { Inbox, Star, Send, FileText, AlertCircle, Trash2, Plus, Megaphone } from 'lucide-react';
-import { Badge, Separator } from '@shared/ui';
+import { Inbox, Star, Send, FileText, AlertCircle, Trash2, Megaphone } from 'lucide-react';
+import { Badge } from '@shared/ui';
 import { cn } from '@shared/lib';
 import { useTranslation } from '@shared/lib';
+
+type ChatCounts = {
+  all: number;
+  starred: number;
+  unread: number;
+  groups: number;
+  direct: number;
+  archived: number;
+  announcements: number;
+};
 
 interface ChatSidebarProps {
   selectedCategory: string;
   onSelectCategory: (id: string) => void;
-  counts: {
-    all: number;
-    starred: number;
-    unread: number;
-    groups: number;
-    direct: number;
-    archived: number;
-    announcements: number;
-  };
+  counts: ChatCounts;
 }
 
-export function ChatSidebar({ selectedCategory, onSelectCategory, counts }: ChatSidebarProps) {
+function useCategories(counts: ChatCounts) {
   const { t } = useTranslation();
-  const labels = [
-    { id: 'academic', label: t('dashboard.chat.labels.academic'), color: 'bg-pink-400', count: 3 },
-    { id: 'events', label: t('dashboard.chat.labels.events'), color: 'bg-slate-800', count: 2 },
-    { id: 'finance', label: t('dashboard.chat.labels.finance'), color: 'bg-cyan-400', count: 1 },
-    {
-      id: 'administration',
-      label: t('dashboard.chat.labels.administration'),
-      color: 'bg-slate-400',
-      count: 2,
-    },
-  ];
-
-  const categories = [
+  return [
     { id: 'all', label: t('dashboard.chat.categories.all'), icon: Inbox, count: counts.all },
     {
       id: 'announcements',
@@ -70,6 +60,12 @@ export function ChatSidebar({ selectedCategory, onSelectCategory, counts }: Chat
       count: counts.archived,
     },
   ];
+}
+
+/** The categories as a column, beside the conversations, on a wide screen. */
+export function ChatSidebar({ selectedCategory, onSelectCategory, counts }: ChatSidebarProps) {
+  const { t } = useTranslation();
+  const categories = useCategories(counts);
 
   return (
     <aside className="flex w-44 shrink-0 flex-col border-r border-border bg-card px-3 py-5">
@@ -103,33 +99,31 @@ export function ChatSidebar({ selectedCategory, onSelectCategory, counts }: Chat
           </button>
         ))}
       </nav>
-
-      <Separator className="my-4" />
-
-      <div className="mb-2 flex items-center justify-between px-2">
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          {t('dashboard.chat.label')}
-        </p>
-        <button className="text-muted-foreground hover:text-foreground">
-          <Plus className="size-3.5" />
-        </button>
-      </div>
-      <nav className="flex flex-col gap-0.5">
-        {labels.map(({ id, label, color, count }) => (
-          <button
-            key={id}
-            className="flex items-center justify-between rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-          >
-            <span className="flex items-center gap-2">
-              <span className={cn('size-2.5 rounded-full', color)} />
-              {label}
-            </span>
-            <Badge variant="secondary" className="text-xs">
-              {count}
-            </Badge>
-          </button>
-        ))}
-      </nav>
     </aside>
+  );
+}
+
+/** The same categories as a row of chips above the conversations, on a phone. */
+export function ChatCategoryBar({ selectedCategory, onSelectCategory, counts }: ChatSidebarProps) {
+  const categories = useCategories(counts);
+
+  return (
+    <nav className="flex gap-2 overflow-x-auto border-b border-border px-3 py-2">
+      {categories.map(({ id, label, count }) => (
+        <button
+          key={id}
+          onClick={() => onSelectCategory(id)}
+          className={cn(
+            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors',
+            selectedCategory === id
+              ? 'bg-primary font-medium text-primary-foreground'
+              : 'bg-muted text-muted-foreground',
+          )}
+        >
+          {label}
+          {count > 0 && <span className="text-xs opacity-80">{count}</span>}
+        </button>
+      ))}
+    </nav>
   );
 }

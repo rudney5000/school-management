@@ -22,8 +22,7 @@ export function InboxToolbar({ conversation, selectedMessage }: InboxToolbarProp
       <div className="flex flex-col">
         <span className="text-sm font-semibold">{conversation.name}</span>
         <span className="text-xs text-muted-foreground">
-          {conversation.members.length}
-          {t('dashboard.chat.members')}
+          {conversation.members.length} {t('dashboard.chat.members')}
         </span>
       </div>
       <div className="flex items-center gap-1">
