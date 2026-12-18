@@ -11,6 +11,8 @@ import { getStudentColumns } from '@/pages/student/ui/StudentColumns';
 import { StudentsTable } from '@/pages/student/ui/StudentsTable';
 import { useAppSelector } from '@shared/store/hooks';
 
+const MANAGER_ROLES = ['admin', 'director', 'super_admin'];
+
 const StudentsPage = () => {
   const { t } = useTranslation();
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
@@ -20,6 +22,8 @@ const StudentsPage = () => {
 
   const role = useAppSelector((s) => s.auth.role);
   const isParent = role === 'parent';
+  // The server accepts an add, an edit or a delete from these roles only.
+  const canManage = MANAGER_ROLES.includes(role ?? '');
 
   const locale = i18n.language;
   const { subSchoolId } = useParams({
@@ -91,13 +95,13 @@ const StudentsPage = () => {
         t,
         studentToUpdate,
         studentToDelete,
-        onEdit: isParent ? undefined : setStudentToUpdate,
-        onDelete: isParent ? undefined : setStudentToDelete,
+        onEdit: canManage ? setStudentToUpdate : undefined,
+        onDelete: canManage ? setStudentToDelete : undefined,
         onView: handleViewStudent,
         onCancelEdit: () => setStudentToUpdate(undefined),
         onCancelDelete: () => setStudentToDelete(undefined),
       }),
-    [t, studentToUpdate, studentToDelete],
+    [t, studentToUpdate, studentToDelete, canManage],
   );
 
   return (
@@ -116,12 +120,12 @@ const StudentsPage = () => {
         <StudentOverviewPanel
           student={student}
           onView={handleViewStudent}
-          onEdit={setStudentToUpdate}
+          onEdit={canManage ? setStudentToUpdate : undefined}
           isParent={isParent}
         />
       )}
     >
-      {!isParent && (
+      {canManage && (
         <>
           <AddStudentForm
             isOpen={isCreateOpen}

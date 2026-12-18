@@ -12,30 +12,7 @@
     "show_password": "Komonisa mot de passe",
     "hide_password": "Kobomba mot de passe"
   },
-  "register": {
-    "create_account": "Sala compte",
-    "join_today": "Yaka na EcoLinga lelo",
-    "email_address": "Adrɛsi ya email",
-    "role": "Mosala",
-    "select_role": "Pona mosala na yo",
-    "administrator": "Administrateur",
-    "director": "Mokambi",
-    "teacher": "Molakisi",
-    "staff_worker": "Mosali",
-    "parent": "Moboti",
-    "student": "Moyekoli",
-    "password": "Mot de passe",
-    "min_characters": "Moke koleka bilembo 8 te",
-    "confirm_password": "Ndima mot de passe",
-    "repeat_password": "Zongela mot de passe",
-    "creating_account": "Compte ezali kosalama...",
-    "create_account_button": "Sala compte",
-    "already_have_account": "Ozali déjà na compte?",
-    "sign_in": "Kokota"
-  },
   "notFound": {
-    "home": "Ekolo",
-    "login": "Kokota",
     "page_not_found": "Page ezali te",
     "description": "Aïe! Page oyo ozali koluka ekoki kozala te. Mbala aza kobongola to aza exista te.",
     "back_to_home": "Kokota na ekolo",
@@ -66,7 +43,6 @@
     "classes": "Kelasi",
     "schedule": "Programɛ",
     "courses": "Mateya",
-    "exams": "Ba examen",
     "assessments": "Bomekoli",
     "reports": "Bopesi sango",
     "teachers": "Balakisi",
@@ -149,12 +125,9 @@
   },
   "header": {
     "search": "Luka...",
-    "notifications": "Ba notification",
     "calendar": "Kalandriye"
   },
   "dashboard": {
-    "title": "Tableau de bord",
-    "subtitle": "Botali ya mobimba",
     "tagline": "Bokambi ya Eteyelo",
     "live": "Na ntango oyo",
     "aria": {
@@ -168,33 +141,16 @@
       "evening": "Mbote na pokwa"
     },
     "stats": {
-      "schools": "Ba eteyelo",
       "classes": "Bakelasi",
-      "levels": "Ba niveau",
-      "courses": "Mateya",
-      "exams": "Ba ekzame",
       "students": "Bayekoli",
-      "teachers": "Ba Enseignant",
-      "events": "Ba évenement",
       "attendances": "Présences",
-      "term": "Trimestre",
-      "period": "Ngonga {{number}}"
-    },
-    "schedule": {
-      "title": "Mateya ya lelo",
-      "viewAll": "Tala nyonso"
-    },
-    "activity": {
-      "title": "Makambo ya sika",
-      "viewAll": "Tala nyonso"
+      "term": "Trimestre"
     },
     "enrollment": {
-      "title": "Bokomisi na niveau",
       "students": {
         "loading": "Kozwa makambo ya kokoma...",
         "title": "Kokoma na kelasi",
         "signed": "Etiami sinyatili",
-        "signedStale": "Etiami sinyatili (esili ngala)",
         "complete": "Esili",
         "draft": "Ebongisami nanu te",
         "none": "Ezali te",
@@ -205,14 +161,12 @@
       "documents": {
         "pendingValidation": "Mikanda ezali kozela kondimama",
         "signing": "Kotia sinyatili ezali kosalama...",
-        "resigning": "Kotia lisusu sinyatili na kokoma",
         "signEnrollment": "Kotya sinyatili na kokoma",
         "downloading": "Kokitisa...",
         "downloadPdf": "Kokitisa PDF",
         "pdfUnavailable": "Mokanda esengeli kozala na sinyatili liboso ya kokitisa yango",
         "requiredValidation": "Mikanda nyonso oyo esengeli endimama liboso ya kotia sinyatili.",
         "noPendingDocuments": "Mikanda ezali kozela kondimama te",
-        "signedStale": "Kokoma ezali na sinyatili (esili ngala)",
         "signed": "Kokoma ezali na sinyatili",
         "validate": "Kondima",
         "reject": "Koboya",
@@ -267,15 +221,6 @@
         "chooseClass": "Pona kelasi",
         "creating": "Kosala...",
         "createEnrollment": "Kosala bokomisi ya mwana"
-      },
-      "upload": {
-        "cancelUpload": "Longola kotinda",
-        "validatedDeleteWarning": "Mokanda oyo endimami. Soki olongoli yango, signature ya inscription ekokoma lisusu na nguya te mpe esengeli kosignama lisusu.",
-        "cancel": "Longola",
-        "deleting": "Kolongola...",
-        "confirmDelete": "Ndima kolongola",
-        "deleteFile": "Longola fichier",
-        "deleteValidatedFile": "Mokanda endimami — kolongola yango ekolongola nguya ya signature"
       }
     },
     "attendances": {
@@ -316,7 +261,6 @@
         "email": "Emaila",
         "phone": "Telefone",
         "gender": "Bokolo",
-        "image": "Photo",
         "dateOfBirth": "Mokolo ya kobotama",
         "enrollmentDate": "Kolekisama",
         "status": "Etat",
@@ -358,10 +302,8 @@
         "emptyTitle": "Moyekoli aponami nanu te",
         "emptyDescription": "Pona moyekoli moko na tableau mpo na komona profil na ye ya mobimba.",
         "academicProgress": "Bokoli ya mayekoli",
-        "completion": "Bosilisi",
         "attendance": "Bopesi ya bozali",
-        "thisMonth": "Sanza oyo",
-        "quickActions": "Misala ya mbangu"
+        "thisMonth": "Sanza oyo"
       }
     },
     "teachers": {
@@ -388,17 +330,11 @@
         "female": "Mwasi"
       },
       "columns": {
-        "firstName": "Nkombo ya liboso",
-        "lastName": "Nkombo ya libota",
         "email": "Email",
         "phone": "Telefone",
         "gender": "Bokolo",
         "dateOfBirth": "Kobotama",
         "hireDate": "Kosalela",
-        "qualification": "Bonsomi",
-        "specialization": "Sujet",
-        "status": "Kondima",
-        "contact": "Kontak",
         "classes": "Bakelasi"
       },
       "status": {
@@ -420,12 +356,7 @@
       },
       "overview": {
         "emptyTitle": "Molakisi aponami nanu te",
-        "emptyDescription": "Pona molakisi moko na tableau mpo na komona profil na ye ya mobimba.",
-        "academicProgress": "Misala ya mateya",
-        "completion": "Bosilisi",
-        "attendance": "Bopesi ya bozali",
-        "thisMonth": "Sanza oyo",
-        "quickActions": "Misala ya mbangu"
+        "emptyDescription": "Pona molakisi moko na tableau mpo na komona profil na ye ya mobimba."
       },
       "documents": {
         "title": "Mikanda ya mosala",
@@ -457,7 +388,6 @@
           "rejectPlaceholder": "Limbola mpo na nini mokanda oyo ebwakami...",
           "signingInProgress": "Kobanda kotya mokanda ya maboko...",
           "signContract": "Tyá mokanda ya maboko na contrat",
-          "resignContract": "Tyá lisusu mokanda ya maboko na contrat",
           "preview": "Talá liboso",
           "previewDisabled": "Mikanda nyonso oyo esengeli esili kondimama",
           "downloading": "Kokɔngola...",
@@ -484,8 +414,6 @@
       "title": "Baboti",
       "subtitle": "Kotambwisa mpe kolandela moboti nyonso",
       "add_parent": "Kobakisa moboti",
-      "loading": "Kozela...",
-      "error": "Nzela ya malamu elongi.",
       "searchPlaceholder": "Misala ya kotambwisa...",
       "form": {
         "addTitle": "Moboti ya sika",
@@ -502,26 +430,16 @@
         "email": "Email",
         "phone": "Telefone",
         "gender": "Bokolo",
-        "dateOfBirth": "Mokolo ya kobotama",
         "address": "Adilesi",
-        "image": "Image",
-        "isActive": "Moyindami ya active",
-        "children": "Bana",
-        "contact": "contact",
-        "parent": "Moboti",
-        "status": "Etat"
+        "children": "Bana"
       },
       "columns": {
-        "firstName": "Nkombo ya liboso",
-        "lastName": "Nkombo ya libota",
         "email": "Email",
         "phone": "Telefone",
         "gender": "Bokolo",
-        "image": "Photo",
         "dateOfBirth": "Mokolo ya kobotama",
         "status": "Etat",
         "contact": "Kontak",
-        "createdAt": "Mokolo ya kotia",
         "parent": "Moboti"
       },
       "gender": {
@@ -532,28 +450,16 @@
         "title": "Moyekoli ya sika",
         "description": "Tondela bisaleli oyo basengeli.",
         "confirm": "Kokima mpona kozwa moyekoli",
-        "cancel": "Kokima",
-        "dates": "Mikolo",
-        "noParents": "Moboti moko te asangisami",
-        "parentId": "Nimero",
-        "parents": "Baboti basangisami",
-        "personalInfo": "Boyebi ya moto"
+        "cancel": "Kokima"
       },
       "stats": {
         "total": "Motango nyonso ya moboti",
         "active": "Moboti bazali kosala",
-        "inactive": "Moboti bazali kosala te",
-        "new": "Moboti ya sika",
-        "thisMonth": "Sanza oyo"
+        "inactive": "Moboti bazali kosala te"
       },
       "overview": {
         "emptyTitle": "Moboti aponami nanu te",
         "emptyDescription": "Pona moboti moko na tableau mpo na komona profil na ye ya mobimba.",
-        "academicProgress": "Misala ya mateya",
-        "completion": "Bosilisi",
-        "attendance": "Bopesi ya bozali",
-        "thisMonth": "Sanza oyo",
-        "quickActions": "Misala ya mbangu",
         "children": "Bana"
       },
       "status": {
@@ -563,10 +469,7 @@
       "add": "Kobakisa"
     },
     "classes": {
-      "title": "Baklasi",
       "add_class": "Kobakisa klasi",
-      "loading": "Kozela...",
-      "error": "Nzela ya malamu elongi.",
       "form": {
         "addTitle": "Klasi ya sika",
         "addDescription": "Tondela bisaleli oyo esengami.",
@@ -579,32 +482,19 @@
         "capacity": "Bonsomi ya bato"
       },
       "columns": {
-        "name": "Nkombo",
-        "gradeLevel": "Etando",
-        "capacity": "Bonsomi",
-        "status": "Kondima"
+        "name": "Nkombo"
       }
     },
     "courses": {
       "title": "Ba mateya",
-      "add_course": "Kobakisa mateya",
       "loading": "Kozela...",
-      "error": "Nzela ya malamu elongi.",
       "search": "Misala ...",
       "add": "Kobakisa",
       "form": {
-        "addTitle": "Mateya ya sika",
-        "addDescription": "Tondela bisaleli oyo esengami.",
         "editTitle": "Kobongola mateya",
         "editDescription": "Longola bisaleli ya mateya."
       },
       "fields": {
-        "name": "Nkombo",
-        "code": "Kode",
-        "description": "Kotambola",
-        "credits": "Bonsomi"
-      },
-      "columns": {
         "name": "Nkombo",
         "code": "Kode",
         "description": "Kotambola",
@@ -712,13 +602,7 @@
         "view": "Komona liboso"
       },
       "entityOverview": {
-        "emptyTitle": "Ba données ezali te",
-        "emptyDescription": "Eloko ya kolakisa ezali te sikoyo.",
-        "idPrefix": "ID",
-        "quickActions": "Misala ya mbangu",
-        "completion": "Avancement",
-        "attendance": "Présence",
-        "attendancePeriod": "Période ya présence"
+        "quickActions": "Misala ya mbangu"
       },
       "dataTable": {
         "search": "Koluka...",
@@ -733,17 +617,9 @@
     },
     "chat": {
       "title": "Kosolola",
-      "searchAnything": "Koluka mosusu nyonso",
       "search": "Koluka",
       "searchConversations": "Koluka ba conversation...",
       "category": "Kati",
-      "label": "Label",
-      "labels": {
-        "academic": "Boyekoli",
-        "events": "Makambo",
-        "finance": "Finance",
-        "administration": "Administration"
-      },
       "categories": {
         "all": "Ba conversation nyonso",
         "starred": "Ba eto",
@@ -822,12 +698,7 @@
     "events": {
       "title": "Makambo ya Kelasi",
       "titleWithoutS": "Makambo ya Kelasi",
-      "subtitle": "Kotambwisa mpe komona makambo nyonso ya eteyelo",
-      "loading": "Ezali kocharger...",
-      "error": "Libunga moko esalemi",
-      "eventCount": "{count} likambo(bo)",
       "addEvent": "Bakisa likambo",
-      "newEvent": "Likambo ya sika",
       "createEvent": "Sala likambo ya sika",
       "hello": "Mbote!",
       "welcome": "Boyei lisusu malamu",
@@ -852,26 +723,7 @@
       "publicEvent": "Likambo ya bato nyonso",
       "publicEventDescription": "Emonanaka na bayekoli mpe baboti nyonso",
       "calendar": {
-        "today": "Lelo",
         "title": "Kalandriye ya makambo"
-      },
-      "list": {
-        "title": "Liste ya makambo",
-        "empty": "Likambo moko te mpo na sikoyo"
-      },
-      "form": {
-        "addTitle": "Likambo ya sika",
-        "addDescription": "Tondisa makambo oyo esengeli.",
-        "editTitle": "Bongisa likambo",
-        "editDescription": "Bongisa makambo ya likambo."
-      },
-      "fields": {
-        "title": "Motó ya likambo",
-        "description": "Ndimbola",
-        "startDate": "Mokolo ya ebandeli",
-        "endDate": "Mokolo ya nsuka",
-        "location": "Esika",
-        "type": "Lolenge"
       },
       "types": {
         "EXAM": "Examen",
@@ -887,20 +739,6 @@
         "SCIENCE": "Science",
         "OTHER": "Mosusu"
       },
-      "header": {
-        "searchPlaceholder": "Luka likambo..."
-      },
-      "cards": {
-        "schoolEventsDesc": "Yeba mpe sangana na makambo ya kelasi oyo ezali koya",
-        "welcomeDesc": "Zala na sango ya misala nyonso ya kelasi mpe kozanga mokolo ya ntina te"
-      },
-      "timeline": {
-        "participants": "+ bato mosusu {count}"
-      },
-      "sidebar": {
-        "ticketsRemaining": "Bisika etikali",
-        "free": "Mpamba"
-      },
       "confirm": "Ezali kosalema",
       "editEvent": "Bongisa likambo",
       "editEventDescription": "Bongisa makambo ya likambo.",
@@ -912,8 +750,7 @@
       "table": {
         "tabs": {
           "students": "Bayekoli",
-          "teachers": "Balakisi",
-          "staff": "Basali"
+          "teachers": "Balakisi"
         },
         "columns": {
           "students": "Moyekoli",
@@ -1045,7 +882,6 @@
         "statistics": "Statistiki"
       },
       "gradeEntry": {
-        "title": "Kotíya manote",
         "selectExam": "Pona esálisi na onglet «Masálisi» mpo na kotíya manote",
         "unsavedChanges": "Bobongisi esilisámí te",
         "save": "Bómba",
@@ -1066,25 +902,13 @@
         "maxScore": "Note ya mpenza",
         "retake": "Kozongela",
         "enteredBy": "Ekomami na {{name}} mokolo {{date}}",
-        "enteredByOther": "Ekomami na compte mosusu mokolo {{date}}",
-        "reportCard": {
-          "description": "Landa mbuma ya bana na yo",
-          "empty": "Mbuma moko te sikoyo",
-          "loading": "Ezali kozwa mbuma...",
-          "noChildren": "Mwana moko te akangami na compte oyo",
-          "pending": "Ezali kozela",
-          "subtitle": "Mbuma ya ba ekzame",
-          "title": "Bulletin ya ba notes"
-        }
+        "enteredByOther": "Ekomami na compte mosusu mokolo {{date}}"
       },
       "results": {
         "title": "Bulletin ya barésulta",
         "subtitle": "Tálá manote na ntálisi ya mwana-école nyonso",
         "period": "Ntango",
         "allPeriods": "Bantango nyonso",
-        "trimester1": "Trimestre 1",
-        "trimester2": "Trimestre 2",
-        "trimester3": "Trimestre 3",
         "export": "Longola",
         "sortBy": "Tánga na",
         "weightedAverage": "Ntálisi ya koefisiyán",
@@ -1112,8 +936,7 @@
         "pdfUnavailable": "PDF ezali te",
         "signatureStatus": {
           "signed": "Etiami sinyatili",
-          "notSigned": "Etiami sinyatili te",
-          "expired": "Esili ngala"
+          "notSigned": "Etiami sinyatili te"
         },
         "provisional": "Ya mwa tango",
         "provisionalHint": "Periode ekangami naino te: bulletin ya mwa tango, ezali na ntina ya mobeko te",
@@ -1126,8 +949,6 @@
       "statistics": {
         "title": "Statistiki ya barésulta",
         "subtitle": "Botatoli ya misálá na kabwanakabwana ya manote",
-        "allExams": "Masálisi nyonso",
-        "comparison": "Kotálanaka",
         "none": "Ata moko te Kotálanaka",
         "mode": "Kotálanaka",
         "byClass": "Na klase",
@@ -1142,9 +963,7 @@
         "performanceLevels": "Miténo ya misálá",
         "performanceLevelsSubtitle": "Kabwanakabwana na miténo ya ntálisi",
         "excellent": "Malamu mingi",
-        "veryGood": "Malamu pépo",
         "good": "Malamu",
-        "fair": "Ezalí",
         "insufficient": "Ekokí te",
         "examComparison": "Kotálanaka na masálisi",
         "examComparisonSubtitle": "Botatoli ya kotálanaka ya misálá na masálisi",
@@ -1155,15 +974,12 @@
         "attentionRequiredDesc": "Proportion {{rate}}% ya balongí emonisi pasi. Lisalisi ya koleka ekoki kozala na ntina.",
         "goodProgress": "Elongi malamu",
         "goodProgressDesc": "Ntálisi na proportion {{rate}}% ya balongí emonisi elongi ya malamu.",
-        "noData": "Data ezali te",
-        "noDataDesc": "Statistiki ekozala sima ya kotíya manote",
         "student": "Moyekoli",
         "success": "Kolonga"
       },
       "reportCard": {
         "title": "Mokanda ya bapunda",
         "description": "Landelá bilanga ya bana na yo na kelasi",
-        "subtitle": "Bipunda ya bamekano",
         "loading": "Kozela bipunda...",
         "empty": "Bipunda ezali naino te",
         "pending": "Ezali kozela",
@@ -1212,8 +1028,6 @@
         "newEvent": "Eveniment ya sika",
         "noSchedule": "Kalendrie te ya lobi",
         "noRoomAssigned": "Salle ekabwaní te",
-        "course": "Mateya",
-        "class": "Klasse",
         "status": {
           "live": "Ezali kosalema",
           "done": "Esili",
@@ -1270,7 +1084,6 @@
     },
     "reports": {
       "title": "Bopesi sango",
-      "subtitle": "Kolanda ba sango oyo bana-kelasi, baboti mpe balakisi bapesi",
       "noReports": "Sango moko te ezwami",
       "viewDetails": "Talá makambo nyonso",
       "list": {
@@ -1290,10 +1103,7 @@
         "category": "Lolenge",
         "allCategories": "Balolenge nyonso",
         "all": "Nyonso",
-        "dateFrom": "Banda",
-        "dateTo": "Kino",
-        "reset": "Bandela lisusu",
-        "apply": "Sala"
+        "dateFrom": "Banda"
       },
       "status": {
         "new": "Ya sika",
@@ -1309,38 +1119,17 @@
         "teacher_absence": "Kozanga ya molakisi",
         "other": "Mosusu"
       },
-      "involvedPersonRole": {
-        "teacher": "Molakisi",
-        "staff": "Mosali ya kelasi",
-        "director": "Mokambi",
-        "student": "Moyekoli / Moninga ya kelasi",
-        "other": "Mosusu"
-      },
       "form": {
         "title": "Pesa sango ya likambo",
-        "subtitle": "Limbola likambo yango, sango na yo ekotalama na bakambi ya kelasi",
         "category": "Lolenge",
         "categoryPlaceholder": "Pona lolenge",
-        "otherCategoryLabel": "Limbola lolenge",
         "otherCategoryPlaceholder": "Limbola lolenge ya likambo",
         "description": "Limbola",
         "descriptionPlaceholder": "Limbola likambo malamu (nkombo 10 na se te)",
-        "involvedPersonName": "Nkombo ya moto oyo alandi na likambo",
-        "involvedPersonNamePlaceholder": "Nkombo ya molakisi, mosali, mokambi to moninga ya kelasi",
         "involvedPersonRole": "Mokumba ya moto oyo alandi na likambo",
         "involvedPersonRolePlaceholder": "Pona mokumba",
-        "relatedStudent": "Mwana oyo alandi",
-        "relatedStudentPlaceholder": "Pona mwana (esengeli te)",
-        "anonymous": "Sango na kombo te",
-        "anonymousHint": "Nkombo na yo ekoyebana te epai ya bakambi",
-        "attachments": "Bibombelo",
-        "attachmentsHint": "Bakisa fɔto to mikanda mpo na kolendisa sango na yo (esengeli te)",
         "submit": "Tinda sango",
         "submitting": "Ezali kotindama...",
-        "successTitle": "Sango etindami",
-        "successMessage": "Sango na yo ekomeli bakambi ya kelasi",
-        "trackingTokenNotice": "Batela penza kode oyo mpo na kolanda sango na yo ya kombo te",
-        "errorMessage": "Mabe moko esalemi na kotinda sango",
         "involvedPerson": "Nkombo ya moto oyo alandi na likambo",
         "involvedPersonPlaceholder": "Nkombo ya molakisi, mosali, mokambi to moninga ya kelasi",
         "rolePlaceholder": "Pona mokumba",
@@ -1348,36 +1137,12 @@
         "cancel": "Boya",
         "otherCategory": "Limbolá catégorie"
       },
-      "table": {
-        "columns": {
-          "date": "Mokolo",
-          "category": "Lolenge",
-          "subSchool": "Eteyelo",
-          "status": "Etata",
-          "reporter": "Oyo apesi sango",
-          "actions": "Misala"
-        },
-        "anonymousReporter": "Kombo te",
-        "viewDetails": "Talá makambo nyonso",
-        "noReports": "Sango moko te ezwami"
-      },
       "detail": {
         "title": "Makambo ya sango",
-        "reportedBy": "Oyo apesi sango",
-        "anonymousReporter": "Sango na kombo te",
         "involvedPerson": "Moto oyo alandi",
-        "relatedStudent": "Mwana oyo alandi",
         "description": "Limbola",
         "category": "Lolenge",
-        "status": "Etata",
-        "history": "Istwaire",
-        "changeStatus": "Bongola etata",
         "resolutionNote": "Maloba ya kosukisa",
-        "resolutionNotePlaceholder": "Bakisa maloba na ndenge likambo esili kosilisama",
-        "assignTo": "Pesa na",
-        "attachments": "Bibombelo",
-        "save": "Bomba",
-        "cancel": "Boya",
         "loading": "Ezali kozela...",
         "createdAt": "Mokolo ya kokelama",
         "isAnonymous": "Sango na kombo te",
@@ -1389,20 +1154,6 @@
         "notePlaceholder": "Bakisa maloba (esengeli te)",
         "updating": "Ezali kobongisama...",
         "update": "Bongisa"
-      },
-      "notifications": {
-        "newReport": "Sango ya sika eyei",
-        "statusUpdated": "Etata ya sango ebongwani"
-      },
-      "tracking": {
-        "title": "Landa sango na ngai",
-        "subtitle": "Kotisa kode oyo ozwaki na ntango otindaki sango na kombo te",
-        "tokenPlaceholder": "Kode ya kolanda",
-        "search": "Luka",
-        "notFound": "Sango moko te ezwami na kode oyo",
-        "status": "Etata",
-        "submittedOn": "Etindami mokolo",
-        "resolutionNote": "Maloba ya bakambi"
       },
       "loading": "Ezali kozwa ba signalements…",
       "newReport": "Signalement ya sika"
@@ -2244,8 +1995,7 @@
     "unreachable": "Eyano moko te na adresse oyo: tala soki ezali malamu mpe serveur ezali kosala"
   },
   "settingsPage": {
-    "title": "Ba paramètre",
-    "nothingYet": "Paramètre moko te ya kobongisa mpo na rôle na yo sikoyo."
+    "title": "Ba paramètre"
   },
   "syncBanner": {
     "blocked_one": "Synchronisation ekangami : cloud eboyi kozwa ({{count}} bobongisi ezali kozela). Yebisa administrateur.",
@@ -2522,14 +2272,7 @@
     "archive": "Kobomba na archive",
     "archiveDone": "Modèle ebombami na archive",
     "create": {
-      "submit": "Kosala",
-      "button": "Modèle ya sika",
-      "done": "Modèle esalemi",
-      "name": "Nkombo",
-      "scope": "Mpo na",
-      "starter": "Modèle ya kobanda",
-      "text": "Modèle ebandaka na design oyo ebongi déjà, okoki kobongisa yango sima mpe kobimisa yango.",
-      "title": "Modèle ya sika"
+      "submit": "Kosala"
     },
     "delegation": {
       "hint": "Bakosalela yango « Mpo na Director mpe na délégation ». Director kaka akoki kobongola likambo oyo. Elongolami soki sekretɛ abimisi to asaleli lisusu version.",
@@ -2619,8 +2362,7 @@
       "singleExists": "Eteyelo na yo ezali na « {{name}} » déjà. Fungola yango mpo na kobongisa, to bomba yango na archive mpo na kosala ya sika.",
       "start": "Banda na",
       "teacherContract": "Contrat ya molakisi",
-      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta.",
-      "bulletinExists": "Eteyelo na yo ezali déjà na bulletin, « {{name}} ». Fungola yango mpo na kobongisa, to bomba yango na archive mpo na kosala ya sika."
+      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta."
     },
     "noDraft": "Modèle oyo ezali na brouillon te.",
     "noVersions": "Version ebimisami naino te.",
@@ -2644,10 +2386,7 @@
       "versions": "Ba version"
     },
     "title": "Modèles ya mikanda",
-    "version": "Version {{version}}",
-    "archived": "Ebombami na archive",
-    "empty": "Modèle moko te sikoyo. Sala moko na modèle ya kobanda.",
-    "unpublished": "Ebimisami naino te"
+    "version": "Version {{version}}"
   },
   "verifyDocument": {
     "error": {

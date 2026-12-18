@@ -33,6 +33,9 @@ describe('a student, a parent or a teacher reads only what concerns them', () =>
   let classA: { id: string };
   let classB: { id: string };
   let examB: { id: string };
+  let courseA: { id: string };
+  let courseB: { id: string };
+  let periodId: string;
   let student: string;
   let parent: string;
   let teacher: string;
@@ -52,8 +55,8 @@ describe('a student, a parent or a teacher reads only what concerns them', () =>
     await createEnrollment(mine.id, classA.id);
     await createEnrollment(other.id, classB.id);
 
-    const courseA = await createCourse(tenant.subSchoolId);
-    const courseB = await createCourse(tenant.subSchoolId);
+    courseA = await createCourse(tenant.subSchoolId);
+    courseB = await createCourse(tenant.subSchoolId);
     const { teacher: teacherA, user: teacherUser } = await createTeacherIn(tenant.subSchoolId);
     const { teacher: teacherB } = await createTeacherIn(tenant.subSchoolId);
     await db.update(courses).set({ teacherId: teacherA.id }).where(eq(courses.id, courseA.id));
@@ -76,6 +79,7 @@ describe('a student, a parent or a teacher reads only what concerns them', () =>
     }
 
     const period = await createAcademicPeriod(tenant.subSchoolId);
+    periodId = period.id;
     const created: { id: string }[] = [];
     for (const [klass, course] of [
       [classA, courseA],
@@ -182,5 +186,44 @@ describe('a student, a parent or a teacher reads only what concerns them', () =>
 
     await get(`/api/exams/${examB.id}`, student).expect(403);
     await get(`/api/exams/${examB.id}`, parent).expect(403);
+  });
+
+  const gradeBody = (studentId: string, classId: string, courseId: string) => ({
+    subSchoolId: tenant.subSchoolId,
+    studentId,
+    courseId,
+    classId,
+    academicPeriodId: periodId,
+    gradeType: 'oral',
+    score: 12,
+  });
+  const post = (auth: string, body: object) =>
+    request(app).post('/api/grades').set('Authorization', auth).send(body);
+
+  it('lets a teacher enter grades in their own course only', async () => {
+    await post(teacher, gradeBody(mine.id, classA.id, courseA.id)).expect(201);
+    await post(teacher, gradeBody(other.id, classB.id, courseB.id)).expect(403);
+    await post(staff, gradeBody(other.id, classB.id, courseB.id)).expect(201);
+  });
+
+  it("refuses a teacher's change or removal of a grade of another course", async () => {
+    const all = await get('/api/grades', staff).expect(200);
+    const foreign = all.body.data.find((g: { studentId: string }) => g.studentId === other.id);
+    const own = all.body.data.find((g: { studentId: string }) => g.studentId === mine.id);
+    const url = (id: string) => `/api/grades/${id}?subSchoolId=${tenant.subSchoolId}`;
+
+    await request(app)
+      .patch(url(foreign.id))
+      .set('Authorization', teacher)
+      .send({ score: 18 })
+      .expect(403);
+    await request(app).delete(url(foreign.id)).set('Authorization', teacher).expect(403);
+
+    await request(app)
+      .patch(url(own.id))
+      .set('Authorization', teacher)
+      .send({ score: 18 })
+      .expect(200);
+    await request(app).delete(url(foreign.id)).set('Authorization', staff).expect(204);
   });
 });

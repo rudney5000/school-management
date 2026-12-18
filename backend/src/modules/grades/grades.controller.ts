@@ -8,6 +8,7 @@ import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subScho
 import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.resolver';
 import { readableStudentIds, teacherScope } from '@/shared/utils/resolvers/readable-students';
 import { AppError } from '@/shared/errors/app-error';
+import { assertMayEnterResults } from '@/modules/exams/exams.service';
 
 export class GradesController {
   private readonly service = new GradesService();
@@ -41,6 +42,7 @@ export class GradesController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as CreateGradeInput;
+    await assertMayEnterResults(body.courseId, subSchoolId, req.user!.id, req.user!.role);
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
     const data = await this.service.create(
       { ...body, subSchoolId, teacherId, gradedBy: req.user!.id },
@@ -52,6 +54,7 @@ export class GradesController {
   bulkCreate = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as BulkCreateGradesInput;
+    await assertMayEnterResults(body.courseId, subSchoolId, req.user!.id, req.user!.role);
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
     const data = await this.service.bulkCreate(
       body,
@@ -66,6 +69,8 @@ export class GradesController {
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { teacherId: requested, ...changes } = req.body as UpdateGradeInput;
+    const grade = await this.service.findById(req.params.id, subSchoolId);
+    await assertMayEnterResults(grade.courseId, subSchoolId, req.user!.id, req.user!.role);
     // Only a teacher, or a delegate naming one, changes whom the grade is for.
     const teacherId =
       req.user!.role === 'teacher' || requested
@@ -83,6 +88,8 @@ export class GradesController {
 
   remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
+    const grade = await this.service.findById(req.params.id, subSchoolId);
+    await assertMayEnterResults(grade.courseId, subSchoolId, req.user!.id, req.user!.role);
     await this.service.delete(req.params.id, subSchoolId, req.user!.id, correctionOf(req));
     res.status(204).send();
   });
