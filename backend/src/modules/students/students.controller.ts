@@ -4,6 +4,7 @@ import { respond } from '@/shared/utils/respond';
 import { CreateStudentDto, UpdateStudentDto } from '@/modules/students/students.schema';
 import { StudentsService } from '@/modules/students/students.service';
 import { AppError } from '@/shared/errors/app-error';
+import { readableStudentIds } from '@/shared/utils/resolvers/readable-students';
 import {
   assertSubSchoolAllowed,
   resolveSubSchoolId,
@@ -21,6 +22,17 @@ export class StudentsController {
   getById = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
+    respond(res, data);
+  });
+
+  /** The student's own record, for the account of a student. */
+  getMe = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const [studentId] = (await readableStudentIds(req.user!)) ?? [];
+    if (!studentId) {
+      throw new AppError('FORBIDDEN', 'Aucun profil élève associé à ce compte', 403);
+    }
+    const data = await this.service.findById(studentId, subSchoolId);
     respond(res, data);
   });
 

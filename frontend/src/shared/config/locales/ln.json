@@ -1174,7 +1174,9 @@
         "tabs": {
           "results": "Biyano",
           "upcoming": "Bamekano ekoya"
-        }
+        },
+        "studentTitle": "Ba résultat na ngai",
+        "studentDescription": "Landa ba résultat na yo ya ba examen"
       }
     },
     "widgets": {

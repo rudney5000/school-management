@@ -952,7 +952,9 @@
         "tabs": {
           "results": "Résultats",
           "upcoming": "Examens à venir"
-        }
+        },
+        "studentTitle": "Mes résultats",
+        "studentDescription": "Suivez vos résultats aux examens"
       }
     },
     "common": {

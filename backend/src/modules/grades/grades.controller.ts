@@ -6,6 +6,8 @@ import { GradesService } from './grades.service';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.resolver';
+import { readableStudentIds } from '@/shared/utils/resolvers/readable-students';
+import { AppError } from '@/shared/errors/app-error';
 
 export class GradesController {
   private readonly service = new GradesService();
@@ -13,18 +15,21 @@ export class GradesController {
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { classId, courseId, academicPeriodId, studentId } = req.query as Record<string, string>;
-    const data = await this.service.findAll(subSchoolId, {
-      classId,
-      courseId,
-      academicPeriodId,
-      studentId,
-    });
+    const data = await this.service.findAll(
+      subSchoolId,
+      { classId, courseId, academicPeriodId, studentId },
+      (await readableStudentIds(req.user!)) ?? undefined,
+    );
     respond(res, data);
   });
 
   getById = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
+    const readable = await readableStudentIds(req.user!);
+    if (readable && !readable.includes(data.studentId)) {
+      throw new AppError('FORBIDDEN', 'Accès refusé', 403);
+    }
     respond(res, data);
   });
 

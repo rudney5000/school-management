@@ -1015,7 +1015,9 @@
         "tabs": {
           "results": "Results",
           "upcoming": "Upcoming exams"
-        }
+        },
+        "studentTitle": "My results",
+        "studentDescription": "Follow your exam results"
       }
     },
     "common": {

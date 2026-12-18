@@ -29,6 +29,14 @@ export class StudentApi extends ApiWrapper {
     );
   }
 
+  /** The record of the signed-in student. */
+  getMe(subSchoolId: string) {
+    return this.handleRequest<Student>(
+      this._baseApi.get('/students/me', { subSchoolId }),
+      (raw) => raw as Student,
+    );
+  }
+
   getMyChildren(subSchoolId: string) {
     return this.handleRequest<Student[]>(
       this._baseApi.get('/students/me/children', { subSchoolId }),
