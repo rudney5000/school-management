@@ -11,7 +11,7 @@ import { getStudentColumns } from '@/pages/student/ui/StudentColumns';
 import { StudentsTable } from '@/pages/student/ui/StudentsTable';
 import { useAppSelector } from '@shared/store/hooks';
 
-// What the server accepts: adding and editing a student, and removing one.
+// What the server accepts: adding, editing and enrolling a student, and removing one.
 const EDITOR_ROLES = ['admin', 'director', 'super_admin', 'secretary'];
 const REMOVER_ROLES = ['admin', 'director', 'super_admin'];
 
@@ -23,7 +23,6 @@ const StudentsPage = () => {
   const navigate = useNavigate();
 
   const role = useAppSelector((s) => s.auth.role);
-  const isParent = role === 'parent';
   const canEdit = EDITOR_ROLES.includes(role ?? '');
   const canRemove = REMOVER_ROLES.includes(role ?? '');
 
@@ -123,7 +122,7 @@ const StudentsPage = () => {
           student={student}
           onView={handleViewStudent}
           onEdit={canEdit ? setStudentToUpdate : undefined}
-          isParent={isParent}
+          readOnly={!canEdit}
         />
       )}
     >

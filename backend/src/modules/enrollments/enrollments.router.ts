@@ -33,7 +33,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: createEnrollmentSchema,
   }),
