@@ -15,14 +15,15 @@ type StudentOverviewPanelProps = {
   student: Student | null;
   onView?: (student: Student) => void;
   onEdit?: (student: Student) => void;
-  isParent?: boolean;
+  /** Hides the enrolment form and the dossier: whoever may not write them only reads. */
+  readOnly?: boolean;
 };
 
 export function StudentOverviewPanel({
   student,
   onView,
   onEdit,
-  isParent = false,
+  readOnly = false,
 }: StudentOverviewPanelProps) {
   const { t } = useTranslation();
   const { data: classmates } = useClassmates(student?.subSchoolId, student?.id);
@@ -136,7 +137,7 @@ export function StudentOverviewPanel({
         <StudentEnrollmentCard
           studentId={student.id}
           subSchoolId={student.subSchoolId}
-          readOnly={isParent}
+          readOnly={readOnly}
         />
       )}
     </div>

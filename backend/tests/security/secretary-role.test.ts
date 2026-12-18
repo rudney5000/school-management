@@ -4,6 +4,7 @@ import { createApp } from '@/app';
 import { configureDocuments } from '@/modules/documents/documents.module';
 import { MemoryFiles, classWithGrades, issueBody } from '../setup/documents';
 import {
+  createClass,
   createStudent,
   createTenant,
   createUser,
@@ -89,6 +90,25 @@ describe('the secretary', () => {
     await as(secretary)
       .get(`/api/documents/templates?subSchoolId=${other.subSchoolId}`)
       .expect(403);
+  });
+
+  it('enrols a student in a class of her school, and not in another one', async () => {
+    const student = await createStudent(tenant.subSchoolId);
+    const klass = await createClass(tenant.subSchoolId);
+    const other = await createTenant();
+    const foreignClass = await createClass(other.subSchoolId);
+
+    const res = await as(secretary)
+      .post('/api/enrollments')
+      .send({ studentId: student.id, classId: klass.id })
+      .expect(201);
+    await as(secretary)
+      .post('/api/enrollments')
+      .send({ studentId: student.id, classId: foreignClass.id })
+      .expect(404);
+
+    // Taking a student out of a class stays with the direction.
+    await as(secretary).delete(`/api/enrollments/${res.body.data.id}`).expect(403);
   });
 
   it('adds and edits students, and cannot remove one', async () => {
