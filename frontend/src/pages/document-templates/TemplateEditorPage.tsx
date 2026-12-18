@@ -742,7 +742,7 @@ export default function TemplateEditorPage() {
   const menuIndex = menu.kind === 'block' ? editor.state.doc.resolve(menu.pos).index(0) : -1;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-200/60 dark:bg-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-200/60">
       <header className="z-30 border-b bg-background sm:sticky sm:top-0">
         <div className="flex flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
           <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
@@ -766,7 +766,7 @@ export default function TemplateEditorPage() {
             </p>
           </div>
           {dirty && (
-            <span className="text-sm font-medium text-amber-700 dark:text-amber-400">
+            <span className="text-sm font-medium text-amber-700">
               {t('templateEditor.header.unsaved')}
             </span>
           )}
@@ -841,7 +841,7 @@ export default function TemplateEditorPage() {
       </header>
 
       {issues.length > 0 && (
-        <ul className="mx-auto mt-4 w-full max-w-[210mm] space-y-1 rounded-lg bg-red-50 p-3 text-xs text-red-900 dark:bg-red-950/50 dark:text-red-100">
+        <ul className="mx-auto mt-4 w-full max-w-[210mm] space-y-1 rounded-lg bg-red-50 p-3 text-xs text-red-900">
           {issues.map((issue) => (
             <li key={issue} className="font-mono">
               {issue}
@@ -873,7 +873,7 @@ export default function TemplateEditorPage() {
                     fontSize: `${preview.fontSize}pt`,
                   }}
                   className={cn(
-                    'mx-auto bg-white leading-[1.7] text-neutral-900 shadow-lg',
+                    'light-surface mx-auto bg-card leading-[1.7] text-neutral-900 shadow-lg',
                     font === 'NotoSerif'
                       ? "font-['Noto_Serif',Georgia,'Times_New_Roman',serif]"
                       : "font-['Noto_Sans',Arial,sans-serif]",

@@ -127,7 +127,7 @@ export function AttendanceTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40">
-              <th className="sticky left-0 z-10 bg-muted text-left px-3 sm:px-5 py-3 font-medium text-muted-foreground text-xs w-[150px] sm:w-[200px]">
+              <th className="sticky left-0 z-10 bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] text-left px-3 sm:px-5 py-3 font-medium text-muted-foreground text-xs w-[150px] sm:w-[200px]">
                 {t(`dashboard.attendance.table.columns.${activeTab}`)}
               </th>
               {workdays.map((day) => (

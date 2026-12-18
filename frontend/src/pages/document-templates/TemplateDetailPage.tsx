@@ -405,7 +405,7 @@ export default function TemplateDetailPage() {
                     disabled={!!selected.archivedAt}
                   />
                   {issues.length > 0 && (
-                    <ul className="space-y-1 rounded-lg bg-red-50 p-3 text-xs text-red-900 dark:bg-red-950/50 dark:text-red-100">
+                    <ul className="space-y-1 rounded-lg bg-red-50 p-3 text-xs text-red-900">
                       {issues.map((issue) => (
                         <li key={issue} className="font-mono">
                           {issue}

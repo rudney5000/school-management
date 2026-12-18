@@ -62,7 +62,7 @@ export function DashboardLayout() {
   const stats = undefined;
 
   return (
-    <div className="flex h-dvh bg-[#F4F7FB] overflow-hidden text-zinc-900">
+    <div className="flex h-dvh bg-app overflow-hidden text-foreground">
       <Sidebar
         role={role}
         userName={userName}
@@ -82,7 +82,7 @@ export function DashboardLayout() {
       )}
 
       <div className="flex flex-col flex-1 min-w-0 min-h-0 p-3 lg:pl-0">
-        <div className="flex flex-col flex-1 min-w-0 min-h-0 bg-white rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.06),0_4px_16px_rgba(23,85,236,0.04)] overflow-hidden">
+        <div className="flex flex-col flex-1 min-w-0 min-h-0 bg-card rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.06),0_4px_16px_rgba(23,85,236,0.04)] overflow-hidden">
           {/* Only on a school's server: where its sync with the cloud stands (ADR-010 D6). */}
           <SyncBanner />
           <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />

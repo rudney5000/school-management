@@ -44,7 +44,7 @@ export function DataTableBody<TData, TValue>({
   return (
     <div className="flex flex-col xl:flex-row gap-5">
       <div className="flex-1 min-w-0">
-        <div className="@container rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(23,85,236,0.05)] overflow-hidden">
+        <div className="@container rounded-2xl border border-zinc-100/80 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(23,85,236,0.05)] overflow-hidden">
           <UiTable>
             <TableHeader>
               {table.getHeaderGroups().map((hg) => (

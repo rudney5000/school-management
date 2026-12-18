@@ -18,8 +18,8 @@ export function PlatformLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-zinc-900">
-      <header className="flex items-center gap-3 border-b bg-white px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-app text-foreground">
+      <header className="flex items-center gap-3 border-b bg-card px-4 py-3 sm:px-6">
         <span className="flex-1 font-semibold">{t('platform.brand')}</span>
         {email && <span className="hidden text-sm text-muted-foreground sm:inline">{email}</span>}
         <Button variant="outline" size="sm" onClick={signOut}>

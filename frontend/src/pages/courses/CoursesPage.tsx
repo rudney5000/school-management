@@ -106,10 +106,10 @@ export default function CoursesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('dashboard.courses.search')}
-              className="h-10 rounded-2xl border-zinc-200/80 bg-white pl-9 shadow-sm focus-visible:ring-[#1755EC]/20"
+              className="h-10 rounded-2xl border-zinc-200/80 bg-card pl-9 shadow-sm focus-visible:ring-[#1755EC]/20"
             />
           </div>
-          <div className="flex h-10 shrink-0 items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+          <div className="flex h-10 shrink-0 items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-card shadow-sm">
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
               size="sm"
@@ -177,7 +177,7 @@ export default function CoursesPage() {
           ))}
         </div>
       ) : (
-        <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)]">
+        <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-100/80 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)]">
           {filtered.map((course) => (
             <ListRow
               key={course.id}

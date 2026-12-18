@@ -43,7 +43,7 @@ export function RegisterCta() {
       <h2 className="text-3xl font-semibold">{t('publicCta.title')}</h2>
       <p className="mx-auto mt-3 max-w-xl text-white/80">{t('publicCta.description')}</p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button asChild className="rounded-full bg-white px-6 text-blue-600 hover:bg-white/90">
+        <Button asChild className="rounded-full bg-card px-6 text-blue-600 hover:bg-white/90">
           <LocaleLink to="/register-school">{t('publicCta.register')}</LocaleLink>
         </Button>
         <Button

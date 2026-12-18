@@ -177,7 +177,7 @@ export function Sidebar({
                         'flex items-center py-2.5 rounded-xl text-[13px] transition-all duration-200 group',
                         mini ? 'justify-center' : 'gap-3 px-3',
                         isActive
-                          ? 'bg-white text-[#1755EC] font-semibold shadow-sm'
+                          ? 'bg-card text-[#1755EC] font-semibold shadow-sm'
                           : 'text-white/75 hover:bg-white/10 hover:text-white',
                       )}
                     >

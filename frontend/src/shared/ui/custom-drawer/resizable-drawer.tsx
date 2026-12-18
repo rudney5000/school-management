@@ -124,7 +124,7 @@ const ResizableDrawer: React.FC<ResizableDrawerProps> = ({
     <Sheet open={isOpen} onOpenChange={handleOpen}>
       <SheetContent
         className={cn(
-          'z-50 bg-white border-l border-gray-100 shadow-2xl rounded-l-2xl',
+          'z-50 bg-card border-l border-gray-100 shadow-2xl rounded-l-2xl',
           // The base sheet caps its width at max-w-sm: lift the cap, the width comes from the style.
           'data-[side=left]:sm:max-w-none data-[side=right]:sm:max-w-none',
           direction === 'left' && 'rounded-l-none rounded-r-2xl border-l-0 border-r',

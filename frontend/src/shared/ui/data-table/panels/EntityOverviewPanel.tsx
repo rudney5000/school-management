@@ -66,7 +66,7 @@ export function EntityOverviewPanel({
 
   if (!entity) {
     return (
-      <div className="flex flex-col items-center justify-center h-full min-h-[420px] rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-8 text-center">
+      <div className="flex flex-col items-center justify-center h-full min-h-[420px] rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-8 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#1755EC]/8 mb-5">
           <EmptyIcon className="h-10 w-10 text-[#1755EC]/60" />
         </div>
@@ -83,7 +83,7 @@ export function EntityOverviewPanel({
 
   return (
     <div className="flex flex-col gap-4 h-full">
-      <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-5">
+      <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-5">
         <div className="flex flex-col items-center text-center">
           <Avatar className="h-20 w-20 ring-4 ring-[#1755EC]/10 mb-3">
             <AvatarImage src={image} alt={fullName} />
@@ -119,7 +119,7 @@ export function EntityOverviewPanel({
 
       {academicStats && (
         <>
-          <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
+          <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
             <div className="flex items-center gap-2 mb-3">
               <BookOpen className="h-4 w-4 text-[#1755EC]" />
               <h4 className="text-sm font-semibold text-zinc-900">
@@ -142,7 +142,7 @@ export function EntityOverviewPanel({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
+          <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
             <div className="flex items-center gap-2 mb-3">
               <CalendarCheck className="h-4 w-4 text-[#1755EC]" />
               <h4 className="text-sm font-semibold text-zinc-900">
@@ -173,7 +173,7 @@ export function EntityOverviewPanel({
       )}
 
       {quickActions && quickActions.length > 0 && (
-        <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
+        <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
           <h4 className="text-sm font-semibold text-zinc-900 mb-3">
             {t('dashboard.common.entityOverview.quickActions')}
           </h4>

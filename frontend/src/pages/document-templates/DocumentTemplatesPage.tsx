@@ -226,7 +226,7 @@ function NewTemplateDialog({
           </div>
           {startable &&
             (existing ? (
-              <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
                 {t('templatesPage.newTemplate.singleExists', { name: existing.name })}
               </p>
             ) : (
@@ -881,7 +881,7 @@ export default function DocumentTemplatesPage() {
     const tpl = row.template;
     const version = tpl.activeVersion;
     const status = isPublished(tpl) ? (
-      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
         {t('templatesPage.library.published')}
       </span>
     ) : (
@@ -911,7 +911,7 @@ export default function DocumentTemplatesPage() {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="min-w-0 break-words">{tpl.name}</span>
                   {isSingleTemplateType(tpl.documentType) && (
-                    <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+                    <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700">
                       {t(`templateEditor.types.${tpl.documentType}`)}
                     </span>
                   )}

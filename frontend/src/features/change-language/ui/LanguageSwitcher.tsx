@@ -45,7 +45,7 @@ export function LanguageSwitcher({ expandFrom = 'md' }: { expandFrom?: keyof typ
             className={cn(
               'flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-all',
               locale === code
-                ? 'bg-white text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground hover:bg-white/50',
             )}
           >

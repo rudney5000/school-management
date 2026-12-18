@@ -260,7 +260,7 @@ export default function IssueDocumentPage() {
           }
         },
         className:
-          'rounded-md border-2 border-blue-500 bg-white px-2 py-1 font-sans text-[0.95em] text-neutral-900 shadow-sm outline-none ring-4 ring-blue-500/15',
+          'rounded-md border-2 border-blue-500 bg-card px-2 py-1 font-sans text-[0.95em] text-neutral-900 shadow-sm outline-none ring-4 ring-blue-500/15',
       };
       return (
         <span className="relative mx-0.5 inline-flex flex-col align-baseline">
@@ -343,7 +343,7 @@ export default function IssueDocumentPage() {
   const fontSize = layout.theme?.fontSize ?? DEFAULT_THEME.fontSize;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-200/60 dark:bg-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-200/60">
       <header className="sticky top-0 z-30 border-b bg-background">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0 flex-1">
@@ -356,7 +356,7 @@ export default function IssueDocumentPage() {
             {t('documentsPage.revokeDialog.cancel')}
           </Button>
           {missingRequired.length > 0 && (
-            <span className="text-sm font-medium text-amber-700 dark:text-amber-400">
+            <span className="text-sm font-medium text-amber-700">
               {t('issuePage.remaining', { count: missingRequired.length })}
             </span>
           )}
@@ -431,7 +431,7 @@ export default function IssueDocumentPage() {
             fontSize: `${fontSize}pt`,
           }}
           className={cn(
-            'mx-auto bg-white leading-[2] text-neutral-900 shadow-lg',
+            'mx-auto bg-card leading-[2] text-neutral-900 shadow-lg',
             serif
               ? "font-['Noto_Serif',Georgia,'Times_New_Roman',serif]"
               : "font-['Noto_Sans',Arial,sans-serif]",

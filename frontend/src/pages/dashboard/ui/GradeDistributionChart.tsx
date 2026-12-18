@@ -175,7 +175,7 @@ export function GradeDistributionChart() {
               className={cn(
                 'shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full transition-colors',
                 selectedCourseId === ALL_COURSES_ID
-                  ? 'bg-zinc-800 text-white'
+                  ? 'bg-foreground text-background'
                   : 'text-zinc-500 hover:bg-zinc-100',
               )}
             >
@@ -188,7 +188,7 @@ export function GradeDistributionChart() {
                 className={cn(
                   'shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full transition-colors',
                   selectedCourseId === course.id
-                    ? 'bg-zinc-800 text-white'
+                    ? 'bg-foreground text-background'
                     : 'text-zinc-500 hover:bg-zinc-100',
                 )}
               >
@@ -202,7 +202,7 @@ export function GradeDistributionChart() {
       <CardContent>
         <ResponsiveContainer width="100%" height={160}>
           <BarChart data={gradeData.distribution} barSize={48}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
 
             <XAxis
               dataKey="grade"
@@ -210,7 +210,7 @@ export function GradeDistributionChart() {
               tickLine={false}
               tick={{
                 fontSize: 12,
-                fill: '#94a3b8',
+                fill: 'var(--muted-foreground)',
               }}
             />
 
@@ -219,7 +219,9 @@ export function GradeDistributionChart() {
             <Tooltip
               contentStyle={{
                 borderRadius: 8,
-                border: 'none',
+                border: '1px solid var(--border)',
+                background: 'var(--popover)',
+                color: 'var(--popover-foreground)',
                 boxShadow: '0 4px 12px rgba(0,0,0,.1)',
                 fontSize: 12,
               }}

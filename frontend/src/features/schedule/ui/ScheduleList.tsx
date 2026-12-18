@@ -12,10 +12,10 @@ type ScheduleListProps = {
 };
 
 const COURSE_COLORS = [
-  'bg-[#E8F5F0] text-emerald-700',
-  'bg-[#EDE9FF] text-purple-700',
-  'bg-[#FFF8E6] text-amber-700',
-  'bg-[#FFE9EC] text-rose-700',
+  'bg-[#E8F5F0] text-emerald-700 dark:bg-[#12332b]',
+  'bg-[#EDE9FF] text-purple-700 dark:bg-[#2a2150]',
+  'bg-[#FFF8E6] text-amber-700 dark:bg-[#3a2f12]',
+  'bg-[#FFE9EC] text-rose-700 dark:bg-[#3d1a22]',
 ];
 
 const getCourseColor = (courseId: string) => {
@@ -63,7 +63,7 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
               <div
                 key={schedule.id}
                 className={cn(
-                  'bg-white rounded-2xl border border-zinc-200 p-4 shadow-sm hover:shadow-md transition-shadow',
+                  'bg-card rounded-2xl border border-zinc-200 p-4 shadow-sm hover:shadow-md transition-shadow',
                 )}
               >
                 <div className="flex items-start justify-between gap-2 mb-3">

@@ -19,7 +19,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = () => {
   return (
     <section id="showcase" className="mx-auto max-w-7xl px-6 pb-16 lg:px-10">
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="rounded-[2rem] border-0 bg-white p-8 shadow-sm">
+        <Card className="rounded-[2rem] border-0 bg-card p-8 shadow-sm">
           <h2 className="text-3xl font-semibold tracking-tight">
             {t('home.showcase.designed_for_modern_education')}
           </h2>
@@ -39,7 +39,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = () => {
           </h2>
           <p className="mt-4 text-white/80">{t('home.showcase.ready_description')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild className="rounded-full bg-white px-6 text-blue-600 hover:bg-white/90">
+            <Button asChild className="rounded-full bg-card px-6 text-blue-600 hover:bg-white/90">
               <LocaleLink to="/register-school">{t('home.showcase.request_demo')}</LocaleLink>
             </Button>
           </div>

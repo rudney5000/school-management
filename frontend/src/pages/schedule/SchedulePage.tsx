@@ -62,7 +62,7 @@ const SchedulePage = () => {
 
   return (
     <div className="flex flex-col lg:flex-row lg:h-screen bg-zinc-50">
-      <div className="order-2 lg:order-1 w-full lg:w-[280px] bg-white border-t lg:border-t-0 lg:border-r border-zinc-200 flex flex-col p-4 lg:p-0 lg:h-full lg:overflow-y-auto">
+      <div className="order-2 lg:order-1 w-full lg:w-[280px] bg-card border-t lg:border-t-0 lg:border-r border-zinc-200 flex flex-col p-4 lg:p-0 lg:h-full lg:overflow-y-auto">
         <ScheduleList
           schedules={slots}
           onEdit={canEdit ? handleEdit : undefined}
