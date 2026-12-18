@@ -2597,5 +2597,22 @@
     "saveFailed": "Could not save the colour",
     "reset": "Back to the default colour",
     "resetDone": "Default colour restored"
+  },
+  "schoolLogo": {
+    "title": "School logo",
+    "description": "The logo replaces the menu icon and the initials of the school, for every account of the school.",
+    "choose": "Choose an image",
+    "change": "Change the image",
+    "save": "Save the logo",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "remove": "Remove the logo",
+    "hint": "PNG, JPEG or WebP, 2 MB at most. It is reduced to 256 pixels: a square logo on a white or transparent background looks best.",
+    "wrongType": "Choose a PNG, JPEG or WebP image.",
+    "tooLarge": "This image is over 2 MB.",
+    "saved": "Logo saved",
+    "removed": "Logo removed",
+    "saveFailed": "Could not save the logo",
+    "alt": "Logo of {{name}}"
   }
 }

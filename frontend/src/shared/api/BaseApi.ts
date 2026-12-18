@@ -1,4 +1,9 @@
-import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  type AxiosError,
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 
 export type RefreshedTokens = { accessToken: string; refreshToken: string };
 
@@ -98,8 +103,8 @@ export class BaseApi {
     return this.send(this._axiosInstance.patch<T>(url, data, { params }));
   }
 
-  public put<T>(url: string, data?: unknown) {
-    return this.send(this._axiosInstance.put<T>(url, data));
+  public put<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
+    return this.send(this._axiosInstance.put<T>(url, data, config));
   }
 
   public delete<T>(url: string, params?: object) {

@@ -2607,5 +2607,22 @@
     "saveFailed": "Tokoki kobomba langi te",
     "reset": "Kozonga na langi ya liboso",
     "resetDone": "Langi ya liboso ezongisami"
+  },
+  "schoolLogo": {
+    "title": "Elembo ya eteyelo",
+    "description": "Elembo ekozwa esika ya elembo ya menu mpe ya mikanda ya liboso ya eteyelo, mpo na bakonti nyonso ya eteyelo.",
+    "choose": "Pona elilingi",
+    "change": "Bongola elilingi",
+    "save": "Kobomba elembo",
+    "saving": "Ezali kobomba…",
+    "cancel": "Kolongola",
+    "remove": "Kobimisa elembo",
+    "hint": "PNG, JPEG to WebP, 2 Mo mingi. Ekokitisama na pikseli 256 : elembo ya kare na mokanda ya pembe to oyo emonanaka na nsé ezali malamu.",
+    "wrongType": "Pona elilingi ya PNG, JPEG to WebP.",
+    "tooLarge": "Elilingi oyo eleki 2 Mo.",
+    "saved": "Elembo ebombami",
+    "removed": "Elembo ebimisami",
+    "saveFailed": "Tokoki kobomba elembo te",
+    "alt": "Elembo ya {{name}}"
   }
 }

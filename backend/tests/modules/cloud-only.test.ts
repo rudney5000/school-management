@@ -28,6 +28,10 @@ const WRITES = [
   ['post', '/api/documents/policies'],
   ['put', `/api/document-requests/templates/${some}`],
   ['put', '/api/grading'],
+  // The colour and the logo of a campus come down to its server, like the rest.
+  ['put', `/api/sub-schools/${some}/theme`],
+  ['put', `/api/sub-schools/${some}/logo`],
+  ['delete', `/api/sub-schools/${some}/logo`],
   // A family asks and cancels from home, in the cloud.
   ['post', '/api/document-requests/mine'],
   ['post', `/api/document-requests/mine/${some}/cancel`],

@@ -4,7 +4,7 @@ import path from 'path';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
-import { grades, students, syncOutbox, syncSettings, users } from '@/db/schema';
+import { grades, students, subSchoolLogos, syncOutbox, syncSettings, users } from '@/db/schema';
 import { importCampusSnapshot, SnapshotImportError } from '@/lib/school-server/import-snapshot';
 import { readIdentity } from '@/lib/school-server/identity';
 import { activate, importFromCloud, ServerSetupError } from '@/lib/school-server/setup';
@@ -79,6 +79,9 @@ async function exportedCampus() {
   ]);
   // Another campus, which must not come along.
   await createStudent(await createSubSchool(tenant.schoolId));
+  // Its logo: bytes, which JSON carries as base64.
+  const logo = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 255, 128, 7]);
+  await db.insert(subSchoolLogos).values({ subSchoolId, mime: 'image/png', data: logo });
 
   const servers = new SchoolServersService();
   const { code } = await servers.generateCode(subSchoolId, admin.id);
@@ -90,12 +93,12 @@ async function exportedCampus() {
   const [teacherRow] = await db.select().from(users).where(eq(users.id, teacherUser.id));
   const [studentRow] = await db.select().from(students).where(eq(students.id, student.id));
   await emptyDatabase();
-  return { snapshot, server, subSchoolId, teacherRow, studentRow };
+  return { snapshot, server, subSchoolId, teacherRow, studentRow, logo };
 }
 
 describe("importing a campus into its server's database (ADR-013 D4)", () => {
   it('loads every row the cloud exported, as it was', async () => {
-    const { snapshot, teacherRow, studentRow } = await exportedCampus();
+    const { snapshot, teacherRow, studentRow, logo } = await exportedCampus();
 
     const report = await importCampusSnapshot(snapshot);
 
@@ -108,6 +111,9 @@ describe("importing a campus into its server's database (ADR-013 D4)", () => {
     const [student] = await db.select().from(students).where(eq(students.id, studentRow.id));
     expect(student.createdAt).toEqual(studentRow.createdAt);
     expect(await db.select().from(students)).toHaveLength(1);
+    // The logo comes back as the same bytes.
+    const [imported] = await db.select().from(subSchoolLogos);
+    expect(imported.data.equals(logo)).toBe(true);
   });
 
   it('keeps a grade entered from outside the campus, without its author', async () => {

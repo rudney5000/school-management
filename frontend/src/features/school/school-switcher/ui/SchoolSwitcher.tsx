@@ -6,6 +6,7 @@ import { useTranslation } from '@/shared/lib/useTranslation';
 
 import { useSubSchools } from '@entities/sub-school/lib/useSubSchools.ts';
 import type { SubSchool } from '@entities/sub-school/model/types';
+import { subSchoolLogoUrl } from '@entities/sub-school/lib/subSchoolLogo';
 import { setSelectedSubSchoolId } from '@entities/sub-school/model/slice';
 import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useRouter } from '@tanstack/react-router';
@@ -100,7 +101,7 @@ export function SchoolSwitcher() {
               <>
                 <SchoolAvatar
                   name={selectedSubSchool.name}
-                  logoUrl={selectedSubSchool.logo}
+                  logoUrl={subSchoolLogoUrl(selectedSubSchool)}
                   className="mr-2"
                 />
                 <span className="truncate">{selectedSubSchool.name}</span>
@@ -132,7 +133,7 @@ export function SchoolSwitcher() {
                       >
                         <SchoolAvatar
                           name={subSchool.name}
-                          logoUrl={subSchool.logo}
+                          logoUrl={subSchoolLogoUrl(subSchool)}
                           className="mr-2"
                         />
                         <span className="truncate">{subSchool.name}</span>

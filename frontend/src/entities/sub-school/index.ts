@@ -11,3 +11,5 @@ export * from './lib/useUpdateSubSchool';
 export * from './lib/useCurrentSubSchoolId';
 export * from './lib/useSetSubSchoolTheme';
 export * from './lib/useSchoolBrand';
+export * from './lib/subSchoolLogo';
+export * from './lib/useSubSchoolLogo';

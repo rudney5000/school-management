@@ -3,7 +3,13 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { grades, schoolServerExports, studentAttendances, users } from '@/db/schema';
+import {
+  grades,
+  schoolServerExports,
+  studentAttendances,
+  subSchoolLogos,
+  users,
+} from '@/db/schema';
 import { SchoolServersService } from '@/modules/school-servers/school-servers.service';
 import { bearer } from '../setup/auth';
 import {
@@ -84,7 +90,7 @@ describe('campus snapshot for its server (ADR-013 D4)', () => {
     const response = await snapshotAs(token).expect(200);
     const { tables, subSchoolId, format } = response.body.data;
 
-    expect(format).toBe(6);
+    expect(format).toBe(7);
     expect(subSchoolId).toBe(tenant.subSchoolId);
     expect(tables.sub_schools.map((s: { id: string }) => s.id)).toEqual([tenant.subSchoolId]);
     expect(tables.schools.map((s: { id: string }) => s.id)).toEqual([tenant.schoolId]);
@@ -103,6 +109,24 @@ describe('campus snapshot for its server (ADR-013 D4)', () => {
     // Rows reached through another table stay within the campus too.
     expect(tables.enrollments[0].studentId).toBe(campus.student.id);
     expect(tables.parent_students[0].studentId).toBe(campus.student.id);
+  });
+
+  it("carries the campus's logo as base64, and no other campus's", async () => {
+    const { token } = await serverOf(tenant.subSchoolId, campus.admin.id);
+    const logo = Buffer.from('\x89PNG-this-campus');
+    await db
+      .insert(subSchoolLogos)
+      .values({ subSchoolId: tenant.subSchoolId, mime: 'image/png', data: logo });
+    const sibling = await createSubSchool(tenant.schoolId);
+    await db
+      .insert(subSchoolLogos)
+      .values({ subSchoolId: sibling, mime: 'image/png', data: Buffer.from('another campus') });
+
+    const { tables } = (await snapshotAs(token).expect(200)).body.data;
+
+    expect(tables.sub_school_logos).toHaveLength(1);
+    expect(tables.sub_school_logos[0].subSchoolId).toBe(tenant.subSchoolId);
+    expect(Buffer.from(tables.sub_school_logos[0].data, 'base64').equals(logo)).toBe(true);
   });
 
   it('carries the password hashes, so people keep their password offline', async () => {

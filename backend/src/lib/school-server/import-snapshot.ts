@@ -53,13 +53,16 @@ function referencesOf(table: PgTable): Reference[] {
     }));
 }
 
-/** JSON turned dates into strings: timestamps become dates again. */
+/** JSON turned dates into strings and bytes into base64: both come back. */
 function revive(table: PgTable, row: Row): Row {
   const out: Row = { ...row };
   for (const [key, column] of Object.entries(getTableColumns(table))) {
     const value = out[key];
     if (typeof value === 'string' && (column as PgColumn).columnType === 'PgTimestamp') {
       out[key] = new Date(value);
+    }
+    if (typeof value === 'string' && (column as PgColumn).getSQLType() === 'bytea') {
+      out[key] = Buffer.from(value, 'base64');
     }
   }
   return out;

@@ -37,6 +37,23 @@ export class SubSchoolApi extends ApiWrapper {
     );
   }
 
+  /** Replaces the logo with this picture (PNG, JPEG or WebP): the body is the file itself. */
+  setLogo(id: string, picture: Blob) {
+    return this.handleRequest<SubSchool>(
+      this._baseApi.put(`/sub-schools/${id}/logo`, picture, {
+        headers: { 'Content-Type': picture.type },
+      }),
+      (raw) => raw as SubSchool,
+    );
+  }
+
+  removeLogo(id: string) {
+    return this.handleRequest<SubSchool>(
+      this._baseApi.delete(`/sub-schools/${id}/logo`),
+      (raw) => raw as SubSchool,
+    );
+  }
+
   delete(id: string) {
     return this.handleRequest(this._baseApi.delete(`/sub-schools/${id}`), undefined);
   }
