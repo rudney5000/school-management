@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/';
 import { Plus } from 'lucide-react';
@@ -11,12 +12,17 @@ import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSch
 import { useTranslation } from '@shared/lib';
 import { classApi } from '@entities/class';
 import { courseApi } from '@entities/courses';
+import { useAppSelector } from '@shared/store/hooks';
+import { formatTimeOfDay } from '../lib/dateLocale';
+
+// The roles the server lets create an event.
+const EVENT_MANAGERS = ['admin', 'director', 'super_admin', 'secretary'];
 
 type ScheduleStatus = 'live' | 'upcoming' | 'done' | 'next';
 
 interface ScheduleItem {
   id: string;
-  time: string;
+  startTime: string;
   course: string;
   room: string;
   status: ScheduleStatus;
@@ -32,22 +38,17 @@ const DAY_INDEX_TO_ENUM: Schedule['dayOfWeek'][] = [
   'SATURDAY',
 ];
 
-function formatTime(time: string): string {
-  const [hours, minutes] = time.split(':');
-  const hour = parseInt(hours, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  const hour12 = hour % 12 || 12;
-  return `${hour12}:${minutes} ${ampm}`;
-}
-
 function timeStringToMinutes(time: string): number {
   const [hours, minutes] = time.split(':').map((v) => parseInt(v, 10));
   return hours * 60 + minutes;
 }
 
 export function ScheduleWidget() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const subSchoolId = useCurrentSubSchoolId();
+  const navigate = useNavigate();
+  const role = useAppSelector((s) => s.auth.role);
+  const canCreateEvent = EVENT_MANAGERS.includes(role ?? '');
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -113,7 +114,7 @@ export function ScheduleWidget() {
 
           return {
             id: s.id,
-            time: formatTime(s.startTime),
+            startTime: s.startTime,
             course: `${courseName} — ${className}`,
             room: s.room ?? t('dashboard.widgets.scheduleWidget.noRoomAssigned'),
             status,
@@ -166,7 +167,7 @@ export function ScheduleWidget() {
             </CardTitle>
 
             <p className="text-xs text-zinc-400 mt-0.5">
-              {new Date().toLocaleDateString('en-US', {
+              {new Date().toLocaleDateString(locale, {
                 weekday: 'long',
                 month: 'short',
                 day: 'numeric',
@@ -175,13 +176,21 @@ export function ScheduleWidget() {
             </p>
           </div>
 
-          <Button
-            size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1"
-          >
-            <Plus className="h-3 w-3" />
-            {t('dashboard.widgets.scheduleWidget.newEvent')}
-          </Button>
+          {canCreateEvent && (
+            <Button
+              size="sm"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1 shrink-0"
+              onClick={() =>
+                navigate({
+                  to: '/$locale/sub-schools/$subSchoolId/events',
+                  params: { locale, subSchoolId: subSchoolId ?? '' },
+                })
+              }
+            >
+              <Plus className="h-3 w-3" />
+              {t('dashboard.widgets.scheduleWidget.newEvent')}
+            </Button>
+          )}
         </div>
       </CardHeader>
 
@@ -199,8 +208,8 @@ export function ScheduleWidget() {
                 item.status === 'live' ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'hover:bg-zinc-50',
               )}
             >
-              <div className="w-14 sm:w-16 text-xs font-mono text-zinc-400 shrink-0">
-                {item.time}
+              <div className="w-[4.5rem] text-xs font-mono text-zinc-400 shrink-0">
+                {formatTimeOfDay(item.startTime, locale)}
               </div>
 
               <div className="flex-1 min-w-0">
