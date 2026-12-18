@@ -133,7 +133,7 @@ export function DataTableBody<TData, TValue>({
                   className={cn(
                     'h-8 w-8 rounded-xl text-xs p-0 border-zinc-200',
                     table.getState().pagination.pageIndex + 1 === page &&
-                      'bg-brand text-white border-brand hover:bg-brand/90 hover:text-white',
+                      'bg-brand text-brand-foreground border-brand hover:bg-brand/90 hover:text-brand-foreground',
                   )}
                   onClick={() => table.setPageIndex(page - 1)}
                 >

@@ -12,7 +12,7 @@ export function UserAvatar({ userName, avatarUrl, className }: UserAvatarProps) 
   return (
     <Avatar className={cn('h-8 w-8 border border-zinc-200', className)}>
       <AvatarImage src={avatarUrl} alt={userName} />
-      <AvatarFallback className="bg-indigo-600 text-[11px] font-semibold text-white">
+      <AvatarFallback className="bg-brand text-[11px] font-semibold text-brand-foreground">
         {getInitials(userName)}
       </AvatarFallback>
     </Avatar>

@@ -30,7 +30,7 @@ export function StatCardsRow({ stats }: StatCardsRowProps) {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-brand/10 shrink-0">
-                <Icon className="h-5 w-5 text-brand" />
+                <Icon className="h-5 w-5 text-brand-ink" />
               </div>
               {stat.trend && (
                 <div

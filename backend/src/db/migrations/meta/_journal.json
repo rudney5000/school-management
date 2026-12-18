@@ -337,6 +337,13 @@
       "when": 1797259647332,
       "tag": "0047_teacher_contract_document",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797608981724,
+      "tag": "0048_sub_school_theme_color",
+      "breakpoints": true
     }
   ]
 }

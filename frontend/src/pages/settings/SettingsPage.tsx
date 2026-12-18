@@ -7,11 +7,14 @@ import { GradingCard } from '@features/grading-settings';
 import { ChangePasswordCard, ResetCodeCard } from '@features/password';
 import { PeriodsCard } from '@features/period-closing';
 import { SchoolServerCard } from '@features/school-server-manage';
+import { SchoolColorCard } from '@features/school-color';
 
 /** Setting up a campus's server is the school's administration's call (ADR-013). */
 const SERVER_MANAGERS = ['admin', 'super_admin'];
 /** Who gives a one-time code to someone of the school who cannot sign in (ADR-010 D4). */
 const CODE_GIVERS = ['super_admin', 'admin', 'director'];
+/** Who sets the colour of the campus: what the server accepts for `PUT /sub-schools/:id/theme`. */
+const COLOR_SETTERS = ['super_admin', 'admin', 'director'];
 /** Who reads the grading scale; the server says who may change it. */
 const GRADING_READERS = ['super_admin', 'admin', 'director', 'secretary', 'teacher'];
 
@@ -22,6 +25,7 @@ export default function SettingsPage() {
   const managesServer = !!role && SERVER_MANAGERS.includes(role);
   const readsGrading = !!role && GRADING_READERS.includes(role);
   const givesCodes = !!role && CODE_GIVERS.includes(role);
+  const setsColor = !!role && COLOR_SETTERS.includes(role);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -30,6 +34,7 @@ export default function SettingsPage() {
         <h1 className="text-lg font-bold tracking-tight sm:text-xl">{t('settingsPage.title')}</h1>
       </div>
 
+      {setsColor && subSchoolId && <SchoolColorCard subSchoolId={subSchoolId} />}
       {readsGrading && <GradingCard subSchoolId={subSchoolId} />}
       {managesServer && <SchoolServerCard subSchoolId={subSchoolId} />}
       {givesCodes && subSchoolId && <PeriodsCard subSchoolId={subSchoolId} />}

@@ -269,7 +269,7 @@ export function GradeDistributionChart() {
             {
               val: gradeData.stats.aGradeStudents,
               lbl: t('dashboard.widgets.gradeDistribution.aGradeStudents'),
-              color: 'text-indigo-700',
+              color: 'text-brand-ink',
             },
           ].map((item) => (
             <div key={item.lbl} className="text-center">

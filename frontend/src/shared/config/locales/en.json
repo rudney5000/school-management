@@ -2578,5 +2578,24 @@
     "empty": "No school yet.",
     "loadFailed": "The schools could not be loaded.",
     "notYours": "Your account belongs to another school."
+  },
+  "schoolColor": {
+    "title": "School colour",
+    "description": "Pick your school's colour. It replaces the default blue in the sidebar, the buttons and the accents, for every account of the school.",
+    "suggested": "Suggested colours",
+    "custom": "Other colour",
+    "code": "Colour code",
+    "invalid": "Invalid code. Example: #0b6e4f.",
+    "preview": "Preview",
+    "previewButton": "Button",
+    "previewBadge": "Badge",
+    "previewLink": "Link",
+    "adjusted": "This colour is a bit light: it is lightened or darkened where it carries text, to stay readable.",
+    "save": "Save the colour",
+    "saving": "Saving…",
+    "saved": "Colour saved",
+    "saveFailed": "Could not save the colour",
+    "reset": "Back to the default colour",
+    "resetDone": "Default colour restored"
   }
 }

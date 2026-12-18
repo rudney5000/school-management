@@ -9,3 +9,5 @@ export * from './lib/useCreateSubSchool';
 export * from './lib/useDeleteSubSchool';
 export * from './lib/useUpdateSubSchool';
 export * from './lib/useCurrentSubSchoolId';
+export * from './lib/useSetSubSchoolTheme';
+export * from './lib/useSchoolBrand';

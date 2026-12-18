@@ -2572,5 +2572,24 @@
     "empty": "Aucun établissement pour l'instant.",
     "loadFailed": "Impossible de charger les établissements.",
     "notYours": "Votre compte est rattaché à une autre école."
+  },
+  "schoolColor": {
+    "title": "Couleur de l'école",
+    "description": "Choisissez la couleur de votre établissement. Elle remplace le bleu par défaut dans la barre latérale, les boutons et les accents, pour tous les comptes de l'école.",
+    "suggested": "Couleurs proposées",
+    "custom": "Autre couleur",
+    "code": "Code de la couleur",
+    "invalid": "Code invalide. Exemple : #0b6e4f.",
+    "preview": "Aperçu",
+    "previewButton": "Bouton",
+    "previewBadge": "Badge",
+    "previewLink": "Lien",
+    "adjusted": "Cette couleur est un peu claire : elle est éclaircie ou assombrie là où elle porte du texte, pour rester lisible.",
+    "save": "Enregistrer la couleur",
+    "saving": "Enregistrement…",
+    "saved": "Couleur enregistrée",
+    "saveFailed": "Impossible d'enregistrer la couleur",
+    "reset": "Revenir à la couleur par défaut",
+    "resetDone": "Couleur par défaut rétablie"
   }
 }

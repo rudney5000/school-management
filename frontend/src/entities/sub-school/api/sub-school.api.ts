@@ -29,6 +29,14 @@ export class SubSchoolApi extends ApiWrapper {
     );
   }
 
+  /** Sets the colour of a campus, or clears it with null. */
+  setTheme(id: string, color: string | null) {
+    return this.handleRequest<SubSchool>(
+      this._baseApi.put(`/sub-schools/${id}/theme`, { color }),
+      (raw) => raw as SubSchool,
+    );
+  }
+
   delete(id: string) {
     return this.handleRequest(this._baseApi.delete(`/sub-schools/${id}`), undefined);
   }

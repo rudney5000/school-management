@@ -57,7 +57,7 @@ export function StatCard({
         </div>
         <div className="text-sm font-medium text-zinc-700">{label}</div>
         {sub && <div className="text-xs text-zinc-400 mt-1">{sub}</div>}
-        {highlight && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-500" />}
+        {highlight && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand" />}
       </CardContent>
     </Card>
   );

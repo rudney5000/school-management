@@ -100,12 +100,12 @@ export function Sidebar({
       >
         <div
           className={cn(
-            'relative flex items-center shrink-0 border-b border-white/10',
+            'relative flex items-center shrink-0 border-b border-brand-foreground/10',
             mini ? 'flex-col gap-2 py-3' : 'gap-3 px-4 h-16',
           )}
         >
-          <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-sm">
-            <School className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-xl bg-brand-foreground/15 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-sm">
+            <School className="w-5 h-5 text-brand-foreground" />
           </div>
 
           <div className={cn('flex flex-col leading-tight min-w-0', mini && 'hidden')}>
@@ -113,11 +113,11 @@ export function Sidebar({
               to="/"
               className="flex items-center gap-3 hover:opacity-80 transition-opacity"
             >
-              <span className="text-[15px] font-bold tracking-tight text-white truncate">
+              <span className="text-[15px] font-bold tracking-tight text-brand-foreground truncate">
                 EcoLinga
               </span>
             </LocaleLink>
-            <span className="text-[10px] font-medium uppercase tracking-widest text-white/50">
+            <span className="text-[10px] font-medium uppercase tracking-widest text-brand-foreground/50">
               {t('dashboard.tagline')}
             </span>
           </div>
@@ -127,7 +127,7 @@ export function Sidebar({
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-brand border border-white/30 text-white hover:bg-brand-hover"
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-brand border border-brand-foreground/30 text-brand-foreground hover:bg-brand-hover"
               aria-label={t('dashboard.aria.close')}
             >
               <X className="w-3.5 h-3.5" />
@@ -137,7 +137,7 @@ export function Sidebar({
               onClick={onToggle}
               className={cn(
                 !mini && 'absolute right-1 top-1/2 -translate-y-1/2 z-10',
-                'shrink-0 w-6 h-6 rounded-full bg-brand border border-white/30',
+                'shrink-0 w-6 h-6 rounded-full bg-brand border border-brand-foreground/30',
                 'flex items-center justify-center',
                 'hover:bg-brand-hover transition-colors',
               )}
@@ -145,7 +145,7 @@ export function Sidebar({
             >
               <ChevronLeft
                 className={cn(
-                  'w-3.5 h-3.5 text-white transition-transform duration-250',
+                  'w-3.5 h-3.5 text-brand-foreground transition-transform duration-250',
                   collapsed && 'rotate-180',
                 )}
               />
@@ -157,9 +157,9 @@ export function Sidebar({
           {groups.map((group) => (
             <div key={group.groupKey}>
               {mini ? (
-                <div className="mx-2 mb-2 h-px bg-white/15" />
+                <div className="mx-2 mb-2 h-px bg-brand-foreground/15" />
               ) : (
-                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-brand-foreground/40">
                   {t(group.groupKey)}
                 </p>
               )}
@@ -177,14 +177,16 @@ export function Sidebar({
                         'flex items-center py-2.5 rounded-xl text-[13px] transition-all duration-200 group',
                         mini ? 'justify-center' : 'gap-3 px-3',
                         isActive
-                          ? 'bg-card text-brand font-semibold shadow-sm'
-                          : 'text-white/75 hover:bg-white/10 hover:text-white',
+                          ? 'bg-card text-brand-ink font-semibold shadow-sm'
+                          : 'text-brand-foreground/75 hover:bg-brand-foreground/10 hover:text-brand-foreground',
                       )}
                     >
                       <Icon
                         className={cn(
                           'w-[18px] h-[18px] shrink-0 transition-colors',
-                          isActive ? 'text-brand' : 'text-white/60 group-hover:text-white',
+                          isActive
+                            ? 'text-brand-ink'
+                            : 'text-brand-foreground/60 group-hover:text-brand-foreground',
                         )}
                       />
                       <span className={mini ? 'sr-only' : 'flex-1 truncate'}>
@@ -194,7 +196,9 @@ export function Sidebar({
                         <span
                           className={cn(
                             'flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold',
-                            isActive ? 'bg-brand/10 text-brand' : 'bg-white/20 text-white',
+                            isActive
+                              ? 'bg-brand/10 text-brand-ink'
+                              : 'bg-brand-foreground/20 text-brand-foreground',
                           )}
                         >
                           {item.badge}
@@ -212,7 +216,7 @@ export function Sidebar({
                           </TooltipTrigger>
                           <TooltipContent
                             side="right"
-                            className="bg-brand text-white border-none shadow-lg"
+                            className="bg-brand text-brand-foreground border-none shadow-lg"
                           >
                             {t(item.labelKey)}
                             {item.badge && (
@@ -232,7 +236,7 @@ export function Sidebar({
         </nav>
 
         {liveClass && (
-          <div className="shrink-0 mx-2.5 mb-2 px-3 py-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
+          <div className="shrink-0 mx-2.5 mb-2 px-3 py-2.5 rounded-xl bg-brand-foreground/10 backdrop-blur-sm border border-brand-foreground/10">
             {mini ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -246,12 +250,12 @@ export function Sidebar({
               <>
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="text-[11px] font-semibold text-white">
+                  <span className="text-[11px] font-semibold text-brand-foreground">
                     {liveClass.code} · {t('dashboard.period', { number: 3 })} ·{' '}
                     {t('dashboard.live')}
                   </span>
                 </div>
-                <p className="text-[10px] text-white/60 truncate">
+                <p className="text-[10px] text-brand-foreground/60 truncate">
                   {liveClass.name} · {liveClass.room}
                 </p>
               </>
@@ -261,7 +265,7 @@ export function Sidebar({
 
         <div
           className={cn(
-            'shrink-0 mx-2.5 mb-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10',
+            'shrink-0 mx-2.5 mb-4 rounded-2xl bg-brand-foreground/10 backdrop-blur-sm border border-brand-foreground/10',
             mini ? 'py-2' : 'p-3',
           )}
         >
@@ -270,11 +274,11 @@ export function Sidebar({
               <TooltipTrigger asChild>
                 <div
                   className={cn(
-                    'rounded-full bg-white/20 flex items-center justify-center shrink-0 ring-2 ring-white/20 cursor-default',
+                    'rounded-full bg-brand-foreground/20 flex items-center justify-center shrink-0 ring-2 ring-brand-foreground/20 cursor-default',
                     mini ? 'w-8 h-8' : 'w-9 h-9',
                   )}
                 >
-                  <span className="text-[12px] font-semibold text-white">
+                  <span className="text-[12px] font-semibold text-brand-foreground">
                     {getInitials(userName)}
                   </span>
                 </div>
@@ -288,8 +292,10 @@ export function Sidebar({
             </Tooltip>
 
             <div className={cn('flex-1 min-w-0', mini && 'hidden')}>
-              <p className="text-[13px] font-semibold text-white truncate">{userName}</p>
-              {userEmail && <p className="text-[11px] text-white/50 truncate">{userEmail}</p>}
+              <p className="text-[13px] font-semibold text-brand-foreground truncate">{userName}</p>
+              {userEmail && (
+                <p className="text-[11px] text-brand-foreground/50 truncate">{userEmail}</p>
+              )}
             </div>
 
             <Tooltip>
@@ -297,9 +303,9 @@ export function Sidebar({
                 <button
                   onClick={handleLogout}
                   className={cn(
-                    'shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20',
+                    'shrink-0 w-8 h-8 rounded-lg bg-brand-foreground/10 hover:bg-brand-foreground/20',
                     'flex items-center justify-center transition-colors',
-                    'text-white/70 hover:text-white',
+                    'text-brand-foreground/70 hover:text-brand-foreground',
                   )}
                   aria-label={t('user.logout')}
                 >
@@ -311,22 +317,24 @@ export function Sidebar({
           </div>
 
           {stats && !mini && (
-            <div className="grid grid-cols-3 divide-x divide-white/15 mt-3 pt-3 border-t border-white/10">
+            <div className="grid grid-cols-3 divide-x divide-brand-foreground/15 mt-3 pt-3 border-t border-brand-foreground/10">
               <div className="flex flex-col items-center px-1">
-                <span className="text-[14px] font-bold text-white">{stats.classes}</span>
-                <span className="text-[9px] text-white/50 uppercase tracking-wide">
+                <span className="text-[14px] font-bold text-brand-foreground">{stats.classes}</span>
+                <span className="text-[9px] text-brand-foreground/50 uppercase tracking-wide">
                   {t('dashboard.stats.classes')}
                 </span>
               </div>
               <div className="flex flex-col items-center px-1">
-                <span className="text-[14px] font-bold text-white">{stats.students}</span>
-                <span className="text-[9px] text-white/50 uppercase tracking-wide">
+                <span className="text-[14px] font-bold text-brand-foreground">
+                  {stats.students}
+                </span>
+                <span className="text-[9px] text-brand-foreground/50 uppercase tracking-wide">
                   {t('dashboard.stats.students')}
                 </span>
               </div>
               <div className="flex flex-col items-center px-1">
-                <span className="text-[14px] font-bold text-white">{stats.term}</span>
-                <span className="text-[9px] text-white/50 uppercase tracking-wide">
+                <span className="text-[14px] font-bold text-brand-foreground">{stats.term}</span>
+                <span className="text-[9px] text-brand-foreground/50 uppercase tracking-wide">
                   {t('dashboard.stats.term')}
                 </span>
               </div>

@@ -181,7 +181,7 @@ const StudentDetailsPage = () => {
                 >
                   <AccordionTrigger className="hover:no-underline py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center justify-center flex-shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-brand/15 text-brand-ink text-xs font-semibold flex items-center justify-center flex-shrink-0">
                         {parent.firstName?.[0]}
                         {parent.lastName?.[0]}
                       </div>
@@ -212,7 +212,7 @@ const StudentDetailsPage = () => {
                                 key={child.id}
                                 className="flex items-center gap-2 text-xs p-1.5 rounded-md bg-background border border-border"
                               >
-                                <div className="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-medium flex items-center justify-center flex-shrink-0">
+                                <div className="w-5 h-5 rounded-full bg-brand/10 text-brand-ink text-[10px] font-medium flex items-center justify-center flex-shrink-0">
                                   {child.firstName?.[0]}
                                   {child.lastName?.[0]}
                                 </div>

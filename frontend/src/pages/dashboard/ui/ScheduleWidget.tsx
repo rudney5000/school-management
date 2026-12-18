@@ -158,7 +158,7 @@ export function ScheduleWidget() {
           {canCreateEvent && (
             <Button
               size="sm"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1 shrink-0"
+              className="bg-brand hover:bg-brand-hover text-brand-foreground text-xs h-8 gap-1 shrink-0"
               onClick={() =>
                 navigate({
                   to: '/$locale/sub-schools/$subSchoolId/events',
@@ -184,7 +184,7 @@ export function ScheduleWidget() {
               key={item.id}
               className={cn(
                 'flex items-center gap-2 sm:gap-3 px-3 py-2.5 rounded-lg',
-                item.status === 'live' ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'hover:bg-zinc-50',
+                item.status === 'live' ? 'bg-brand/10 ring-1 ring-brand/25' : 'hover:bg-zinc-50',
               )}
             >
               <div className="w-[4.5rem] text-xs font-mono text-zinc-400 shrink-0">
@@ -195,7 +195,7 @@ export function ScheduleWidget() {
                 <div
                   className={cn(
                     'text-xs sm:text-sm font-semibold truncate',
-                    item.status === 'live' ? 'text-indigo-700' : 'text-zinc-800',
+                    item.status === 'live' ? 'text-brand-ink' : 'text-zinc-800',
                   )}
                 >
                   {item.course}
