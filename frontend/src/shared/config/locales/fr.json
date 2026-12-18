@@ -317,7 +317,7 @@
         "dateOfBirth": "Date de naissance",
         "enrollmentDate": "Inscription",
         "status": "Statut",
-        "contact": "contact",
+        "contact": "Contact",
         "class": "Classe"
       },
       "status": {
@@ -390,7 +390,7 @@
         "qualification": "Qualification",
         "specialization": "Spécialisation",
         "status": "Statut",
-        "contact": "contact",
+        "contact": "Contact",
         "classes": "Classes"
       },
       "status": {
@@ -513,7 +513,7 @@
         "image": "Photo",
         "status": "Statut",
         "parent": "Parent",
-        "contact": "contact",
+        "contact": "Contact",
         "createdAt": "Inscrit le"
       },
       "gender": {
@@ -969,7 +969,7 @@
         "edit": "Modifier",
         "delete": "Supprimer",
         "openMenu": "Ouvrir le menu",
-        "view": "preview"
+        "view": "Aperçu"
       },
       "entityOverview": {
         "emptyTitle": "Aucune donnée disponible",

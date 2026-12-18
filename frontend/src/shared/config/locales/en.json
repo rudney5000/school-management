@@ -321,7 +321,7 @@
         "dateOfBirth": "Date of birth",
         "enrollmentDate": "Enrollment",
         "status": "Status",
-        "contact": "contact",
+        "contact": "Contact",
         "class": "Class"
       },
       "status": {
@@ -394,7 +394,7 @@
         "qualification": "Qualification",
         "specialization": "Specialization",
         "status": "Status",
-        "contact": "contact",
+        "contact": "Contact",
         "classes": "Classes"
       },
       "status": {
@@ -519,7 +519,8 @@
         "image": "Photo",
         "dateOfBirth": "Date of birth",
         "createdAt": "Registered",
-        "contact": "contact"
+        "contact": "Contact",
+        "status": "Status"
       },
       "stats": {
         "total": "Total Parents",
@@ -537,6 +538,10 @@
         "thisMonth": "This month",
         "quickActions": "Quick Actions",
         "children": "Children"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
       }
     },
     "classes": {
@@ -578,7 +583,8 @@
       "fields": {
         "name": "Name",
         "description": "Description",
-        "credits": "Credits"
+        "credits": "Credits",
+        "code": "Code"
       },
       "columns": {
         "name": "Name",
@@ -622,6 +628,9 @@
       "view": {
         "grid": "Card view",
         "list": "List view"
+      },
+      "live": {
+        "available": "Live available"
       }
     },
     "schedules": {
@@ -845,7 +854,7 @@
         "final": "Final",
         "homework": "Homework",
         "oral": "Oral",
-        "exam": "Examen"
+        "exam": "Exam"
       },
       "statuses": {
         "scheduled": "Scheduled",
@@ -1033,7 +1042,7 @@
         "edit": "Edit",
         "delete": "Delete",
         "openMenu": "Open menu",
-        "view": "preview"
+        "view": "Preview"
       },
       "entityOverview": {
         "emptyTitle": "No data available",
@@ -1308,7 +1317,8 @@
         "involvedPersonPlaceholder": "Teacher, staff member, director or classmate name",
         "rolePlaceholder": "Select a role",
         "isAnonymous": "Anonymous report",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "otherCategory": "Specify the category"
       },
       "table": {
         "columns": {

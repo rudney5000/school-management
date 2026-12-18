@@ -1,4 +1,4 @@
-import { Inbox, Star, Send, FileText, AlertCircle, Trash2, Megaphone } from 'lucide-react';
+import { Inbox, Star, Mail, Users, MessageCircle, Archive, Megaphone } from 'lucide-react';
 import { Badge } from '@shared/ui';
 import { cn } from '@shared/lib';
 import { useTranslation } from '@shared/lib';
@@ -38,25 +38,25 @@ function useCategories(counts: ChatCounts) {
     {
       id: 'unread',
       label: t('dashboard.chat.categories.unread'),
-      icon: Send,
+      icon: Mail,
       count: counts.unread,
     },
     {
       id: 'groups',
       label: t('dashboard.chat.categories.groups'),
-      icon: FileText,
+      icon: Users,
       count: counts.groups,
     },
     {
       id: 'direct',
       label: t('dashboard.chat.categories.direct'),
-      icon: AlertCircle,
+      icon: MessageCircle,
       count: counts.direct,
     },
     {
       id: 'archived',
       label: t('dashboard.chat.categories.archived'),
-      icon: Trash2,
+      icon: Archive,
       count: counts.archived,
     },
   ];

@@ -73,7 +73,6 @@ export function ChatPage() {
             activeConversationId={activeConversationId}
             onlineUsers={onlineUsers}
             unreadByConv={unreadByConv}
-            messages={messages}
             isLoading={isLoadingConversations}
             onSelect={handleSelectConversationMobile}
             currentUserId={currentUserId}

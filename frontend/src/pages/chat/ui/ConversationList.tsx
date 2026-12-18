@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Search, SlidersHorizontal, Plus } from 'lucide-react';
 import { Button, Input, ScrollArea, Spinner } from '@shared/ui';
 import { ConversationItem } from './ConversationItem';
-import type { Conversation, Message } from '@entities/chat';
+import type { Conversation } from '@entities/chat';
+import { useAppSelector } from '@shared/store/hooks';
 import { useTranslation } from '@shared/lib';
 import { NewConversationDialog } from '@/pages/chat/ui/NewConversationDialog';
 
@@ -13,7 +14,6 @@ interface ConversationListProps {
   currentUserRole: string | null;
   onlineUsers: string[];
   unreadByConv: Record<string, number>;
-  messages: Message[];
   isLoading: boolean;
   onSelect: (id: string) => void;
 }
@@ -25,12 +25,12 @@ export function ConversationList({
   currentUserRole,
   onlineUsers,
   unreadByConv,
-  messages,
   isLoading,
   onSelect,
 }: ConversationListProps) {
   const { t } = useTranslation();
   const [newConvOpen, setNewConvOpen] = useState(false);
+  const loadedMessages = useAppSelector((state) => state.chat.messages);
 
   return (
     <div className="flex w-80 shrink-0 flex-col border-r border-border bg-background">
@@ -57,7 +57,8 @@ export function ConversationList({
       <ScrollArea className="flex-1">
         <div className="flex flex-col gap-0.5 p-2">
           {conversations.map((conversation) => {
-            const lastMessage = messages.find((m) => m.conversationId === conversation.id);
+            // Messages already loaded or received live are newer than the preview sent with the list.
+            const lastMessage = loadedMessages[conversation.id]?.[0] ?? conversation.lastMessage;
             const isOnline = conversation.members.some((m) => onlineUsers.includes(m.userId));
             const unread = unreadByConv[conversation.id] ?? 0;
 

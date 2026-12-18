@@ -67,6 +67,11 @@ export type Conversation = {
   createdAt: string;
   updatedAt: string;
   members: ConversationMember[];
+  /** Newest message that was not deleted, sent by the list endpoint for the preview line. */
+  lastMessage?: Pick<
+    Message,
+    'id' | 'conversationId' | 'senderId' | 'type' | 'content' | 'createdAt'
+  > | null;
 };
 
 export type UploadedFile = {
