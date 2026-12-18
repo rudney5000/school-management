@@ -41,6 +41,8 @@ describe('the secretary', () => {
   const as = (token: string) => ({
     get: (url: string) => request(app).get(url).set('Authorization', token),
     post: (url: string) => request(app).post(url).set('Authorization', token),
+    patch: (url: string) => request(app).patch(url).set('Authorization', token),
+    delete: (url: string) => request(app).delete(url).set('Authorization', token),
   });
 
   it('designs a template, issues a document, downloads it and revokes it', async () => {
@@ -89,8 +91,14 @@ describe('the secretary', () => {
       .expect(403);
   });
 
-  it('gets no right to manage students', async () => {
-    await as(secretary).post('/api/students').send({}).expect(403);
+  it('adds and edits students, and cannot remove one', async () => {
+    // The body is empty on purpose: 400 shows the request passed the role check.
+    await as(secretary).post('/api/students').send({}).expect(400);
+
+    const student = await createStudent(tenant.subSchoolId);
+    const url = `/api/students/${student.id}?subSchoolId=${tenant.subSchoolId}`;
+    await as(secretary).patch(url).send({ phone: '+243900000000' }).expect(200);
+    await as(secretary).delete(url).expect(403);
   });
 
   it('leaves the other roles as they were', async () => {

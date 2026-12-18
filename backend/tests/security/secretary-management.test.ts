@@ -44,6 +44,7 @@ describe('the secretary manages people, attendance and events', () => {
   it.each([
     'parents',
     'teachers',
+    'students',
     'workers',
     'events',
     'attendances/students',
