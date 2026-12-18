@@ -1132,11 +1132,18 @@
         "type": "Type"
       },
       "types": {
-        "academic": "Académique",
-        "social": "Social",
-        "sports": "Sportif",
-        "meeting": "Réunion",
-        "other": "Autre"
+        "EXAM": "Examen",
+        "MEETING": "Réunion",
+        "SPORT": "Sport",
+        "CULTURAL": "Culturel",
+        "TRIP": "Voyage",
+        "HOLIDAY": "Vacances",
+        "COMPETITION": "Compétition",
+        "ACADEMIC": "Académique",
+        "SOCIAL": "Social",
+        "ART": "Art",
+        "SCIENCE": "Science",
+        "OTHER": "Autre"
       },
       "header": {
         "searchPlaceholder": "Rechercher un événement..."
@@ -1981,6 +1988,10 @@
       "sources": {
         "manual": "Saisie manuelle"
       }
+    },
+    "zoom": {
+      "fit": "Ajuster à l'écran",
+      "actual": "Taille réelle"
     }
   },
   "issuePage": {

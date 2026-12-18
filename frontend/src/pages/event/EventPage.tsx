@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { format, startOfWeek, addWeeks, addDays, isBefore } from 'date-fns';
 import {
   TYPE_CONFIG,
+  useEventTypeLabel,
   useEvents,
   useCreateEvent,
   useDeleteEvent,
@@ -47,6 +48,7 @@ export default function EventsPage() {
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
   const { t } = useTranslation();
+  const typeLabel = useEventTypeLabel();
   const dateLocale = useDateLocale();
 
   const selectedSubSchoolId = useCurrentSubSchoolId();
@@ -209,12 +211,12 @@ export default function EventsPage() {
                 )}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                   {!loading &&
-                    [...new Set(events.map((e) => e.type))].slice(0, 3).map((t) => (
+                    [...new Set(events.map((e) => e.type))].slice(0, 3).map((type) => (
                       <Badge
-                        key={t}
-                        className={cn('text-[10px] px-1.5', TYPE_CONFIG[t].badgeClasses)}
+                        key={type}
+                        className={cn('text-[10px] px-1.5', TYPE_CONFIG[type].badgeClasses)}
                       >
-                        {TYPE_CONFIG[t].label}
+                        {typeLabel(type)}
                       </Badge>
                     ))}
                 </div>
@@ -380,7 +382,7 @@ export default function EventsPage() {
                       </div>
                       <p className="font-semibold text-sm mb-1 line-clamp-1">{ev.title}</p>
                       <Badge className={cn('text-[10px] px-1.5 mb-2', cfg.badgeClasses)}>
-                        {cfg.label}
+                        {typeLabel(ev.type)}
                       </Badge>
                       {ev.isLiveEvent && ev.liveUrl && (
                         <div className="flex items-center gap-2 mb-2">
@@ -471,11 +473,11 @@ export default function EventsPage() {
                     )}
                     <div className="mt-2 flex gap-1 flex-wrap">
                       <Badge className={cn('text-[10px] px-1.5', cfg.badgeClasses)}>
-                        {cfg.label}
+                        {typeLabel(ev.type)}
                       </Badge>
                       {ev.isPublic && (
                         <Badge variant="secondary" className="text-[10px] px-1.5">
-                          Public
+                          {t('dashboard.events.public')}
                         </Badge>
                       )}
                     </div>

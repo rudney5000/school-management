@@ -4,6 +4,7 @@ export * from './lib/useEvents.ts';
 export * from './lib/useCreateEvent.ts';
 export * from './lib/useUpdateEvent.ts';
 export * from './lib/useDeleteEvent.ts';
+export * from './lib/useEventTypeLabel.ts';
 export * from './model/types';
 export * from './model/selectors';
 export * from './model/slice';

@@ -11,15 +11,15 @@ import { useAppSelector } from '@shared/store/hooks';
 import { dateFnsLocale } from '../lib/dateLocale';
 import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
-import { TYPE_CONFIG } from '@entities/event';
+import { TYPE_CONFIG, useEventTypeLabel } from '@entities/event';
 import type { SchoolEvent } from '@/pages/event/ui';
 
 interface UpcomingEventItem {
   id: string;
-  label: string;
+  type: SchoolEvent['type'];
   badgeClasses: string;
   title: string;
-  sub: string;
+  location: string;
   startDate: Date;
   overdue: boolean;
 }
@@ -28,6 +28,7 @@ const EVENT_MANAGERS = ['admin', 'director', 'super_admin', 'secretary'];
 
 export function UpcomingEventsWidget() {
   const { t, locale } = useTranslation();
+  const typeLabel = useEventTypeLabel();
   const navigate = useNavigate();
   const role = useAppSelector((s) => s.auth.role);
   const canCreateEvent = EVENT_MANAGERS.includes(role ?? '');
@@ -63,10 +64,10 @@ export function UpcomingEventsWidget() {
 
               return {
                 id: e.id,
-                label: config.label,
+                type: e.type,
                 badgeClasses: config.badgeClasses,
                 title: e.title,
-                sub: e.location || config.label,
+                location: e.location,
                 startDate,
                 overdue,
               };
@@ -155,7 +156,7 @@ export function UpcomingEventsWidget() {
                   event.badgeClasses,
                 )}
               >
-                {event.label}
+                {typeLabel(event.type)}
               </div>
 
               <div className="flex-1 min-w-0">
@@ -163,7 +164,9 @@ export function UpcomingEventsWidget() {
                   {event.title}
                 </div>
 
-                <div className="text-xs text-zinc-400 truncate">{event.sub}</div>
+                <div className="text-xs text-zinc-400 truncate">
+                  {event.location || typeLabel(event.type)}
+                </div>
               </div>
 
               <div className="text-right shrink-0">

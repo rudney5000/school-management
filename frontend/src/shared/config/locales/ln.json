@@ -874,11 +874,18 @@
         "type": "Lolenge"
       },
       "types": {
-        "academic": "Boyekoli",
-        "social": "Bomoi ya bato",
-        "sports": "Masano",
-        "meeting": "Likita",
-        "other": "Mosusu"
+        "EXAM": "Examen",
+        "MEETING": "Likita",
+        "SPORT": "Masano",
+        "CULTURAL": "Culture",
+        "TRIP": "Mobembo",
+        "HOLIDAY": "Vakansi",
+        "COMPETITION": "Compétition",
+        "ACADEMIC": "Boyekoli",
+        "SOCIAL": "Bomoi ya bato",
+        "ART": "Art",
+        "SCIENCE": "Science",
+        "OTHER": "Mosusu"
       },
       "header": {
         "searchPlaceholder": "Luka likambo..."
@@ -2500,6 +2507,10 @@
       "totals_max": "Motango ya likolo",
       "totals_obtained": "Motango ezwami",
       "totals_percent": "Pourcentage"
+    },
+    "zoom": {
+      "fit": "Ndenge ya ecran",
+      "actual": "Monene ya solo"
     }
   },
   "templatesPage": {

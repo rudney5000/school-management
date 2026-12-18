@@ -1,5 +1,6 @@
 import { PenLine } from 'lucide-react';
-import { useTranslation } from '@shared/lib';
+import { downloadCsv, fileSlug, useTranslation } from '@shared/lib';
+import { formatResult } from '@entities/grading';
 import { Alert, AlertDescription, Button, Spinner } from '@/shared/ui';
 import { useResultsBulletin } from './model/useResultsBulletin';
 import { ResultsFilterBar } from './ResultsFilterBar';
@@ -11,7 +12,7 @@ import { selectRole } from '@features/auth/model/selectors';
 /** Who may sign a report card; the server decides by the delegation of its template. */
 const SIGNING_ROLES = ['director', 'admin', 'secretary', 'super_admin'];
 export function ResultsBulletin() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const resultsLabels = {
     pdfUnavailable: t('dashboard.exams.results.pdfUnavailable'),
     preview: t('dashboard.exams.results.preview'),
@@ -51,6 +52,40 @@ export function ResultsBulletin() {
 
   const userRole = useAppSelector(selectRole);
   const canSign = !!userRole && SIGNING_ROLES.includes(userRole);
+
+  /** The results on screen, in the order they are on screen, as a spreadsheet. */
+  const handleExport = () => {
+    if (!scale) return;
+    const provisional = canGeneratePdf && !periodClosed;
+    const rows = [
+      [
+        t('dashboard.exams.results.rank'),
+        t('dashboard.exams.results.student'),
+        t('dashboard.exams.results.grades'),
+        t('dashboard.exams.results.totalCoefficient'),
+        t('dashboard.exams.results.average'),
+        t('dashboard.exams.results.weightedAvg'),
+        t('dashboard.exams.results.signature'),
+      ],
+      ...sortedResults.map((r) => [
+        r.rank ?? '',
+        r.studentName,
+        r.grades.length,
+        r.totalCoefficient.toFixed(1),
+        formatResult(r.average, scale),
+        formatResult(r.weightedAverage, scale),
+        provisional
+          ? t('dashboard.exams.results.provisional')
+          : r.issued
+            ? t('dashboard.exams.results.signatureStatus.signed')
+            : t('dashboard.exams.results.signatureStatus.notSigned'),
+      ]),
+    ];
+    const className = classes.find((c) => c.id === selectedClassId)?.name ?? '';
+    const periodName = academicPeriods.find((p) => p.id === selectedPeriod)?.name ?? '';
+    const name = fileSlug([t('dashboard.exams.results.title'), className, periodName].join(' '));
+    downloadCsv(`${name}.csv`, rows, locale);
+  };
 
   if (gradesLoading) {
     return (
@@ -98,6 +133,8 @@ export function ResultsBulletin() {
               onClassChange={setSelectedClassId}
               selectedPeriod={selectedPeriod}
               onPeriodChange={setSelectedPeriod}
+              onExport={handleExport}
+              exportDisabled={sortedResults.length === 0}
             />
           </div>
         </div>
