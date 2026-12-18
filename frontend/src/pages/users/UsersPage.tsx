@@ -36,7 +36,7 @@ export function UsersPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {ROLES.map((role) => (
-          <Card key={role.id} className="rounded-[2rem] border-0 bg-white p-6 shadow-sm">
+          <Card key={role.id} className="rounded-[2rem] border-0 bg-card p-6 shadow-sm">
             <div className="mb-5 flex items-center gap-3">
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${role.tone}`}
@@ -67,7 +67,7 @@ export function UsersPage() {
       <ol className="mt-8 grid gap-6 md:grid-cols-3">
         {STEPS.map((step, index) => (
           <li key={step}>
-            <Card className="h-full rounded-[2rem] border-0 bg-white p-6 shadow-sm">
+            <Card className="h-full rounded-[2rem] border-0 bg-card p-6 shadow-sm">
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
                 {index + 1}
               </div>

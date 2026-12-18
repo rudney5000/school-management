@@ -161,7 +161,7 @@ export function SchoolServerCard({ subSchoolId }: { subSchoolId?: string }) {
                   {t('schoolServer.backlog.reportedAt', { date: formatDate(backlog.reportedAt) })}
                 </p>
                 {reportIsStale && (
-                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                  <p className="mt-1 text-xs font-medium text-amber-700">
                     {t('schoolServer.backlog.stale')}
                   </p>
                 )}
@@ -185,9 +185,7 @@ export function SchoolServerCard({ subSchoolId }: { subSchoolId?: string }) {
             <p className="mt-2 text-xs text-muted-foreground">
               {t('schoolServer.codeExpires', { date: formatDate(freshCode.expiresAt) })}
             </p>
-            <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-              {t('schoolServer.codeOnce')}
-            </p>
+            <p className="mt-1 text-xs font-medium text-amber-700">{t('schoolServer.codeOnce')}</p>
           </div>
         )}
 

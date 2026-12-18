@@ -34,7 +34,7 @@ export function FAQPage() {
 
       <div className="mx-auto max-w-4xl space-y-6">
         {CATEGORIES.map((category) => (
-          <Card key={category.id} className="rounded-[2rem] border-0 bg-white p-6 shadow-sm">
+          <Card key={category.id} className="rounded-[2rem] border-0 bg-card p-6 shadow-sm">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600">
                 {category.icon}

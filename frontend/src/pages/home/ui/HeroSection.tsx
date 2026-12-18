@@ -51,7 +51,7 @@ export function HeroSection() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             {stats.map((s) => (
-              <Card key={s.label} className="rounded-3xl border-0 bg-white p-5 shadow-sm">
+              <Card key={s.label} className="rounded-3xl border-0 bg-card p-5 shadow-sm">
                 <div className="text-2xl font-semibold">{s.value}</div>
                 <div className="mt-1 text-sm text-slate-600">{s.label}</div>
               </Card>
@@ -70,7 +70,7 @@ export function HeroSection() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="rounded-[1.75rem] bg-white p-6 text-slate-950 shadow-lg">
+              <div className="rounded-[1.75rem] bg-card p-6 text-slate-950 shadow-lg">
                 <div className="mb-6 grid gap-3 sm:grid-cols-2">
                   <Card className="rounded-2xl border-0 bg-slate-50 p-4 shadow-none">
                     <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-600">
@@ -126,7 +126,7 @@ export function HeroSection() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <Card className="overflow-hidden rounded-[1.75rem] border-0 bg-white p-4 text-slate-950 shadow-lg">
+                <Card className="overflow-hidden rounded-[1.75rem] border-0 bg-card p-4 text-slate-950 shadow-lg">
                   <div className="mb-4 flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
                       <Smartphone className="h-5 w-5" />
@@ -141,7 +141,7 @@ export function HeroSection() {
 
                   <div className="rounded-3xl bg-slate-100 p-4">
                     <div className="mx-auto h-64 max-w-[220px] rounded-[2rem] bg-gradient-to-b from-slate-900 to-slate-700 p-3 text-white shadow-xl">
-                      <div className="h-full rounded-[1.5rem] bg-white p-4 text-slate-950">
+                      <div className="h-full rounded-[1.5rem] bg-card p-4 text-slate-950">
                         <div className="text-xs text-slate-500">
                           {t('home.hero_section.my_space')}
                         </div>

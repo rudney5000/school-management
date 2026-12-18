@@ -6,7 +6,7 @@ export function AuthLayout() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex">
+    <div className="light-surface min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex">
       {/* Left — branding */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 text-white">
         <div className="flex items-center gap-3">
@@ -39,7 +39,7 @@ export function AuthLayout() {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex items-center justify-center p-6 bg-white lg:rounded-l-3xl">
+      <div className="flex-1 flex items-center justify-center p-6 bg-card lg:rounded-l-3xl">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-8 lg:hidden">

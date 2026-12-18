@@ -43,7 +43,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({ features }) =>
     <section id="defaultFeatures" className="mx-auto max-w-7xl px-6 pb-10 lg:px-10">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {defaultFeatures.map((item) => (
-          <Card key={item.title} className="rounded-3xl border-0 bg-white p-6 shadow-sm">
+          <Card key={item.title} className="rounded-3xl border-0 bg-card p-6 shadow-sm">
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-blue-600">
               {item.icon}
             </div>

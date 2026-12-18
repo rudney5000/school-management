@@ -112,7 +112,7 @@ export function SchoolSwitcher() {
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent className="w-[260px] p-0 bg-white text-zinc-900 ">
+        <PopoverContent className="w-[260px] p-0 bg-card text-zinc-900 ">
           <Command>
             <CommandList>
               <CommandInput placeholder={t('school.searchSchool')} />
@@ -165,7 +165,7 @@ export function SchoolSwitcher() {
         </PopoverContent>
       </Popover>
 
-      <DialogContent className="sm:max-w-[425px] bg-white text-zinc-900">
+      <DialogContent className="sm:max-w-[425px] bg-card text-zinc-900">
         <CreateSchoolForm onSuccess={() => setShowCreateDialog(false)} />
       </DialogContent>
     </Dialog>

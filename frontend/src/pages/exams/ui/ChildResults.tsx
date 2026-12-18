@@ -27,7 +27,7 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
   }, [results]);
 
   return (
-    <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-sm p-4">
+    <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-sm p-4">
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
           <Avatar className="h-9 w-9">

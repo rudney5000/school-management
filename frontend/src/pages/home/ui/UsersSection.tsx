@@ -54,7 +54,7 @@ export const UsersSection: React.FC<UsersSectionProps> = ({ userTypes }) => {
         {defaultUserTypes.map((userType, index) => (
           <div
             key={index}
-            className="bg-white rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow"
+            className="bg-card rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow"
           >
             <div className="text-4xl mb-4">{userType.icon}</div>
             <h3 className="text-xl font-semibold mb-2">{userType.title}</h3>

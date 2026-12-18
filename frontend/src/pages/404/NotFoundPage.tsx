@@ -9,7 +9,7 @@ export function NotFoundPage() {
   const { t } = useTranslation();
 
   return (
-    <main className="min-h-screen bg-[#eef1f7] text-slate-950 flex items-center justify-center">
+    <main className="light-surface min-h-screen bg-[#eef1f7] text-slate-950 flex items-center justify-center">
       <section className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-12">
         <Navigation />
 

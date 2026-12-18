@@ -64,9 +64,8 @@ function Verdict({
       role="status"
       className={cn(
         'flex items-start gap-3 rounded-xl p-4',
-        tone === 'valid' &&
-          'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100',
-        tone === 'revoked' && 'bg-red-50 text-red-900 dark:bg-red-950/50 dark:text-red-100',
+        tone === 'valid' && 'bg-emerald-50 text-emerald-900',
+        tone === 'revoked' && 'bg-red-50 text-red-900',
         tone === 'unknown' && 'bg-muted text-foreground',
       )}
     >

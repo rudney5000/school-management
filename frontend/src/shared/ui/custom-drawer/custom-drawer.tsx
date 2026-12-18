@@ -20,7 +20,7 @@ const CustomDrawer: React.FC<CustomDrawerProps> = ({
   return (
     <Sheet open={isOpen} onOpenChange={handleOpen}>
       <SheetContent
-        className="z-50 bg-white border-l border-gray-100 shadow-2xl rounded-l-2xl"
+        className="z-50 bg-card border-l border-gray-100 shadow-2xl rounded-l-2xl"
         side={direction}
         style={{
           boxShadow: '-4px 0 24px rgba(23, 85, 236, 0.08)',

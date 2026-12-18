@@ -35,7 +35,7 @@ export function FeaturesPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {GROUPS.map((group) => (
-          <Card key={group.id} className="rounded-[2rem] border-0 bg-white p-6 shadow-sm">
+          <Card key={group.id} className="rounded-[2rem] border-0 bg-card p-6 shadow-sm">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
                 {group.icon}

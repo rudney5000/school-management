@@ -101,7 +101,7 @@ export function TeacherOverviewPanel({
       {teacher && <TeacherDossierCard teacherId={teacher.id} subSchoolId={teacher.subSchoolId} />}
 
       {relatedTeachers && relatedTeachers.length > 0 && (
-        <div className="rounded-2xl bg-white border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-4">
+        <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-4">
           <div className="flex items-center gap-2 mb-3">
             <Users className="h-4 w-4 text-[#1755EC]" />
             <h4 className="text-sm font-semibold text-zinc-900">Teachers from the same subject</h4>

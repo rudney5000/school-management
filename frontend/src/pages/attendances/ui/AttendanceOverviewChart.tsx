@@ -36,24 +36,30 @@ export function AttendanceOverviewChart({ data }: AttendanceOverviewChartProps) 
             <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
         <XAxis
           dataKey="month"
-          tick={{ fontSize: 11, fill: '#9ca3af' }}
+          tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
           axisLine={false}
           tickLine={false}
         />
         <YAxis
           domain={[0, 100]}
           ticks={[0, 25, 50, 75, 100]}
-          tick={{ fontSize: 11, fill: '#9ca3af' }}
+          tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
           axisLine={false}
           tickLine={false}
           tickFormatter={(v) => `${v}%`}
         />
         <Tooltip
           formatter={(value) => [`${value}%`]}
-          contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }}
+          contentStyle={{
+            borderRadius: 8,
+            border: '1px solid var(--border)',
+            background: 'var(--popover)',
+            color: 'var(--popover-foreground)',
+            fontSize: 12,
+          }}
         />
         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} iconType="circle" iconSize={8} />
         <Area

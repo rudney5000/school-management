@@ -24,7 +24,7 @@ export function AttendanceRow({
 }: AttendanceRowProps) {
   return (
     <tr className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-      <td className="sticky left-0 bg-background px-3 sm:px-5 py-3 font-medium text-foreground whitespace-nowrap">
+      <td className="sticky left-0 bg-card px-3 sm:px-5 py-3 font-medium text-foreground whitespace-nowrap">
         <div className="flex flex-col sm:flex-row gap-1 sm:gap-0">
           <span className="text-muted-foreground text-[10px] sm:text-xs">
             {item.id.slice(0, 8)}…

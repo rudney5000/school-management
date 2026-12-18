@@ -50,7 +50,7 @@ export function ChatPage() {
     <div className="flex h-[calc(100dvh-7.5rem)] flex-col overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] lg:h-[calc(100dvh-10.25rem)]">
       <ChatHeader />
       <div className="flex flex-1 overflow-hidden relative">
-        <div className="hidden lg:flex flex-col border-r border-zinc-200 bg-white h-full">
+        <div className="hidden lg:flex flex-col border-r border-zinc-200 bg-card h-full">
           <ChatSidebar
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
@@ -59,7 +59,7 @@ export function ChatPage() {
         </div>
 
         <div
-          className={`${showConversationList || !activeConversation ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-80 border-r border-zinc-200 bg-white`}
+          className={`${showConversationList || !activeConversation ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-80 border-r border-zinc-200 bg-card`}
         >
           <div className="lg:hidden">
             <ChatCategoryBar
@@ -85,7 +85,7 @@ export function ChatPage() {
           <div
             className={`${!showConversationList ? 'flex' : 'hidden'} lg:flex min-h-0 min-w-0 flex-1 flex-col`}
           >
-            <div className="lg:hidden flex items-center gap-2 p-4 border-b border-zinc-200 bg-white">
+            <div className="lg:hidden flex items-center gap-2 p-4 border-b border-zinc-200 bg-card">
               <Button
                 onClick={handleBackToList}
                 className="h-8 w-8 rounded-lg bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center p-0"

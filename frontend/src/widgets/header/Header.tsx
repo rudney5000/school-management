@@ -27,7 +27,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-4 lg:px-6 lg:px-8 bg-white/80 backdrop-blur-md border-b border-zinc-100/80">
+    <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-4 lg:px-6 lg:px-8 bg-card/80 backdrop-blur-md border-b border-zinc-100/80">
       <div className="flex items-center gap-3 lg:gap-5 min-w-0">
         <Button
           variant="ghost"

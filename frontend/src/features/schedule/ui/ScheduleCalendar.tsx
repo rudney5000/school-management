@@ -12,7 +12,12 @@ type ScheduleCalendarProps<T extends Schedule = Schedule> = {
   onScheduleClick?: (schedule: T) => void;
 };
 
-const DAY_BG_COLORS = ['bg-[#E8F5F0]', 'bg-[#EDE9FF]', 'bg-[#FFF8E6]', 'bg-[#FFE9EC]'];
+const DAY_BG_COLORS = [
+  'bg-[#E8F5F0] dark:bg-[#12332b]',
+  'bg-[#EDE9FF] dark:bg-[#2a2150]',
+  'bg-[#FFF8E6] dark:bg-[#3a2f12]',
+  'bg-[#FFE9EC] dark:bg-[#3d1a22]',
+];
 
 const DAY_TEXT_COLORS = ['text-emerald-600', 'text-purple-600', 'text-amber-600', 'text-rose-600'];
 
@@ -106,7 +111,7 @@ export const ScheduleCalendar = <T extends Schedule>({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-zinc-200 p-2 sm:p-4 overflow-y-auto">
+      <div className="flex-1 min-h-0 bg-card rounded-2xl border border-zinc-200 p-2 sm:p-4 overflow-y-auto">
         <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
           {weekdayLabels(locale).map((day) => (
             <div

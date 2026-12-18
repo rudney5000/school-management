@@ -73,7 +73,7 @@ function EnteredBy({
   }
 
   return (
-    <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+    <div className="flex items-center gap-1 text-xs text-amber-700">
       <PenLine className="h-3 w-3 shrink-0" aria-hidden />
       <span>
         {result.gradedByName

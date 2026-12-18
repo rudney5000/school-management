@@ -120,7 +120,7 @@ const TeachersPage = () => {
   return (
     <div className="flex items-start bg-zinc-50">
       <div className={cn('flex-1 min-w-0 flex-col', selectedTeacher ? 'hidden xl:flex' : 'flex')}>
-        <div className="bg-white border-b border-zinc-200 px-4 py-4 sm:px-8 sm:py-6">
+        <div className="bg-card border-b border-zinc-200 px-4 py-4 sm:px-8 sm:py-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
               <h1 className="text-2xl font-bold text-zinc-900">{t('dashboard.teachers.title')}</h1>
@@ -158,7 +158,7 @@ const TeachersPage = () => {
               return (
                 <div
                   key={stat.label}
-                  className="bg-white rounded-2xl border border-zinc-200 p-5 shadow-sm"
+                  className="bg-card rounded-2xl border border-zinc-200 p-5 shadow-sm"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="w-10 h-10 rounded-xl bg-[#1755EC]/10 flex items-center justify-center">
@@ -195,7 +195,7 @@ const TeachersPage = () => {
                   key={teacher.id}
                   onClick={() => setSelectedTeacher(teacher)}
                   className={cn(
-                    'bg-white rounded-2xl border p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-[#1755EC]/30',
+                    'bg-card rounded-2xl border p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-[#1755EC]/30',
                     isSelected ? 'border-[#1755EC] shadow-md' : 'border-zinc-200',
                   )}
                 >
@@ -263,7 +263,7 @@ const TeachersPage = () => {
       <div
         ref={profileRef}
         className={cn(
-          'w-full bg-white xl:sticky xl:top-0 xl:block xl:w-[360px] xl:shrink-0 xl:border-l xl:border-zinc-200 2xl:w-[400px]',
+          'w-full bg-card xl:sticky xl:top-0 xl:block xl:w-[360px] xl:shrink-0 xl:border-l xl:border-zinc-200 2xl:w-[400px]',
           !selectedTeacher && 'hidden',
         )}
       >

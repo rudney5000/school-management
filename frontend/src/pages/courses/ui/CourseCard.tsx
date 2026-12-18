@@ -68,7 +68,7 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
   const colors = colorMap[course.color];
 
   return (
-    <div className="flex flex-col rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]">
+    <div className="flex flex-col rounded-2xl border border-zinc-100/80 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]">
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-start justify-between">
           <div

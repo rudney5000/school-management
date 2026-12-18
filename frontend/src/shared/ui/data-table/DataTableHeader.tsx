@@ -45,13 +45,13 @@ export function DataTableHeader<TData>({
               placeholder={searchPlaceholder ?? t('dashboard.common.dataTable.search')}
               value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ''}
               onChange={(e) => table.getColumn(searchKey)?.setFilterValue(e.target.value)}
-              className="pl-9 h-10 rounded-2xl bg-white border-zinc-200/80 shadow-sm focus-visible:ring-[#1755EC]/20"
+              className="pl-9 h-10 rounded-2xl bg-card border-zinc-200/80 shadow-sm focus-visible:ring-[#1755EC]/20"
             />
           </div>
           <Button
             variant="outline"
             size="sm"
-            className="h-10 rounded-2xl border-zinc-200/80 bg-white shadow-sm gap-2 px-4"
+            className="h-10 rounded-2xl border-zinc-200/80 bg-card shadow-sm gap-2 px-4"
             onClick={onToggleFilters}
           >
             <Filter className="h-4 w-4 text-zinc-500" />
