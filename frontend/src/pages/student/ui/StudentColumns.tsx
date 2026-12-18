@@ -41,7 +41,7 @@ export function getStudentColumns({
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
           aria-label="Tout sélectionner"
-          className="border-zinc-300 data-checked:bg-[#1755EC] data-checked:border-[#1755EC]"
+          className="border-zinc-300 data-checked:bg-brand data-checked:border-brand"
         />
       ),
       cell: ({ row }) => <SelectionCheckbox row={row} />,
@@ -72,7 +72,7 @@ export function getStudentColumns({
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
               <AvatarImage src={image} alt={fullName} />
-              <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-xs font-semibold">
+              <AvatarFallback className="bg-brand/10 text-brand text-xs font-semibold">
                 {getInitials(fullName)}
               </AvatarFallback>
             </Avatar>

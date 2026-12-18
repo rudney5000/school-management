@@ -23,7 +23,7 @@ import { useDateLocale } from '@shared/lib/date';
 import { useTranslation } from '@shared/lib';
 import { useAppSelector } from '@shared/store/hooks';
 
-const ACCENT = '#1755EC';
+const ACCENT = 'var(--brand)';
 
 export default function AttendancePage() {
   const dateLocale = useDateLocale();

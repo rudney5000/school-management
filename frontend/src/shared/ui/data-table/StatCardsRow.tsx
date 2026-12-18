@@ -29,8 +29,8 @@ export function StatCardsRow({ stats }: StatCardsRowProps) {
             className="rounded-2xl bg-card p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] border border-zinc-100/80 transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#1755EC]/10 shrink-0">
-                <Icon className="h-5 w-5 text-[#1755EC]" />
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-brand/10 shrink-0">
+                <Icon className="h-5 w-5 text-brand" />
               </div>
               {stat.trend && (
                 <div

@@ -161,8 +161,8 @@ const ResizableDrawer: React.FC<ResizableDrawerProps> = ({
           <span
             className={cn(
               'h-12 w-1 rounded-full bg-gray-300 transition-colors',
-              'group-hover:bg-[#1755EC] group-focus-visible:bg-[#1755EC]',
-              isDragging && 'bg-[#1755EC]',
+              'group-hover:bg-brand group-focus-visible:bg-brand',
+              isDragging && 'bg-brand',
             )}
           />
         </div>

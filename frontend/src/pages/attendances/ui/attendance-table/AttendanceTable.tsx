@@ -109,7 +109,7 @@ export function AttendanceTable({
   return (
     <div
       className="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
-      style={{ boxShadow: `0 4px 24px 0 ${accent}18` }}
+      style={{ boxShadow: `0 4px 24px 0 color-mix(in srgb, ${accent} 9.4%, transparent)` }}
     >
       <AttendanceTableHeader
         activeTab={activeTab}

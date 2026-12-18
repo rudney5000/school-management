@@ -143,7 +143,7 @@ export const ScheduleCalendar = <T extends Schedule>({
                   'aspect-square rounded-lg border-2 p-1 sm:rounded-xl sm:p-2 flex flex-col gap-1 transition-all hover:border-zinc-300',
                   onScheduleClick && hasSchedules && 'cursor-pointer',
                   isCurrentDay
-                    ? 'border-[#1755EC] bg-[#1755EC] text-white'
+                    ? 'border-brand bg-brand text-white'
                     : hasSchedules
                       ? cn('border-transparent', DAY_BG_COLORS[colorIndex])
                       : 'border-zinc-100 bg-zinc-50',

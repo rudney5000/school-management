@@ -52,7 +52,7 @@ export function AttendanceOverview({
   return (
     <div
       className="w-full lg:w-[340px] shrink-0 rounded-xl border border-border bg-card p-4 shadow-sm"
-      style={{ boxShadow: `0 4px 24px 0 ${accent}18` }}
+      style={{ boxShadow: `0 4px 24px 0 color-mix(in srgb, ${accent} 9.4%, transparent)` }}
     >
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-foreground">

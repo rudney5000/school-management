@@ -31,7 +31,7 @@ export function DataTableFilters({
           className={cn(
             'h-7 rounded-full text-xs border-zinc-200',
             activeFilterId === filter.id
-              ? 'bg-[#1755EC] text-white border-[#1755EC] hover:bg-[#1755EC]/90 hover:text-white'
+              ? 'bg-brand text-white border-brand hover:bg-brand/90 hover:text-white'
               : 'bg-card text-zinc-600 hover:bg-zinc-50',
           )}
           onClick={() => onFilterChange?.(filter.id)}

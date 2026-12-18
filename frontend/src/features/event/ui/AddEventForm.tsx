@@ -176,7 +176,7 @@ export function AddEventForm({ subSchoolId, onSubmit, onCancel, isPending }: Add
             isPending || !form.title || !form.startDate || !form.endDate || !form.subSchoolId
           }
           onClick={handleSubmit}
-          style={{ background: '#1755EC' }}
+          style={{ background: 'var(--brand)' }}
           className="text-white flex-1"
         >
           {isPending

@@ -83,7 +83,7 @@ const SchedulePage = () => {
           {canEdit && (
             <Button
               onClick={() => setIsAddOpen(true)}
-              className="h-10 w-full shrink-0 rounded-xl bg-[#1755EC] px-5 shadow-sm hover:bg-[#1755EC]/90 sm:w-auto"
+              className="h-10 w-full shrink-0 rounded-xl bg-brand px-5 shadow-sm hover:bg-brand/90 sm:w-auto"
             >
               {t('dashboard.schedules.changeRoutine')}
             </Button>
