@@ -164,7 +164,7 @@
     },
     "greeting": {
       "morning": "Bonjour",
-      "afternoon": "Bon apres midi",
+      "afternoon": "Bon après-midi",
       "evening": "Bonsoir"
     },
     "stats": {
@@ -632,6 +632,11 @@
         "active": "Actif",
         "completed": "Terminé",
         "archived": "Archivé"
+      },
+      "subtitle": "Gérez et suivez tous les cours de votre établissement",
+      "view": {
+        "grid": "Affichage en cartes",
+        "list": "Affichage en liste"
       }
     },
     "schedules": {

@@ -11,15 +11,32 @@ interface ListRowProps {
 
 export function ListRow({ course, onEdit, onDelete }: ListRowProps) {
   const { t } = useTranslation();
+  const credits = `${course.credits} ${t('dashboard.courses.stats.creditsShort')}`;
+  const status = (
+    <Badge
+      variant={
+        course.status === 'completed' ? 'success' : course.status === 'archived' ? 'muted' : 'blue'
+      }
+      className="shrink-0"
+    >
+      {course.status === 'active'
+        ? t('dashboard.courses.status.active')
+        : course.status === 'completed'
+          ? t('dashboard.courses.status.completed')
+          : t('dashboard.courses.status.archived')}
+    </Badge>
+  );
 
   return (
-    <div className="flex items-center gap-4 px-5 py-3.5 hover:bg-muted/40 transition-colors">
+    <div className="flex items-center gap-3 px-3 py-3.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-5">
       <div className="shrink-0 w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-sm font-bold text-muted-foreground">
         {course.name[0]}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm text-foreground truncate">{course.name}</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="min-w-0 break-words text-sm font-medium text-foreground sm:truncate">
+            {course.name}
+          </span>
           <Badge variant="secondary" className="text-[11px] px-2 py-0 shrink-0">
             {course.code}
           </Badge>
@@ -27,31 +44,18 @@ export function ListRow({ course, onEdit, onDelete }: ListRowProps) {
         {course.description && (
           <p className="text-xs text-muted-foreground truncate mt-0.5">{course.description}</p>
         )}
+        <div className="mt-1.5 flex items-center gap-2 sm:hidden">
+          <span className="text-xs font-semibold">{credits}</span>
+          {status}
+        </div>
       </div>
       {course.teacher && (
         <span className="text-xs text-muted-foreground shrink-0 hidden md:block">
           {course.teacher.firstName}
         </span>
       )}
-      <span className="text-sm font-semibold shrink-0">
-        {course.credits} {t('dashboard.courses.stats.creditsShort')}
-      </span>
-      <Badge
-        variant={
-          course.status === 'completed'
-            ? 'success'
-            : course.status === 'archived'
-              ? 'muted'
-              : 'blue'
-        }
-        className="shrink-0"
-      >
-        {course.status === 'active'
-          ? t('dashboard.courses.status.active')
-          : course.status === 'completed'
-            ? t('dashboard.courses.status.completed')
-            : t('dashboard.courses.status.archived')}
-      </Badge>
+      <span className="hidden shrink-0 text-sm font-semibold sm:block">{credits}</span>
+      <span className="hidden sm:block">{status}</span>
       {course.isDistanceCourse && course.liveUrl && (
         <div className="flex gap-1 shrink-0">
           <Button

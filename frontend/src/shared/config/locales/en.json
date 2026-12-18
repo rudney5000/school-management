@@ -167,9 +167,9 @@
       "collapse": "Collapse sidebar"
     },
     "greeting": {
-      "morning": "morning",
-      "afternoon": "afternoon",
-      "evening": "evening"
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
     },
     "stats": {
       "schools": "Schools",
@@ -597,9 +597,9 @@
         "lessons_other": "{{count}} Lessons",
         "total": "Total Courses",
         "active": "Active courses",
-        "complete": "Completed courses",
         "hours": "Hours",
-        "creditsShort": "cr."
+        "creditsShort": "cr.",
+        "completed": "Completed courses"
       },
       "tabs": {
         "all": "All",
@@ -617,6 +617,11 @@
         "active": "Active",
         "completed": "Completed",
         "archived": "Archived"
+      },
+      "subtitle": "Manage and follow all the courses of your school",
+      "view": {
+        "grid": "Card view",
+        "list": "List view"
       }
     },
     "schedules": {

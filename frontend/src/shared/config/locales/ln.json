@@ -645,6 +645,11 @@
       },
       "live": {
         "available": "Live ezali"
+      },
+      "subtitle": "Bongisa mpe landa mateya nyonso ya eteyelo na yo",
+      "view": {
+        "grid": "Bamateya na ba carte",
+        "list": "Bamateya na molongo"
       }
     },
     "schedules": {

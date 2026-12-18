@@ -1,7 +1,17 @@
 import { useState, useMemo } from 'react';
 import { useParams } from '@tanstack/react-router';
-import { Plus, Search, LayoutGrid, List } from 'lucide-react';
-import { Badge, Button, Input, Separator, Spinner } from '@/shared/ui';
+import {
+  BookOpen,
+  CheckCheck,
+  CircleCheck,
+  Clock,
+  LayoutGrid,
+  List,
+  Plus,
+  Search,
+} from 'lucide-react';
+import { Button, Input, Spinner, StatCardsRow } from '@/shared/ui';
+import { DataTableFilters } from '@/shared/ui/data-table/DataTableFilters';
 import { type Course, type CourseStatus, useCoursesList } from '@entities/courses';
 import { AddCourseForm, EditCourseForm, DeleteCourseAlert } from '@features/courses';
 import { useTranslation } from '@shared/lib';
@@ -54,6 +64,11 @@ export default function CoursesPage() {
     [courses],
   );
 
+  const totalHours = useMemo(
+    () => courses.reduce((sum, c) => sum + (Number(c.totalHours) || 0), 0),
+    [courses],
+  );
+
   const handleEdit = (course: Course) => {
     setEditCourse(course);
   };
@@ -62,140 +77,121 @@ export default function CoursesPage() {
     setAddModalOpen(true);
   };
 
+  const stats = [
+    { label: t('dashboard.courses.stats.total'), value: counts.all, icon: BookOpen },
+    { label: t('dashboard.courses.stats.active'), value: counts.active, icon: CircleCheck },
+    { label: t('dashboard.courses.stats.completed'), value: counts.completed, icon: CheckCheck },
+    { label: t('dashboard.courses.stats.hours'), value: totalHours, icon: Clock },
+  ];
+
+  const filters = STATUS_TABS.map(({ key, label }) => ({
+    id: key,
+    label: `${label} ${counts[key]}`,
+    value: key,
+  }));
+
   return (
-    <div className="min-h-screen bg-secondary/40">
-      <header className="bg-background border-b sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <h1 className="text-base sm:text-lg font-bold tracking-tight shrink-0">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
             {t('dashboard.courses.title')}
           </h1>
-          <div className="flex-1" />
-          <div className="relative w-full max-w-[150px] sm:max-w-[200px] md:max-w-[250px]">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
+          <p className="mt-1 text-sm text-zinc-500">{t('dashboard.courses.subtitle')}</p>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+          <div className="relative w-full sm:w-48 lg:w-64">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('dashboard.courses.search')}
-              className="pl-9 h-9 text-sm"
+              className="h-10 rounded-2xl border-zinc-200/80 bg-white pl-9 shadow-sm focus-visible:ring-[#1755EC]/20"
             />
           </div>
-          <div className="flex items-center border rounded-md overflow-hidden h-9 shrink-0">
+          <div className="flex h-10 shrink-0 items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
               size="sm"
-              className="rounded-none h-full px-3"
+              className="h-full rounded-none px-3"
               onClick={() => setViewMode('grid')}
+              aria-label={t('dashboard.courses.view.grid')}
             >
               <LayoutGrid size={15} />
             </Button>
-            <Separator orientation="vertical" className="h-5" />
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
               size="sm"
-              className="rounded-none h-full px-3"
+              className="h-full rounded-none px-3"
               onClick={() => setViewMode('list')}
+              aria-label={t('dashboard.courses.view.list')}
             >
               <List size={15} />
             </Button>
           </div>
           {!isParent && (
-            <Button size="sm" onClick={handleOpenCreate} className="gap-1.5 shrink-0">
+            <Button className="h-10 gap-2 rounded-xl px-4 max-sm:flex-1" onClick={handleOpenCreate}>
               <Plus size={15} />
-              <span className="hidden sm:inline">{t('dashboard.courses.add')}</span>
+              {t('dashboard.courses.add')}
             </Button>
           )}
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 sm:mb-8">
-          {[
-            { label: t('dashboard.courses.tabs.all'), value: counts.all },
-            { label: t('dashboard.courses.tabs.active'), value: counts.active },
-            { label: t('dashboard.courses.tabs.completed'), value: counts.completed },
-          ].map(({ label, value }) => (
-            <div key={label} className="bg-background rounded-xl border p-4 sm:p-5 shadow-sm">
-              <p className="text-sm text-muted-foreground mb-1">{label}</p>
-              <p className="text-2xl sm:text-3xl font-bold text-primary">{value}</p>
-            </div>
+      <StatCardsRow stats={stats} />
+
+      <DataTableFilters
+        filters={filters}
+        activeFilterId={filterStatus}
+        onFilterChange={(id) => setFilterStatus(id as CourseStatus | 'all')}
+      />
+
+      <p className="px-1 text-sm text-zinc-500">
+        {t('dashboard.courses.results', { count: filtered.length })}
+      </p>
+
+      {isLoading ? (
+        <div className="py-24 text-center text-muted-foreground">
+          <Spinner />
+          <p>{t('dashboard.courses.loading')}</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="py-16 text-center text-muted-foreground sm:py-24">
+          <Search size={36} className="mx-auto mb-3 opacity-30" />
+          <p className="font-medium">{t('dashboard.courses.empty.title')}</p>
+          <p className="mt-1 text-sm">{t('dashboard.courses.empty.description')}</p>
+        </div>
+      ) : viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              onEdit={isParent ? undefined : handleEdit}
+              onDelete={
+                isParent
+                  ? undefined
+                  : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
+              }
+            />
           ))}
         </div>
-
-        <div className="flex flex-wrap items-center gap-1 mb-6">
-          {STATUS_TABS.map(({ key, label }) => (
-            <Button
-              key={key}
-              variant={filterStatus === key ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setFilterStatus(key)}
-              className="gap-2 h-8"
-            >
-              {label}
-              <Badge
-                variant={filterStatus === key ? 'outline' : 'secondary'}
-                className={
-                  filterStatus === key
-                    ? 'border-white/30 text-white bg-white/20 text-[10px] px-1.5 py-0'
-                    : 'text-[10px] px-1.5 py-0'
-                }
-              >
-                {counts[key]}
-              </Badge>
-            </Button>
+      ) : (
+        <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)]">
+          {filtered.map((course) => (
+            <ListRow
+              key={course.id}
+              course={course}
+              onEdit={isParent ? undefined : handleEdit}
+              onDelete={
+                isParent
+                  ? undefined
+                  : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
+              }
+            />
           ))}
-          <span className="ml-auto text-sm text-muted-foreground">
-            {t('dashboard.courses.results', { count: filtered.length })}
-          </span>
         </div>
-
-        {isLoading ? (
-          <div className="text-center py-24 text-muted-foreground">
-            <Spinner />
-            <p>{t('dashboard.courses.loading')}</p>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-16 sm:py-24 text-muted-foreground">
-            <Search size={36} className="mx-auto mb-3 opacity-30" />
-            <p className="font-medium">{t('dashboard.courses.empty.title')}</p>
-            <p className="text-sm mt-1">{t('dashboard.courses.empty.description')}</p>
-          </div>
-        ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-            {filtered.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                onEdit={isParent ? undefined : handleEdit}
-                onDelete={
-                  isParent
-                    ? undefined
-                    : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
-                }
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="bg-background rounded-xl border overflow-hidden shadow-sm">
-            {filtered.map((course, i) => (
-              <div key={course.id}>
-                {i > 0 && <Separator />}
-                <ListRow
-                  course={course}
-                  onEdit={isParent ? undefined : handleEdit}
-                  onDelete={
-                    isParent
-                      ? undefined
-                      : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
-                  }
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
+      )}
 
       {!isParent && (
         <AddCourseForm
