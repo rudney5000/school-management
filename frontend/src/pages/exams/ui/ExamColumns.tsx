@@ -27,11 +27,18 @@ export function getExamColumns({
   const baseColumns: ColumnDef<Exam>[] = [
     {
       accessorKey: 'title',
+      meta: { primary: true },
       header: t('dashboard.exams.columns.title'),
       cell: ({ row }) => (
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-foreground">{row.original.title}</span>
-          <span className="text-xs text-muted-foreground mt-0.5">
+        <div className="flex min-w-0 flex-col">
+          <span className="whitespace-normal text-sm font-medium text-foreground">
+            {row.original.title}
+          </span>
+          <span className="truncate text-xs text-muted-foreground @lg:hidden">
+            {courseMap.get(row.original.courseId) ?? '—'} ·{' '}
+            {format(new Date(row.original.examDate), 'dd MMM yyyy')}
+          </span>
+          <span className="truncate text-xs text-muted-foreground mt-0.5">
             {row.original.durationMinutes} min · /{row.original.maxScore} · coeff.{' '}
             {row.original.coefficient}
           </span>
@@ -40,6 +47,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'courseId',
+      meta: { from: 'S' },
       header: t('dashboard.exams.columns.course'),
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground">
@@ -49,6 +57,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'academicPeriodId',
+      meta: { from: 'L' },
       header: t('dashboard.exams.columns.academicPeriod'),
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground">
@@ -58,6 +67,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'examDate',
+      meta: { from: 'M' },
       header: t('dashboard.exams.columns.date'),
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground">
@@ -67,6 +77,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'type',
+      meta: { from: 'M' },
       header: t('dashboard.exams.columns.type'),
       cell: ({ getValue }) => {
         const type = getValue() as Exam['type'];
@@ -81,6 +92,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'status',
+      meta: { from: 'S' },
       header: t('dashboard.exams.columns.status'),
       cell: ({ getValue }) => {
         const status = getValue() as Exam['status'];
@@ -95,6 +107,7 @@ export function getExamColumns({
     },
     {
       accessorKey: 'liveUrl',
+      meta: { from: 'L' },
       header: t('dashboard.exams.columns.live'),
       cell: ({ row }) => {
         if (!row.original.isLiveSession || !row.original.liveUrl) {

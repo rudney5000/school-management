@@ -30,6 +30,7 @@ export function getParentColumns({
   return [
     {
       id: 'select',
+      meta: { from: 'M' },
       size: 40,
       header: ({ table }) => (
         <div className="w-4">
@@ -50,6 +51,7 @@ export function getParentColumns({
     },
     {
       accessorKey: 'firstName',
+      meta: { primary: true },
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -64,7 +66,7 @@ export function getParentColumns({
         const fullName = `${row.original.firstName} ${row.original.lastName}`;
         const image = row.original.image ?? `https://i.pravatar.cc/150?u=${row.original.id}`;
         return (
-          <div className="flex items-center gap-3 min-w-[200px]">
+          <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
               <AvatarImage src={image} alt={fullName} />
               <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-xs font-semibold">
@@ -74,6 +76,11 @@ export function getParentColumns({
             <div className="min-w-0">
               <p className="text-sm font-semibold text-zinc-900 truncate">{fullName}</p>
               <p className="text-xs text-zinc-400 truncate lowercase">{row.original.email}</p>
+              {!row.original.isActive && (
+                <p className="text-xs text-rose-700 @lg:hidden">
+                  {t('dashboard.parents.status.inactive')}
+                </p>
+              )}
             </div>
           </div>
         );
@@ -81,6 +88,7 @@ export function getParentColumns({
     },
     {
       accessorKey: 'id',
+      meta: { from: 'L' },
       header: 'ID',
       cell: ({ row }) => (
         <div className="text-xs text-muted-foreground truncate max-w-[80px]">
@@ -90,6 +98,7 @@ export function getParentColumns({
     },
     {
       accessorKey: 'gender',
+      meta: { from: 'L' },
       header: t('dashboard.parents.columns.gender'),
       cell: ({ row }) => (
         <span className="text-sm text-zinc-600">
@@ -101,6 +110,7 @@ export function getParentColumns({
     },
     {
       id: 'contact',
+      meta: { from: 'M' },
       header: t('dashboard.parents.columns.contact'),
       enableSorting: false,
       cell: ({ row }) => (
@@ -128,6 +138,7 @@ export function getParentColumns({
     },
     {
       accessorKey: 'isActive',
+      meta: { from: 'S' },
       header: t('dashboard.parents.columns.status'),
       filterFn: (row, id, value) => {
         if (value === undefined || value === '') return true;

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { columnClass } from './columnMeta';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { flexRender } from '@tanstack/react-table';
 import type { ColumnDef, Row, Table } from '@tanstack/react-table';
@@ -31,10 +32,19 @@ export function DataTableBody<TData, TValue>({
 }: DataTableBodyProps<TData, TValue>) {
   const { t } = useTranslation();
 
+  // Below xl the detail panel is under the table: bring it into view on selection.
+  const panel = useRef<HTMLDivElement>(null);
+  const selection = Object.keys(table.getState().rowSelection).join();
+  useEffect(() => {
+    if (selection && window.matchMedia('(max-width: 1279px)').matches) {
+      panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selection]);
+
   return (
     <div className="flex flex-col xl:flex-row gap-5">
       <div className="flex-1 min-w-0">
-        <div className="rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(23,85,236,0.05)] overflow-hidden">
+        <div className="@container rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(23,85,236,0.05)] overflow-hidden">
           <UiTable>
             <TableHeader>
               {table.getHeaderGroups().map((hg) => (
@@ -42,7 +52,10 @@ export function DataTableBody<TData, TValue>({
                   {hg.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="h-12 px-3 sm:px-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-50/60"
+                      className={cn(
+                        'h-12 px-3 sm:px-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-50/60',
+                        columnClass(header.column.columnDef.meta),
+                      )}
                     >
                       {header.isPlaceholder
                         ? null
@@ -71,7 +84,11 @@ export function DataTableBody<TData, TValue>({
                       {row.getVisibleCells().map((cell, idx) => (
                         <TableCell
                           key={cell.id}
-                          className={cn('px-3 sm:px-4 py-3 align-middle', idx === 0 && 'relative')}
+                          className={cn(
+                            'px-3 sm:px-4 py-3 align-middle',
+                            idx === 0 && 'relative',
+                            columnClass(cell.column.columnDef.meta),
+                          )}
                           onClick={(e) => {
                             if (cell.column.id === 'actions') e.stopPropagation();
                           }}
@@ -146,7 +163,9 @@ export function DataTableBody<TData, TValue>({
       </div>
 
       {renderDetailPanel && (
-        <div className="w-full xl:w-[360px] shrink-0">{renderDetailPanel(selectedRow)}</div>
+        <div ref={panel} className="w-full xl:w-[360px] shrink-0">
+          {renderDetailPanel(selectedRow)}
+        </div>
       )}
     </div>
   );
