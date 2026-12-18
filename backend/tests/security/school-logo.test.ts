@@ -15,10 +15,12 @@ const app = createApp();
 const servers = new SchoolServersService();
 
 /** A flat picture of the given size, in the given format. */
-const picture = (width: number, height: number, format: 'png' | 'jpeg' | 'webp' = 'png') =>
-  sharp({ create: { width, height, channels: 4, background: { r: 11, g: 110, b: 79, alpha: 1 } } })
-    [format]()
-    .toBuffer();
+const picture = (width: number, height: number, format: 'png' | 'jpeg' | 'webp' = 'png') => {
+  const image = sharp({
+    create: { width, height, channels: 4, background: { r: 11, g: 110, b: 79, alpha: 1 } },
+  });
+  return image[format]().toBuffer();
+};
 
 describe("a campus's logo", () => {
   let tenant: Tenant;
