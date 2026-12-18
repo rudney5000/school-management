@@ -69,7 +69,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     body: createStudentSchema,
   }),
@@ -79,7 +79,7 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({
     params: studentParamsSchema,
     query: subSchoolQuerySchema,

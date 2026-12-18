@@ -11,7 +11,9 @@ import { getStudentColumns } from '@/pages/student/ui/StudentColumns';
 import { StudentsTable } from '@/pages/student/ui/StudentsTable';
 import { useAppSelector } from '@shared/store/hooks';
 
-const MANAGER_ROLES = ['admin', 'director', 'super_admin'];
+// What the server accepts: adding and editing a student, and removing one.
+const EDITOR_ROLES = ['admin', 'director', 'super_admin', 'secretary'];
+const REMOVER_ROLES = ['admin', 'director', 'super_admin'];
 
 const StudentsPage = () => {
   const { t } = useTranslation();
@@ -22,8 +24,8 @@ const StudentsPage = () => {
 
   const role = useAppSelector((s) => s.auth.role);
   const isParent = role === 'parent';
-  // The server accepts an add, an edit or a delete from these roles only.
-  const canManage = MANAGER_ROLES.includes(role ?? '');
+  const canEdit = EDITOR_ROLES.includes(role ?? '');
+  const canRemove = REMOVER_ROLES.includes(role ?? '');
 
   const locale = i18n.language;
   const { subSchoolId } = useParams({
@@ -95,13 +97,13 @@ const StudentsPage = () => {
         t,
         studentToUpdate,
         studentToDelete,
-        onEdit: canManage ? setStudentToUpdate : undefined,
-        onDelete: canManage ? setStudentToDelete : undefined,
+        onEdit: canEdit ? setStudentToUpdate : undefined,
+        onDelete: canRemove ? setStudentToDelete : undefined,
         onView: handleViewStudent,
         onCancelEdit: () => setStudentToUpdate(undefined),
         onCancelDelete: () => setStudentToDelete(undefined),
       }),
-    [t, studentToUpdate, studentToDelete, canManage],
+    [t, studentToUpdate, studentToDelete, canEdit, canRemove],
   );
 
   return (
@@ -120,12 +122,12 @@ const StudentsPage = () => {
         <StudentOverviewPanel
           student={student}
           onView={handleViewStudent}
-          onEdit={canManage ? setStudentToUpdate : undefined}
+          onEdit={canEdit ? setStudentToUpdate : undefined}
           isParent={isParent}
         />
       )}
     >
-      {canManage && (
+      {canEdit && (
         <>
           <AddStudentForm
             isOpen={isCreateOpen}
