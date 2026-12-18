@@ -27,8 +27,7 @@ export function AttendanceTablePagination({
           10
         </span>
         <span>
-          {t('dashboard.attendance.table.pagination.of')}
-          {totalResults}
+          {t('dashboard.attendance.table.pagination.of')} {totalResults}{' '}
           {t('dashboard.attendance.table.pagination.results')}
         </span>
       </div>

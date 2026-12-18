@@ -160,7 +160,7 @@ export function UpcomingEventsWidget() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-zinc-800 truncate group-hover:text-indigo-600 transition-colors">
+                <div className="text-sm font-medium text-zinc-800 truncate group-hover:text-indigo-700 transition-colors">
                   {event.title}
                 </div>
 
