@@ -23,7 +23,8 @@ export interface CustomDataTableProps<TData, TValue> {
   filters?: DataTableFilter<TData, unknown>[];
   activeFilterId?: string;
   onFilterChange?: (id: string) => void;
-  title: string;
+  /** Left out when the page already carries the heading. */
+  title?: string;
   subtitle?: string;
   stats?: StatCardItem[];
   toolbar?: (helpers: { onSearchChange: (v: string) => void }) => ReactNode;

@@ -3,7 +3,6 @@ import { useParams } from '@tanstack/react-router';
 import { useTranslation } from '@shared/lib';
 import { ExamStatus, useMyChildrenExams } from '@entities/exams';
 import { useCoursesList } from '@entities/courses';
-import { useAcademicPeriods } from '@entities/academic-period';
 import { ExamStats } from '@/pages/exams/ui/ExamStats';
 import { getExamColumns } from '@/pages/exams/ui/ExamColumns';
 import { ExamTable } from '@/pages/exams/ui/ExamTable';
@@ -16,9 +15,6 @@ export function ChildrenExamsTable() {
   const [activeFilter, setActiveFilter] = useState('all');
 
   const { data, isLoading, isError } = useMyChildrenExams(subSchoolId);
-  const { data: academicPeriods = [] } = useAcademicPeriods(
-    subSchoolId ? { subSchoolId } : undefined,
-  );
   const { data: courses } = useCoursesList(subSchoolId);
 
   const statusFilters = [
@@ -35,10 +31,8 @@ export function ChildrenExamsTable() {
 
   const courseMap = useMemo(() => new Map(courses?.map((c) => [c.id, c.name]) ?? []), [courses]);
 
-  const academicPeriodMap = useMemo(
-    () => new Map(academicPeriods?.map((p) => [p.id, p.name]) ?? []),
-    [academicPeriods],
-  );
+  // The period list is not open to parents, and no column of theirs needs it.
+  const academicPeriodMap = useMemo(() => new Map<string, string>(), []);
 
   const columns = useMemo(
     () =>
@@ -59,22 +53,12 @@ export function ChildrenExamsTable() {
         isLoading={isLoading}
         isError={isError}
         data={filteredData}
-        title="children exams table"
         toolbar={({ onSearchChange }) => (
           <ExamTableToolbar
             onSearchChange={onSearchChange}
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             statusFilters={statusFilters}
-            classes={[]}
-            selectedClassId="all"
-            onClassChange={() => {}}
-            academicPeriods={academicPeriods}
-            selectedPeriodId="all"
-            onPeriodChange={() => {}}
-            showTeacherToggle={false}
-            teacherOnly={false}
-            onTeacherOnlyChange={() => {}}
           />
         )}
       />

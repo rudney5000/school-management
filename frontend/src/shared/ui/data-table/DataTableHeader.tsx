@@ -6,7 +6,7 @@ import { useTranslation } from '@shared/lib';
 
 interface DataTableHeaderProps<TData> {
   table: Table<TData>;
-  title: string;
+  title?: string;
   subtitle?: string;
   toolbar?: ReactNode;
   searchKey: string;
@@ -29,10 +29,14 @@ export function DataTableHeader<TData>({
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>}
-      </div>
+      {(title || subtitle) && (
+        <div className="min-w-0">
+          {title && (
+            <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">{title}</h1>
+          )}
+          {subtitle && <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>}
+        </div>
+      )}
       {toolbar ?? (
         <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <div className="relative w-full sm:w-48 lg:w-64">

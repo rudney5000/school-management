@@ -71,12 +71,12 @@ export function ResultsBulletin() {
   return (
     <div className="relative space-y-6">
       <div className="relative z-10 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
           <div>
-            <h2 className="text-2xl font-bold">{t('dashboard.exams.results.title')}</h2>
+            <h2 className="text-xl font-bold sm:text-2xl">{t('dashboard.exams.results.title')}</h2>
             <p className="text-muted-foreground mt-1">{t('dashboard.exams.results.subtitle')}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {canSign && (
               <Button
                 variant="outline"
