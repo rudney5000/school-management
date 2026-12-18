@@ -25,16 +25,12 @@ import {
   AvatarImage,
   Badge,
   Button,
-  Card,
-  CardContent,
-  CardFooter,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Separator,
 } from '@/shared/ui';
 import type { Course, CourseColor, CourseIcon } from '@entities/courses';
 import { useTranslation } from '@shared/lib';
@@ -72,8 +68,8 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
   const colors = colorMap[course.color];
 
   return (
-    <Card className="flex flex-col hover:shadow-md transition-shadow duration-200">
-      <CardContent className="flex flex-col gap-4 p-5 flex-1">
+    <div className="flex flex-col rounded-2xl border border-zinc-100/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]">
+      <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-start justify-between">
           <div
             className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colors.bg} ${colors.text}`}
@@ -111,7 +107,7 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
         </div>
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h3 className="font-semibold text-foreground text-sm leading-tight">{course.name}</h3>
+            <h3 className="font-semibold text-zinc-900 text-sm leading-tight">{course.name}</h3>
             <Badge variant="secondary" className="text-[11px] px-2 py-0">
               {course.code}
             </Badge>
@@ -151,13 +147,12 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
             {course.totalHours}h
           </span>
           <span className="ml-auto text-xs font-semibold text-foreground">
-            {course.credits}
-            {t('dashboard.courses.stats.creditsShort')}.
+            {course.credits} {t('dashboard.courses.stats.creditsShort')}
           </span>
         </div>
 
         {course.isDistanceCourse && course.liveUrl && (
-          <div className="flex items-center gap-2 pt-2 border-t">
+          <div className="flex items-center gap-2 border-t border-zinc-100 pt-2">
             <Radio className="w-3.5 h-3.5 text-red-500" />
             <span className="text-xs font-medium text-red-600">
               {t('dashboard.courses.live.available')}
@@ -184,11 +179,9 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
             </div>
           </div>
         )}
-      </CardContent>
+      </div>
 
-      <Separator />
-
-      <CardFooter className="px-5 py-3">
+      <div className="flex items-center border-t border-zinc-100 px-5 py-3">
         {course.status === 'completed' ? (
           <Badge variant="success" className="gap-1.5">
             <CheckCircle2 size={11} />
@@ -202,7 +195,7 @@ export default function CourseCard({ course, onEdit, onDelete }: CourseCardProps
             {t('dashboard.courses.status.active')}
           </Badge>
         )}
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }

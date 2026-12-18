@@ -18,7 +18,7 @@ type StatCardsRowProps = {
 
 export function StatCardsRow({ stats }: StatCardsRowProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
       {stats.map((stat) => {
         const Icon = stat.icon;
         const isPositive = stat.trend?.positive ?? true;
@@ -26,10 +26,10 @@ export function StatCardsRow({ stats }: StatCardsRowProps) {
         return (
           <div
             key={stat.label}
-            className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] border border-zinc-100/80 transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]"
+            className="rounded-2xl bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] border border-zinc-100/80 transition-shadow hover:shadow-[0_4px_16px_rgba(23,85,236,0.08)]"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1755EC]/10 shrink-0">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#1755EC]/10 shrink-0">
                 <Icon className="h-5 w-5 text-[#1755EC]" />
               </div>
               {stat.trend && (
@@ -48,7 +48,9 @@ export function StatCardsRow({ stats }: StatCardsRowProps) {
                 </div>
               )}
             </div>
-            <p className="mt-4 text-2xl font-bold text-zinc-900 tracking-tight">{stat.value}</p>
+            <p className="mt-3 sm:mt-4 text-2xl font-bold text-zinc-900 tracking-tight">
+              {stat.value}
+            </p>
             <p className="mt-1 text-sm text-zinc-500">{stat.label}</p>
           </div>
         );
