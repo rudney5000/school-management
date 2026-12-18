@@ -100,7 +100,7 @@ const ParentsPage = () => {
       />
       <Button
         onClick={() => setIsCreateOpen(!isCreateOpen)}
-        className="h-10 rounded-2xl bg-[#1755EC] hover:bg-[#1755EC]/90 shadow-sm gap-2 px-5"
+        className="h-10 rounded-2xl bg-brand hover:bg-brand/90 shadow-sm gap-2 px-5"
       >
         + {t('dashboard.parents.add_parent')}
       </Button>

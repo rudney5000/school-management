@@ -87,7 +87,7 @@ export function Sidebar({
     <TooltipProvider delayDuration={0}>
       <aside
         className={cn(
-          'flex flex-col shrink-0 h-dvh bg-gradient-to-b from-[#1755EC] to-[#4F46E5]',
+          'flex flex-col shrink-0 h-dvh bg-gradient-to-b from-brand to-brand-end',
           'transition-[width,transform] duration-200 ease-in-out overflow-hidden',
           isMobile
             ? cn(
@@ -127,7 +127,7 @@ export function Sidebar({
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-[#1755EC] border border-white/30 text-white hover:bg-[#1245cc]"
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-brand border border-white/30 text-white hover:bg-brand-hover"
               aria-label={t('dashboard.aria.close')}
             >
               <X className="w-3.5 h-3.5" />
@@ -137,9 +137,9 @@ export function Sidebar({
               onClick={onToggle}
               className={cn(
                 !mini && 'absolute right-1 top-1/2 -translate-y-1/2 z-10',
-                'shrink-0 w-6 h-6 rounded-full bg-[#1755EC] border border-white/30',
+                'shrink-0 w-6 h-6 rounded-full bg-brand border border-white/30',
                 'flex items-center justify-center',
-                'hover:bg-[#1245cc] transition-colors',
+                'hover:bg-brand-hover transition-colors',
               )}
               aria-label={collapsed ? t('dashboard.aria.expand') : t('dashboard.aria.collapse')}
             >
@@ -177,14 +177,14 @@ export function Sidebar({
                         'flex items-center py-2.5 rounded-xl text-[13px] transition-all duration-200 group',
                         mini ? 'justify-center' : 'gap-3 px-3',
                         isActive
-                          ? 'bg-card text-[#1755EC] font-semibold shadow-sm'
+                          ? 'bg-card text-brand font-semibold shadow-sm'
                           : 'text-white/75 hover:bg-white/10 hover:text-white',
                       )}
                     >
                       <Icon
                         className={cn(
                           'w-[18px] h-[18px] shrink-0 transition-colors',
-                          isActive ? 'text-[#1755EC]' : 'text-white/60 group-hover:text-white',
+                          isActive ? 'text-brand' : 'text-white/60 group-hover:text-white',
                         )}
                       />
                       <span className={mini ? 'sr-only' : 'flex-1 truncate'}>
@@ -194,7 +194,7 @@ export function Sidebar({
                         <span
                           className={cn(
                             'flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold',
-                            isActive ? 'bg-[#1755EC]/10 text-[#1755EC]' : 'bg-white/20 text-white',
+                            isActive ? 'bg-brand/10 text-brand' : 'bg-white/20 text-white',
                           )}
                         >
                           {item.badge}
@@ -212,7 +212,7 @@ export function Sidebar({
                           </TooltipTrigger>
                           <TooltipContent
                             side="right"
-                            className="bg-[#1755EC] text-white border-none shadow-lg"
+                            className="bg-brand text-white border-none shadow-lg"
                           >
                             {t(item.labelKey)}
                             {item.badge && (

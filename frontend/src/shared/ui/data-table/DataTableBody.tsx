@@ -76,7 +76,7 @@ export function DataTableBody<TData, TValue>({
                       className={cn(
                         'border-b border-zinc-50 cursor-pointer transition-colors h-[72px]',
                         isSelected
-                          ? 'bg-[#1755EC]/[0.04] hover:bg-[#1755EC]/[0.06]'
+                          ? 'bg-brand/[0.04] hover:bg-brand/[0.06]'
                           : 'hover:bg-zinc-50/80',
                       )}
                       onClick={() => onRowClick(row)}
@@ -94,7 +94,7 @@ export function DataTableBody<TData, TValue>({
                           }}
                         >
                           {idx === 0 && isSelected && (
-                            <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#1755EC]" />
+                            <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-brand" />
                           )}
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
@@ -133,7 +133,7 @@ export function DataTableBody<TData, TValue>({
                   className={cn(
                     'h-8 w-8 rounded-xl text-xs p-0 border-zinc-200',
                     table.getState().pagination.pageIndex + 1 === page &&
-                      'bg-[#1755EC] text-white border-[#1755EC] hover:bg-[#1755EC]/90 hover:text-white',
+                      'bg-brand text-white border-brand hover:bg-brand/90 hover:text-white',
                   )}
                   onClick={() => table.setPageIndex(page - 1)}
                 >

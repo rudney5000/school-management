@@ -128,7 +128,7 @@ const TeachersPage = () => {
             </div>
             <Button
               onClick={() => setIsCreateOpen(!isCreateOpen)}
-              className="h-10 rounded-xl bg-[#1755EC] hover:bg-[#1755EC]/90 shadow-sm gap-2 px-5"
+              className="h-10 rounded-xl bg-brand hover:bg-brand/90 shadow-sm gap-2 px-5"
             >
               + {t('dashboard.teachers.add_teacher')}
             </Button>
@@ -161,8 +161,8 @@ const TeachersPage = () => {
                   className="bg-card rounded-2xl border border-zinc-200 p-5 shadow-sm"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#1755EC]/10 flex items-center justify-center">
-                      <Icon className="h-5 w-5 text-[#1755EC]" />
+                    <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-brand" />
                     </div>
                     {stat.trend && (
                       <span
@@ -195,14 +195,14 @@ const TeachersPage = () => {
                   key={teacher.id}
                   onClick={() => setSelectedTeacher(teacher)}
                   className={cn(
-                    'bg-card rounded-2xl border p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-[#1755EC]/30',
-                    isSelected ? 'border-[#1755EC] shadow-md' : 'border-zinc-200',
+                    'bg-card rounded-2xl border p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-brand/30',
+                    isSelected ? 'border-brand shadow-md' : 'border-zinc-200',
                   )}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <Avatar className="h-14 w-14 ring-2 ring-white shadow-sm">
                       <AvatarImage src={image} alt={fullName} />
-                      <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-sm font-semibold">
+                      <AvatarFallback className="bg-brand/10 text-brand text-sm font-semibold">
                         {getInitials(fullName)}
                       </AvatarFallback>
                     </Avatar>
@@ -226,7 +226,7 @@ const TeachersPage = () => {
                       teacher.classes.map((c) => (
                         <span
                           key={c.id}
-                          className="px-2 py-0.5 rounded-md bg-[#1755EC]/10 text-xs font-medium text-[#1755EC]"
+                          className="px-2 py-0.5 rounded-md bg-brand/10 text-xs font-medium text-brand"
                         >
                           {c.name}
                         </span>

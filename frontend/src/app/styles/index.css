@@ -42,6 +42,15 @@
   /* The canvas behind the cards of the signed-in app. */
   --app: #f4f7fb;
 
+  /*
+   * The school's colour. Everything that carries the brand reads these, never a hex:
+   * a school can then set its own by overriding them on <html>.
+   */
+  --brand: #1755ec;
+  --brand-end: #4f46e5;
+  --brand-hover: #1245cc;
+  --brand-foreground: #ffffff;
+
   --radius: 0.75rem;
 }
 
@@ -115,13 +124,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-app: var(--app);
-}
 
-@theme {
-  --color-primary: #1755ec;
-  --color-primary-foreground: #ffffff;
-  --color-brand-start: #1755ec;
-  --color-brand-end: #4f46e5;
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-foreground);
+  --color-brand: var(--brand);
+  --color-brand-end: var(--brand-end);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
 }
 
 @layer base {

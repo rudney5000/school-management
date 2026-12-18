@@ -106,7 +106,7 @@ export default function CoursesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('dashboard.courses.search')}
-              className="h-10 rounded-2xl border-zinc-200/80 bg-card pl-9 shadow-sm focus-visible:ring-[#1755EC]/20"
+              className="h-10 rounded-2xl border-zinc-200/80 bg-card pl-9 shadow-sm focus-visible:ring-brand/20"
             />
           </div>
           <div className="flex h-10 shrink-0 items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-card shadow-sm">

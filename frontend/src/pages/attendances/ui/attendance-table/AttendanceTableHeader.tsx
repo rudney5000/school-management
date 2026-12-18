@@ -56,7 +56,9 @@ export function AttendanceTableHeader({
               value="teachers"
               className="h-7 px-3 text-xs"
               style={
-                activeTab === 'teachers' ? { background: '#1755EC', color: 'white' } : undefined
+                activeTab === 'teachers'
+                  ? { background: 'var(--brand)', color: 'var(--brand-foreground)' }
+                  : undefined
               }
             >
               {t('dashboard.attendance.table.tabs.teachers')}

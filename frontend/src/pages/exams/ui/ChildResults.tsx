@@ -32,7 +32,7 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
         <div className="flex items-center gap-2.5">
           <Avatar className="h-9 w-9">
             <AvatarImage src={image} alt={fullName} />
-            <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-xs font-semibold">
+            <AvatarFallback className="bg-brand/10 text-brand text-xs font-semibold">
               {getInitials(fullName)}
             </AvatarFallback>
           </Avatar>

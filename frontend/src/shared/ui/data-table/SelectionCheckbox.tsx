@@ -8,7 +8,7 @@ export function SelectionCheckbox<TData>({ row }: { row: Row<TData> }) {
       onCheckedChange={(value) => row.toggleSelected(!!value)}
       onClick={(e) => e.stopPropagation()}
       aria-label="Sélectionner la ligne"
-      className="border-zinc-300 data-checked:bg-[#1755EC] data-checked:border-[#1755EC]"
+      className="border-zinc-300 data-checked:bg-brand data-checked:border-brand"
     />
   );
 }
