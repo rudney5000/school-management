@@ -2575,9 +2575,10 @@
       "root": "Ebandeli (dossier moko te)",
       "save": "Kobomba",
       "search": "Luka modèle",
-      "subtitle": "Sala ba modèle ya eteyelo na yo : certificat, attestation, contrat, reçu. Fina na loboko ya mobali na dossier to modèle mpo na misala mosusu.",
+      "subtitle": "Sala ba modèle ya eteyelo na yo : certificat, attestation, contrat, reçu. Fina na ⋯ ya molongo mokomoko mpo na misala mosusu.",
       "models_one": "Modèle {{count}}",
-      "models_other": "Ba modèle {{count}}"
+      "models_other": "Ba modèle {{count}}",
+      "actions": "Misala"
     },
     "newTemplate": {
       "blank": "Lokasa ya pete (en-tête, boyebi ya moyekoli, tableau ya manote, bilembo)",
