@@ -8,6 +8,8 @@ export interface SubSchool {
   logo?: string;
   /** The school's own colour, `#rrggbb`; null or missing means the default blue. */
   themeColor?: string | null;
+  /** When the logo was last set (epoch ms), or null: the address of its picture carries it. */
+  logoVersion?: number | null;
   schoolId: string;
   createdAt?: string;
   updatedAt?: string;

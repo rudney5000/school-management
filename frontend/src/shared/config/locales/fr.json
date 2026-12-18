@@ -2591,5 +2591,22 @@
     "saveFailed": "Impossible d'enregistrer la couleur",
     "reset": "Revenir à la couleur par défaut",
     "resetDone": "Couleur par défaut rétablie"
+  },
+  "schoolLogo": {
+    "title": "Logo de l'école",
+    "description": "Le logo remplace l'icône du menu et les initiales de l'école, pour tous les comptes de l'école.",
+    "choose": "Choisir une image",
+    "change": "Changer l'image",
+    "save": "Enregistrer le logo",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "remove": "Supprimer le logo",
+    "hint": "PNG, JPEG ou WebP, 2 Mo au plus. Il est réduit à 256 pixels : un logo carré sur fond blanc ou transparent rend le mieux.",
+    "wrongType": "Choisissez une image PNG, JPEG ou WebP.",
+    "tooLarge": "Cette image dépasse 2 Mo.",
+    "saved": "Logo enregistré",
+    "removed": "Logo supprimé",
+    "saveFailed": "Impossible d'enregistrer le logo",
+    "alt": "Logo de {{name}}"
   }
 }

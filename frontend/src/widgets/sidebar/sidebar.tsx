@@ -13,10 +13,11 @@ import {
   TooltipTrigger,
   Button,
 } from '@shared/ui';
-import { useAppDispatch } from '@/shared/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
 import { logout } from '@features/auth/store/auth-slice';
 import { useLocaleRoute } from '@shared/lib';
 import { useCapabilities } from '@entities/capabilities';
+import { subSchoolLogoUrl, useCurrentSubSchoolId, useSubSchool } from '@entities/sub-school';
 import { useChangeRequestContext } from '@entities/change-request';
 
 type SidebarProps = {
@@ -65,6 +66,14 @@ export function Sidebar({
   };
 
   const capabilities = useCapabilities();
+  // The logo of the campus on screen takes the place of the icon of the menu.
+  const campusId = useCurrentSubSchoolId();
+  const schoolId = useAppSelector((state) => state.auth.schoolId);
+  const { data: campus } = useSubSchool(
+    campusId && campusId !== 'select' ? campusId : undefined,
+    schoolId ?? undefined,
+  );
+  const logo = subSchoolLogoUrl(campus);
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   // Asked only for the roles that have the entry: the others are refused.
   const { data: changeRequests } = useChangeRequestContext(
@@ -104,8 +113,18 @@ export function Sidebar({
             mini ? 'flex-col gap-2 py-3' : 'gap-3 px-4 h-16',
           )}
         >
-          <div className="w-9 h-9 rounded-xl bg-brand-foreground/15 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-sm">
-            <School className="w-5 h-5 text-brand-foreground" />
+          <div
+            className={cn(
+              'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm overflow-hidden',
+              // A logo is drawn for a white page: it keeps one, whatever the colour of the menu.
+              logo ? 'bg-white' : 'bg-brand-foreground/15 backdrop-blur-sm',
+            )}
+          >
+            {logo ? (
+              <img src={logo} alt={campus?.name ?? ''} className="size-full object-contain p-0.5" />
+            ) : (
+              <School className="w-5 h-5 text-brand-foreground" />
+            )}
           </div>
 
           <div className={cn('flex flex-col leading-tight min-w-0', mini && 'hidden')}>

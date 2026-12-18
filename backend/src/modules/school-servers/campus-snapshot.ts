@@ -21,6 +21,7 @@ import {
   documentPolicies,
   documentPolicyVersions,
   documentRequestableTemplates,
+  subSchoolLogos,
   documentTemplates,
   documentTemplateVersions,
   enrollments,
@@ -51,14 +52,15 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 
 /** Bumped whenever the shape changes, so a server knows what it is importing. */
-export const SNAPSHOT_FORMAT = 6;
+export const SNAPSHOT_FORMAT = 7;
 /**
  * The formats a school's server can read: 2 added what the cloud writes about
  * documents, 3 the documents already issued with their numbering, 4 the
  * requests for documents already made, 5 the closings of periods of grades,
- * 6 the programmes, reports and attachments (their files come on demand).
+ * 6 the programmes, reports and attachments (their files come on demand),
+ * 7 the logo of the campus (its picture as base64: JSON has no bytes).
  */
-export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4, 5, 6];
+export const READABLE_SNAPSHOT_FORMATS: readonly number[] = [1, 2, 3, 4, 5, 6, 7];
 
 /**
  * A campus's data, as a server imports it the first time (ADR-013 D4). Tables
@@ -221,6 +223,9 @@ async function readCampus(tx: Tx, subSchoolId: string): Promise<CampusSnapshot['
       .select()
       .from(documentRequestableTemplates)
       .where(eq(documentRequestableTemplates.subSchoolId, subSchoolId)),
+    sub_school_logos: (
+      await tx.select().from(subSchoolLogos).where(eq(subSchoolLogos.subSchoolId, subSchoolId))
+    ).map((logo) => ({ ...logo, data: logo.data.toString('base64') })),
     // The numbering above all: the school carries on from it, so none of its
     // documents gets a number the cloud already issued.
     document_number_sequences: await tx

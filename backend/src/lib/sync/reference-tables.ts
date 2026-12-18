@@ -12,6 +12,7 @@ import {
   documentTemplateVersions,
   gradingScales,
   schools,
+  subSchoolLogos,
   subSchools,
   templateAssets,
 } from '@/db/schema';
@@ -49,9 +50,10 @@ export const VERSION_TABLES: Record<string, PgTable> = {
   document_policy_versions: documentPolicyVersions,
 };
 
-/** What one campus lets families ask for. */
+/** What one campus lets families ask for, and its logo. */
 export const CAMPUS_TABLES: Record<string, PgTable> = {
   document_requestable_templates: documentRequestableTemplates,
+  sub_school_logos: subSchoolLogos,
 };
 
 export const REFERENCE_TABLES: Record<string, PgTable> = {
