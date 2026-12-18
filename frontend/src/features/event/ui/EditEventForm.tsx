@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { EventType, EVENT_TYPES, TYPE_CONFIG, type Event } from '@entities/event';
+import { EventType, EVENT_TYPES, useEventTypeLabel, type Event } from '@entities/event';
 import {
   Button,
   Input,
@@ -55,6 +55,7 @@ export function EditEventForm({
     liveUrl: event.liveUrl,
   });
   const { t } = useTranslation();
+  const typeLabel = useEventTypeLabel();
 
   useEffect(() => {
     if (subSchoolId) {
@@ -97,9 +98,9 @@ export function EditEventForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {EVENT_TYPES.map((t) => (
-              <SelectItem key={t} value={t}>
-                {TYPE_CONFIG[t].label}
+            {EVENT_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {typeLabel(type)}
               </SelectItem>
             ))}
           </SelectContent>

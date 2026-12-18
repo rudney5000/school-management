@@ -190,7 +190,7 @@ function Toolbar({
   const align = (value: string) => editor.chain().focus().setTextAlign(value).run();
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 [&>*]:shrink-0">
       <ToolButton
         label={t('templateEditor.toolbar.undo')}
         disabled={!state.canUndo}
@@ -380,6 +380,18 @@ export default function TemplateEditorPage() {
   const [fields, setFields] = useState<TemplateField[]>([]);
   const [font, setFont] = useState<Font>('NotoSerif');
   const [format, setFormat] = useState<PageFormat>('A4-portrait');
+  // The paper is as wide as a sheet; on a narrow screen it is shown shrunk to the width
+  // available, and the user can go back to its real size and scroll.
+  const [mainEl, setMainEl] = useState<HTMLElement | null>(null);
+  const [mainWidth, setMainWidth] = useState(0);
+  const [actualSize, setActualSize] = useState(false);
+  useEffect(() => {
+    if (!mainEl) return;
+    const observer = new ResizeObserver(() => setMainWidth(mainEl.clientWidth));
+    observer.observe(mainEl);
+    setMainWidth(mainEl.clientWidth);
+    return () => observer.disconnect();
+  }, [mainEl]);
   const [revision, setRevision] = useState(0);
   const [savedJson, setSavedJson] = useState('');
   const [issues, setIssues] = useState<string[]>([]);
@@ -722,15 +734,18 @@ export default function TemplateEditorPage() {
   const busy = saveDraft.isPending || publish.isPending;
   const page = pageSize({ size, orientation });
   const margins = base.page?.margins ?? DEFAULT_MARGINS;
+  const pagePixels = (page.width * 96) / 25.4;
+  const fitScale = mainWidth > 0 ? Math.min(1, (mainWidth - 16) / pagePixels) : 1;
+  const zoom = actualSize ? 1 : fitScale;
   const menuBlock =
     menu.kind === 'block' ? (blockAt(menu.pos)?.attrs.block as LayoutBlock | undefined) : undefined;
   const menuIndex = menu.kind === 'block' ? editor.state.doc.resolve(menu.pos).index(0) : -1;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-200/60 dark:bg-slate-900">
-      <header className="sticky top-0 z-30 border-b bg-background">
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <div className="min-w-0 flex-1">
+      <header className="z-30 border-b bg-background sm:sticky sm:top-0">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
             <h1 className="truncate text-lg font-semibold">{template.name}</h1>
             <p className="text-sm text-muted-foreground">
               {t(`templateEditor.types.${template.documentType}`, {
@@ -761,38 +776,52 @@ export default function TemplateEditorPage() {
           >
             {t('templateEditor.header.close')}
           </Button>
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild title={t('templateEditor.header.versions')}>
             <Link
               to="/$locale/sub-schools/$subSchoolId/documents/templates/$templateId"
               params={{ locale, subSchoolId: subSchoolId ?? '', templateId: template.id }}
             >
-              <History className="mr-1.5 size-4" />
-              {t('templateEditor.header.versions')}
+              <History className="size-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('templateEditor.header.versions')}</span>
             </Link>
           </Button>
-          <Button variant="outline" onClick={handlePreview} disabled={previewing}>
+          <Button
+            variant="outline"
+            onClick={handlePreview}
+            disabled={previewing}
+            title={t('templateEditor.header.preview')}
+          >
             {previewing ? (
-              <Loader2 className="mr-1.5 size-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin sm:mr-1.5" />
             ) : (
-              <Eye className="mr-1.5 size-4" />
+              <Eye className="size-4 sm:mr-1.5" />
             )}
-            {t('templateEditor.header.preview')}
+            <span className="hidden sm:inline">{t('templateEditor.header.preview')}</span>
           </Button>
           {canManage && (
             <>
-              <Button variant="outline" onClick={handleSave} disabled={busy || !dirty}>
-                <Save className="mr-1.5 size-4" />
-                {t('templateEditor.header.save')}
+              <Button
+                variant="outline"
+                onClick={handleSave}
+                disabled={busy || !dirty}
+                title={t('templateEditor.header.save')}
+              >
+                <Save className="size-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">{t('templateEditor.header.save')}</span>
               </Button>
-              <Button onClick={handlePublish} disabled={busy}>
-                <Upload className="mr-1.5 size-4" />
-                {t('templatesPage.publish.button')}
+              <Button
+                onClick={handlePublish}
+                disabled={busy}
+                title={t('templatesPage.publish.button')}
+              >
+                <Upload className="size-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">{t('templatesPage.publish.button')}</span>
               </Button>
             </>
           )}
         </div>
         {canManage && (
-          <div className="border-t px-4 py-2 sm:px-6">
+          <div className="border-t px-3 py-2 sm:px-6">
             <PreviewContext.Provider value={preview}>
               <Toolbar
                 editor={editor}
@@ -821,7 +850,14 @@ export default function TemplateEditorPage() {
         </ul>
       )}
 
-      <main className="flex-1 overflow-x-auto py-8 pl-10 pr-4">
+      <main ref={setMainEl} className="flex-1 overflow-x-auto px-2 py-4 sm:py-8 sm:pr-4 sm:pl-10">
+        {fitScale < 1 && (
+          <div className="mb-3 flex justify-end sm:hidden">
+            <Button variant="outline" size="sm" onClick={() => setActualSize((v) => !v)}>
+              {actualSize ? t('templateEditor.zoom.fit') : t('templateEditor.zoom.actual')}
+            </Button>
+          </div>
+        )}
         <PreviewContext.Provider value={preview}>
           <FieldsContext.Provider value={fieldMap}>
             <ContextMenu>
@@ -832,6 +868,7 @@ export default function TemplateEditorPage() {
                   style={{
                     width: `${page.width}mm`,
                     minHeight: `${page.height}mm`,
+                    zoom: zoom === 1 ? undefined : zoom,
                     padding: `${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm`,
                     fontSize: `${preview.fontSize}pt`,
                   }}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EventType, EVENT_TYPES, TYPE_CONFIG } from '@entities/event';
+import { EventType, EVENT_TYPES, useEventTypeLabel } from '@entities/event';
 import {
   Button,
   Input,
@@ -52,6 +52,7 @@ export function AddEventForm({ subSchoolId, onSubmit, onCancel, isPending }: Add
     subSchoolId: subSchoolId || '',
   });
   const { t } = useTranslation();
+  const typeLabel = useEventTypeLabel();
 
   const handleSubmit = async () => {
     if (!form.title || !form.startDate || !form.endDate || !form.subSchoolId) return;
@@ -88,9 +89,9 @@ export function AddEventForm({ subSchoolId, onSubmit, onCancel, isPending }: Add
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {EVENT_TYPES.map((t) => (
-              <SelectItem key={t} value={t}>
-                {TYPE_CONFIG[t].label}
+            {EVENT_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {typeLabel(type)}
               </SelectItem>
             ))}
           </SelectContent>

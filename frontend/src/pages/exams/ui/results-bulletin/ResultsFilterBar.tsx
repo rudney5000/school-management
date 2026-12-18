@@ -11,6 +11,9 @@ type ResultsFilterBarProps = {
   onClassChange: (id: string) => void;
   selectedPeriod: string;
   onPeriodChange: (id: string) => void;
+  /** Saves the results on screen as a spreadsheet; left out, the button is not shown. */
+  onExport?: () => void;
+  exportDisabled?: boolean;
 };
 
 export function ResultsFilterBar({
@@ -20,6 +23,8 @@ export function ResultsFilterBar({
   onClassChange,
   selectedPeriod,
   onPeriodChange,
+  onExport,
+  exportDisabled,
 }: ResultsFilterBarProps) {
   const { t } = useTranslation();
 
@@ -52,10 +57,12 @@ export function ResultsFilterBar({
         </SelectContent>
       </Select>
 
-      <Button variant="outline">
-        <Download className="w-4 h-4 mr-2" />
-        {t('dashboard.exams.results.export')}
-      </Button>
+      {onExport && (
+        <Button variant="outline" onClick={onExport} disabled={exportDisabled}>
+          <Download className="w-4 h-4 mr-2" />
+          {t('dashboard.exams.results.export')}
+        </Button>
+      )}
     </div>
   );
 }

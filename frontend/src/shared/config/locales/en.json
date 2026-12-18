@@ -724,11 +724,18 @@
         "type": "Type"
       },
       "types": {
-        "academic": "Academic",
-        "social": "Social",
-        "sports": "Sports",
-        "meeting": "Meeting",
-        "other": "Other"
+        "EXAM": "Exam",
+        "MEETING": "Meeting",
+        "SPORT": "Sport",
+        "CULTURAL": "Cultural",
+        "TRIP": "Trip",
+        "HOLIDAY": "Holiday",
+        "COMPETITION": "Competition",
+        "ACADEMIC": "Academic",
+        "SOCIAL": "Social",
+        "ART": "Art",
+        "SCIENCE": "Science",
+        "OTHER": "Other"
       },
       "header": {
         "searchPlaceholder": "Search events..."
@@ -1957,6 +1964,10 @@
       "sources": {
         "manual": "Manual entry"
       }
+    },
+    "zoom": {
+      "fit": "Fit to screen",
+      "actual": "Actual size"
     }
   },
   "issuePage": {
