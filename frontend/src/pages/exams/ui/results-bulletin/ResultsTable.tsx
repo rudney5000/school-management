@@ -1,4 +1,4 @@
-import { useTranslation } from '@shared/lib';
+import { cn, useTranslation } from '@shared/lib';
 import {
   Badge,
   Button,
@@ -61,6 +61,11 @@ type ResultsTableProps = {
   isDownloadingPdfForStudent: (studentId: string) => boolean;
 };
 
+// The table follows the width it is given: the student and the actions first, then
+// the averages, then the grades, the coefficient and the trend.
+const FROM_XL = 'hidden @xl:table-cell';
+const FROM_3XL = 'hidden @3xl:table-cell';
+
 /** Shown under the average the school counts. */
 function Mention({ percent, scale }: { percent: number; scale: GradingScale }) {
   const mention = mentionOf(percent, scale);
@@ -87,12 +92,12 @@ export function ResultsTable({
   const { t } = useTranslation();
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="@container">
+      <CardHeader className="px-4 @xl:px-6">
         <div className="flex items-center justify-between">
           <CardTitle>{t('dashboard.exams.results.student')}</CardTitle>
           <Select value={sortBy} onValueChange={(value: SortBy) => onSortChange(value)}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-36 sm:w-[180px]">
               <SelectValue placeholder={t('dashboard.exams.results.sortBy')} />
             </SelectTrigger>
             <SelectContent>
@@ -105,21 +110,27 @@ export function ResultsTable({
           </Select>
         </div>
       </CardHeader>
-      <CardContent>
-        <Table>
+      <CardContent className="px-2 @xl:px-6">
+        <Table className="[&_td]:px-1 [&_th]:px-1 @xl:[&_td]:px-2 @xl:[&_th]:px-2">
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">{t('dashboard.exams.results.rank')}</TableHead>
               <TableHead>{t('dashboard.exams.results.student')}</TableHead>
-              <TableHead className="text-center">{t('dashboard.exams.results.grades')}</TableHead>
-              <TableHead className="text-center">
+              <TableHead className={cn('text-center', FROM_3XL)}>
+                {t('dashboard.exams.results.grades')}
+              </TableHead>
+              <TableHead className={cn('text-center', FROM_3XL)}>
                 {t('dashboard.exams.results.totalCoefficient')}
               </TableHead>
-              <TableHead className="text-center">{t('dashboard.exams.results.average')}</TableHead>
-              <TableHead className="text-center">
+              <TableHead className={cn('text-center', FROM_XL)}>
+                {t('dashboard.exams.results.average')}
+              </TableHead>
+              <TableHead className={cn('text-center', FROM_XL)}>
                 {t('dashboard.exams.results.weightedAvg')}
               </TableHead>
-              <TableHead className="text-center">{t('dashboard.exams.results.trend')}</TableHead>
+              <TableHead className={cn('text-center', FROM_3XL)}>
+                {t('dashboard.exams.results.trend')}
+              </TableHead>
               <TableHead className="text-center">
                 {t('dashboard.exams.results.signature')}
               </TableHead>
@@ -129,6 +140,8 @@ export function ResultsTable({
           <TableBody>
             {sortedResults.map((result) => {
               const issued = result.issued;
+              // The average the school counts, the one a narrow table shows alone.
+              const counted = scale.weighted ? result.weightedAverage : result.average;
               // A period still open gives a provisional report card, signed by no one.
               const provisional = canGeneratePdf && !periodClosed;
               // Anything can be looked at (a draft while it is not issued); only an issued
@@ -151,8 +164,13 @@ export function ResultsTable({
                     <div className="text-xs text-muted-foreground">
                       {result.grades.length} {t('dashboard.exams.results.gradesCount')}
                     </div>
+                    <div className="mt-1 @xl:hidden">
+                      <Badge className={resultColor(counted, scale)}>
+                        {formatResult(counted, scale)}
+                      </Badge>
+                    </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className={FROM_3XL}>
                     <div className="flex flex-wrap gap-1">
                       {result.grades.slice(0, 3).map((grade, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs">
@@ -166,22 +184,22 @@ export function ResultsTable({
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className={cn('text-center', FROM_3XL)}>
                     {result.totalCoefficient.toFixed(1)}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className={cn('text-center', FROM_XL)}>
                     <Badge className={resultColor(result.average, scale)}>
                       {formatResult(result.average, scale)}
                     </Badge>
                     {!scale.weighted && <Mention percent={result.average} scale={scale} />}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className={cn('text-center', FROM_XL)}>
                     <Badge className={resultColor(result.weightedAverage, scale)}>
                       {formatResult(result.weightedAverage, scale)}
                     </Badge>
                     {scale.weighted && <Mention percent={result.weightedAverage} scale={scale} />}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className={cn('text-center', FROM_3XL)}>
                     {classAverage != null &&
                       getTrendIcon(
                         scale.weighted ? result.weightedAverage : result.average,

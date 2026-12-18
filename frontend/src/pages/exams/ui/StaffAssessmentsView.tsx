@@ -109,8 +109,8 @@ export function StaffAssessmentsView() {
           </div>
         </div>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col space-y-6">
-          <div className="overflow-x-auto pb-1">
-            <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-soft">
+          <div>
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-soft">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -143,7 +143,6 @@ export function StaffAssessmentsView() {
               isLoading={isLoading}
               isError={isError}
               data={filteredData}
-              title="exam table"
               toolbar={({ onSearchChange }) => (
                 <ExamTableToolbar
                   onSearchChange={onSearchChange}

@@ -24,9 +24,9 @@ export function ResultsFilterBar({
   const { t } = useTranslation();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Select value={selectedClassId} onValueChange={onClassChange}>
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="min-w-0 flex-1 basis-36 sm:w-[180px] sm:flex-none">
           <SelectValue placeholder={t('dashboard.exams.results.selectClass')} />
         </SelectTrigger>
         <SelectContent>
@@ -39,7 +39,7 @@ export function ResultsFilterBar({
       </Select>
 
       <Select value={selectedPeriod} onValueChange={onPeriodChange}>
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="min-w-0 flex-1 basis-36 sm:w-[180px] sm:flex-none">
           <SelectValue placeholder={t('dashboard.exams.results.period')} />
         </SelectTrigger>
         <SelectContent>
