@@ -2588,5 +2588,24 @@
     "empty": "Eteyelo moko te sikoyo.",
     "loadFailed": "Tokoki kozwa biteyelo te.",
     "notYours": "Compte na yo ekangami na eteyelo mosusu."
+  },
+  "schoolColor": {
+    "title": "Langi ya eteyelo",
+    "description": "Pona langi ya eteyelo na yo. Ekozwa esika ya langi ya bule oyo ezali mbala mosusu, na menu, na mabokoli mpe na bilembo, mpo na bakonti nyonso ya eteyelo.",
+    "suggested": "Langi oyo ezali kopesama",
+    "custom": "Langi mosusu",
+    "code": "Kode ya langi",
+    "invalid": "Kode ezali malamu te. Ndakisa : #0b6e4f.",
+    "preview": "Komona liboso",
+    "previewButton": "Libokoli",
+    "previewBadge": "Elembo",
+    "previewLink": "Lien",
+    "adjusted": "Langi oyo ezali pembeni-pembeni ya pembe : ekobongisama esika ekomama mokanda mpo ete etangama malamu.",
+    "save": "Kobomba langi",
+    "saving": "Ezali kobomba…",
+    "saved": "Langi ebombami",
+    "saveFailed": "Tokoki kobomba langi te",
+    "reset": "Kozonga na langi ya liboso",
+    "resetDone": "Langi ya liboso ezongisami"
   }
 }

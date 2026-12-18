@@ -25,7 +25,7 @@ const gradeTypeLabels: Record<GradeType, string> = {
 };
 
 const colors = [
-  'bg-indigo-500',
+  'bg-brand',
   'bg-teal-500',
   'bg-green-500',
   'bg-blue-500',
@@ -155,7 +155,7 @@ export function PendingGradingWidget() {
                 {g.initials}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-zinc-800 group-hover:text-indigo-700 transition-colors truncate">
+                <div className="text-sm font-medium text-zinc-800 group-hover:text-brand-ink transition-colors truncate">
                   {g.label}
                 </div>
                 <div className="text-xs text-zinc-400">{g.sub}</div>

@@ -69,7 +69,7 @@ export function ParentOverviewPanel({ parent, onView, onEdit }: ParentOverviewPa
       {parent?.children && parent.children.length > 0 && (
         <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Users className="h-4 w-4 text-brand" />
+            <Users className="h-4 w-4 text-brand-ink" />
             <h4 className="text-sm font-semibold text-zinc-900">
               {t('dashboard.parents.overview.children')}
             </h4>
@@ -84,7 +84,7 @@ export function ParentOverviewPanel({ parent, onView, onEdit }: ParentOverviewPa
                 >
                   <Avatar className="h-8 w-8">
                     <AvatarImage src={`https://i.pravatar.cc/150?u=${child.id}`} alt={fullName} />
-                    <AvatarFallback className="bg-brand/10 text-brand text-xs font-medium">
+                    <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-medium">
                       {getInitials(fullName)}
                     </AvatarFallback>
                   </Avatar>

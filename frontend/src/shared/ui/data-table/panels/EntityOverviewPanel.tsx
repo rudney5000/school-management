@@ -68,7 +68,7 @@ export function EntityOverviewPanel({
     return (
       <div className="flex flex-col items-center justify-center h-full min-h-[420px] rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-8 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-brand/8 mb-5">
-          <EmptyIcon className="h-10 w-10 text-brand/60" />
+          <EmptyIcon className="h-10 w-10 text-brand-ink/60" />
         </div>
         {emptyTitle && <h3 className="text-base font-semibold text-zinc-900 mb-2">{emptyTitle}</h3>}
         {emptyDescription && (
@@ -87,7 +87,7 @@ export function EntityOverviewPanel({
         <div className="flex flex-col items-center text-center">
           <Avatar className="h-20 w-20 ring-4 ring-brand/10 mb-3">
             <AvatarImage src={image} alt={fullName} />
-            <AvatarFallback className="bg-brand/10 text-brand text-lg font-semibold">
+            <AvatarFallback className="bg-brand/10 text-brand-ink text-lg font-semibold">
               {getInitials(fullName)}
             </AvatarFallback>
           </Avatar>
@@ -121,7 +121,7 @@ export function EntityOverviewPanel({
         <>
           <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <BookOpen className="h-4 w-4 text-brand" />
+              <BookOpen className="h-4 w-4 text-brand-ink" />
               <h4 className="text-sm font-semibold text-zinc-900">
                 {academicStats.completionLabel}
               </h4>
@@ -129,7 +129,9 @@ export function EntityOverviewPanel({
             <div className="space-y-2">
               <div className="flex justify-between text-xs text-zinc-500 mb-1">
                 <span>{academicStats.completionLabel}</span>
-                <span className="font-medium text-brand">{academicStats.completionPercent}%</span>
+                <span className="font-medium text-brand-ink">
+                  {academicStats.completionPercent}%
+                </span>
               </div>
               <div className="h-2 rounded-full bg-zinc-100 overflow-hidden">
                 <div
@@ -142,7 +144,7 @@ export function EntityOverviewPanel({
 
           <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <CalendarCheck className="h-4 w-4 text-brand" />
+              <CalendarCheck className="h-4 w-4 text-brand-ink" />
               <h4 className="text-sm font-semibold text-zinc-900">
                 {academicStats.attendanceLabel}
               </h4>
@@ -175,7 +177,7 @@ export function EntityOverviewPanel({
             {quickActions.map((action, i) => {
               const Icon = action.icon;
               const cls = cn(
-                'rounded-xl h-9 flex-col gap-1 py-2 text-[10px] border-zinc-200 hover:bg-brand/5 hover:text-brand hover:border-brand/20',
+                'rounded-xl h-9 flex-col gap-1 py-2 text-[10px] border-zinc-200 hover:bg-brand/5 hover:text-brand-ink hover:border-brand/20',
                 action.colSpan === 3 && 'col-span-3',
                 action.colSpan === 2 && 'col-span-2',
               );

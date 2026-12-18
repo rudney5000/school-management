@@ -23,7 +23,7 @@ export function ScheduleBadge({ status }: ScheduleBadgeProps) {
     );
   if (status === 'next')
     return (
-      <span className="text-xs font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+      <span className="text-xs font-medium text-brand-ink bg-brand/10 px-2 py-0.5 rounded-full">
         {t('dashboard.widgets.scheduleWidget.status.next')}
       </span>
     );

@@ -113,7 +113,7 @@ export function RecentActivity() {
             <CardTitle className="text-base">
               {t('dashboard.widgets.recentActivity.title')}
             </CardTitle>
-            <button className="text-xs text-indigo-700 hover:underline">
+            <button className="text-xs text-brand-ink hover:underline">
               {t('dashboard.widgets.recentActivity.all')}
             </button>
           </div>
@@ -135,7 +135,7 @@ export function RecentActivity() {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">{t('dashboard.widgets.recentActivity.title')}</CardTitle>
-          <button className="text-xs text-indigo-700 hover:underline">
+          <button className="text-xs text-brand-ink hover:underline">
             {t('dashboard.widgets.recentActivity.all')}
           </button>
         </div>

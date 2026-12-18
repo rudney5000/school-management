@@ -154,7 +154,7 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                 <div className="flex items-center justify-between mt-2">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Avatar className="h-6 w-6 shrink-0">
-                      <AvatarFallback className="bg-brand/10 text-brand text-[10px] font-semibold">
+                      <AvatarFallback className="bg-brand/10 text-brand-ink text-[10px] font-semibold">
                         {getInitials(teacherName)}
                       </AvatarFallback>
                     </Avatar>

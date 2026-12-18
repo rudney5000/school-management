@@ -5,6 +5,7 @@ import {
   createSubSchoolSchema,
   subSchoolParamsSchema,
   schoolQuerySchema,
+  setThemeSchema,
   updateSubSchoolSchema,
 } from '@/modules/sub-schools/sub-schools.schema';
 import { authenticate } from '@/middleware/authenticate';
@@ -69,6 +70,16 @@ router.patch(
     body: updateSubSchoolSchema,
   }),
   controller.update,
+);
+router.put(
+  '/:id/theme',
+  authenticate,
+  authorize('super_admin', 'admin', 'director'),
+  validate({
+    params: subSchoolParamsSchema,
+    body: setThemeSchema,
+  }),
+  controller.setTheme,
 );
 router.delete(
   '/:id',

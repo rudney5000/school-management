@@ -3,11 +3,15 @@ import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import type {
   CreateSubSchoolDto,
+  SetThemeDto,
   UpdateSubSchoolDto,
 } from '@/modules/sub-schools/sub-schools.schema';
 import { SubSchoolsService } from '@/modules/sub-schools/sub-schools.service';
 import { AppError } from '@/shared/errors/app-error';
-import { resolveSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class SubSchoolsController {
   private readonly service = new SubSchoolsService();
@@ -39,6 +43,14 @@ export class SubSchoolsController {
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const schoolId = resolveSchoolId(req);
     const data = await this.service.update(req.params.id, schoolId, req.body as UpdateSubSchoolDto);
+    respond(res, data);
+  });
+
+  /** The colour of a campus: its director may set it, which `PATCH` does not allow them. */
+  setTheme = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    await assertSubSchoolAllowed(req, req.params.id);
+    const { color } = req.body as SetThemeDto;
+    const data = await this.service.setThemeColor(req.params.id, color);
     respond(res, data);
   });
 

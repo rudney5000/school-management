@@ -14,7 +14,7 @@ export function SchoolAvatar({
   return (
     <Avatar className={cn('h-5 w-5 rounded-md border border-zinc-200', className)}>
       <AvatarImage src={logoUrl || undefined} alt={name} />
-      <AvatarFallback className="bg-indigo-100 text-[10px] font-bold text-indigo-700">
+      <AvatarFallback className="bg-brand/15 text-[10px] font-bold text-brand-ink">
         {getInitials(name)}
       </AvatarFallback>
     </Avatar>

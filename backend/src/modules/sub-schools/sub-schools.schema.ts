@@ -16,6 +16,20 @@ export const createSubSchoolSchema = z.object({
 
 export const updateSubSchoolSchema = createSubSchoolSchema.partial().omit({ schoolId: true });
 
+/**
+ * The school's colour: `#rrggbb`, or null to go back to the default. Nothing else gets in, as the
+ * value ends up in a style attribute on every page of the school.
+ */
+export const setThemeSchema = z
+  .object({
+    color: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, 'Colour must be #rrggbb')
+      .transform((value) => value.toLowerCase())
+      .nullable(),
+  })
+  .strict();
+
 export const subSchoolParamsSchema = z.object({
   id: z.string().uuid('Invalid sub-school ID'),
 });
@@ -23,4 +37,5 @@ export const subSchoolParamsSchema = z.object({
 export type SchoolQueryDto = z.infer<typeof schoolQuerySchema>;
 export type CreateSubSchoolDto = z.infer<typeof createSubSchoolSchema>;
 export type UpdateSubSchoolDto = z.infer<typeof updateSubSchoolSchema>;
+export type SetThemeDto = z.infer<typeof setThemeSchema>;
 export type SubSchoolParamsDto = z.infer<typeof subSchoolParamsSchema>;

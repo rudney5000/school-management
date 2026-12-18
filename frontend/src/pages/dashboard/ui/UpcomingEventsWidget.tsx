@@ -127,7 +127,7 @@ export function UpcomingEventsWidget() {
           {canCreateEvent && (
             <Button
               size="sm"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1 shrink-0"
+              className="bg-brand hover:bg-brand-hover text-brand-foreground text-xs h-8 gap-1 shrink-0"
               onClick={() =>
                 navigate({
                   to: '/$locale/sub-schools/$subSchoolId/events',
@@ -160,7 +160,7 @@ export function UpcomingEventsWidget() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-zinc-800 truncate group-hover:text-indigo-700 transition-colors">
+                <div className="text-sm font-medium text-zinc-800 truncate group-hover:text-brand-ink transition-colors">
                   {event.title}
                 </div>
 

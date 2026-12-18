@@ -50,6 +50,8 @@
   --brand-end: #4f46e5;
   --brand-hover: #1245cc;
   --brand-foreground: #ffffff;
+  /* The brand as text or an icon on a card: a school's colour is moved to stay readable there. */
+  --brand-ink: var(--brand);
 
   --radius: 0.75rem;
 }
@@ -131,6 +133,7 @@
   --color-brand-end: var(--brand-end);
   --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-ink: var(--brand-ink);
 }
 
 @layer base {

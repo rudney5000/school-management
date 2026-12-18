@@ -56,6 +56,20 @@ export class SubSchoolsService {
     return subSchool;
   }
 
+  /** Sets the school's colour, or clears it (null) to go back to the default. */
+  async setThemeColor(id: string, color: string | null): Promise<SubSchoolRecord> {
+    const [subSchool] = await db
+      .update(subSchools)
+      .set({ themeColor: color, updatedAt: new Date() })
+      .where(eq(subSchools.id, id))
+      .returning();
+
+    if (!subSchool) {
+      throw new AppError('NOT_FOUND', 'Sous-école introuvable', 404);
+    }
+    return subSchool;
+  }
+
   async remove(id: string, schoolId: string): Promise<void> {
     await this.findById(id, schoolId);
     await db

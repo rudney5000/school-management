@@ -8,10 +8,13 @@ import { useState, useEffect } from 'react';
 import { VideoCallOverlay } from '@features/video-call/ui/VideoCallOverlay';
 import { useCapabilities } from '@entities/capabilities';
 import { SyncBanner } from '@/widgets/sync-banner/SyncBanner';
+import { useSchoolBrand } from '@entities/sub-school';
 
 export function DashboardLayout() {
   const auth = useAppSelector((state) => state.auth);
   const capabilities = useCapabilities();
+  // The colour of the school on screen, for every page of the dashboard.
+  useSchoolBrand();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 

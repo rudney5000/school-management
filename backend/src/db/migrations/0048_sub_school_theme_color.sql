@@ -1,0 +1,2 @@
+ALTER TABLE "sub_schools" ADD COLUMN "theme_color" varchar(7);--> statement-breakpoint
+ALTER TABLE "sub_schools" ADD CONSTRAINT "ck_sub_schools_theme_color" CHECK ("sub_schools"."theme_color" ~ '^#[0-9a-f]{6}$');
