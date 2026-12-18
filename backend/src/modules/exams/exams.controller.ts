@@ -10,6 +10,7 @@ import {
   UpdateExamInput,
 } from '@/modules/exams/exams.schema';
 import { AppError } from '@/shared/errors/app-error';
+import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class ExamsController {
@@ -22,6 +23,7 @@ export class ExamsController {
     const data = await this.service.findAll(subSchoolId, {
       classId,
       teacherUserId: teacherOnly ? req.user!.id : undefined,
+      onlyClassIds: await readableClassIds(req.user!),
     });
     respond(res, data);
   });
@@ -29,6 +31,10 @@ export class ExamsController {
   getById = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
+    const onlyClassIds = await readableClassIds(req.user!);
+    if (onlyClassIds && !onlyClassIds.includes(data.classId)) {
+      throw new AppError('FORBIDDEN', "Vous n'avez pas accès à cet examen", 403);
+    }
     respond(res, data);
   });
 

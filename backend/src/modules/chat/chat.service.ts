@@ -44,7 +44,7 @@ export class ChatService {
     const ids = memberRows.map((r) => r.conversationId);
     if (ids.length === 0) return [];
 
-    return db.query.conversations.findMany({
+    const rows = await db.query.conversations.findMany({
       where: and(inArray(conversations.id, ids), eq(conversations.subSchoolId, subSchoolId)),
       with: {
         members: {
@@ -53,6 +53,32 @@ export class ChatService {
       },
       orderBy: desc(conversations.updatedAt),
     });
+    if (rows.length === 0) return rows;
+
+    // One query for the preview line of every conversation: the newest message that was not deleted.
+    const latest = await db
+      .selectDistinctOn([messages.conversationId], {
+        id: messages.id,
+        conversationId: messages.conversationId,
+        senderId: messages.senderId,
+        type: messages.type,
+        content: messages.content,
+        createdAt: messages.createdAt,
+      })
+      .from(messages)
+      .where(
+        and(
+          inArray(
+            messages.conversationId,
+            rows.map((r) => r.id),
+          ),
+          eq(messages.isDeleted, false),
+        ),
+      )
+      .orderBy(messages.conversationId, desc(messages.createdAt));
+    const byConversation = new Map(latest.map((m) => [m.conversationId, m]));
+
+    return rows.map((row) => ({ ...row, lastMessage: byConversation.get(row.id) ?? null }));
   }
 
   async findById(id: string, userId: string) {

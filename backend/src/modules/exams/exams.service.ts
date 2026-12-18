@@ -70,9 +70,11 @@ export type ExamResultRecord = typeof examResults.$inferSelect;
 export class ExamsService {
   async findAll(
     subSchoolId: string,
-    filters?: { classId?: string; teacherUserId?: string },
+    filters?: { classId?: string; teacherUserId?: string; onlyClassIds?: string[] | null },
   ): Promise<ExamRecord[]> {
     let teacherId: string | undefined;
+
+    if (filters?.onlyClassIds && filters.onlyClassIds.length === 0) return [];
 
     if (filters?.teacherUserId) {
       const [user] = await db
@@ -94,6 +96,7 @@ export class ExamsService {
         and(
           eq(exams.subSchoolId, subSchoolId),
           filters?.classId ? eq(exams.classId, filters.classId) : undefined,
+          filters?.onlyClassIds ? inArray(exams.classId, filters.onlyClassIds) : undefined,
           teacherId ? eq(courses.teacherId, teacherId) : undefined,
         ),
       );

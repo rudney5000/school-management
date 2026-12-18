@@ -4,6 +4,7 @@ import { respond } from '@/shared/utils/respond';
 import type { CreateScheduleDto, UpdateScheduleDto } from '@/modules/schedules/schedules.schema';
 import { SchedulesService } from '@/modules/schedules/schedules.service';
 import { AppError } from '@/shared/errors/app-error';
+import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class SchedulesController {
@@ -11,7 +12,7 @@ export class SchedulesController {
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.findAll(subSchoolId);
+    const data = await this.service.findAll(subSchoolId, await readableClassIds(req.user!));
     respond(res, data);
   });
 
@@ -27,6 +28,10 @@ export class SchedulesController {
   getById = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
+    const onlyClassIds = await readableClassIds(req.user!);
+    if (onlyClassIds && !onlyClassIds.includes(data.classId)) {
+      throw new AppError('FORBIDDEN', "Vous n'avez pas accès à cet emploi du temps", 403);
+    }
     respond(res, data);
   });
 

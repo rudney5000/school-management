@@ -6,7 +6,7 @@ import { GradesService } from './grades.service';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.resolver';
-import { readableStudentIds } from '@/shared/utils/resolvers/readable-students';
+import { readableStudentIds, teacherScope } from '@/shared/utils/resolvers/readable-students';
 import { AppError } from '@/shared/errors/app-error';
 
 export class GradesController {
@@ -19,6 +19,7 @@ export class GradesController {
       subSchoolId,
       { classId, courseId, academicPeriodId, studentId },
       (await readableStudentIds(req.user!)) ?? undefined,
+      (await teacherScope(req.user!))?.courseIds,
     );
     respond(res, data);
   });
@@ -27,7 +28,11 @@ export class GradesController {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
     const readable = await readableStudentIds(req.user!);
-    if (readable && !readable.includes(data.studentId)) {
+    const taught = (await teacherScope(req.user!))?.courseIds;
+    if (
+      (readable && !readable.includes(data.studentId)) ||
+      (taught && !taught.includes(data.courseId))
+    ) {
       throw new AppError('FORBIDDEN', 'Accès refusé', 403);
     }
     respond(res, data);

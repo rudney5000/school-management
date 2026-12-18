@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   classes,
@@ -23,11 +23,19 @@ export type StudentWithClass = StudentRecord & {
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export class StudentsService {
-  async findAll(subSchoolId: string): Promise<StudentWithClass[]> {
+  /** `onlyIds`: a student, a parent or a teacher reads only the students it may. */
+  async findAll(subSchoolId: string, onlyIds?: string[] | null): Promise<StudentWithClass[]> {
+    if (onlyIds && onlyIds.length === 0) return [];
     const rows = await db
       .select()
       .from(students)
-      .where(and(eq(students.subSchoolId, subSchoolId), isNull(students.deletedAt)));
+      .where(
+        and(
+          eq(students.subSchoolId, subSchoolId),
+          isNull(students.deletedAt),
+          onlyIds ? inArray(students.id, onlyIds) : undefined,
+        ),
+      );
 
     const classOf = await currentClassByStudent(rows.map((row) => row.id));
     return rows.map((row) => ({
