@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   withPeriodRules,
@@ -27,7 +27,10 @@ export class GradesService {
       academicPeriodId?: string;
       studentId?: string;
     },
+    /** When set, only the grades of these students: what a student or a parent may read. */
+    onlyStudentIds?: string[],
   ): Promise<GradeRecord[]> {
+    if (onlyStudentIds?.length === 0) return [];
     return db
       .select()
       .from(grades)
@@ -41,6 +44,7 @@ export class GradesService {
             ? eq(grades.academicPeriodId, filters.academicPeriodId)
             : undefined,
           filters?.studentId ? eq(grades.studentId, filters.studentId) : undefined,
+          onlyStudentIds ? inArray(grades.studentId, onlyStudentIds) : undefined,
         ),
       )
       .then((rows) => rows.map((r) => r.grades));

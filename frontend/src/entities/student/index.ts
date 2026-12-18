@@ -8,6 +8,7 @@ export * from './lib/useDeleteStudent';
 export * from './lib/useClassmates';
 export * from './lib/useUnassignedStudents';
 export * from './lib/useMyChildren';
+export * from './lib/useMyStudent';
 export * from './lib/useStudentsList';
 export * from './model/types';
 export * from './model/selectors';

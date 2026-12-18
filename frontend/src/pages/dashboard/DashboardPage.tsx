@@ -7,8 +7,26 @@ import {
   UpcomingEventsWidget,
   GradeDistributionChart,
 } from '@/pages/dashboard/ui';
+import { useAppSelector } from '@shared/store/hooks';
+import { selectRole } from '@features/auth/model/selectors';
+
+/** A parent or a student sees their timetable and the events; the figures of the school are for its staff. */
+const FAMILY_ROLES = ['parent', 'student'];
 
 export function DashboardPage() {
+  const role = useAppSelector(selectRole);
+
+  if (role && FAMILY_ROLES.includes(role)) {
+    return (
+      <div className="px-4 md:px-6 lg:px-8 py-4 md:py-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <ScheduleWidget />
+          <UpcomingEventsWidget />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 md:space-y-6 px-4 md:px-6 lg:px-8 py-4 md:py-6">
       <StatsCards />

@@ -10,8 +10,6 @@ import { Status } from '@shared/helperClass/CommonResponse';
 import type { Schedule } from '@entities/schedule';
 import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
-import { classApi } from '@entities/class';
-import { courseApi } from '@entities/courses';
 import { useAppSelector } from '@shared/store/hooks';
 import { formatTimeOfDay } from '../lib/dateLocale';
 
@@ -57,29 +55,15 @@ export function ScheduleWidget() {
 
     const fetchSchedule = async () => {
       try {
-        const [scheduleResponse, classesResponse, coursesResponse] = await Promise.all([
-          scheduleApi.getAll({ subSchoolId }),
-          classApi.getAll({ subSchoolId }),
-          courseApi.getAll({ subSchoolId }),
-        ]);
+        // A parent sees the day of their children's classes, not of the whole school.
+        const scheduleResponse =
+          role === 'parent'
+            ? await scheduleApi.getMyChildrenSchedules(subSchoolId)
+            : await scheduleApi.getAll({ subSchoolId });
 
         if (scheduleResponse.status !== Status.Success || !Array.isArray(scheduleResponse.result)) {
           setLoading(false);
           return;
-        }
-
-        const classNameById = new Map<string, string>();
-        if (classesResponse.status === Status.Success && Array.isArray(classesResponse.result)) {
-          for (const c of classesResponse.result) {
-            classNameById.set(c.id, c.name);
-          }
-        }
-
-        const courseNameById = new Map<string, string>();
-        if (coursesResponse.status === Status.Success && Array.isArray(coursesResponse.result)) {
-          for (const c of coursesResponse.result) {
-            courseNameById.set(c.id, c.name);
-          }
         }
 
         const today = new Date();
@@ -107,15 +91,10 @@ export function ScheduleWidget() {
             status = 'next';
           }
 
-          const courseName =
-            courseNameById.get(s.courseId) ?? t('dashboard.widgets.scheduleWidget.course');
-          const className =
-            classNameById.get(s.classId) ?? t('dashboard.widgets.scheduleWidget.class');
-
           return {
             id: s.id,
             startTime: s.startTime,
-            course: `${courseName} — ${className}`,
+            course: `${s.course.name} — ${s.class.name}`,
             room: s.room ?? t('dashboard.widgets.scheduleWidget.noRoomAssigned'),
             status,
           };
@@ -129,7 +108,7 @@ export function ScheduleWidget() {
       }
     };
     fetchSchedule();
-  }, [subSchoolId]);
+  }, [subSchoolId, role]);
 
   if (loading) {
     return (

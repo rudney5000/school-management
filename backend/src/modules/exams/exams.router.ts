@@ -13,7 +13,7 @@ import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { validate } from '@/shared/utils/validate';
 import { subSchoolQuerySchema, updateStudentSchema } from '@/modules/students/students.schema';
-import { restrictToOwnChild } from '@/middleware/restrict-to-own-child';
+import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
 
 const examsController = new ExamsController();
 const examResultsController = new ExamResultsController();
@@ -116,7 +116,8 @@ router.delete(
 router.get(
   '/:examId/results',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'student', 'super_admin'),
+  // Every student's mark in the exam: not for a student, who has their own route below.
+  authorize('admin', 'director', 'teacher', 'super_admin'),
   validate({
     params: examResultsParamsSchema,
     query: subSchoolQuerySchema,
@@ -132,7 +133,7 @@ router.get(
     params: studentResultsParamsSchema,
     query: subSchoolQuerySchema,
   }),
-  restrictToOwnChild,
+  restrictToOwnStudent(),
   examResultsController.getByStudent,
 );
 

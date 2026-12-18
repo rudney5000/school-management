@@ -9,6 +9,7 @@ import {
 } from '@/modules/students/students.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
 
 const router = Router();
 const controller = new StudentsController();
@@ -22,17 +23,7 @@ router.get(
   }),
   controller.getAll,
 );
-router.get(
-  '/:id',
-  authenticate,
-  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin'),
-  validate({
-    params: studentParamsSchema,
-    query: subSchoolQuerySchema,
-  }),
-  controller.getById,
-);
-
+// The fixed paths come before `/:id`, which would take "unassigned" for an id.
 router.get(
   '/unassigned',
   authenticate,
@@ -41,6 +32,28 @@ router.get(
     query: subSchoolQuerySchema,
   }),
   controller.getUnassigned,
+);
+
+router.get(
+  '/me',
+  authenticate,
+  authorize('student'),
+  validate({
+    query: subSchoolQuerySchema,
+  }),
+  controller.getMe,
+);
+
+router.get(
+  '/:id',
+  authenticate,
+  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin'),
+  validate({
+    params: studentParamsSchema,
+    query: subSchoolQuerySchema,
+  }),
+  restrictToOwnStudent('id'),
+  controller.getById,
 );
 
 router.get(
