@@ -1609,7 +1609,7 @@
     "library": {
       "issue": "Émettre un document",
       "readOnly": "Lecture seule : seuls le directeur et l'équipe de la plateforme peuvent créer, modifier ou ranger les modèles.",
-      "subtitle": "Créez les modèles propres à votre école : certificats, attestations, contrats, reçus. Clic droit sur un dossier ou un modèle pour plus d'actions.",
+      "subtitle": "Créez les modèles propres à votre école : certificats, attestations, contrats, reçus. Le menu ⋯ de chaque ligne donne accès aux autres actions.",
       "newFolder": "Nouveau dossier",
       "newTemplate": "Nouveau modèle",
       "newTemplateHere": "Nouveau modèle ici",
@@ -1654,7 +1654,8 @@
         "NOT_FOUND": "Élément introuvable, la liste a peut-être changé.",
         "FORBIDDEN": "Vous n'avez pas accès à cette école.",
         "NOT_CONFIGURED": "Le serveur n'est pas configuré pour les documents (APP_BASE_URL manquante)."
-      }
+      },
+      "actions": "Actions"
     },
     "title": "Modèles de documents",
     "empty": "Aucun modèle pour l'instant. Créez-en un à partir d'un modèle de départ.",

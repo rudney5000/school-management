@@ -1,4 +1,4 @@
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import {
@@ -11,6 +11,7 @@ import {
   Folder,
   FolderPlus,
   GripVertical,
+  MoreHorizontal,
   PenLine,
   Plus,
   Search,
@@ -33,6 +34,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Input,
   Label,
   Spinner,
@@ -56,7 +62,22 @@ import {
 } from '@entities/issued-document';
 
 const MANAGERS = ['director', 'secretary', 'super_admin'];
-const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_5rem_7rem_5rem_8rem] items-center gap-3';
+// The table adapts to the width it is given, not to the screen: name and actions
+// always, then the status, then fields, version and date.
+const COLUMNS =
+  'grid grid-cols-[minmax(0,1fr)_2.5rem] @xl:grid-cols-[minmax(0,1fr)_7rem_2.5rem] @3xl:grid-cols-[minmax(0,1fr)_5rem_7rem_5rem_8rem_2.5rem] items-center gap-2 @xl:gap-3';
+const FROM_XL = 'hidden @xl:block';
+const FROM_3XL = 'hidden @3xl:block';
+
+type MenuEntry = {
+  key: string;
+  icon: ReactNode;
+  label: string;
+  onSelect: () => void;
+  tone?: 'primary' | 'destructive';
+  /** A line above, to set this entry apart from the group before it. */
+  separated?: boolean;
+};
 
 type Filter = 'all' | 'published' | 'drafts';
 type Dragged = { kind: 'folder' | 'template'; id: string };
@@ -678,75 +699,139 @@ export default function DocumentTemplatesPage() {
 
   // ── Rendering ──────────────────────────────────────────────────────────
 
-  const menu = (row: Row) => {
+  const entries = (row: Row): MenuEntry[] => {
     const here = row.kind === 'folder' ? row.folder.id : row.template.folderId;
-    return (
-      <ContextMenuContent>
-        {row.kind === 'template' && (
-          <>
-            <ContextMenuItem variant="primary" onSelect={() => openEditor(row.template)}>
-              <PenLine />
-              {t('templatesPage.library.openEditor')}
-            </ContextMenuItem>
-            {row.template.documentType === 'free' && isPublished(row.template) && (
-              <ContextMenuItem
-                onSelect={() =>
-                  navigate({
-                    to: '/$locale/sub-schools/$subSchoolId/documents/new/$templateId',
-                    params: { locale, subSchoolId: subSchoolId ?? '', templateId: row.template.id },
-                  })
-                }
-              >
-                <FileText />
-                {t('templatesPage.library.issue')}
-              </ContextMenuItem>
-            )}
-            <ContextMenuSeparator />
-          </>
-        )}
-        {canManage && (
-          <>
-            <ContextMenuItem onSelect={() => askNewTemplate(here)}>
-              <FilePlus2 />
-              {t('templatesPage.library.newTemplateHere')}
-            </ContextMenuItem>
-            <ContextMenuItem onSelect={() => askNewFolder(here)}>
-              <FolderPlus />
-              {t('templatesPage.library.newFolderHere')}
-            </ContextMenuItem>
-            <ContextMenuSeparator />
-            {row.kind === 'template' && (
-              <ContextMenuItem onSelect={() => askDuplicate(row.template)}>
-                <Copy />
-                {t('templatesPage.library.duplicate')}
-              </ContextMenuItem>
-            )}
-            <ContextMenuItem onSelect={() => askRename(row)}>
-              <TextCursorInput />
-              {t('templatesPage.library.rename')}
-            </ContextMenuItem>
-            <ContextMenuItem onSelect={() => askMove(row)}>
-              <ArrowRight />
-              {t('templatesPage.library.moveTo')}
-            </ContextMenuItem>
-            <ContextMenuSeparator />
-            <ContextMenuItem variant="destructive" onSelect={() => askDelete(row)}>
-              <Trash2 />
-              {t('templatesPage.library.delete')}
-            </ContextMenuItem>
-          </>
-        )}
-      </ContextMenuContent>
-    );
+    const list: MenuEntry[] = [];
+    if (row.kind === 'template') {
+      const { template } = row;
+      list.push({
+        key: 'open',
+        icon: <PenLine />,
+        label: t('templatesPage.library.openEditor'),
+        onSelect: () => openEditor(template),
+        tone: 'primary',
+      });
+      if (template.documentType === 'free' && isPublished(template)) {
+        list.push({
+          key: 'issue',
+          icon: <FileText />,
+          label: t('templatesPage.library.issue'),
+          onSelect: () =>
+            navigate({
+              to: '/$locale/sub-schools/$subSchoolId/documents/new/$templateId',
+              params: { locale, subSchoolId: subSchoolId ?? '', templateId: template.id },
+            }),
+        });
+      }
+    }
+    if (canManage) {
+      list.push(
+        {
+          key: 'newTemplate',
+          icon: <FilePlus2 />,
+          label: t('templatesPage.library.newTemplateHere'),
+          onSelect: () => askNewTemplate(here),
+          separated: row.kind === 'template',
+        },
+        {
+          key: 'newFolder',
+          icon: <FolderPlus />,
+          label: t('templatesPage.library.newFolderHere'),
+          onSelect: () => askNewFolder(here),
+        },
+      );
+      if (row.kind === 'template') {
+        const { template } = row;
+        list.push({
+          key: 'duplicate',
+          icon: <Copy />,
+          label: t('templatesPage.library.duplicate'),
+          onSelect: () => askDuplicate(template),
+          separated: true,
+        });
+      }
+      list.push(
+        {
+          key: 'rename',
+          icon: <TextCursorInput />,
+          label: t('templatesPage.library.rename'),
+          onSelect: () => askRename(row),
+          separated: row.kind === 'folder',
+        },
+        {
+          key: 'move',
+          icon: <ArrowRight />,
+          label: t('templatesPage.library.moveTo'),
+          onSelect: () => askMove(row),
+        },
+        {
+          key: 'delete',
+          icon: <Trash2 />,
+          label: t('templatesPage.library.delete'),
+          onSelect: () => askDelete(row),
+          tone: 'destructive',
+          separated: true,
+        },
+      );
+    }
+    return list;
   };
 
-  const indent = (depth: number) => ({ paddingLeft: `${0.75 + depth * 1.75}rem` });
+  // Right-click on a computer.
+  const menu = (row: Row) => (
+    <ContextMenuContent>
+      {entries(row).map((entry) => (
+        <Fragment key={entry.key}>
+          {entry.separated && <ContextMenuSeparator />}
+          <ContextMenuItem variant={entry.tone} onSelect={entry.onSelect}>
+            {entry.icon}
+            {entry.label}
+          </ContextMenuItem>
+        </Fragment>
+      ))}
+    </ContextMenuContent>
+  );
+
+  // The same actions behind a button, for a finger or a keyboard.
+  const actionsButton = (row: Row) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-9 justify-self-end"
+          aria-label={t('templatesPage.library.actions')}
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+        >
+          <MoreHorizontal className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-48">
+        {entries(row).map((entry) => (
+          <Fragment key={entry.key}>
+            {entry.separated && <DropdownMenuSeparator />}
+            <DropdownMenuItem
+              variant={entry.tone === 'destructive' ? 'destructive' : 'default'}
+              className={entry.tone === 'primary' ? 'font-medium text-primary' : undefined}
+              onSelect={entry.onSelect}
+            >
+              {entry.icon}
+              {entry.label}
+            </DropdownMenuItem>
+          </Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const indent = (depth: number) => ({ paddingLeft: `${0.5 + depth * 1.25}rem` });
 
   const renderRow = (row: Row) => {
     const key = rowKey(row);
     const target = dropTarget === key;
     const grip = canManage && !narrowed && (
-      <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground/60" />
+      <GripVertical className="hidden size-4 shrink-0 cursor-grab text-muted-foreground/60 @xl:block" />
     );
     if (row.kind === 'folder') {
       const open = narrowed || !closed.has(row.folder.id);
@@ -757,7 +842,7 @@ export default function DocumentTemplatesPage() {
               {...dragProps(row)}
               className={cn(
                 COLUMNS,
-                'min-h-14 border-b py-2 pr-4 hover:bg-muted/40',
+                'min-h-14 border-b py-2 pr-1 hover:bg-muted/40 @xl:pr-2',
                 target && 'bg-primary/10 ring-2 ring-primary ring-inset',
               )}
               onClick={() =>
@@ -777,15 +862,16 @@ export default function DocumentTemplatesPage() {
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 )}
                 <Folder className="size-5 shrink-0 fill-amber-300 text-amber-500" />
-                <span className="truncate font-medium">{row.folder.name}</span>
+                <span className="min-w-0 break-words font-medium">{row.folder.name}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">
                   {t('templatesPage.library.models', { count: row.count })}
                 </span>
               </div>
-              <span className="text-muted-foreground">—</span>
-              <span />
-              <span />
-              <span />
+              <span className={FROM_XL} />
+              <span className={FROM_3XL} />
+              <span className={FROM_3XL} />
+              <span className={FROM_3XL} />
+              {actionsButton(row)}
             </div>
           </ContextMenuTrigger>
           {menu(row)}
@@ -794,6 +880,18 @@ export default function DocumentTemplatesPage() {
     }
     const tpl = row.template;
     const version = tpl.activeVersion;
+    const status = isPublished(tpl) ? (
+      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+        {t('templatesPage.library.published')}
+      </span>
+    ) : (
+      <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+        {t('templatesPage.library.draft')}
+      </span>
+    );
+    const modified = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+      new Date(tpl.updatedAt),
+    );
     return (
       <ContextMenu key={key}>
         <ContextMenuTrigger asChild>
@@ -802,40 +900,37 @@ export default function DocumentTemplatesPage() {
             onDoubleClick={() => openEditor(tpl)}
             className={cn(
               COLUMNS,
-              'min-h-14 border-b py-2 pr-4 hover:bg-muted/40 data-[state=open]:bg-primary/5 data-[state=open]:shadow-[inset_3px_0_0_var(--color-primary)]',
+              'min-h-14 border-b py-2 pr-1 hover:bg-muted/40 @xl:pr-2 data-[state=open]:bg-primary/5 data-[state=open]:shadow-[inset_3px_0_0_var(--color-primary)]',
               target && 'shadow-[inset_0_2px_0_var(--color-primary)]',
             )}
           >
             <div className="flex min-w-0 items-center gap-2" style={indent(row.depth + 1)}>
               {grip}
               <FileText className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">{tpl.name}</span>
-              {isSingleTemplateType(tpl.documentType) && (
-                <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-                  {t(`templateEditor.types.${tpl.documentType}`)}
-                </span>
-              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="min-w-0 break-words">{tpl.name}</span>
+                  {isSingleTemplateType(tpl.documentType) && (
+                    <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+                      {t(`templateEditor.types.${tpl.documentType}`)}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 flex items-center gap-2 @xl:hidden">
+                  {status}
+                  <span className="text-xs text-muted-foreground">{modified}</span>
+                </div>
+              </div>
             </div>
-            <span className="tabular-nums">
+            <span className={cn(FROM_3XL, 'tabular-nums')}>
               {tpl.documentType === 'free' ? fieldCount(tpl) : '—'}
             </span>
-            <span>
-              {isPublished(tpl) ? (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  {t('templatesPage.library.published')}
-                </span>
-              ) : (
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  {t('templatesPage.library.draft')}
-                </span>
-              )}
+            <span className={FROM_XL}>{status}</span>
+            <span className={cn(FROM_3XL, 'tabular-nums')}>
+              {version !== null ? `v${version}` : '—'}
             </span>
-            <span className="tabular-nums">{version !== null ? `v${version}` : '—'}</span>
-            <span className="text-sm text-muted-foreground">
-              {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-                new Date(tpl.updatedAt),
-              )}
-            </span>
+            <span className={cn(FROM_3XL, 'text-sm text-muted-foreground')}>{modified}</span>
+            {actionsButton(row)}
           </div>
         </ContextMenuTrigger>
         {menu(row)}
@@ -845,10 +940,12 @@ export default function DocumentTemplatesPage() {
 
   return (
     <div className="min-h-screen bg-secondary/40">
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">{t('templatesPage.title')}</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {t('templatesPage.title')}
+            </h1>
             <p className="text-muted-foreground">{t('templatesPage.library.subtitle')}</p>
             {!canManage && (
               <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -857,12 +954,16 @@ export default function DocumentTemplatesPage() {
             )}
           </div>
           {canManage && (
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => askNewFolder(null)}>
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+              <Button
+                variant="outline"
+                className="grow sm:grow-0"
+                onClick={() => askNewFolder(null)}
+              >
                 <FolderPlus className="mr-2 size-4" />
                 {t('templatesPage.library.newFolder')}
               </Button>
-              <Button onClick={() => askNewTemplate(null)}>
+              <Button className="grow sm:grow-0" onClick={() => askNewTemplate(null)}>
                 <Plus className="mr-2 size-4" />
                 {t('templatesPage.library.newTemplate')}
               </Button>
@@ -880,14 +981,14 @@ export default function DocumentTemplatesPage() {
               className="bg-background pl-9"
             />
           </div>
-          <div className="flex rounded-lg bg-muted p-1">
+          <div className="flex max-w-full overflow-x-auto rounded-lg bg-muted p-1">
             {(['all', 'published', 'drafts'] as const).map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition',
+                  'shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition',
                   filter === key ? 'bg-background shadow-sm' : 'text-muted-foreground',
                 )}
               >
@@ -898,19 +999,20 @@ export default function DocumentTemplatesPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-          <div className="min-w-[44rem]">
+        <div className="@container overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+          <div>
             <div
               className={cn(
                 COLUMNS,
-                'border-b bg-muted/40 py-3 pr-4 pl-3 text-xs font-medium tracking-wider text-muted-foreground uppercase',
+                'border-b bg-muted/40 py-3 pr-1 pl-3 text-xs font-medium tracking-wider text-muted-foreground uppercase @xl:pr-2',
               )}
             >
               <span>{t('templatesPage.library.columns.name')}</span>
-              <span>{t('templatesPage.library.columns.fields')}</span>
-              <span>{t('templatesPage.library.columns.status')}</span>
-              <span>{t('templatesPage.library.columns.version')}</span>
-              <span>{t('templatesPage.library.columns.modified')}</span>
+              <span className={FROM_3XL}>{t('templatesPage.library.columns.fields')}</span>
+              <span className={FROM_XL}>{t('templatesPage.library.columns.status')}</span>
+              <span className={FROM_3XL}>{t('templatesPage.library.columns.version')}</span>
+              <span className={FROM_3XL}>{t('templatesPage.library.columns.modified')}</span>
+              <span />
             </div>
             {isLoading ? (
               <div className="py-16 text-center">

@@ -1585,7 +1585,7 @@
     "library": {
       "issue": "Issue a document",
       "readOnly": "Read only: only the director and the platform team can create, edit or file templates.",
-      "subtitle": "Create your school's own templates: certificates, attestations, contracts, receipts. Right-click a folder or a template for more actions.",
+      "subtitle": "Create your school's own templates: certificates, attestations, contracts, receipts. The ⋯ menu on each row gives access to the other actions.",
       "newFolder": "New folder",
       "newTemplate": "New template",
       "newTemplateHere": "New template here",
@@ -1630,7 +1630,8 @@
         "NOT_FOUND": "Item not found, the list may have changed.",
         "FORBIDDEN": "You have no access to this school.",
         "NOT_CONFIGURED": "The server is not configured for documents (APP_BASE_URL missing)."
-      }
+      },
+      "actions": "Actions"
     },
     "title": "Document templates",
     "empty": "No template yet. Create one from a starter.",
