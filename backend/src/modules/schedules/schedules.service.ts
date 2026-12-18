@@ -1,17 +1,58 @@
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import { enrollments, isActiveEnrollment, parentStudents, schedules, users } from '@/db/schema';
+import {
+  classes,
+  courses,
+  enrollments,
+  isActiveEnrollment,
+  parentStudents,
+  schedules,
+  teachers,
+  users,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateScheduleDto, UpdateScheduleDto } from './schedules.schema';
 
 export type ScheduleRecord = typeof schedules.$inferSelect;
 
+/** A slot as the timetable shows it: the row plus the names behind its three ids. */
+export type ScheduleWithNames = ScheduleRecord & {
+  class: { id: string; name: string };
+  course: { id: string; name: string };
+  teacher: { id: string; firstName: string; lastName: string };
+};
+
 export class SchedulesService {
-  async findAll(subSchoolId: string): Promise<ScheduleRecord[]> {
-    return db
-      .select()
+  /** Slots matching `where`, each with the class, course and teacher it is about. */
+  private async listWithNames(where: SQL | undefined): Promise<ScheduleWithNames[]> {
+    const rows = await db
+      .select({
+        schedule: schedules,
+        className: classes.name,
+        courseName: courses.name,
+        teacherFirstName: teachers.firstName,
+        teacherLastName: teachers.lastName,
+      })
       .from(schedules)
-      .where(and(eq(schedules.subSchoolId, subSchoolId)));
+      .innerJoin(classes, eq(classes.id, schedules.classId))
+      .innerJoin(courses, eq(courses.id, schedules.courseId))
+      .innerJoin(teachers, eq(teachers.id, schedules.teacherId))
+      .where(where);
+
+    return rows.map((r) => ({
+      ...r.schedule,
+      class: { id: r.schedule.classId, name: r.className },
+      course: { id: r.schedule.courseId, name: r.courseName },
+      teacher: {
+        id: r.schedule.teacherId,
+        firstName: r.teacherFirstName,
+        lastName: r.teacherLastName,
+      },
+    }));
+  }
+
+  async findAll(subSchoolId: string): Promise<ScheduleWithNames[]> {
+    return this.listWithNames(eq(schedules.subSchoolId, subSchoolId));
   }
 
   async findById(id: string, subSchoolId: string): Promise<ScheduleRecord> {
@@ -69,7 +110,10 @@ export class SchedulesService {
       .where(and(eq(schedules.id, id), eq(schedules.subSchoolId, subSchoolId)));
   }
 
-  async resolveSchedulesForParent(userId: string, subSchoolId: string): Promise<ScheduleRecord[]> {
+  async resolveSchedulesForParent(
+    userId: string,
+    subSchoolId: string,
+  ): Promise<ScheduleWithNames[]> {
     const [userRecord] = await db
       .select({ parentId: users.parentId })
       .from(users)
@@ -96,9 +140,8 @@ export class SchedulesService {
     const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
     if (classIds.length === 0) return [];
 
-    return db
-      .select()
-      .from(schedules)
-      .where(and(inArray(schedules.classId, classIds), eq(schedules.subSchoolId, subSchoolId)));
+    return this.listWithNames(
+      and(inArray(schedules.classId, classIds), eq(schedules.subSchoolId, subSchoolId)),
+    );
   }
 }

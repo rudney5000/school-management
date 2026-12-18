@@ -1,7 +1,12 @@
 import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
 import type { ScheduleParamsDto, ScheduleListQueryDto } from '@entities/schedule/model/dto';
-import type { CreateScheduleDto, Schedule, UpdateScheduleDto } from '@entities/schedule';
+import type {
+  CreateScheduleDto,
+  Schedule,
+  ScheduleWithRelations,
+  UpdateScheduleDto,
+} from '@entities/schedule';
 
 export class ScheduleApi extends ApiWrapper {
   constructor() {
@@ -9,16 +14,16 @@ export class ScheduleApi extends ApiWrapper {
   }
 
   getAll(params?: ScheduleListQueryDto) {
-    return this.handleRequest<Schedule[]>(
+    return this.handleRequest<ScheduleWithRelations[]>(
       this._baseApi.get('/schedules', params),
-      (raw) => raw as Schedule[],
+      (raw) => raw as ScheduleWithRelations[],
     );
   }
 
   getMyChildrenSchedules(subSchoolId: string) {
-    return this.handleRequest<Schedule[]>(
+    return this.handleRequest<ScheduleWithRelations[]>(
       this._baseApi.get('/schedules/me/children', { subSchoolId }),
-      (raw) => raw as Schedule[],
+      (raw) => raw as ScheduleWithRelations[],
     );
   }
 
