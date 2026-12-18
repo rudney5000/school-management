@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn, useTranslation } from '@shared/lib';
 import { Button } from '@shared/ui';
 import type { Schedule } from '@entities/schedule';
+import { DAY_ORDER, mondayFirstIndex, weekdayLabels } from '../lib/weekdays';
 
 type ScheduleCalendarProps<T extends Schedule = Schedule> = {
   currentDate: Date;
@@ -15,16 +16,6 @@ const DAY_BG_COLORS = ['bg-[#E8F5F0]', 'bg-[#EDE9FF]', 'bg-[#FFF8E6]', 'bg-[#FFE
 
 const DAY_TEXT_COLORS = ['text-emerald-600', 'text-purple-600', 'text-amber-600', 'text-rose-600'];
 
-const DAY_ORDER = [
-  'SUNDAY',
-  'MONDAY',
-  'TUESDAY',
-  'WEDNESDAY',
-  'THURSDAY',
-  'FRIDAY',
-  'SATURDAY',
-] as const;
-
 export const ScheduleCalendar = <T extends Schedule>({
   currentDate,
   onMonthChange,
@@ -32,14 +23,14 @@ export const ScheduleCalendar = <T extends Schedule>({
   schedules,
   onScheduleClick,
 }: ScheduleCalendarProps<T>) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
     const month = date.getMonth();
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-    const startDay = firstDay.getDay();
+    const startDay = mondayFirstIndex(firstDay);
     const totalDays = lastDay.getDate();
 
     const days = [];
@@ -58,7 +49,7 @@ export const ScheduleCalendar = <T extends Schedule>({
   };
 
   const getDayColorIndex = (dayOfWeek: string) => {
-    return DAY_ORDER.indexOf(dayOfWeek as (typeof DAY_ORDER)[number]) % DAY_BG_COLORS.length;
+    return DAY_ORDER.indexOf(dayOfWeek as Schedule['dayOfWeek']) % DAY_BG_COLORS.length;
   };
 
   const isToday = (day: Date) => {
@@ -71,15 +62,17 @@ export const ScheduleCalendar = <T extends Schedule>({
   };
 
   const days = getDaysInMonth(currentDate);
-  const monthName = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-  const today = new Date();
+  const monthName = currentDate.toLocaleDateString(locale, {
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" onClick={onTodayClick} className="rounded-xl gap-2">
-            {t('dashboard.schedules.calendar.today')} {today.getDate()} ▼
+      <div className="mb-4 sm:mb-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="outline" size="sm" onClick={onTodayClick} className="rounded-xl">
+            {t('dashboard.schedules.calendar.today')}
           </Button>
           <div className="flex items-center gap-2">
             <Button
@@ -94,7 +87,7 @@ export const ScheduleCalendar = <T extends Schedule>({
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-lg font-semibold text-zinc-900 min-w-[150px] text-center">
+            <span className="min-w-36 text-center text-base font-semibold text-zinc-900 sm:text-lg">
               {monthName.charAt(0).toUpperCase() + monthName.slice(1)}
             </span>
             <Button
@@ -113,19 +106,19 @@ export const ScheduleCalendar = <T extends Schedule>({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-zinc-200 p-4 overflow-y-auto">
-        <div className="grid grid-cols-7 gap-2 mb-2">
-          {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => (
+      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-zinc-200 p-2 sm:p-4 overflow-y-auto">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
+          {weekdayLabels(locale).map((day) => (
             <div
               key={day}
-              className="text-center text-xs font-semibold text-zinc-400 uppercase tracking-wider py-2"
+              className="truncate text-center text-[10px] font-semibold uppercase tracking-wide text-zinc-400 py-2 sm:text-xs sm:tracking-wider"
             >
               {day}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {days.map((day, index) => {
             if (!day) {
               return <div key={`empty-${index}`} className="aspect-square" />;
@@ -142,7 +135,8 @@ export const ScheduleCalendar = <T extends Schedule>({
                 key={day.toISOString()}
                 onClick={() => daySchedules[0] && onScheduleClick?.(daySchedules[0])}
                 className={cn(
-                  'aspect-square rounded-xl border-2 p-2 flex flex-col gap-1 transition-all hover:border-zinc-300 cursor-pointer',
+                  'aspect-square rounded-lg border-2 p-1 sm:rounded-xl sm:p-2 flex flex-col gap-1 transition-all hover:border-zinc-300',
+                  onScheduleClick && hasSchedules && 'cursor-pointer',
                   isCurrentDay
                     ? 'border-[#1755EC] bg-[#1755EC] text-white'
                     : hasSchedules
@@ -164,8 +158,12 @@ export const ScheduleCalendar = <T extends Schedule>({
                       'text-xs font-medium mt-auto',
                       isCurrentDay ? 'text-white/80' : DAY_TEXT_COLORS[colorIndex],
                     )}
+                    title={t('dashboard.schedules.task', { count: daySchedules.length })}
                   >
-                    {t('dashboard.schedules.task', { count: daySchedules.length })}
+                    <span className="sm:hidden">{daySchedules.length}</span>
+                    <span className="hidden sm:inline">
+                      {t('dashboard.schedules.task', { count: daySchedules.length })}
+                    </span>
                   </span>
                 )}
               </div>

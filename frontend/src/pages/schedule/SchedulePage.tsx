@@ -22,10 +22,10 @@ const SchedulePage = () => {
   const [isAddOpen, setIsAddOpen] = React.useState(false);
   const [scheduleToEdit, setScheduleToEdit] = React.useState<ScheduleWithRelations>();
   const [scheduleToDelete, setScheduleToDelete] = React.useState<ScheduleWithRelations>();
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   const role = useAppSelector((s) => s.auth.role);
-  const isParent = role === 'parent';
+  // The server only lets the school administrator change the timetable.
+  const canEdit = role === 'admin';
 
   const { data: schedules, isLoading, isError } = useSchedulesList(subSchoolId);
 
@@ -58,97 +58,50 @@ const SchedulePage = () => {
     );
   if (isError) return <div className="p-8">{t('dashboard.schedules.error')}</div>;
 
-  const schedulesWithRelations: ScheduleWithRelations[] = (schedules ?? []).map((s) => ({
-    ...s,
-    class: { id: s.classId, name: `Class ${s.classId.slice(0, 4)}` },
-    course: { id: s.courseId, name: `Course ${s.courseId.slice(0, 4)}` },
-    teacher: { id: s.teacherId, firstName: 'John', lastName: 'Doe' },
-  }));
+  const slots = schedules ?? [];
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-zinc-50">
-      <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b border-zinc-200">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900">{t('dashboard.schedules.title')}</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">{t('dashboard.schedules.subtitle')}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {!isParent && (
-            <Button
-              onClick={() => setIsAddOpen(true)}
-              className="h-9 rounded-xl bg-[#1755EC] hover:bg-[#1755EC]/90 shadow-sm gap-2 px-4 text-sm"
-            >
-              {t('dashboard.schedules.changeRoutine')}
-            </Button>
-          )}
-          <Button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="h-9 w-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center p-0"
-          >
-            <svg
-              className="w-5 h-5 text-zinc-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {isSidebarOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </Button>
-        </div>
-      </div>
-
-      <div
-        className={`${isSidebarOpen ? 'flex' : 'hidden'} lg:flex w-full lg:w-[280px] bg-white border-r border-zinc-200 flex-col lg:h-full h-auto max-h-[50vh] lg:max-h-none overflow-y-auto`}
-      >
+    <div className="flex flex-col lg:flex-row lg:h-screen bg-zinc-50">
+      <div className="order-2 lg:order-1 w-full lg:w-[280px] bg-white border-t lg:border-t-0 lg:border-r border-zinc-200 flex flex-col p-4 lg:p-0 lg:h-full lg:overflow-y-auto">
         <ScheduleList
-          schedules={schedulesWithRelations}
-          onEdit={isParent ? undefined : handleEdit}
-          onDelete={isParent ? undefined : handleDelete}
+          schedules={slots}
+          onEdit={canEdit ? handleEdit : undefined}
+          onDelete={canEdit ? handleDelete : undefined}
         />
       </div>
 
-      <div className="flex-1 flex flex-col p-4 lg:p-6 overflow-hidden">
-        <div className="hidden lg:flex items-center justify-between mb-6">
+      <div className="order-1 lg:order-2 flex-1 flex flex-col p-4 lg:p-6 lg:overflow-hidden">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900">{t('dashboard.schedules.title')}</h1>
-            <p className="text-sm text-zinc-500 mt-1">{t('dashboard.schedules.subtitle')}</p>
+            <h1 className="text-xl font-bold text-zinc-900 lg:text-2xl">
+              {t('dashboard.schedules.title')}
+            </h1>
+            <p className="mt-0.5 text-xs text-zinc-500 lg:mt-1 lg:text-sm">
+              {t('dashboard.schedules.subtitle')}
+            </p>
           </div>
-          {!isParent && (
+          {canEdit && (
             <Button
               onClick={() => setIsAddOpen(true)}
-              className="h-10 rounded-xl bg-[#1755EC] hover:bg-[#1755EC]/90 shadow-sm gap-2 px-5"
+              className="h-10 w-full shrink-0 rounded-xl bg-[#1755EC] px-5 shadow-sm hover:bg-[#1755EC]/90 sm:w-auto"
             >
               {t('dashboard.schedules.changeRoutine')}
             </Button>
           )}
         </div>
 
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 lg:overflow-hidden">
           <ScheduleCalendar
             currentDate={currentDate}
             onMonthChange={handleMonthChange}
             onTodayClick={handleTodayClick}
-            schedules={schedulesWithRelations ?? []}
-            onScheduleClick={handleScheduleClick}
+            schedules={slots}
+            onScheduleClick={canEdit ? handleScheduleClick : undefined}
           />
         </div>
       </div>
 
-      {!isParent && (
+      {canEdit && (
         <AddScheduleForm
           isOpen={isAddOpen}
           handleOpen={() => setIsAddOpen(!isAddOpen)}
@@ -157,7 +110,7 @@ const SchedulePage = () => {
         />
       )}
 
-      {!isParent && scheduleToEdit && (
+      {canEdit && scheduleToEdit && (
         <EditScheduleForm
           schedule={scheduleToEdit}
           isOpen={!!scheduleToEdit}
@@ -166,7 +119,7 @@ const SchedulePage = () => {
         />
       )}
 
-      {!isParent && scheduleToDelete && (
+      {canEdit && scheduleToDelete && (
         <DeleteScheduleAlert
           schedule={scheduleToDelete}
           isOpen={!!scheduleToDelete}

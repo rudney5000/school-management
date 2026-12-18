@@ -1,8 +1,9 @@
 import React from 'react';
 import { Star, Clock, MapPin, Pencil, Trash2, Radio, Copy, ExternalLink } from 'lucide-react';
 import { cn, useTranslation, getInitials } from '@shared/lib';
-import { Avatar, AvatarFallback, AvatarImage, Button } from '@shared/ui';
+import { Avatar, AvatarFallback, Button } from '@shared/ui';
 import type { ScheduleWithRelations } from '@entities/schedule';
+import { DAY_ORDER, weekdayLabel } from '../lib/weekdays';
 
 type ScheduleListProps = {
   schedules: ScheduleWithRelations[];
@@ -17,42 +18,23 @@ const COURSE_COLORS = [
   'bg-[#FFE9EC] text-rose-700',
 ];
 
-const DAY_ORDER = [
-  'SUNDAY',
-  'MONDAY',
-  'TUESDAY',
-  'WEDNESDAY',
-  'THURSDAY',
-  'FRIDAY',
-  'SATURDAY',
-] as const;
-
 const getCourseColor = (courseId: string) => {
   const index =
     courseId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % COURSE_COLORS.length;
   return COURSE_COLORS[index];
 };
 
-const getDayLabel = (dayOfWeek: string) => {
-  const labels: Record<string, string> = {
-    MONDAY: 'Lun',
-    TUESDAY: 'Mar',
-    WEDNESDAY: 'Mer',
-    THURSDAY: 'Jeu',
-    FRIDAY: 'Ven',
-    SATURDAY: 'Sam',
-    SUNDAY: 'Dim',
-  };
-  return labels[dayOfWeek] || dayOfWeek;
-};
+/** 08:00:00 -> 08:00 */
+const hhmm = (time: string) => time.slice(0, 5);
 
 export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, onDelete }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const sortedSchedules = React.useMemo(() => {
     return [...schedules].sort((a, b) => {
-      const dayOrderA = DAY_ORDER.indexOf(a.dayOfWeek);
-      const dayOrderB = DAY_ORDER.indexOf(b.dayOfWeek);
+      // The week starts on Monday.
+      const dayOrderA = (DAY_ORDER.indexOf(a.dayOfWeek) + 6) % 7;
+      const dayOrderB = (DAY_ORDER.indexOf(b.dayOfWeek) + 6) % 7;
       if (dayOrderA !== dayOrderB) return dayOrderA - dayOrderB;
       return a.startTime.localeCompare(b.startTime);
     });
@@ -64,10 +46,10 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
         {t('dashboard.schedules.list.title')}
       </h2>
       <p className="text-xs text-zinc-400 mb-4">
-        {new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+        {new Date().toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
       </p>
 
-      <div className="flex-1 overflow-y-auto space-y-3 pr-2">
+      <div className="flex-1 space-y-3 lg:overflow-y-auto lg:pr-2">
         {sortedSchedules.length === 0 ? (
           <div className="text-center py-8 text-zinc-400">
             {t('dashboard.schedules.list.empty')}
@@ -84,8 +66,8 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                   'bg-white rounded-2xl border border-zinc-200 p-4 shadow-sm hover:shadow-md transition-shadow',
                 )}
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex min-w-0 items-center gap-2">
                     <div
                       className={cn(
                         'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
@@ -94,19 +76,19 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                     >
                       <Star className="h-4 w-4 fill-current" />
                     </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-zinc-900">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-zinc-900 break-words">
                         {schedule.course.name}
                       </h3>
-                      <p className="text-xs text-zinc-500">{schedule.class.name}</p>
+                      <p className="text-xs text-zinc-500 break-words">{schedule.class.name}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-1">
                     {onEdit && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-zinc-400 hover:text-zinc-700"
+                        className="h-8 w-8 text-zinc-400 hover:text-zinc-700"
                         onClick={() => onEdit(schedule)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -116,7 +98,7 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-zinc-400 hover:text-rose-600"
+                        className="h-8 w-8 text-zinc-400 hover:text-rose-600"
                         onClick={() => onDelete(schedule)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -125,11 +107,11 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 mb-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
                   <div className="flex items-center gap-1.5 text-xs text-zinc-600">
                     <Clock className="h-3.5 w-3.5" />
                     <span>
-                      {schedule.startTime} - {schedule.endTime}
+                      {hhmm(schedule.startTime)} - {hhmm(schedule.endTime)}
                     </span>
                   </div>
                   {schedule.room && (
@@ -170,20 +152,16 @@ export const ScheduleList: React.FC<ScheduleListProps> = ({ schedules, onEdit, o
                 )}
 
                 <div className="flex items-center justify-between mt-2">
-                  <div className="flex items-center gap-1.5">
-                    <Avatar className="h-6 w-6">
-                      <AvatarImage
-                        src={`https://i.pravatar.cc/150?u=${schedule.teacher.id}`}
-                        alt={teacherName}
-                      />
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <Avatar className="h-6 w-6 shrink-0">
                       <AvatarFallback className="bg-[#1755EC]/10 text-[#1755EC] text-[10px] font-semibold">
                         {getInitials(teacherName)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs text-zinc-500">{getDayLabel(schedule.dayOfWeek)}</span>
+                    <span className="truncate text-xs text-zinc-500">{teacherName}</span>
                   </div>
-                  <span className="text-xs font-medium text-zinc-400">
-                    {getDayLabel(schedule.dayOfWeek)}
+                  <span className="shrink-0 text-xs font-medium text-zinc-400">
+                    {weekdayLabel(schedule.dayOfWeek, locale)}
                   </span>
                 </div>
               </div>

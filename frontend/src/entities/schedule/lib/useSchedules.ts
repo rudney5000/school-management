@@ -1,21 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { handleApiError } from '@shared/lib';
 import type { CommonError } from '@shared/helperClass/CommonError';
-import { type Schedule, scheduleApi } from '@entities/schedule';
+import { type ScheduleWithRelations, scheduleApi } from '@entities/schedule';
 import { useEffect } from 'react';
 
 export const useSchedules = (subSchoolId?: string) => {
-  const query = useQuery<Schedule[], Error>({
+  const query = useQuery<ScheduleWithRelations[], Error>({
     queryKey: ['schedules', subSchoolId],
     enabled: !!subSchoolId,
-    queryFn: async (): Promise<Schedule[]> => {
+    queryFn: async (): Promise<ScheduleWithRelations[]> => {
       const response = await scheduleApi.getAll(subSchoolId ? { subSchoolId } : undefined);
 
       if (!response.IsSuccess) {
         const apiError = response.result as CommonError;
         throw new Error(apiError.Message);
       }
-      return response.result as Schedule[];
+      return response.result as ScheduleWithRelations[];
     },
   });
 
