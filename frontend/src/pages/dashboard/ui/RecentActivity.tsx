@@ -4,6 +4,7 @@ import { studentAttendanceApi } from '@/entities/attendances/api/studentAttendan
 import { useEffect, useState } from 'react';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { formatDistanceToNow, subDays, format } from 'date-fns';
+import { dateFnsLocale } from '../lib/dateLocale';
 import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import type { Grade } from '@entities/grades';
@@ -13,12 +14,11 @@ interface Activity {
   icon: string;
   text: string;
   timestamp: number;
-  time: string;
   color: string;
 }
 
 export function RecentActivity() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const subSchoolId = useCurrentSubSchoolId();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,7 +62,6 @@ export function RecentActivity() {
                   percentage: percentage.toFixed(0),
                 }),
                 timestamp,
-                time: formatDistanceToNow(new Date(g.createdAt), { addSuffix: true }),
                 color: 'text-green-500',
               });
             } else if (percentage < 60) {
@@ -70,7 +69,6 @@ export function RecentActivity() {
                 icon: '⚠️',
                 text: t('dashboard.widgets.recentActivity.studentFlagged'),
                 timestamp,
-                time: formatDistanceToNow(new Date(g.createdAt), { addSuffix: true }),
                 color: 'text-orange-500',
               });
             }
@@ -91,7 +89,6 @@ export function RecentActivity() {
               icon: '📋',
               text: t('dashboard.widgets.recentActivity.studentMarkedAbsent'),
               timestamp: new Date(a.date).getTime(),
-              time: formatDistanceToNow(new Date(a.date), { addSuffix: true }),
               color: 'text-red-500',
             });
           }
@@ -157,7 +154,12 @@ export function RecentActivity() {
               <span className="text-sm shrink-0 mt-0.5">{a.icon}</span>
               <div className="flex-1">
                 <p className="text-xs text-zinc-700 leading-relaxed">{a.text}</p>
-                <p className="text-[10px] text-zinc-400 mt-0.5">{a.time}</p>
+                <p className="text-[10px] text-zinc-400 mt-0.5">
+                  {formatDistanceToNow(new Date(a.timestamp), {
+                    addSuffix: true,
+                    locale: dateFnsLocale(locale),
+                  })}
+                </p>
               </div>
             </div>
           ))

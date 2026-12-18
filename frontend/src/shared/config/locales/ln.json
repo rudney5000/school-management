@@ -1204,7 +1204,13 @@
         "noSchedule": "Kalendrie te ya lobi",
         "noRoomAssigned": "Salle ekabwaní te",
         "course": "Mateya",
-        "class": "Klasse"
+        "class": "Klasse",
+        "status": {
+          "live": "Ezali kosalema",
+          "done": "Esili",
+          "next": "Oyo elandi",
+          "upcoming": "Ekoya"
+        }
       },
       "gradeDistribution": {
         "title": "Kabwanakabwana ya manote",

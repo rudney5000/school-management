@@ -1167,7 +1167,13 @@
         "noSchedule": "No schedule for today",
         "noRoomAssigned": "No room assigned",
         "course": "Course",
-        "class": "Class"
+        "class": "Class",
+        "status": {
+          "live": "Live",
+          "done": "Done",
+          "next": "Next",
+          "upcoming": "Upcoming"
+        }
       },
       "gradeDistribution": {
         "title": "Grade Distribution",

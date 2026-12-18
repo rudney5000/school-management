@@ -6,6 +6,9 @@ import { eventApi } from '@/entities/event/api/event.api';
 import { useEffect, useState } from 'react';
 import { Status } from '@shared/helperClass/CommonResponse';
 import { addDays, format, isPast } from 'date-fns';
+import { useNavigate } from '@tanstack/react-router';
+import { useAppSelector } from '@shared/store/hooks';
+import { dateFnsLocale } from '../lib/dateLocale';
 import { useCurrentSubSchoolId } from '@entities/sub-school/lib/useCurrentSubSchoolId';
 import { useTranslation } from '@shared/lib';
 import { TYPE_CONFIG } from '@entities/event';
@@ -17,11 +20,17 @@ interface UpcomingEventItem {
   badgeClasses: string;
   title: string;
   sub: string;
-  date: string;
+  startDate: Date;
   overdue: boolean;
 }
+// The roles the server lets create an event.
+const EVENT_MANAGERS = ['admin', 'director', 'super_admin', 'secretary'];
+
 export function UpcomingEventsWidget() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const navigate = useNavigate();
+  const role = useAppSelector((s) => s.auth.role);
+  const canCreateEvent = EVENT_MANAGERS.includes(role ?? '');
   const subSchoolId = useCurrentSubSchoolId();
   const [events, setEvents] = useState<UpcomingEventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,9 +67,7 @@ export function UpcomingEventsWidget() {
                 badgeClasses: config.badgeClasses,
                 title: e.title,
                 sub: e.location || config.label,
-                date: overdue
-                  ? t('dashboard.widgets.upcomingEvents.past')
-                  : format(startDate, 'MMM d'),
+                startDate,
                 overdue,
               };
             });
@@ -116,13 +123,21 @@ export function UpcomingEventsWidget() {
             </p>
           </div>
 
-          <Button
-            size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1"
-          >
-            <Plus className="h-3 w-3" />
-            {t('dashboard.widgets.upcomingEvents.new')}
-          </Button>
+          {canCreateEvent && (
+            <Button
+              size="sm"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8 gap-1 shrink-0"
+              onClick={() =>
+                navigate({
+                  to: '/$locale/sub-schools/$subSchoolId/events',
+                  params: { locale, subSchoolId: subSchoolId ?? '' },
+                })
+              }
+            >
+              <Plus className="h-3 w-3" />
+              {t('dashboard.widgets.upcomingEvents.new')}
+            </Button>
+          )}
         </div>
       </CardHeader>
 
@@ -158,7 +173,9 @@ export function UpcomingEventsWidget() {
                     event.overdue ? 'text-red-500' : 'text-zinc-600',
                   )}
                 >
-                  {event.date}
+                  {event.overdue
+                    ? t('dashboard.widgets.upcomingEvents.past')
+                    : format(event.startDate, 'MMM d', { locale: dateFnsLocale(locale) })}
                 </div>
               </div>
             </div>

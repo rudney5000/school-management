@@ -155,7 +155,7 @@ export function GradeDistributionChart() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3">
           <div>
             <CardTitle className="text-base">
               {t('dashboard.widgets.gradeDistribution.title')}
@@ -169,11 +169,11 @@ export function GradeDistributionChart() {
             </p>
           </div>
 
-          <div className="flex gap-1.5 flex-wrap">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             <button
               onClick={() => setSelectedCourseId(ALL_COURSES_ID)}
               className={cn(
-                'text-xs px-2.5 py-1 rounded-full transition-colors',
+                'shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full transition-colors',
                 selectedCourseId === ALL_COURSES_ID
                   ? 'bg-zinc-800 text-white'
                   : 'text-zinc-500 hover:bg-zinc-100',
@@ -186,7 +186,7 @@ export function GradeDistributionChart() {
                 key={course.id}
                 onClick={() => setSelectedCourseId(course.id)}
                 className={cn(
-                  'text-xs px-2.5 py-1 rounded-full transition-colors',
+                  'shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full transition-colors',
                   selectedCourseId === course.id
                     ? 'bg-zinc-800 text-white'
                     : 'text-zinc-500 hover:bg-zinc-100',

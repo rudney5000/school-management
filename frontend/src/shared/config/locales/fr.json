@@ -1191,7 +1191,13 @@
         "noSchedule": "Aucun emploi du temps pour aujourd'hui",
         "noRoomAssigned": "Aucune salle assignée",
         "course": "Cours",
-        "class": "Classe"
+        "class": "Classe",
+        "status": {
+          "live": "En direct",
+          "done": "Terminé",
+          "next": "Suivant",
+          "upcoming": "À venir"
+        }
       },
       "gradeDistribution": {
         "title": "Distribution des notes",
