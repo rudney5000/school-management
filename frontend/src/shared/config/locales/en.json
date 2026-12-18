@@ -12,27 +12,6 @@
     "show_password": "Show password",
     "hide_password": "Hide password"
   },
-  "register": {
-    "create_account": "Create account",
-    "join_today": "Join EcoLinga today",
-    "email_address": "Email address",
-    "role": "Role",
-    "select_role": "Select your role",
-    "administrator": "Administrator",
-    "director": "Director",
-    "teacher": "Teacher",
-    "staff_worker": "Staff / Worker",
-    "parent": "Parent",
-    "student": "Student",
-    "password": "Password",
-    "min_characters": "Min. 8 characters",
-    "confirm_password": "Confirm password",
-    "repeat_password": "Repeat your password",
-    "creating_account": "Creating account...",
-    "create_account_button": "Create account",
-    "already_have_account": "Already have an account?",
-    "sign_in": "Sign in"
-  },
   "home": {
     "users": {
       "platform_for_all": "A Platform for Everyone",
@@ -101,8 +80,6 @@
     }
   },
   "notFound": {
-    "home": "Home",
-    "login": "Login",
     "page_not_found": "Page not found",
     "description": "Oops! The page you are looking for seems to be missing. Maybe it has been moved or no longer exists.",
     "back_to_home": "Back to home",
@@ -133,7 +110,6 @@
     "teachers": "Teachers",
     "schedule": "Schedules",
     "parents": "Parents",
-    "exams": "Exams",
     "events": "Events",
     "finance": "Finance",
     "reports": "Reports",
@@ -153,12 +129,9 @@
   },
   "header": {
     "search": "Search...",
-    "notifications": "Notifications",
     "calendar": "Calendar"
   },
   "dashboard": {
-    "title": "Dashboard",
-    "subtitle": "Overview",
     "tagline": "School Management",
     "live": "Live",
     "aria": {
@@ -172,32 +145,15 @@
       "evening": "Good evening"
     },
     "stats": {
-      "schools": "Schools",
       "classes": "Classes",
-      "levels": "Levels",
-      "courses": "Courses",
-      "exams": "Exams",
       "students": "Students",
-      "teachers": "Teachers",
-      "events": "Events",
-      "period": "Period {{number}}",
       "term": "Term"
     },
-    "schedule": {
-      "title": "Today's Classes",
-      "viewAll": "View all"
-    },
-    "activity": {
-      "title": "Recent Activity",
-      "viewAll": "View all"
-    },
     "enrollment": {
-      "title": "Enrollment by Level",
       "students": {
         "loading": "Loading enrollment...",
         "title": "Enrollment",
         "signed": "Signed",
-        "signedStale": "Signed (outdated)",
         "complete": "Complete",
         "draft": "Draft",
         "none": "None",
@@ -208,14 +164,12 @@
       "documents": {
         "pendingValidation": "Documents awaiting validation",
         "signing": "Signing in progress...",
-        "resigning": "Re-sign enrollment",
         "signEnrollment": "Sign enrollment",
         "downloading": "Downloading...",
         "downloadPdf": "Download PDF",
         "pdfUnavailable": "The document must be signed before downloading",
         "requiredValidation": "All required documents must be validated before signing the enrollment.",
         "noPendingDocuments": "No documents awaiting validation",
-        "signedStale": "Enrollment signed (outdated)",
         "signed": "Enrollment signed",
         "validate": "Validate",
         "reject": "Reject",
@@ -270,15 +224,6 @@
         "chooseClass": "Choose a class",
         "creating": "Creating...",
         "createEnrollment": "Create enrollment"
-      },
-      "upload": {
-        "cancelUpload": "Cancel upload",
-        "validatedDeleteWarning": "This document has been validated. Deleting it will invalidate the enrollment signature (it will need to be signed again).",
-        "cancel": "Cancel",
-        "deleting": "Deleting...",
-        "confirmDelete": "Confirm deletion",
-        "deleteFile": "Delete file",
-        "deleteValidatedFile": "Validated document — deleting it will invalidate the signature"
       }
     },
     "students": {
@@ -317,7 +262,6 @@
         "email": "Email",
         "phone": "Phone",
         "gender": "Gender",
-        "image": "Photo",
         "dateOfBirth": "Date of birth",
         "enrollmentDate": "Enrollment",
         "status": "Status",
@@ -354,10 +298,8 @@
         "emptyTitle": "No student selected",
         "emptyDescription": "Select a student from the table to view their detailed profile.",
         "academicProgress": "Academic Progress",
-        "completion": "Completion",
         "attendance": "Attendance",
-        "thisMonth": "This month",
-        "quickActions": "Quick Actions"
+        "thisMonth": "This month"
       }
     },
     "teachers": {
@@ -384,17 +326,11 @@
         "female": "Female"
       },
       "columns": {
-        "firstName": "First name",
-        "lastName": "Last name",
         "email": "Email",
         "phone": "Phone",
         "gender": "Gender",
         "dateOfBirth": "Date of birth",
         "hireDate": "Hire date",
-        "qualification": "Qualification",
-        "specialization": "Specialization",
-        "status": "Status",
-        "contact": "Contact",
         "classes": "Classes"
       },
       "status": {
@@ -416,12 +352,7 @@
       },
       "overview": {
         "emptyTitle": "No teacher selected",
-        "emptyDescription": "Select a teacher from the table to view their detailed profile.",
-        "academicProgress": "Academic Progress",
-        "completion": "Completion",
-        "attendance": "Attendance",
-        "thisMonth": "This month",
-        "quickActions": "Quick Actions"
+        "emptyDescription": "Select a teacher from the table to view their detailed profile."
       },
       "documents": {
         "title": "Recruitment documents",
@@ -453,7 +384,6 @@
           "rejectPlaceholder": "Explain why this document is being rejected...",
           "signingInProgress": "Signing...",
           "signContract": "Sign contract",
-          "resignContract": "Re-sign contract",
           "preview": "Preview",
           "previewDisabled": "All required documents must be validated",
           "downloading": "Downloading...",
@@ -480,8 +410,6 @@
       "title": "Parents",
       "subtitle": "Manage and monitor all parents",
       "add_parent": "Add parent",
-      "loading": "Loading...",
-      "error": "An error occurred.",
       "searchPlaceholder": "Search for a parent...",
       "add": "Add",
       "form": {
@@ -499,10 +427,7 @@
         "email": "Email",
         "phone": "Phone",
         "gender": "Gender",
-        "dateOfBirth": "Date of birth",
         "address": "Address",
-        "image": "Image",
-        "isActive": "Active parent",
         "children": "Children"
       },
       "gender": {
@@ -510,33 +435,22 @@
         "female": "Female"
       },
       "columns": {
-        "firstName": "First name",
-        "lastName": "Last name",
         "parent": "Parent",
         "email": "Email",
         "phone": "Phone",
         "gender": "Gender",
-        "image": "Photo",
         "dateOfBirth": "Date of birth",
-        "createdAt": "Registered",
         "contact": "Contact",
         "status": "Status"
       },
       "stats": {
         "total": "Total Parents",
         "active": "Active Parents",
-        "inactive": "Inactive Parents",
-        "new": "New Parents",
-        "thisMonth": "This month"
+        "inactive": "Inactive Parents"
       },
       "overview": {
         "emptyTitle": "No parent selected",
         "emptyDescription": "Select a parent from the table to view their detailed profile.",
-        "academicProgress": "Academic Progress",
-        "completion": "Completion",
-        "attendance": "Attendance",
-        "thisMonth": "This month",
-        "quickActions": "Quick Actions",
         "children": "Children"
       },
       "status": {
@@ -545,10 +459,7 @@
       }
     },
     "classes": {
-      "title": "Classes",
       "add_class": "Add class",
-      "loading": "Loading...",
-      "error": "An error occurred.",
       "form": {
         "addTitle": "New class",
         "addDescription": "Fill in the required information.",
@@ -561,22 +472,15 @@
         "capacity": "Capacity"
       },
       "columns": {
-        "name": "Name",
-        "gradeLevel": "Grade level",
-        "capacity": "Capacity",
-        "status": "Status"
+        "name": "Name"
       }
     },
     "courses": {
       "title": "Courses",
-      "add_course": "Add course",
       "add": "Add",
       "loading": "Loading...",
       "search": "Search for a course...",
-      "error": "An error occurred.",
       "form": {
-        "addTitle": "New course",
-        "addDescription": "Fill in the required information.",
         "editTitle": "Edit course",
         "editDescription": "Update course information."
       },
@@ -585,11 +489,6 @@
         "description": "Description",
         "credits": "Credits",
         "code": "Code"
-      },
-      "columns": {
-        "name": "Name",
-        "description": "Description",
-        "credits": "Credits"
       },
       "actions": {
         "title": "Actions",
@@ -681,12 +580,7 @@
     "events": {
       "title": "Events",
       "titleWithoutS": "Event",
-      "subtitle": "Manage and view all school events",
-      "loading": "Loading...",
-      "error": "An error occurred",
-      "eventCount": "{count} event(s)",
       "addEvent": "Add Event",
-      "newEvent": "New Event",
       "createEvent": "Create a new event",
       "hello": "Hello!",
       "welcome": "Welcome back",
@@ -711,26 +605,7 @@
       "publicEvent": "Public event",
       "publicEventDescription": "Visible to all students and parents",
       "calendar": {
-        "today": "Today",
         "title": "Events Calendar"
-      },
-      "list": {
-        "title": "Event List",
-        "empty": "No events at the moment"
-      },
-      "form": {
-        "addTitle": "New Event",
-        "addDescription": "Fill in the required information.",
-        "editTitle": "Edit Event",
-        "editDescription": "Update the event information."
-      },
-      "fields": {
-        "title": "Title",
-        "description": "Description",
-        "startDate": "Start date",
-        "endDate": "End date",
-        "location": "Location",
-        "type": "Type"
       },
       "types": {
         "EXAM": "Exam",
@@ -746,20 +621,6 @@
         "SCIENCE": "Science",
         "OTHER": "Other"
       },
-      "header": {
-        "searchPlaceholder": "Search events..."
-      },
-      "cards": {
-        "schoolEventsDesc": "Discover and participate in upcoming school events",
-        "welcomeDesc": "Stay connected with all school activities and never miss an important date"
-      },
-      "timeline": {
-        "participants": "+{count} more"
-      },
-      "sidebar": {
-        "ticketsRemaining": "Tickets remaining",
-        "free": "Free"
-      },
       "confirm": "In progress",
       "editEvent": "Edit the event",
       "editEventDescription": "Change the event's details.",
@@ -771,8 +632,7 @@
       "table": {
         "tabs": {
           "students": "Students",
-          "teachers": "Teachers",
-          "staff": "Staff"
+          "teachers": "Teachers"
         },
         "columns": {
           "students": "Student",
@@ -904,7 +764,6 @@
         "statistics": "Statistics"
       },
       "gradeEntry": {
-        "title": "Grade Entry",
         "selectExam": "Select an exam from the \"Exams\" tab to enter grades",
         "unsavedChanges": "Unsaved changes",
         "save": "Save",
@@ -932,9 +791,6 @@
         "subtitle": "Overview of grades and averages by student",
         "period": "Period",
         "allPeriods": "All periods",
-        "trimester1": "Trimester 1",
-        "trimester2": "Trimester 2",
-        "trimester3": "Trimester 3",
         "export": "Export",
         "sortBy": "Sort by",
         "weightedAverage": "Weighted average",
@@ -962,8 +818,7 @@
         "pdfUnavailable": "PDF unavailable",
         "signatureStatus": {
           "signed": "Signed",
-          "notSigned": "Not signed",
-          "expired": "Expired"
+          "notSigned": "Not signed"
         },
         "provisional": "Provisional",
         "provisionalHint": "Period not closed: provisional report card, with no official value",
@@ -976,8 +831,6 @@
       "statistics": {
         "title": "Results Statistics",
         "subtitle": "Performance analysis and grade distribution",
-        "allExams": "All exams",
-        "comparison": "Comparison",
         "none": "None Comparison",
         "mode": "Comparison mode",
         "byClass": "By class",
@@ -992,9 +845,7 @@
         "performanceLevels": "Performance levels",
         "performanceLevelsSubtitle": "Distribution by appreciation level",
         "excellent": "Excellent",
-        "veryGood": "Very good",
         "good": "Good",
-        "fair": "Fair",
         "insufficient": "Insufficient",
         "examComparison": "Comparison by exam",
         "examComparisonSubtitle": "Comparative analysis of performance by exam",
@@ -1005,15 +856,12 @@
         "attentionRequiredDesc": "The pass rate suggests difficulties. Additional support may be needed.",
         "goodProgress": "Good progress",
         "goodProgressDesc": "The average with a good pass rate shows positive progress.",
-        "noData": "No data available",
-        "noDataDesc": "Statistics will be available after grades are entered",
         "student": "student",
         "success": "success"
       },
       "reportCard": {
         "title": "Report Card",
         "description": "Track your children's academic results",
-        "subtitle": "Exam results",
         "loading": "Loading results...",
         "empty": "No results available yet",
         "pending": "Pending",
@@ -1045,13 +893,7 @@
         "view": "Preview"
       },
       "entityOverview": {
-        "emptyTitle": "No data available",
-        "emptyDescription": "There is nothing to display at the moment.",
-        "idPrefix": "ID",
-        "quickActions": "Quick actions",
-        "completion": "Completion",
-        "attendance": "Attendance",
-        "attendancePeriod": "Attendance period"
+        "quickActions": "Quick actions"
       },
       "dataTable": {
         "search": "Search...",
@@ -1065,17 +907,9 @@
     },
     "chat": {
       "title": "Chat",
-      "searchAnything": "Search anything",
       "search": "Search",
       "searchConversations": "Search conversations...",
       "category": "Category",
-      "label": "Label",
-      "labels": {
-        "academic": "Academic",
-        "events": "Events",
-        "finance": "Finance",
-        "administration": "Administration"
-      },
       "categories": {
         "all": "All Chats",
         "starred": "Starred",
@@ -1184,8 +1018,6 @@
         "newEvent": "New Event",
         "noSchedule": "No schedule for today",
         "noRoomAssigned": "No room assigned",
-        "course": "Course",
-        "class": "Class",
         "status": {
           "live": "Live",
           "done": "Done",
@@ -1242,7 +1074,6 @@
     },
     "reports": {
       "title": "Reports",
-      "subtitle": "Track reports from students, parents and teachers",
       "noReports": "No reports found",
       "viewDetails": "View details",
       "list": {
@@ -1262,10 +1093,7 @@
         "category": "Category",
         "allCategories": "All categories",
         "all": "All",
-        "dateFrom": "From",
-        "dateTo": "To",
-        "reset": "Reset",
-        "apply": "Apply"
+        "dateFrom": "From"
       },
       "status": {
         "new": "New",
@@ -1281,38 +1109,17 @@
         "teacher_absence": "Teacher absence",
         "other": "Other"
       },
-      "involvedPersonRole": {
-        "teacher": "Teacher",
-        "staff": "Staff member",
-        "director": "Director",
-        "student": "Student / Classmate",
-        "other": "Other"
-      },
       "form": {
         "title": "Report a problem",
-        "subtitle": "Describe the situation, your report will be reviewed by the administration",
         "category": "Category",
         "categoryPlaceholder": "Select a category",
-        "otherCategoryLabel": "Specify category",
         "otherCategoryPlaceholder": "Describe the category of the issue",
         "description": "Description",
         "descriptionPlaceholder": "Describe the issue in detail (minimum 10 characters)",
-        "involvedPersonName": "Name of the person involved",
-        "involvedPersonNamePlaceholder": "Teacher, staff member, director or classmate name",
         "involvedPersonRole": "Role of the person involved",
         "involvedPersonRolePlaceholder": "Select a role",
-        "relatedStudent": "Related child",
-        "relatedStudentPlaceholder": "Select a child (optional)",
-        "anonymous": "Anonymous report",
-        "anonymousHint": "Your identity will not be shared with the administration",
-        "attachments": "Attachments",
-        "attachmentsHint": "Add photos or documents to support your report (optional)",
         "submit": "Submit report",
         "submitting": "Submitting...",
-        "successTitle": "Report submitted",
-        "successMessage": "Your report has been sent to the administration",
-        "trackingTokenNotice": "Keep this code to track your anonymous report",
-        "errorMessage": "An error occurred while submitting the report",
         "involvedPerson": "Name of the person involved",
         "involvedPersonPlaceholder": "Teacher, staff member, director or classmate name",
         "rolePlaceholder": "Select a role",
@@ -1320,36 +1127,12 @@
         "cancel": "Cancel",
         "otherCategory": "Specify the category"
       },
-      "table": {
-        "columns": {
-          "date": "Date",
-          "category": "Category",
-          "subSchool": "School",
-          "status": "Status",
-          "reporter": "Reported by",
-          "actions": "Actions"
-        },
-        "anonymousReporter": "Anonymous",
-        "viewDetails": "View details",
-        "noReports": "No reports found"
-      },
       "detail": {
         "title": "Report details",
-        "reportedBy": "Reported by",
-        "anonymousReporter": "Anonymous report",
         "involvedPerson": "Person involved",
-        "relatedStudent": "Related child",
         "description": "Description",
         "category": "Category",
-        "status": "Status",
-        "history": "History",
-        "changeStatus": "Change status",
         "resolutionNote": "Resolution note",
-        "resolutionNotePlaceholder": "Add a note about the resolution of this report",
-        "assignTo": "Assign to",
-        "attachments": "Attachments",
-        "save": "Save",
-        "cancel": "Cancel",
         "loading": "Loading...",
         "createdAt": "Created on",
         "isAnonymous": "Anonymous report",
@@ -1361,20 +1144,6 @@
         "notePlaceholder": "Add a note (optional)",
         "updating": "Updating...",
         "update": "Update"
-      },
-      "notifications": {
-        "newReport": "New report received",
-        "statusUpdated": "Report status has been updated"
-      },
-      "tracking": {
-        "title": "Track my report",
-        "subtitle": "Enter the code you received when submitting your anonymous report",
-        "tokenPlaceholder": "Tracking code",
-        "search": "Search",
-        "notFound": "No report found with this code",
-        "status": "Status",
-        "submittedOn": "Submitted on",
-        "resolutionNote": "Administration note"
       },
       "loading": "Loading the reports…",
       "newReport": "New report"
@@ -1600,7 +1369,6 @@
       "freeHelp": "Certificate, attestation… Written by hand, filled when issued.",
       "bulletin": "School report",
       "bulletinHelp": "Prints the grades of the Grades module: one report per student and per period.",
-      "bulletinExists": "Your school already has a school report, “{{name}}”. Open it to change it, or archive it to create a new one.",
       "start": "Start from",
       "blank": "A simple page (header, student details, grades table, signatures)",
       "fromStarter": "The “{{name}}” design",
@@ -1664,10 +1432,7 @@
       "actions": "Actions"
     },
     "title": "Document templates",
-    "empty": "No template yet. Create one from a starter.",
     "inUse": "Used to issue",
-    "archived": "Archived",
-    "unpublished": "Never published",
     "version": "Version {{version}}",
     "active": "Active",
     "archive": "Archive",
@@ -1690,14 +1455,7 @@
       "draft": "Draft (JSON)"
     },
     "create": {
-      "button": "New template",
-      "title": "New template",
-      "text": "The template starts from a ready-made design that you can then edit and publish.",
-      "name": "Name",
-      "starter": "Starter",
-      "scope": "For",
-      "submit": "Create",
-      "done": "Template created"
+      "submit": "Create"
     },
     "publish": {
       "button": "Publish",
@@ -2112,8 +1870,7 @@
     "use": "Use this server"
   },
   "settingsPage": {
-    "title": "Settings",
-    "nothingYet": "Nothing to set for your role yet."
+    "title": "Settings"
   },
   "schoolServer": {
     "title": "School's server",
