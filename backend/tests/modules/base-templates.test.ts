@@ -109,6 +109,37 @@ describe('installBaseTemplates', () => {
     ]);
   });
 
+  it('names no country and no currency of its own: both come from the school', () => {
+    const designs = JSON.stringify([baseTemplates, STARTERS]);
+
+    expect(designs).not.toMatch(/DÉMOCRATIQUE|Ministère|RDC"| FC\./);
+    expect(designs).toContain('{{school.country|upper}}');
+    expect(designs).toContain('{{school.ministry}}');
+  });
+
+  it('brings a copy upgraded once before up to date, and renames the old report card', async () => {
+    const { tenant, actor } = await schoolWithDirector();
+    const service = getDocuments().templates;
+    const scope = { schoolId: tenant.schoolId, subSchoolId: null };
+    const starter = STARTERS.find((s) => s.documentType === 'bulletin')!;
+    const older = { ...starter.layout, blocks: starter.layout.blocks.slice(0, -1) };
+    const created = await service.create(actor, {
+      scope,
+      documentType: 'bulletin',
+      name: 'Officiel RDC',
+      layout: older as never,
+    });
+    await service.publish(actor, created.id, `Modèle de base : ${starter.key}`);
+    await service.publish(actor, created.id, `Modèle de base : ${starter.key}, révision 2`);
+
+    await expect(installBaseTemplates()).resolves.toMatchObject({ upgraded: 1 });
+
+    expect(await service.find(actor, created.id)).toMatchObject({
+      name: 'Bulletin officiel',
+      activeVersion: 3,
+    });
+  });
+
   it('updates a template still as installed, never one the school changed', async () => {
     const { tenant, actor } = await schoolWithDirector();
     const service = getDocuments().templates;

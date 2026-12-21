@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { bulletinOfficielRdc } from '@school-hub/documents';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { subSchools } from '@/db/schema';
+import { countries, subSchools } from '@/db/schema';
 import { configureDocuments } from '@/modules/documents/documents.module';
 import {
   MemoryFiles,
@@ -241,6 +241,58 @@ describe('documents: templates and issuing', () => {
       payload: { fields: { studentName: 'MOUKOKO Ornella' } },
     });
     expect(files.objects.size).toBe(1);
+  });
+
+  it('lets a school build its report card from an empty page', async () => {
+    const template = (
+      await request(app)
+        .post('/api/documents/templates')
+        .set('Authorization', director)
+        .send({
+          documentType: 'bulletin',
+          name: 'Notre bulletin',
+          layout: {
+            format: 1,
+            page: { size: 'A4', orientation: 'portrait' },
+            theme: { font: 'NotoSans', fontSize: 10 },
+            blocks: [
+              {
+                type: 'header',
+                lines: [{ text: '{{school.country|upper}}' }, { text: '{{school.name|upper}}' }],
+              },
+              { type: 'gradesTable', columns: ['course', 'score', 'max'] },
+            ],
+          },
+        })
+        .expect(201)
+    ).body.data;
+
+    await request(app)
+      .post(`/api/documents/templates/${template.id}/publish`)
+      .set('Authorization', director)
+      .send({})
+      .expect(201);
+  });
+
+  it('prints the official country name and the currency of where the school was registered', async () => {
+    const context = () =>
+      request(app).get('/api/documents/context').set('Authorization', director).expect(200);
+
+    await db.update(countries).set({ code: 'COG', name: 'Congo' });
+    expect((await context()).body.data.school).toMatchObject({
+      country: 'République du Congo',
+      currency: 'FCFA',
+      ministry:
+        "Ministère de l'Enseignement Préscolaire, Primaire, Secondaire et de l'Alphabétisation",
+    });
+
+    // A country the list does not know keeps the name it was registered with.
+    await db.update(countries).set({ code: 'XXX', name: 'Wakanda' });
+    expect((await context()).body.data.school).toMatchObject({
+      country: 'Wakanda',
+      currency: '',
+      ministry: "Ministère de l'Éducation nationale",
+    });
   });
 
   it('files templates in folders through the API', async () => {

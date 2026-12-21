@@ -4,7 +4,7 @@
     "name": "Attestation de scolarité",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -67,11 +67,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -228,7 +228,7 @@
     "name": "Attestation de réussite",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -305,11 +305,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -513,7 +513,7 @@
     "name": "Certificat de transfert",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -597,11 +597,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -804,7 +804,7 @@
     "name": "Certificat de bonne conduite",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -874,11 +874,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -1049,7 +1049,7 @@
     "name": "Attestation de fin de cycle",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -1126,11 +1126,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -1320,7 +1320,7 @@
     "name": "Diplôme de fin d'études",
     "folder": "Certificats et attestations",
     "delegable": false,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -1376,11 +1376,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -1532,7 +1532,7 @@
     "name": "Reçu de paiement",
     "folder": "Finances",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -1630,11 +1630,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {
@@ -1884,7 +1884,7 @@
     "name": "Liste des fournitures scolaires",
     "folder": "Inscriptions",
     "delegable": true,
-    "revision": 2,
+    "revision": 3,
     "layout": {
       "format": 1,
       "page": {
@@ -1940,11 +1940,11 @@
           "align": "center",
           "lines": [
             {
-              "text": "RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+              "text": "{{school.country|upper}}",
               "size": 8
             },
             {
-              "text": "Ministère de l'Enseignement Primaire, Secondaire et Technique",
+              "text": "{{school.ministry}}",
               "size": 7.5
             },
             {

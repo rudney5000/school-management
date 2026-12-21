@@ -2,20 +2,17 @@ import { and, eq } from 'drizzle-orm';
 import type { Collector, EnrollmentPayload } from '@school-hub/documents';
 import { db } from '@/db';
 import {
-  cities,
   classes,
-  districts,
   enrollments,
   isActiveEnrollment,
   parentStudents,
   parents,
-  schools,
   students,
-  subSchools,
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { EnrollmentsService } from '@/modules/enrollments/enrollments.service';
 import { schoolYearOf } from './bulletin.collector';
+import { schoolIdentity } from './school-identity';
 
 interface EnrollmentParams {
   studentId: string;
@@ -77,13 +74,7 @@ export class EnrollmentCollector implements Collector<EnrollmentParams, Enrollme
       .where(and(eq(classes.id, enrollment.classId), eq(classes.subSchoolId, subSchoolId)));
     if (!classRow) throw notFound('Classe');
 
-    const [school] = await db
-      .select({ name: subSchools.name, code: subSchools.code, city: cities.name })
-      .from(subSchools)
-      .innerJoin(schools, eq(schools.id, subSchools.schoolId))
-      .innerJoin(districts, eq(districts.id, schools.districtId))
-      .innerJoin(cities, eq(cities.id, districts.cityId))
-      .where(eq(subSchools.id, subSchoolId));
+    const school = await schoolIdentity(subSchoolId);
     if (!school) throw notFound('École');
 
     // The enrollment can only be issued when every required piece is validated.

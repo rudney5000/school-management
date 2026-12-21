@@ -1,8 +1,9 @@
 import { and, eq } from 'drizzle-orm';
 import type { Collector } from '@school-hub/documents';
 import { db } from '@/db';
-import { cities, districts, schools, students, subSchools } from '@/db/schema';
+import { students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolIdentity } from './school-identity';
 
 /**
  * A free document only needs its school: its text and field values come from
@@ -11,13 +12,7 @@ import { AppError } from '@/shared/errors/app-error';
  */
 export class FreeDocumentCollector implements Collector<{ studentId?: string }> {
   async collect(params: { studentId?: string }, ctx: { subSchoolId: string }) {
-    const [school] = await db
-      .select({ name: subSchools.name, code: subSchools.code, city: cities.name })
-      .from(subSchools)
-      .innerJoin(schools, eq(schools.id, subSchools.schoolId))
-      .innerJoin(districts, eq(districts.id, schools.districtId))
-      .innerJoin(cities, eq(cities.id, districts.cityId))
-      .where(eq(subSchools.id, ctx.subSchoolId));
+    const school = await schoolIdentity(ctx.subSchoolId);
     if (!school) throw new AppError('NOT_FOUND', 'École introuvable', 404);
 
     if (params.studentId) {

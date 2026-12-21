@@ -38,8 +38,8 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
         align: 'center',
         band: false,
         lines: [
-          { text: 'RÉPUBLIQUE DÉMOCRATIQUE DU CONGO', size: 8 },
-          { text: "Ministère de l'Enseignement Primaire, Secondaire et Technique", size: 7.5 },
+          { text: '{{school.country|upper}}', size: 8 },
+          { text: '{{school.ministry}}', size: 7.5 },
           { text: '{{school.name|upper}}', size: 14, bold: true },
           ...(bulletin
             ? [{ text: '{{period.name}} — {{period.schoolYear}}', size: 10, color: 'accent' }]

@@ -4,7 +4,14 @@ import { defineDocumentType } from './define';
 export const freePayload = z
   .object({
     school: z
-      .object({ name: z.string().min(1), code: z.string().min(1), city: z.string().min(1) })
+      .object({
+        name: z.string().min(1),
+        code: z.string().min(1),
+        city: z.string().min(1),
+        country: z.string().optional(),
+        currency: z.string().optional(),
+        ministry: z.string().optional(),
+      })
       .strict(),
     /** The values typed when issuing, by field key. Checked against the template's fields. */
     fields: z.record(z.string()),
@@ -43,7 +50,14 @@ export const freeDocument = defineDocumentType({
   numbering: { prefix: 'DOC', period: 'calendarYear' },
   publicView: (payload) => ({ schoolName: payload.school.name, holderName: null }),
   sample: {
-    school: { name: 'Complexe Scolaire Saint-Joseph', code: 'SJG', city: 'Kinshasa' },
+    school: {
+      name: 'Complexe Scolaire Saint-Joseph',
+      code: 'SJG',
+      city: 'Kinshasa',
+      country: 'République démocratique du Congo',
+      currency: 'FC',
+      ministry: "Ministère de l'Éducation Nationale et Nouvelle Citoyenneté",
+    },
     fields: {},
   },
 });
