@@ -57,12 +57,13 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared/ui';
-import { selectRole } from '@features/auth/model/selectors';
+import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import {
   documentTemplateApi,
   templateActions,
   TemplateError,
   useDocumentTemplates,
+  useIssueContext,
   useDocumentTypeInfo,
   useTemplateAction,
 } from '@entities/issued-document';
@@ -369,6 +370,8 @@ export default function TemplateEditorPage() {
   const { t } = useTranslation();
   const role = useAppSelector(selectRole);
   const canManage = !!role && MANAGERS.includes(role);
+  const userId = useAppSelector(selectUserId);
+  const { data: issueContext } = useIssueContext(subSchoolId, userId);
 
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const template = templates.find((tpl) => tpl.id === templateId);
@@ -482,6 +485,11 @@ export default function TemplateEditorPage() {
       // The engine fills `document.*` when it prints; previews show "APERÇU" and today's date.
       sample: {
         ...typeInfo?.sample,
+        // The page shows the school's own name, city and country.
+        school: {
+          ...(typeInfo?.sample as { school?: object } | undefined)?.school,
+          ...issueContext?.school,
+        },
         document: {
           number: 'APERÇU',
           issuedAt: new Date().toISOString().slice(0, 10),
@@ -493,7 +501,7 @@ export default function TemplateEditorPage() {
       fontSize: base?.theme?.fontSize ?? DEFAULT_THEME.fontSize,
       margins: base?.page?.margins ?? DEFAULT_MARGINS,
     }),
-    [typeInfo, base],
+    [typeInfo, base, issueContext],
   );
   const insertable = INSERTABLE_BLOCKS.filter((type) => typeInfo?.blocks.includes(type) ?? false);
   const variables = typeInfo?.variables ?? [];

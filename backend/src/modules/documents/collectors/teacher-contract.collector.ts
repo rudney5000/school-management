@@ -1,10 +1,11 @@
 import { and, eq } from 'drizzle-orm';
 import type { Collector, TeacherContractPayload } from '@school-hub/documents';
 import { db } from '@/db';
-import { cities, districts, schools, subSchools, teachers, teacherSchools } from '@/db/schema';
+import { teachers, teacherSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { TeachersService } from '@/modules/teachers/teachers.service';
 import { schoolYearOf } from './bulletin.collector';
+import { schoolIdentity } from './school-identity';
 
 interface TeacherContractParams {
   teacherId: string;
@@ -50,13 +51,7 @@ export class TeacherContractCollector implements Collector<
     const [teacher] = await db.select().from(teachers).where(eq(teachers.id, teacherId));
     if (!teacher) throw notFound('Enseignant');
 
-    const [school] = await db
-      .select({ name: subSchools.name, code: subSchools.code, city: cities.name })
-      .from(subSchools)
-      .innerJoin(schools, eq(schools.id, subSchools.schoolId))
-      .innerJoin(districts, eq(districts.id, schools.districtId))
-      .innerJoin(cities, eq(cities.id, districts.cityId))
-      .where(eq(subSchools.id, subSchoolId));
+    const school = await schoolIdentity(subSchoolId);
     if (!school) throw notFound('École');
 
     await this.teachers.ensureTeacherDossierComplete(teacherId, subSchoolId);

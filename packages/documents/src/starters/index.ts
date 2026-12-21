@@ -17,7 +17,7 @@ export interface Starter {
 
 export const bulletinOfficielRdc: Starter = {
   key: 'bulletin-officiel-rdc',
-  name: 'Officiel RDC',
+  name: 'Bulletin officiel',
   documentType: 'bulletin',
   // The secretary and the admin issue report cards too, once the period is closed.
   delegable: true,
@@ -35,8 +35,8 @@ export const bulletinOfficielRdc: Starter = {
         band: true,
         align: 'center',
         lines: [
-          { text: 'RÉPUBLIQUE DÉMOCRATIQUE DU CONGO', size: 8 },
-          { text: "Ministère de l'Enseignement Primaire, Secondaire et Technique", size: 7.5 },
+          { text: '{{school.country|upper}}', size: 8 },
+          { text: '{{school.ministry}}', size: 7.5 },
           { text: '{{school.name|upper}}', size: 15, bold: true },
           { text: 'Bulletin — {{period.name}} {{period.schoolYear}}', size: 10, color: 'accent' },
         ],
@@ -96,6 +96,8 @@ export const enrollmentFiche: Starter = {
         band: true,
         align: 'center',
         lines: [
+          { text: '{{school.country|upper}}', size: 8 },
+          { text: '{{school.ministry}}', size: 7.5 },
           { text: '{{school.name|upper}}', size: 15, bold: true },
           { text: "FICHE D'INSCRIPTION — {{enrollment.schoolYear}}", size: 10, color: 'accent' },
         ],
@@ -183,8 +185,8 @@ export const teacherContractStarter: Starter = {
         band: true,
         align: 'center',
         lines: [
-          { text: 'RÉPUBLIQUE DÉMOCRATIQUE DU CONGO', size: 8 },
-          { text: "Ministère de l'Enseignement Primaire, Secondaire et Technique", size: 7.5 },
+          { text: '{{school.country|upper}}', size: 8 },
+          { text: '{{school.ministry}}', size: 7.5 },
           { text: '{{school.name|upper}}', size: 15, bold: true },
         ],
       },
@@ -239,7 +241,9 @@ export const teacherContractStarter: Starter = {
             data('contract.weeklyHours'),
             words(' heures par semaine. Salaire mensuel : '),
             data('contract.salary', true),
-            words(' FC.'),
+            words(' '),
+            data('school.currency'),
+            words('.'),
           ),
           heading('4. Clauses particulières'),
           paragraph(data('contract.clauses')),

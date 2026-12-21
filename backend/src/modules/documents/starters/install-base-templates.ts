@@ -35,7 +35,7 @@ const BASE_TEMPLATES: BaseTemplate[] = [
     ...starter,
     folder: null,
     delegable: starter.delegable ?? false,
-    revision: 2,
+    revision: 3,
   })),
   ...baseTemplates.map((template) => ({
     ...template,
@@ -89,27 +89,32 @@ async function authorsBySchool(): Promise<Map<string, string>> {
   return authors;
 }
 
+/** Names a base template was installed under, before it was renamed. */
+const FORMER_NAMES: Record<string, string> = { 'bulletin-officiel-rdc': 'Officiel RDC' };
+
 /**
- * The newer base template an installed one should follow: only a template still
- * exactly as it was installed, with one version and no pending change.
+ * The newer base template an installed one should follow: only a template the
+ * school never changed, so every version is one the application published and no
+ * change is waiting in the draft.
  */
 function upgradeOf(
   template: DocumentTemplate,
   versions: TemplateVersion[],
 ): BaseTemplate | undefined {
-  const [first, ...later] = versions;
-  if (!first || later.length > 0 || template.archivedAt) return undefined;
-  if (template.draftLayout && !isDeepStrictEqual(template.draftLayout, first.layout)) {
+  const latest = versions.at(-1);
+  if (!latest || template.archivedAt) return undefined;
+  if (template.draftLayout && !isDeepStrictEqual(template.draftLayout, latest.layout)) {
     return undefined;
   }
 
   return BASE_TEMPLATES.find(
     (base) =>
-      base.revision > 1 &&
       base.documentType === template.documentType &&
-      (first.note === noteOf(base.key) ||
-        (base.documentType === 'bulletin' && first.note === SEED_NOTE)) &&
-      !isDeepStrictEqual(first.layout, base.layout),
+      versions.every(
+        ({ note }) =>
+          comesFrom(note, base.key) || (base.documentType === 'bulletin' && note === SEED_NOTE),
+      ) &&
+      !isDeepStrictEqual(latest.layout, base.layout),
   );
 }
 
@@ -156,6 +161,9 @@ async function installForSchool(schoolId: string, userId: string) {
     await service.saveDraft(actor, template.id, base.layout);
     await service.publish(actor, template.id, noteOf(base.key, base.revision));
     await service.setDelegable(actor, template.id, base.delegable);
+    if (template.name === FORMER_NAMES[base.key]) {
+      await service.renameTemplate(actor, template.id, base.name);
+    }
     upgraded += 1;
   }
 

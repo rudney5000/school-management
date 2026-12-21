@@ -10,6 +10,9 @@ export const bulletinPayload = z
         name: z.string().min(1),
         code: z.string().min(1),
         city: z.string().min(1),
+        country: z.string().optional(),
+        currency: z.string().optional(),
+        ministry: z.string().optional(),
         /** Head of the school, printed under the signature. */
         headName: z.string().nullable(),
       })
@@ -110,6 +113,9 @@ export const bulletin = defineDocumentType({
       name: 'Complexe Scolaire Saint-Joseph',
       code: 'SJG',
       city: 'Kinshasa',
+      country: 'République démocratique du Congo',
+      currency: 'FC',
+      ministry: "Ministère de l'Éducation Nationale et Nouvelle Citoyenneté",
       headName: 'Jean-Pierre Lukusa',
     },
     student: {

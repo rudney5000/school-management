@@ -75,7 +75,14 @@ export interface FamilyDocument {
 
 /** What GET /documents/context announces, by variable group. */
 export interface IssueContext {
-  school: { name: string; code: string; city: string };
+  school: {
+    name: string;
+    code: string;
+    city: string;
+    country: string;
+    currency: string;
+    ministry: string;
+  };
   document: { signerTitle: string; signerName: string };
 }
 

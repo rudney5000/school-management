@@ -1,22 +1,13 @@
 import { and, asc, eq, max, sql, sum } from 'drizzle-orm';
 import type { BulletinPayload, Collector } from '@school-hub/documents';
 import { db } from '@/db';
-import {
-  academicPeriods,
-  cities,
-  classes,
-  courses,
-  districts,
-  grades,
-  schools,
-  students,
-  subSchools,
-} from '@/db/schema';
+import { academicPeriods, classes, courses, grades, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { GradesService } from '@/modules/grades/grades.service';
 import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
+import { schoolIdentity } from './school-identity';
 
 interface BulletinParams {
   studentId: string;
@@ -63,17 +54,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
     const { studentId, classId, academicPeriodId } = params;
     const { subSchoolId } = ctx;
 
-    const [school] = await db
-      .select({
-        name: subSchools.name,
-        code: subSchools.code,
-        city: cities.name,
-      })
-      .from(subSchools)
-      .innerJoin(schools, eq(schools.id, subSchools.schoolId))
-      .innerJoin(districts, eq(districts.id, schools.districtId))
-      .innerJoin(cities, eq(cities.id, districts.cityId))
-      .where(eq(subSchools.id, subSchoolId));
+    const school = await schoolIdentity(subSchoolId);
     if (!school) throw notFound('École');
 
     const [student] = await db
@@ -155,7 +136,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
     }
 
     return {
-      school: { name: school.name, code: school.code, city: school.city, headName: null },
+      school: { ...school, headName: null },
       student: {
         fullName: `${student.firstName} ${student.lastName}`,
         birthDate: student.dateOfBirth,

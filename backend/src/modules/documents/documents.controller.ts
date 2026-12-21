@@ -23,6 +23,7 @@ import { withAccounts } from './document-accounts';
 import { signerOf, signsByDelegation } from './document-signer';
 import { studentPrefill } from './student-prefill';
 import { FreeDocumentCollector } from './collectors/free.collector';
+import { schoolIdentity } from './collectors/school-identity';
 import { FamilyDocumentsService } from './family-documents.service';
 import { DocumentRequestsService } from '@/modules/document-requests/document-requests.service';
 import type { z } from 'zod';
@@ -76,6 +77,19 @@ async function subSchoolOf(req: Request, requested: string | undefined) {
     .where(eq(subSchools.id, subSchoolId));
   if (!row) throw new AppError('FORBIDDEN', 'Accès refusé à cette sous-école', 403);
   return row;
+}
+
+/**
+ * The sample a template preview prints, under the name, city and country of the
+ * campus of whoever asks. An account tied to none keeps the sample school.
+ */
+async function sampleOfOwnSchool(req: Request, documentType: string) {
+  const { sample } = getDocumentType(documentType);
+  const own = req.user!.subSchoolId;
+  const school = own ? await schoolIdentity(own) : undefined;
+  if (!school) return sample;
+  const payload = sample as { school: object };
+  return { ...payload, school: { ...payload.school, ...school } };
 }
 
 /**
@@ -262,9 +276,13 @@ export class DocumentsController {
 
   preview = asyncHandler(async (req, res) => {
     const { version, layout } = req.body as z.infer<typeof previewSchema>;
-    const pdf = await getDocuments().templates.preview(actorOf(req), req.params.id!, {
+    const actor = actorOf(req);
+    const templates = getDocuments().templates;
+    const template = await templates.find(actor, req.params.id!);
+    const pdf = await templates.preview(actor, template.id, {
       version,
       layout,
+      payload: await sampleOfOwnSchool(req, template.documentType),
     });
     sendPdf(res, pdf, 'apercu.pdf', true);
   });

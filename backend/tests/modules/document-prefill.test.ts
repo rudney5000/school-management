@@ -98,6 +98,9 @@ describe('documents: filling the fields from the student record', () => {
       name: expect.stringContaining('Sub-school'),
       code: expect.any(String),
       city: expect.stringContaining('City'),
+      country: expect.any(String),
+      currency: expect.any(String),
+      ministry: expect.any(String),
     });
     // This director account has no staff record, hence no name.
     expect(res.body.data.document).toEqual({ signerTitle: 'Le Directeur', signerName: '' });
