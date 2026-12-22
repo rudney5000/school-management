@@ -18,6 +18,7 @@ import {
   BookMarked,
   FilePen,
   History,
+  Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -28,7 +29,7 @@ export type NavItem = {
   path: string;
   badge?: number;
   /** Shown only when the API offers it: no chat on a school's server (ADR-013 D6). */
-  requires?: 'chat' | 'video' | 'templates';
+  requires?: 'chat' | 'video' | 'templates' | 'fees';
   /** Shown only for a campus with its own server, where changes are asked (ADR-010 D3). */
   changeRequests?: boolean;
 };
@@ -88,6 +89,12 @@ export const adminNav: NavGroup[] = [
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
       changeRequestsItem,
       historyItem,
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/fees',
+      },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         requires: 'templates',
@@ -201,6 +208,12 @@ export const studentNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/my-fees',
+      },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/my-documents' },
     ],
   },
@@ -255,6 +268,12 @@ export const directorNav: NavGroup[] = [
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
       changeRequestsItem,
       historyItem,
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/fees',
+      },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         requires: 'templates',
@@ -334,6 +353,12 @@ export const parentNav: NavGroup[] = [
         labelKey: 'nav.reports',
         icon: BarChart3,
         path: '/sub-schools/$subSchoolId/reports',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/my-fees',
       },
       {
         labelKey: 'nav.documents',
@@ -420,6 +445,12 @@ export const secretaryNav: NavGroup[] = [
     items: [
       { labelKey: 'nav.dashboard', icon: LayoutDashboard, path: '/sub-schools/$subSchoolId' },
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/fees',
+      },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         requires: 'templates',

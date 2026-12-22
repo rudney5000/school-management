@@ -24,6 +24,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       service: 'ecolinga',
       mode: 'cloud',
       chat: true,
+      fees: true,
       video: true,
       templates: true,
       addresses: [],
@@ -38,6 +39,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
     expect(response.body.data).toMatchObject({
       mode: 'school',
       chat: false,
+      fees: false,
       video: false,
       templates: false,
     });

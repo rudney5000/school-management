@@ -351,6 +351,20 @@
       "when": 1797611141244,
       "tag": "0049_sub_school_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797925639552,
+      "tag": "0050_school_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797928605723,
+      "tag": "0051_monthly_fees",
+      "breakpoints": true
     }
   ]
 }

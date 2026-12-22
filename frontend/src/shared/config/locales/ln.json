@@ -54,7 +54,8 @@
     "curricula": "Ba programme",
     "attendances": "Présence",
     "documentTemplates": "Modèles ya mikanda",
-    "documents": "Mikanda"
+    "documents": "Mikanda",
+    "fees": "Mbongo ya kelasi"
   },
   "home": {
     "hero_section": {
@@ -2637,5 +2638,112 @@
     "removed": "Elembo ebimisami",
     "saveFailed": "Tokoki kobomba elembo te",
     "alt": "Elembo ya {{name}}"
+  },
+  "fees": {
+    "title": "Mbongo ya kelasi",
+    "subtitle": "Tala nini mwana moko na moko asengeli kofuta mpe koloba ba paiement bozwi. Application ekomi ba paiement : ezwaka mbongo te.",
+    "noClass": "Kelasi ezali naino te : sala kelasi mpo na kotia mbongo na yango.",
+    "class": "Kelasi",
+    "loadFailed": "Tokoki kofungola mbongo ya kelasi te.",
+    "summary": {
+      "due": "Esengeli kofuta",
+      "paid": "Efutami",
+      "balance": "Etikali kofuta"
+    },
+    "status": {
+      "paid": "Esili",
+      "partial": "Mwa eteni",
+      "unpaid": "Efutami te"
+    },
+    "filter": {
+      "label": "Pona engebene na likambo",
+      "all": "Makambo nyonso"
+    },
+    "table": {
+      "title_one": "{{count}} mwana",
+      "title_other": "{{count}} bana",
+      "student": "Mwana",
+      "status": "Likambo",
+      "collect": "Zwa mbongo",
+      "noStudents": "Mwana moko te akomisami na kelasi oyo.",
+      "noMatch": "Mwana moko te na likambo oyo."
+    },
+    "items": {
+      "title": "Mbongo ya kelasi",
+      "help": "Mwana nyonso akomisami asengeli kofuta mikanda oyo nyonso: oyo ya sanza na sanza, sanza nyonso ya mobu ya kelasi, mosusu mbala moko na mobu.",
+      "empty": "Mbongo moko te etiami mpo na kelasi oyo.",
+      "remove": "Longola mokanda oyo",
+      "label": "Nkombo",
+      "labelPlaceholder": "Mbongo ya kelasi, bokomisi…",
+      "amount": "Motango",
+      "add": "Bakisa",
+      "frequency": "Mbala boni",
+      "monthly": "Sanza nyonso",
+      "yearly": "Mbala moko na mobu"
+    },
+    "collect": {
+      "title": "Koloba paiement",
+      "remaining": "Etikali kofuta mpo na ba sanza oyo : {{amount}}",
+      "amount": "Mbongo bozwi",
+      "date": "Mokolo",
+      "method": "Ndenge ya kofuta",
+      "note": "Likambo",
+      "notePlaceholder": "Mbala ya liboso, mama afutaki…",
+      "cancel": "Tika",
+      "submit": "Koloba",
+      "done": "Paiement ekomami.",
+      "months": "Ba sanza efutami",
+      "yearFees": "Mbongo ya mobu (bokomisi…)",
+      "noMonth": "Pona sanza moko ata."
+    },
+    "methods": {
+      "CASH": "Mbongo na loboko",
+      "MOBILE_MONEY": "Mobile Money",
+      "BANK_TRANSFER": "Virement ya banque",
+      "OTHER": "Mosusu"
+    },
+    "account": {
+      "title": "Kompte ya mwana",
+      "noLines": "Mbongo moko te etiami mpo na kelasi na ye.",
+      "payments": "Ba paiement bozwi",
+      "noPayments": "Paiement moko te naino.",
+      "receipt": "Reçu",
+      "cancel": "Longola paiement oyo",
+      "cancelled": "Elongolami",
+      "cancelTitle": "Longola paiement oyo ?",
+      "cancelHelp": "Paiement ya {{amount}} ekotangama lisusu te. Etikali na kompte, elembo : elongolami.",
+      "cancelConfirm": "Longola paiement",
+      "months": "Ba sanza"
+    },
+    "receipt": {
+      "title": "Reçu ya paiement",
+      "reference": "Nimero",
+      "date": "Mokolo",
+      "student": "Mwana",
+      "class": "Kelasi",
+      "method": "Ndenge ya kofuta",
+      "amount": "Mbongo bozwi",
+      "balance": "Etikali kofuta tii lelo",
+      "note": "Likambo",
+      "signature": "Elembo mpe cachet ya eteyelo",
+      "blocked": "Navigateur ekangi fenêtre ya reçu. Pesa ndingisa, sima meka lisusu.",
+      "months": "Ba sanza efutami",
+      "yearFees": "Mbongo ya mobu"
+    },
+    "credit": "Mbongo ya liboso {{amount}}",
+    "search": {
+      "label": "Luka mwana",
+      "placeholder": "Luka mwana na nkombo na ye…",
+      "noResult": "Mwana ya nkombo oyo azali te."
+    },
+    "month": {
+      "label": "Sanza",
+      "all": "Mobu mobimba"
+    }
+  },
+  "myFees": {
+    "subtitle": "Tala oyo efutami mpo na sanza nyonso mpe pimela ba reçu na yo. Kofuta esalemi na eteyelo : application ekomi yango, ezwaka mbongo te.",
+    "noChild": "Mwana moko te mpo na kompte oyo.",
+    "child": "Mwana"
   }
 }

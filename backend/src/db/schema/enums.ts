@@ -28,6 +28,17 @@ export const paymentStatusEnum = pgEnum('payment_status', [
 
 export const payrollStatusEnum = pgEnum('payroll_status', ['PENDING', 'PAID', 'CANCELLED']);
 
+/** A fee is due every month of the school year, or once for the whole year (registration…). */
+export const feeFrequencyEnum = pgEnum('fee_frequency', ['MONTHLY', 'YEARLY']);
+
+/** How the money reached the school: written by hand, nothing is collected through a provider. */
+export const paymentMethodEnum = pgEnum('payment_method', [
+  'CASH',
+  'MOBILE_MONEY',
+  'BANK_TRANSFER',
+  'OTHER',
+]);
+
 export const paymentTypeEnum = pgEnum('payment_type', [
   'TUITION',
   'CANTEEN',
