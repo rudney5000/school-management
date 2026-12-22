@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { LocaleLink } from '@shared/ui';
+import { useOwnPhotoUrl } from '@entities/account-photo';
 
 export function UserNav() {
   const { t } = useTranslation();
@@ -22,6 +23,7 @@ export function UserNav() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth);
+  const photo = useOwnPhotoUrl();
 
   const userName = user.email?.split('@')[0] || 'Admin';
   const handleLogout = () => {
@@ -39,7 +41,7 @@ export function UserNav() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-lg hover:bg-zinc-50 transition-colors group">
-          <UserAvatar userName={userName} />
+          <UserAvatar userName={userName} avatarUrl={photo} />
           <div className="hidden lg:flex flex-col items-start leading-none">
             <p className="text-[12px] font-semibold text-zinc-900">{userName}</p>
             {user.role && <p className="text-[10px] text-zinc-400 capitalize">{user.role}</p>}

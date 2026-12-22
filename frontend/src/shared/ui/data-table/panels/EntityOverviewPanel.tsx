@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BookOpen, CalendarCheck, GraduationCap, type LucideIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage, Badge, Button } from '@shared/ui';
 import { cn, useTranslation, getInitials } from '@shared/lib';
@@ -38,6 +39,8 @@ type EntityOverviewPanelProps = {
   } | null;
   /** The picture to show, when the entity's own is private and has been loaded by the caller. */
   avatarSrc?: string;
+  /** Instead of the avatar: the photo with the means to change it, for whoever may. */
+  avatarSlot?: ReactNode;
   badge?: OverviewBadge;
   details: OverviewDetailItem[];
   quickActions?: OverviewQuickAction[];
@@ -57,6 +60,7 @@ const badgeStyles: Record<OverviewBadge['variant'], string> = {
 export function EntityOverviewPanel({
   entity,
   avatarSrc,
+  avatarSlot,
   badge,
   details,
   quickActions,
@@ -89,12 +93,16 @@ export function EntityOverviewPanel({
     <div className="flex flex-col gap-4 h-full">
       <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(23,85,236,0.04)] p-5">
         <div className="flex flex-col items-center text-center">
-          <Avatar className="h-20 w-20 ring-4 ring-brand/10 mb-3">
-            <AvatarImage src={image} alt={fullName} />
-            <AvatarFallback className="bg-brand/10 text-brand-ink text-lg font-semibold">
-              {getInitials(fullName)}
-            </AvatarFallback>
-          </Avatar>
+          {avatarSlot ? (
+            <div className="mb-3">{avatarSlot}</div>
+          ) : (
+            <Avatar className="h-20 w-20 ring-4 ring-brand/10 mb-3">
+              <AvatarImage src={image} alt={fullName} />
+              <AvatarFallback className="bg-brand/10 text-brand-ink text-lg font-semibold">
+                {getInitials(fullName)}
+              </AvatarFallback>
+            </Avatar>
+          )}
           <h3 className="text-lg font-bold text-zinc-900">{fullName}</h3>
           <p className="text-xs text-zinc-400 mt-0.5 font-mono truncate max-w-full">
             ID: {entity.id.slice(0, 8)}…

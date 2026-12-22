@@ -2913,7 +2913,7 @@
       "redirected": "Atindami na esika mosusu"
     }
   },
-  "studentPhoto": {
+  "photo": {
     "choose": "Bakisa foto",
     "change": "Bongola foto",
     "remove": "Longola",
@@ -2922,6 +2922,8 @@
     "removed": "Foto elongolami",
     "failed": "Foto ebombamaki te",
     "wrongType": "Pona elilingi PNG, JPEG to WebP",
-    "tooLarge": "Foto esengeli te koleka 6 Mo"
+    "tooLarge": "Foto esengeli te koleka 6 Mo",
+    "mineTitle": "Foto na ngai",
+    "mineDescription": "Foto na yo ekomonisami pene ya nkombo na yo na application, mpo na eskuele mpe mabota."
   }
 }

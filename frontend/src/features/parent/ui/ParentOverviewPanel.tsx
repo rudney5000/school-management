@@ -1,13 +1,9 @@
 import { GraduationCap, Mail, Pencil, Phone, Eye, Users } from 'lucide-react';
-import { useTranslation, getInitials } from '@shared/lib';
-import {
-  EntityOverviewPanel,
-  type OverviewQuickAction,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@shared/ui';
+import { useTranslation } from '@shared/lib';
+import { EntityOverviewPanel, type OverviewQuickAction } from '@shared/ui';
 import type { Parent } from '@entities/parent';
+import { StudentAvatar } from '@entities/student';
+import { PersonPhotoControl } from '@features/account-photo';
 
 type ParentOverviewPanelProps = {
   parent: Parent | null;
@@ -41,6 +37,7 @@ export function ParentOverviewPanel({ parent, onView, onEdit }: ParentOverviewPa
     <div className="flex flex-col gap-4 h-full">
       <EntityOverviewPanel
         entity={parent}
+        avatarSlot={parent && <PersonPhotoControl kind="parent" person={parent} />}
         details={
           parent
             ? [
@@ -82,12 +79,7 @@ export function ParentOverviewPanel({ parent, onView, onEdit }: ParentOverviewPa
                   key={child.id}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={`https://i.pravatar.cc/150?u=${child.id}`} alt={fullName} />
-                    <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-medium">
-                      {getInitials(fullName)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <StudentAvatar student={child} className="h-8 w-8" />
                   <span className="text-sm text-zinc-700 font-medium">{fullName}</span>
                 </div>
               );

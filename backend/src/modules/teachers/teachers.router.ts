@@ -11,9 +11,13 @@ import {
 } from '@/modules/teachers/teachers.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
+import { photoBody } from '@/middleware/photo-body';
+import { personPhotoHandlers, photoQuerySchema } from '@/modules/accounts/person-photo.controller';
 
 const router = Router();
 const controller = new TeachersController();
+const photo = personPhotoHandlers('teacher');
 
 router.get(
   '/',
@@ -101,6 +105,33 @@ router.patch(
     body: updateAssignmentSchema,
   }),
   controller.updateAssignment,
+);
+
+router.get(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'secretary'),
+  validate({ params: teacherParamsSchema, query: photoQuerySchema }),
+  photo.get,
+);
+
+router.put(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  cloudOnlyWrites,
+  validate({ params: teacherParamsSchema, query: photoQuerySchema }),
+  photoBody,
+  photo.set,
+);
+
+router.delete(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  cloudOnlyWrites,
+  validate({ params: teacherParamsSchema, query: photoQuerySchema }),
+  photo.remove,
 );
 
 export { router as teachersRouter };

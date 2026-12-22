@@ -393,6 +393,13 @@
       "when": 1797941153681,
       "tag": "0055_student_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797946583077,
+      "tag": "0056_user_photos",
+      "breakpoints": true
     }
   ]
 }

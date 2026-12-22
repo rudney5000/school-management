@@ -9,6 +9,7 @@ import { PeriodsCard } from '@features/period-closing';
 import { SchoolServerCard } from '@features/school-server-manage';
 import { SchoolColorCard } from '@features/school-color';
 import { SchoolLogoCard } from '@features/school-logo';
+import { MyPhotoCard } from '@features/account-photo';
 import { useCapabilities } from '@entities/capabilities';
 
 /** Setting up a campus's server is the school's administration's call (ADR-013). */
@@ -38,6 +39,7 @@ export default function SettingsPage() {
         <h1 className="text-lg font-bold tracking-tight sm:text-xl">{t('settingsPage.title')}</h1>
       </div>
 
+      <MyPhotoCard />
       {setsColor && subSchoolId && <SchoolLogoCard subSchoolId={subSchoolId} />}
       {setsColor && subSchoolId && <SchoolColorCard subSchoolId={subSchoolId} />}
       {readsGrading && <GradingCard subSchoolId={subSchoolId} />}

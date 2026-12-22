@@ -9,9 +9,13 @@ import {
 } from '@/modules/parents/parents.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
+import { photoBody } from '@/middleware/photo-body';
+import { personPhotoHandlers, photoQuerySchema } from '@/modules/accounts/person-photo.controller';
 
 const router = Router();
 const controller = new ParentsController();
+const photo = personPhotoHandlers('parent');
 
 router.get(
   '/',
@@ -61,6 +65,33 @@ router.delete(
     query: subSchoolQuerySchema,
   }),
   controller.remove,
+);
+
+router.get(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'parent', 'super_admin', 'teacher', 'student', 'secretary'),
+  validate({ params: parentParamsSchema, query: photoQuerySchema }),
+  photo.get,
+);
+
+router.put(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  cloudOnlyWrites,
+  validate({ params: parentParamsSchema, query: photoQuerySchema }),
+  photoBody,
+  photo.set,
+);
+
+router.delete(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  cloudOnlyWrites,
+  validate({ params: parentParamsSchema, query: photoQuerySchema }),
+  photo.remove,
 );
 
 export { router as parentsRouter };

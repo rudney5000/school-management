@@ -5,6 +5,7 @@ import { ChevronLeft, School, X, LogOut } from 'lucide-react';
 import { useTranslation } from '@shared/lib/useTranslation';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
 import { getInitials } from '@shared/lib/getInitial';
+import { useOwnPhotoUrl } from '@entities/account-photo';
 import {
   LocaleLink,
   Tooltip,
@@ -69,6 +70,7 @@ export function Sidebar({
   // The logo of the campus on screen takes the place of the icon of the menu.
   const campusId = useCurrentSubSchoolId();
   const schoolId = useAppSelector((state) => state.auth.schoolId);
+  const ownPhoto = useOwnPhotoUrl();
   const { data: campus } = useSubSchool(
     campusId && campusId !== 'select' ? campusId : undefined,
     schoolId ?? undefined,
@@ -297,9 +299,17 @@ export function Sidebar({
                     mini ? 'w-8 h-8' : 'w-9 h-9',
                   )}
                 >
-                  <span className="text-[12px] font-semibold text-brand-foreground">
-                    {getInitials(userName)}
-                  </span>
+                  {ownPhoto ? (
+                    <img
+                      src={ownPhoto}
+                      alt={userName}
+                      className="size-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[12px] font-semibold text-brand-foreground">
+                      {getInitials(userName)}
+                    </span>
+                  )}
                 </div>
               </TooltipTrigger>
               {mini && (
