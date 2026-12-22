@@ -56,7 +56,8 @@
     "documentTemplates": "Modèles ya mikanda",
     "documents": "Mikanda",
     "fees": "Mbongo ya kelasi",
-    "studentCards": "Ba carte ya kelasi"
+    "studentCards": "Ba carte ya kelasi",
+    "statistics": "Mibalo"
   },
   "home": {
     "hero_section": {
@@ -2925,5 +2926,28 @@
     "tooLarge": "Foto esengeli te koleka 6 Mo",
     "mineTitle": "Foto na ngai",
     "mineDescription": "Foto na yo ekomonisami pene ya nkombo na yo na application, mpo na eskuele mpe mabota."
+  },
+  "statistics": {
+    "title": "Mibalo",
+    "subtitle": "Motango ya bana ya eteyelo mpo na mobu moko ya kelasi : bana na etape mpe na kalasi, mibali mpe basi. Bakomisi kaka bana oyo bakomisami mobimba.",
+    "schoolYear": "Mobu ya kelasi",
+    "export": "Kobimisa na Excel",
+    "exportFailed": "Fisyé ebimaki te.",
+    "loadFailed": "Mibalo ekomaki te.",
+    "summary": {
+      "total": "Bana bakomisami",
+      "male": "Mibali",
+      "female": "Basi"
+    },
+    "byLevel": "Na etape",
+    "byClass": "Na kalasi",
+    "level": "Etape",
+    "class": "Kalasi",
+    "classCount": "Bakalasi",
+    "male": "Mibali",
+    "female": "Basi",
+    "total": "Nyonso",
+    "noLevel": "Etape ezali te",
+    "noClass": "Kalasi ezali naino te."
   }
 }

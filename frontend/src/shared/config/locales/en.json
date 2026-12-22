@@ -127,7 +127,8 @@
     "messages": "Messages",
     "settings": "Settings",
     "fees": "School fees",
-    "studentCards": "School cards"
+    "studentCards": "School cards",
+    "statistics": "Statistics"
   },
   "header": {
     "search": "Search...",
@@ -2915,5 +2916,28 @@
     "tooLarge": "The photo must not exceed 6 MB",
     "mineTitle": "My photo",
     "mineDescription": "Your photo appears next to your name in the app, for the school and the families."
+  },
+  "statistics": {
+    "title": "Statistics",
+    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls. Only complete enrollments are counted.",
+    "schoolYear": "School year",
+    "export": "Export to Excel",
+    "exportFailed": "The file could not be exported.",
+    "loadFailed": "The statistics could not be loaded.",
+    "summary": {
+      "total": "Enrolled students",
+      "male": "Boys",
+      "female": "Girls"
+    },
+    "byLevel": "By level",
+    "byClass": "By class",
+    "level": "Level",
+    "class": "Class",
+    "classCount": "Classes",
+    "male": "Boys",
+    "female": "Girls",
+    "total": "Total",
+    "noLevel": "No level",
+    "noClass": "No class yet."
   }
 }

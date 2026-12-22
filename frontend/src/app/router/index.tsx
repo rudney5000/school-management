@@ -329,6 +329,12 @@ const feesRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/fees/FeesPage')),
 });
 
+const statisticsRoute = createRoute({
+  getParentRoute: () => subSchoolRoute,
+  path: 'statistics',
+  component: lazyRouteComponent(() => import('@/pages/statistics/StatisticsPage')),
+});
+
 const documentTemplatesRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'documents/templates',
@@ -394,6 +400,7 @@ const routeTree = rootRoute.addChildren([
         documentsRoute,
         myDocumentsRoute,
         feesRoute,
+        statisticsRoute,
         myFeesRoute,
         studentCardsRoute,
         documentTemplatesRoute,

@@ -1,0 +1,26 @@
+import { ApiWrapper } from '@shared/api/ApiWrapper';
+import { baseApi } from '@shared/api/instance';
+import type { EnrollmentStatistics } from '@entities/statistics/model/types';
+
+export class StatisticsApi extends ApiWrapper {
+  constructor() {
+    super(baseApi);
+  }
+
+  enrollment(year?: string) {
+    return this.handleRequest<EnrollmentStatistics>(
+      this._baseApi.get('/statistics/enrollment', year ? { year } : undefined),
+    );
+  }
+
+  /** The same headcount as a spreadsheet, with headings in the language given. */
+  async enrollmentSheet(year: string, locale: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get('/statistics/enrollment/export', {
+      params: { year, locale },
+      responseType: 'blob',
+    });
+    return response.data as Blob;
+  }
+}
+
+export const statisticsApi = new StatisticsApi();
