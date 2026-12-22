@@ -128,7 +128,8 @@
     "settings": "Settings",
     "fees": "School fees",
     "studentCards": "School cards",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "promotions": "Year-end promotion"
   },
   "header": {
     "search": "Search...",
@@ -2939,5 +2940,27 @@
     "total": "Total",
     "noLevel": "No level",
     "noClass": "No class yet."
+  },
+  "promotions": {
+    "title": "Year-end promotion",
+    "subtitle": "Choose, for each student, the class they will be in next year. To repeat a year, keep the same class; a student who leaves is not enrolled and keeps their history.",
+    "endingYear": "Year that is ending",
+    "class": "Class",
+    "noClass": "No class yet.",
+    "loadFailed": "The students could not be loaded.",
+    "noStudents": "No student in this class in {{year}}.",
+    "table": {
+      "title": "Students for {{year}}",
+      "student": "Student",
+      "next": "Class in {{year}}"
+    },
+    "fillAll": "Everyone in class…",
+    "leaves": "Does not continue",
+    "repeats": "{{class}} (repeats)",
+    "alreadyPlaced": "Already enrolled: {{class}}",
+    "summary": "{{chosen}} of {{total}} to enroll",
+    "submit": "Enroll for {{year}}",
+    "done": "{{created}} student(s) enrolled for {{year}}.",
+    "failed": "The students could not be enrolled."
   }
 }

@@ -124,7 +124,8 @@
     "curricula": "Programmes",
     "fees": "Frais de scolarité",
     "studentCards": "Cartes scolaires",
-    "statistics": "Statistiques"
+    "statistics": "Statistiques",
+    "promotions": "Passage de classe"
   },
   "header": {
     "search": "Rechercher...",
@@ -2933,5 +2934,27 @@
     "total": "Total",
     "noLevel": "Sans niveau",
     "noClass": "Aucune classe pour le moment."
+  },
+  "promotions": {
+    "title": "Passage de fin d'année",
+    "subtitle": "Choisissez, pour chaque élève, la classe où il sera l'année suivante. Pour un redoublement, gardez la même classe ; un élève qui part n'est pas inscrit et garde son historique.",
+    "endingYear": "Année qui se termine",
+    "class": "Classe",
+    "noClass": "Aucune classe pour le moment.",
+    "loadFailed": "Impossible de charger les élèves.",
+    "noStudents": "Aucun élève dans cette classe en {{year}}.",
+    "table": {
+      "title": "Élèves pour {{year}}",
+      "student": "Élève",
+      "next": "Classe en {{year}}"
+    },
+    "fillAll": "Tous dans la classe…",
+    "leaves": "Ne continue pas",
+    "repeats": "{{class}} (redouble)",
+    "alreadyPlaced": "Déjà inscrit : {{class}}",
+    "summary": "{{chosen}} sur {{total}} à inscrire",
+    "submit": "Inscrire pour {{year}}",
+    "done": "{{created}} élève(s) inscrit(s) pour {{year}}.",
+    "failed": "Impossible d'inscrire les élèves."
   }
 }

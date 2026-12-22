@@ -57,7 +57,8 @@
     "documents": "Mikanda",
     "fees": "Mbongo ya kelasi",
     "studentCards": "Ba carte ya kelasi",
-    "statistics": "Mibalo"
+    "statistics": "Mibalo",
+    "promotions": "Kokende kalasi mosusu"
   },
   "home": {
     "hero_section": {
@@ -2949,5 +2950,27 @@
     "total": "Nyonso",
     "noLevel": "Etape ezali te",
     "noClass": "Kalasi ezali naino te."
+  },
+  "promotions": {
+    "title": "Kokende kalasi na suka ya mobu",
+    "subtitle": "Pona mwana na mwana kalasi akozala na mobu oyo ekoya. Mpo na kokoma lisusu na kalasi moko, tika kalasi yango; mwana oyo akei akomisami te mpe bomoyi na ye ekobombama.",
+    "endingYear": "Mobu ezali kosuka",
+    "class": "Kalasi",
+    "noClass": "Kalasi ezali naino te.",
+    "loadFailed": "Bana bamonani te.",
+    "noStudents": "Mwana moko te na kalasi oyo na {{year}}.",
+    "table": {
+      "title": "Bana mpo na {{year}}",
+      "student": "Mwana",
+      "next": "Kalasi na {{year}}"
+    },
+    "fillAll": "Bango nyonso na kalasi…",
+    "leaves": "Akoki kokoba te",
+    "repeats": "{{class}} (azongeli)",
+    "alreadyPlaced": "Akomisami yambo : {{class}}",
+    "summary": "{{chosen}} na {{total}} mpo na kokomisa",
+    "submit": "Komisa mpo na {{year}}",
+    "done": "Bana {{created}} bakomisami mpo na {{year}}.",
+    "failed": "Bana bakomisami te."
   }
 }
