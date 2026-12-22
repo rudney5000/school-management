@@ -3,6 +3,7 @@ import type { BulletinPayload, Collector } from '@school-hub/documents';
 import { db } from '@/db';
 import { academicPeriods, classes, courses, grades, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { GradesService } from '@/modules/grades/grades.service';
 import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
@@ -18,12 +19,8 @@ interface BulletinParams {
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
 
-/** "2025-2026" for a period starting in September 2025, or in March 2026. */
-export function schoolYearOf(start: Date): string {
-  const year = start.getUTCFullYear();
-  const first = start.getUTCMonth() >= 7 ? year : year - 1;
-  return `${first}-${first + 1}`;
-}
+// Moved to shared/utils so the schema can use it; still exported from here for its importers.
+export { schoolYearOf };
 
 /**
  * Ranks by percentage, equal results share a position (1, 2, 2, 4).

@@ -1,8 +1,9 @@
-import { pgTable, uuid, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 import { isNull, relations, sql } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { classes } from '@/db/schema/classes';
 import { enrollmentStatusEnum } from '@/db/schema/enums';
+import { schoolYearOf } from '@/shared/utils/school-year';
 
 export const enrollments = pgTable(
   'enrollments',
@@ -15,16 +16,25 @@ export const enrollments = pgTable(
       .notNull()
       .references(() => classes.id, { onDelete: 'cascade' }),
     enrollmentDate: timestamp('enrollment_date').notNull().defaultNow(),
+    /**
+     * `2026-2027`: the year the student is in this class for. A class lasts from year to year,
+     * its students do not, so the year is on the enrollment. Set when the row is written, to the
+     * year of today.
+     */
+    schoolYear: varchar('school_year', { length: 9 })
+      .notNull()
+      .$defaultFn(() => schoolYearOf(new Date())),
     status: enrollmentStatusEnum('status').notNull().default('draft'),
     // Set when the enrollment is removed: the row stays, so the student keeps
     // their history and the removal syncs like any other change (ADR-011).
     archivedAt: timestamp('archived_at'),
   },
   (table) => ({
-    // One active enrollment per student and class: an archived one must not
-    // stop the student from being enrolled in the same class again.
+    // One active enrollment per student, class and year: an archived one must not stop the
+    // student from being enrolled in the same class again, and a student who repeats a year
+    // is in the same class twice, a year apart.
     idx_enrollment_unique: uniqueIndex('idx_enrollment_unique')
-      .on(table.studentId, table.classId)
+      .on(table.studentId, table.classId, table.schoolYear)
       .where(sql`${table.archivedAt} IS NULL`),
   }),
 );
