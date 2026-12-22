@@ -20,6 +20,7 @@ export * from './payments';
 export * from './fees';
 export * from './studentCards';
 export * from './councilDecisions';
+export * from './studentPhotos';
 export * from './school';
 export * from './enums';
 export * from './students';

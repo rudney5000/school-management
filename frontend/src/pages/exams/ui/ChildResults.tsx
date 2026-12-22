@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { BookOpen } from 'lucide-react';
-import type { Student } from '@entities/student';
-import { cn, getInitials, useTranslation } from '@shared/lib';
+import { StudentAvatar, type Student } from '@entities/student';
+import { cn, useTranslation } from '@shared/lib';
 import { useExamResultsByStudent } from '@entities/exams';
 import { formatResult, passes, useGradingScale } from '@entities/grading';
-import { Spinner, Avatar, AvatarFallback, AvatarImage } from '@/shared/ui';
+import { Spinner } from '@/shared/ui';
 
 interface ChildResultsProps {
   student: Student;
@@ -16,7 +16,6 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
   const { data: results, isLoading } = useExamResultsByStudent(student.id, subSchoolId);
   const { data: scale } = useGradingScale(subSchoolId);
   const fullName = `${student.firstName} ${student.lastName}`;
-  const image = student.image ?? `https://i.pravatar.cc/150?u=${student.id}`;
 
   const average = useMemo(() => {
     if (!results || results.length === 0) return 0;
@@ -30,12 +29,7 @@ export function ChildResults({ student, subSchoolId }: ChildResultsProps) {
     <div className="rounded-2xl bg-card border border-zinc-100/80 shadow-sm p-4">
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={image} alt={fullName} />
-            <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-semibold">
-              {getInitials(fullName)}
-            </AvatarFallback>
-          </Avatar>
+          <StudentAvatar student={student} className="h-9 w-9" />
           <div>
             <h3 className="text-sm font-semibold text-zinc-900">{fullName}</h3>
             <p className="text-xs text-zinc-500">

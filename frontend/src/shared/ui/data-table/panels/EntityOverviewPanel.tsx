@@ -36,6 +36,8 @@ type EntityOverviewPanelProps = {
     lastName: string;
     image?: string | null;
   } | null;
+  /** The picture to show, when the entity's own is private and has been loaded by the caller. */
+  avatarSrc?: string;
   badge?: OverviewBadge;
   details: OverviewDetailItem[];
   quickActions?: OverviewQuickAction[];
@@ -54,6 +56,7 @@ const badgeStyles: Record<OverviewBadge['variant'], string> = {
 
 export function EntityOverviewPanel({
   entity,
+  avatarSrc,
   badge,
   details,
   quickActions,
@@ -79,7 +82,8 @@ export function EntityOverviewPanel({
   }
 
   const fullName = `${entity.firstName} ${entity.lastName}`;
-  const image = entity.image ?? `https://i.pravatar.cc/150?u=${entity.id}`;
+  // Initials when there is no picture: never the face of a stranger from a third-party service.
+  const image = avatarSrc ?? entity.image ?? undefined;
 
   return (
     <div className="flex flex-col gap-4 h-full">

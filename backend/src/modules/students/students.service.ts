@@ -10,19 +10,23 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { currentClassByStudent } from '@/modules/classes/class-links';
+import { StudentPhotoService } from '@/modules/students/photo/student-photo.service';
 import type { CreateStudentDto, UpdateStudentDto } from './students.schema';
 
 export type StudentRecord = typeof students.$inferSelect;
 
-/** A student with the class they are currently enrolled in, if any. */
+/** A student with the class they are currently enrolled in, if any, and whether they have a photo. */
 export type StudentWithClass = StudentRecord & {
   classId: string | null;
   className: string | null;
+  hasPhoto: boolean;
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export class StudentsService {
+  private readonly photos = new StudentPhotoService();
+
   /** `onlyIds`: a student, a parent or a teacher reads only the students it may. */
   async findAll(subSchoolId: string, onlyIds?: string[] | null): Promise<StudentWithClass[]> {
     if (onlyIds && onlyIds.length === 0) return [];
@@ -38,14 +42,16 @@ export class StudentsService {
       );
 
     const classOf = await currentClassByStudent(rows.map((row) => row.id));
+    const withPhoto = await this.photos.hasPhoto(rows.map((row) => row.id));
     return rows.map((row) => ({
       ...row,
       classId: classOf.get(row.id)?.id ?? null,
       className: classOf.get(row.id)?.name ?? null,
+      hasPhoto: withPhoto.has(row.id),
     }));
   }
 
-  async findById(id: string, subSchoolId: string): Promise<StudentRecord> {
+  async findById(id: string, subSchoolId: string): Promise<StudentRecord & { hasPhoto: boolean }> {
     const [student] = await db
       .select()
       .from(students)
@@ -55,7 +61,7 @@ export class StudentsService {
       throw new AppError('NOT_FOUND', 'Élève introuvable', 404);
     }
 
-    return student;
+    return { ...student, hasPhoto: (await this.photos.hasPhoto([student.id])).has(student.id) };
   }
 
   async findUnassigned(subSchoolId: string): Promise<StudentRecord[]> {
@@ -207,7 +213,7 @@ export class StudentsService {
       throw new AppError('FORBIDDEN', 'Aucun profil parent associé à ce compte', 403);
     }
 
-    return db
+    const children = await db
       .select({
         id: students.id,
         firstName: students.firstName,
@@ -235,5 +241,8 @@ export class StudentsService {
           isNull(students.deletedAt),
         ),
       );
+
+    const withPhoto = await this.photos.hasPhoto(children.map((child) => child.id));
+    return children.map((child) => ({ ...child, hasPhoto: withPhoto.has(child.id) }));
   }
 }

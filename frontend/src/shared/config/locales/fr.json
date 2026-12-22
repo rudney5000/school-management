@@ -2896,5 +2896,16 @@
       "excluded": "Exclu(e)",
       "redirected": "Réorienté(e)"
     }
+  },
+  "studentPhoto": {
+    "choose": "Ajouter une photo",
+    "change": "Changer la photo",
+    "remove": "Retirer",
+    "saving": "Envoi…",
+    "saved": "Photo enregistrée",
+    "removed": "Photo retirée",
+    "failed": "La photo n'a pas pu être enregistrée",
+    "wrongType": "Choisissez une image PNG, JPEG ou WebP",
+    "tooLarge": "La photo ne doit pas dépasser 6 Mo"
   }
 }

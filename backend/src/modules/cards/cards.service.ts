@@ -1,9 +1,7 @@
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import QRCode from 'qrcode';
-import sharp from 'sharp';
 import { db } from '@/db';
 import {
-  attachments,
   classes,
   enrollments,
   isActiveEnrollment,
@@ -11,9 +9,9 @@ import {
   students,
   subSchools,
 } from '@/db/schema';
-import { storage } from '@/config/storage';
 import { maskName } from '@school-hub/documents';
 import { schoolYearOf } from '@/modules/documents/collectors/bulletin.collector';
+import { StudentPhotoService } from '@/modules/students/photo/student-photo.service';
 import { AppError } from '@/shared/errors/app-error';
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
@@ -28,6 +26,8 @@ export type CardStatus = 'valid' | 'revoked' | 'expired';
  * is what its QR code carries, and what the public check looks up.
  */
 export class CardsService {
+  private readonly photos = new StudentPhotoService();
+
   /** The school year of the day, as `2026-2027`. */
   schoolYear(today = new Date()): string {
     return schoolYearOf(today);
@@ -40,51 +40,6 @@ export class CardsService {
       .where(and(eq(classes.id, classId), eq(classes.subSchoolId, subSchoolId)));
     if (!row) throw notFound('Classe');
     return row;
-  }
-
-  /** The validated photo of an enrolment file, by student; the newest when there are several. */
-  private async photoKeys(studentIds: string[]) {
-    const keys = new Map<string, { key: string; mimeType: string }>();
-    if (studentIds.length === 0) return keys;
-    const rows = await db
-      .select({
-        studentId: enrollments.studentId,
-        key: attachments.key,
-        mimeType: attachments.mimeType,
-      })
-      .from(attachments)
-      .innerJoin(enrollments, eq(enrollments.id, attachments.attachableId))
-      .where(
-        and(
-          eq(attachments.attachableType, 'enrollment'),
-          eq(attachments.category, 'student_photo'),
-          eq(attachments.status, 'validated'),
-          inArray(enrollments.studentId, studentIds),
-        ),
-      )
-      .orderBy(desc(attachments.createdAt));
-    for (const row of rows) {
-      if (/^image\/(jpeg|png|webp)$/.test(row.mimeType) && !keys.has(row.studentId)) {
-        keys.set(row.studentId, { key: row.key, mimeType: row.mimeType });
-      }
-    }
-    return keys;
-  }
-
-  /** The photo as a small picture the card prints, or null when there is none to read. */
-  private async photoOf(photo: { key: string }): Promise<string | null> {
-    try {
-      const bytes = await storage.get(photo.key);
-      const small = await sharp(Buffer.from(bytes))
-        .rotate()
-        .resize(200, 260, { fit: 'cover', position: 'attention' })
-        .jpeg({ quality: 80 })
-        .toBuffer();
-      return `data:image/jpeg;base64,${small.toString('base64')}`;
-    } catch {
-      // A file that is gone or is not a picture: the card shows the initials instead.
-      return null;
-    }
   }
 
   /** The students of a class, each with the card they hold this school year, if any. */
@@ -123,7 +78,7 @@ export class CardsService {
             ),
           )
       : [];
-    const photos = await this.photoKeys(ids);
+    const withPhoto = await this.photos.hasPhoto(ids);
 
     return {
       class: klass,
@@ -134,7 +89,7 @@ export class CardsService {
           studentId: student.id,
           firstName: student.firstName,
           lastName: student.lastName,
-          hasPhoto: photos.has(student.id),
+          hasPhoto: withPhoto.has(student.id),
           card: card ? { id: card.id, number: numberOf(card.id), issuedAt: card.issuedAt } : null,
         };
       }),
@@ -217,7 +172,7 @@ export class CardsService {
           .where(and(inArray(enrollments.studentId, wanted), isActiveEnrollment()))
       ).map((row) => [row.studentId, row.name]),
     );
-    const photoKeys = await this.photoKeys(wanted);
+    const photos = await this.photos.dataUrls(wanted);
 
     const cards = await Promise.all(
       found
@@ -227,7 +182,6 @@ export class CardsService {
         .map(async (student) => {
           const id = cardOf.get(student.id)!;
           const verifyUrl = `${baseUrl.replace(/\/+$/, '')}/verify/card/${id}`;
-          const photoKey = photoKeys.get(student.id);
           return {
             cardId: id,
             number: numberOf(id),
@@ -236,7 +190,7 @@ export class CardsService {
             lastName: student.lastName,
             className: classOf.get(student.id) ?? null,
             schoolYear,
-            photo: photoKey ? await this.photoOf(photoKey) : null,
+            photo: photos.get(student.id) ?? null,
             qr: await QRCode.toDataURL(verifyUrl, {
               margin: 1,
               width: 320,

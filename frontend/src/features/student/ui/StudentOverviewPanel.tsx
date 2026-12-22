@@ -1,14 +1,7 @@
 import { GraduationCap, Mail, Pencil, Phone, Eye, Users } from 'lucide-react';
-import { type Student, useClassmates } from '@entities/student';
+import { type Student, StudentAvatar, useClassmates, useStudentPhoto } from '@entities/student';
 import { useTranslation } from '@shared/lib';
-import {
-  EntityOverviewPanel,
-  type OverviewQuickAction,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@shared/ui';
-import { getInitials } from '@shared/lib/getInitial';
+import { EntityOverviewPanel, type OverviewQuickAction } from '@shared/ui';
 import { StudentEnrollmentCard } from '@features/enrollment';
 
 type StudentOverviewPanelProps = {
@@ -27,6 +20,7 @@ export function StudentOverviewPanel({
 }: StudentOverviewPanelProps) {
   const { t } = useTranslation();
   const { data: classmates } = useClassmates(student?.subSchoolId, student?.id);
+  const { data: photo } = useStudentPhoto(student?.id ?? '', student?.hasPhoto);
 
   const quickActions: OverviewQuickAction[] = [
     ...(onView
@@ -51,6 +45,7 @@ export function StudentOverviewPanel({
     <div className="flex flex-col gap-4 h-full">
       <EntityOverviewPanel
         entity={student}
+        avatarSrc={photo}
         badge={
           student
             ? {
@@ -114,18 +109,12 @@ export function StudentOverviewPanel({
           <div className="space-y-2">
             {classmates.map((classmate) => {
               const fullName = `${classmate.firstName} ${classmate.lastName}`;
-              const image = classmate.image ?? `https://i.pravatar.cc/150?u=${classmate.id}`;
               return (
                 <div
                   key={classmate.id}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={image} alt={fullName} />
-                    <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-medium">
-                      {getInitials(fullName)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <StudentAvatar student={classmate} className="h-8 w-8" />
                   <span className="text-sm text-zinc-700 font-medium">{fullName}</span>
                 </div>
               );
