@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { attachments, teachers, teacherSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { classesByTeacher, type ClassRef } from '@/modules/classes/class-links';
+import { AccountPhotoService } from '@/modules/accounts/account-photo.service';
 import type {
   AssignTeacherDto,
   CreateTeacherWithAssignmentDto,
@@ -48,7 +49,7 @@ type TeacherRow = {
 };
 
 /** A teacher with the classes they are in the timetable of, or teach a course of. */
-export type TeacherWithAssignment = TeacherRow & { classes: ClassRef[] };
+export type TeacherWithAssignment = TeacherRow & { classes: ClassRef[]; hasPhoto?: boolean };
 
 const teacherWithAssignmentColumns = {
   id: teachers.id,
@@ -78,6 +79,8 @@ const teacherWithAssignmentColumns = {
 } as const;
 
 export class TeachersService {
+  private readonly photos = new AccountPhotoService();
+
   async findAll(subSchoolId: string): Promise<TeacherWithAssignment[]> {
     const [rows, classesOf] = await Promise.all([
       db
@@ -88,7 +91,15 @@ export class TeachersService {
       classesByTeacher(subSchoolId),
     ]);
 
-    return rows.map((row) => ({ ...row, classes: classesOf.get(row.id) ?? [] }));
+    const withPhoto = await this.photos.hasPhoto(
+      'teacher',
+      rows.map((row) => row.id),
+    );
+    return rows.map((row) => ({
+      ...row,
+      classes: classesOf.get(row.id) ?? [],
+      hasPhoto: withPhoto.has(row.id),
+    }));
   }
 
   async findById(id: string, subSchoolId: string): Promise<TeacherWithAssignment> {
@@ -101,7 +112,8 @@ export class TeachersService {
     if (!row) throw new AppError('NOT_FOUND', 'Enseignant introuvable', 404);
 
     const classesOf = await classesByTeacher(subSchoolId);
-    return { ...row, classes: classesOf.get(row.id) ?? [] };
+    const hasPhoto = (await this.photos.hasPhoto('teacher', [id])).has(id);
+    return { ...row, classes: classesOf.get(row.id) ?? [], hasPhoto };
   }
 
   async create(input: CreateTeacherWithAssignmentDto): Promise<TeacherWithAssignment> {

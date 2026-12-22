@@ -21,6 +21,7 @@ export * from './fees';
 export * from './studentCards';
 export * from './councilDecisions';
 export * from './studentPhotos';
+export * from './userPhotos';
 export * from './school';
 export * from './enums';
 export * from './students';

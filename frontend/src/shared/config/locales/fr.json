@@ -2897,7 +2897,7 @@
       "redirected": "Réorienté(e)"
     }
   },
-  "studentPhoto": {
+  "photo": {
     "choose": "Ajouter une photo",
     "change": "Changer la photo",
     "remove": "Retirer",
@@ -2906,6 +2906,8 @@
     "removed": "Photo retirée",
     "failed": "La photo n'a pas pu être enregistrée",
     "wrongType": "Choisissez une image PNG, JPEG ou WebP",
-    "tooLarge": "La photo ne doit pas dépasser 6 Mo"
+    "tooLarge": "La photo ne doit pas dépasser 6 Mo",
+    "mineTitle": "Ma photo",
+    "mineDescription": "Votre photo apparaît à côté de votre nom dans l'application, pour l'école et les familles."
   }
 }

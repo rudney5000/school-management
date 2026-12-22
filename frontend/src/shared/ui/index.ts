@@ -41,3 +41,4 @@ export * from './tooltip';
 export * from './popover';
 export * from './progress';
 export * from './context-menu';
+export * from './photo-picker';

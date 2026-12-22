@@ -8,6 +8,8 @@ export type Parent = {
   address?: string | null;
   gender: 'male' | 'female';
   image?: string;
+  /** The account has a photo: ask for it with `usePersonPhoto`. */
+  hasPhoto?: boolean;
   isActive: boolean;
   dateOfBirth: string;
   subSchoolId: string;

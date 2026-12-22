@@ -1,10 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown, Mail, Phone } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage, Badge, Button, Checkbox } from '@shared/ui';
+import { Badge, Button, Checkbox } from '@shared/ui';
 import { SelectionCheckbox } from '@shared/ui/data-table';
 import { ActionsComponent } from '@shared/ui/common/ActionsComponent';
 import { EditParentForm, DeleteParentAlert } from '@features/parent';
-import { cn, getInitials } from '@shared/lib';
+import { cn } from '@shared/lib';
+import { PersonAvatar } from '@entities/account-photo';
 import type { Parent } from '@entities/parent';
 import type { TFunction } from 'i18next';
 
@@ -64,15 +65,13 @@ export function getParentColumns({
       ),
       cell: ({ row }) => {
         const fullName = `${row.original.firstName} ${row.original.lastName}`;
-        const image = row.original.image ?? `https://i.pravatar.cc/150?u=${row.original.id}`;
         return (
           <div className="flex items-center gap-3">
-            <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
-              <AvatarImage src={image} alt={fullName} />
-              <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-semibold">
-                {getInitials(fullName)}
-              </AvatarFallback>
-            </Avatar>
+            <PersonAvatar
+              kind="parent"
+              person={row.original}
+              className="h-10 w-10 ring-2 ring-white shadow-sm"
+            />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-zinc-900 truncate">{fullName}</p>
               <p className="text-xs text-zinc-400 truncate lowercase">{row.original.email}</p>

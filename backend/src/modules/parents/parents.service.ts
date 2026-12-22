@@ -13,12 +13,14 @@ import { AppError } from '@/shared/errors/app-error';
 import type { CreateParentDto, UpdateParentDto } from './parents.schema';
 import { StudentRecord } from '@/modules/students/students.service';
 import { ChatProvisioningService } from '@/modules/chat/chat-provisioning.service';
+import { AccountPhotoService } from '@/modules/accounts/account-photo.service';
 
 export type ParentRecord = typeof parents.$inferSelect;
 export type ChildSummary = Pick<StudentRecord, 'id' | 'firstName' | 'lastName'>;
 
 export class ParentsService {
   private readonly chatProvisioning = new ChatProvisioningService();
+  private readonly photos = new AccountPhotoService();
 
   async findAll(subSchoolId: string) {
     try {
@@ -40,12 +42,13 @@ export class ParentsService {
         string,
         typeof parents.$inferSelect & {
           children: { id: string; firstName: string; lastName: string }[];
+          hasPhoto: boolean;
         }
       >();
 
       for (const row of rows) {
         if (!map.has(row.parent.id)) {
-          map.set(row.parent.id, { ...row.parent, children: [] });
+          map.set(row.parent.id, { ...row.parent, children: [], hasPhoto: false });
         }
         if (row.student?.id) {
           map
@@ -54,6 +57,8 @@ export class ParentsService {
         }
       }
 
+      const withPhoto = await this.photos.hasPhoto('parent', [...map.keys()]);
+      for (const [id, parent] of map) parent.hasPhoto = withPhoto.has(id);
       return [...map.values()];
     } catch (error) {
       throw new AppError('INTERNAL_ERROR', 'Erreur lors de la récupération des parents', 500);
@@ -63,7 +68,7 @@ export class ParentsService {
   async findById(
     id: string,
     subSchoolId: string,
-  ): Promise<ParentRecord & { children: ChildSummary[] }> {
+  ): Promise<ParentRecord & { children: ChildSummary[]; hasPhoto: boolean }> {
     const [parent] = await db
       .select()
       .from(parents)
@@ -76,7 +81,8 @@ export class ParentsService {
       .innerJoin(students, eq(students.id, parentStudents.studentId))
       .where(eq(parentStudents.parentId, id));
 
-    return { ...parent, children: rows };
+    const hasPhoto = (await this.photos.hasPhoto('parent', [id])).has(id);
+    return { ...parent, children: rows, hasPhoto };
   }
 
   async create(input: CreateParentDto): Promise<ParentRecord & { children: ChildSummary[] }> {

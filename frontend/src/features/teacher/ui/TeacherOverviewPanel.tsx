@@ -1,12 +1,8 @@
 import { GraduationCap, Mail, Pencil, Phone, Eye, Users } from 'lucide-react';
-import { useTranslation, getInitials } from '@shared/lib';
-import {
-  EntityOverviewPanel,
-  type OverviewQuickAction,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@shared/ui';
+import { useTranslation } from '@shared/lib';
+import { EntityOverviewPanel, type OverviewQuickAction } from '@shared/ui';
+import { PersonAvatar } from '@entities/account-photo';
+import { PersonPhotoControl } from '@features/account-photo';
 import type { Teacher } from '@entities/teacher';
 import { TeacherDossierCard } from '@features/teacher';
 
@@ -18,7 +14,7 @@ type TeacherOverviewPanelProps = {
     id: string;
     firstName: string;
     lastName: string;
-    image?: string;
+    hasPhoto?: boolean;
   }>;
 };
 
@@ -53,6 +49,7 @@ export function TeacherOverviewPanel({
     <div className="flex flex-col gap-4 h-full">
       <EntityOverviewPanel
         entity={teacher}
+        avatarSlot={teacher && <PersonPhotoControl kind="teacher" person={teacher} />}
         badge={
           teacher
             ? {
@@ -109,19 +106,12 @@ export function TeacherOverviewPanel({
           <div className="space-y-2">
             {relatedTeachers.slice(0, 5).map((relatedTeacher) => {
               const fullName = `${relatedTeacher.firstName} ${relatedTeacher.lastName}`;
-              const image =
-                relatedTeacher.image ?? `https://i.pravatar.cc/150?u=${relatedTeacher.id}`;
               return (
                 <div
                   key={relatedTeacher.id}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={image} alt={fullName} />
-                    <AvatarFallback className="bg-brand/10 text-brand-ink text-xs font-medium">
-                      {getInitials(fullName)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <PersonAvatar kind="teacher" person={relatedTeacher} className="h-8 w-8" />
                   <span className="text-sm text-zinc-700 font-medium">{fullName}</span>
                 </div>
               );

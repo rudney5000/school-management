@@ -10,7 +10,7 @@ import {
   MoreVertical,
   Filter,
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage, Button, Input, Spinner } from '@shared/ui';
+import { Button, Input, Spinner } from '@shared/ui';
 import { type StatCardItem } from '@shared/ui/data-table';
 import { type Teacher, useTeachers } from '@entities/teacher';
 import {
@@ -19,7 +19,8 @@ import {
   DeleteTeacherAlert,
   TeacherOverviewPanel,
 } from '@features/teacher';
-import { cn, useTranslation, getInitials } from '@shared/lib';
+import { cn, useTranslation } from '@shared/lib';
+import { PersonAvatar } from '@entities/account-photo';
 
 const TeachersPage = () => {
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
@@ -187,7 +188,6 @@ const TeachersPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4">
             {filteredTeachers.map((teacher) => {
               const fullName = `${teacher.firstName} ${teacher.lastName}`;
-              const image = teacher.image ?? `https://i.pravatar.cc/150?u=${teacher.id}`;
               const isSelected = selectedTeacher?.id === teacher.id;
 
               return (
@@ -200,12 +200,12 @@ const TeachersPage = () => {
                   )}
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <Avatar className="h-14 w-14 ring-2 ring-white shadow-sm">
-                      <AvatarImage src={image} alt={fullName} />
-                      <AvatarFallback className="bg-brand/10 text-brand-ink text-sm font-semibold">
-                        {getInitials(fullName)}
-                      </AvatarFallback>
-                    </Avatar>
+                    <PersonAvatar
+                      kind="teacher"
+                      person={teacher}
+                      className="h-14 w-14 ring-2 ring-white shadow-sm"
+                      fallbackClassName="text-sm"
+                    />
                     <span
                       className={cn(
                         'px-2.5 py-1 rounded-full text-xs font-medium',

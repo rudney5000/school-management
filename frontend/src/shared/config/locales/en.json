@@ -2903,7 +2903,7 @@
       "redirected": "Redirected"
     }
   },
-  "studentPhoto": {
+  "photo": {
     "choose": "Add a photo",
     "change": "Change photo",
     "remove": "Remove",
@@ -2912,6 +2912,8 @@
     "removed": "Photo removed",
     "failed": "The photo could not be saved",
     "wrongType": "Choose a PNG, JPEG or WebP image",
-    "tooLarge": "The photo must not exceed 6 MB"
+    "tooLarge": "The photo must not exceed 6 MB",
+    "mineTitle": "My photo",
+    "mineDescription": "Your photo appears next to your name in the app, for the school and the families."
   }
 }
