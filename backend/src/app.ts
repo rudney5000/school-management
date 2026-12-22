@@ -49,6 +49,7 @@ import { dataHistoryRouter } from '@/modules/data-history/data-history.router';
 import { changeRequestsRouter } from '@/modules/change-requests/change-requests.router';
 import { cloudOnly } from '@/middleware/cloud-only';
 import { feesRouter } from '@/modules/fees/fees.router';
+import { statisticsRouter } from '@/modules/statistics/statistics.router';
 import { cardsRouter } from '@/modules/cards/cards.router';
 import { councilRouter } from '@/modules/council/council.router';
 import { backupsRouter } from '@/modules/backups/backups.router';
@@ -103,6 +104,7 @@ export function createApp(): express.Application {
   app.use('/api/grades', gradesRouter);
   app.use('/api/chats', cloudOnly, chatRouter);
   app.use('/api/fees', cloudOnly, feesRouter);
+  app.use('/api/statistics', statisticsRouter);
   app.use('/api/cards', cloudOnly, cardsRouter);
   app.use('/api/council', cloudOnly, councilRouter);
   app.use('/api/reports', reportsRouter);

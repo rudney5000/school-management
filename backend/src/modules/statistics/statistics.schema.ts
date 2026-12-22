@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+export const enrollmentQuerySchema = z.object({
+  /** A school year as `2026-2027`; the current one when omitted. */
+  year: z
+    .string()
+    .regex(/^\d{4}-\d{4}$/, 'Year must be YYYY-YYYY')
+    .refine((value) => Number(value.slice(5)) === Number(value.slice(0, 4)) + 1, {
+      message: 'The second year must follow the first',
+    })
+    .optional(),
+});
+
+export type EnrollmentQuery = z.infer<typeof enrollmentQuerySchema>;
