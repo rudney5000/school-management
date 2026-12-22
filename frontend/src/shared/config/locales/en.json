@@ -301,7 +301,8 @@
         "academicProgress": "Academic Progress",
         "attendance": "Attendance",
         "thisMonth": "This month"
-      }
+      },
+      "import": "Import"
     },
     "teachers": {
       "form": {
@@ -2735,5 +2736,75 @@
     "subtitle": "Follow what is paid for each month and print your receipts. Payments are made at the school: the application records them, it does not collect any money.",
     "noChild": "No student to show for this account.",
     "child": "Student"
+  },
+  "studentImport": {
+    "title": "Import students",
+    "description": "Add a whole list of students at once, from an Excel or CSV file. You see what will be created before you confirm.",
+    "chooseFile": "Choose a file",
+    "another": "Choose another file",
+    "template": "Download a model",
+    "accepted": "Excel (.xlsx) or CSV file, up to 1,000 students. Columns read: last name, post-name, first name, gender, date of birth, place of birth, class, phone, email, address.",
+    "file": {
+      "unsupported": "This kind of file is not supported: choose an Excel (.xlsx) or CSV file.",
+      "oldExcel": "Old Excel files (.xls) are not read: save it as .xlsx or CSV.",
+      "tooBig": "This file is over 5 MB.",
+      "unreadable": "This file could not be read.",
+      "empty": "This file is empty."
+    },
+    "summary": {
+      "ok": "Ready: {{count}}",
+      "duplicate": "Already there: {{count}}",
+      "error": "To fix: {{count}}"
+    },
+    "columns": "Columns found in the file",
+    "ignored": "ignored",
+    "missing": "Missing columns: {{fields}}.",
+    "missingHelp": "Add them to your file (see the model). The last name and the first name must be in two columns.",
+    "class": "Enrol in a class",
+    "noClass": "None",
+    "classHelp": "A \"Class\" column in the file comes before this choice. Students without a class go to this one, or have none.",
+    "status": {
+      "ok": "Ready",
+      "duplicate": "Already there",
+      "error": "To fix"
+    },
+    "duplicateOf": {
+      "school": "This student is already in the school: row skipped.",
+      "file": "Same student higher up in the file: row skipped."
+    },
+    "gender": {
+      "male": "Boy",
+      "female": "Girl"
+    },
+    "fields": {
+      "lastName": "Last name",
+      "postName": "Post-name",
+      "firstName": "First name",
+      "gender": "Gender",
+      "dateOfBirth": "Date of birth",
+      "birthPlace": "Place of birth",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "className": "Class",
+      "enrollmentDate": "Enrolment date"
+    },
+    "problems": {
+      "required": "{{field}} missing.",
+      "tooLong": "{{field}} too long.",
+      "invalidGender": "Gender not recognised: \"{{value}}\" (write M or F).",
+      "invalidDate": "{{field}} unreadable: \"{{value}}\" (write 12/03/2012).",
+      "implausibleDate": "Date of birth not plausible: \"{{value}}\" (a student is 2 to 30 years old).",
+      "invalidEmail": "Invalid email address: \"{{value}}\".",
+      "emailTaken": "Email address already used: \"{{value}}\".",
+      "invalidPhone": "Invalid phone number: \"{{value}}\".",
+      "unknownClass": "Unknown class: \"{{value}}\" (create it first)."
+    },
+    "more": "Other rows not shown: {{count}}.",
+    "cancel": "Cancel",
+    "import_one": "Import {{count}} student",
+    "import_other": "Import {{count}} students",
+    "done_one": "{{count}} student imported.",
+    "done_other": "{{count}} students imported."
   }
 }

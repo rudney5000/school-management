@@ -14,7 +14,13 @@ export const studentBaseSchema = z.object({
     .min(1, getErrorMessage('validation.lastNameRequired'))
     .max(100, getErrorMessage('validation.maxLength100')),
 
-  email: z.string().trim().email(getErrorMessage('validation.emailInvalid')),
+  // Most students have no address: the field can stay empty.
+  email: z
+    .string()
+    .trim()
+    .email(getErrorMessage('validation.emailInvalid'))
+    .optional()
+    .or(z.literal('')),
 
   phone: z.string().max(20, getErrorMessage('validation.maxLength20')).optional().or(z.literal('')),
 
@@ -51,6 +57,8 @@ export type CreateStudentDto = z.infer<typeof createStudentSchema>;
 /** What the edit form holds: an empty class id means no class. */
 export type UpdateStudentFormValues = z.infer<typeof updateStudentSchema>;
 // What the API takes: null takes the student out of their class, undefined leaves it as it is.
-export type UpdateStudentDto = Omit<UpdateStudentFormValues, 'classId'> & {
+export type UpdateStudentDto = Omit<UpdateStudentFormValues, 'classId' | 'email'> & {
   classId?: string | null;
+  /** null takes the address away. */
+  email?: string | null;
 };

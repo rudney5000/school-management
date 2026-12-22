@@ -2,7 +2,8 @@ export type Student = {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  /** Most students have none. */
+  email?: string | null;
   phone?: string;
   address?: string;
   gender: 'male' | 'female';

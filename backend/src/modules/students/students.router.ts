@@ -3,6 +3,7 @@ import { validate } from '@/shared/utils/validate';
 import { StudentsController } from '@/modules/students/students.controller';
 import {
   createStudentSchema,
+  importStudentsSchema,
   studentParamsSchema,
   subSchoolQuerySchema,
   updateStudentSchema,
@@ -64,6 +65,15 @@ router.get(
     query: subSchoolQuerySchema,
   }),
   controller.getMyChildren,
+);
+
+// Before `/:id` routes: "import" is not an id.
+router.post(
+  '/import',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  validate({ body: importStudentsSchema }),
+  controller.importList,
 );
 
 router.post(

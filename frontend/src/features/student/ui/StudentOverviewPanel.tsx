@@ -41,7 +41,7 @@ export function StudentOverviewPanel({
           },
         ]
       : []),
-    { icon: Mail, label: 'Email', href: `mailto:${student?.email}` },
+    ...(student?.email ? [{ icon: Mail, label: 'Email', href: `mailto:${student.email}` }] : []),
     ...(student?.phone
       ? [{ icon: Phone, label: student.phone, href: `tel:${student.phone}`, colSpan: 3 }]
       : []),
@@ -64,7 +64,7 @@ export function StudentOverviewPanel({
         details={
           student
             ? [
-                { label: t('dashboard.students.columns.email'), value: student.email },
+                { label: t('dashboard.students.columns.email'), value: student.email || '—' },
                 { label: t('dashboard.students.columns.phone'), value: student.phone || '—' },
                 {
                   label: t('dashboard.students.columns.class'),
