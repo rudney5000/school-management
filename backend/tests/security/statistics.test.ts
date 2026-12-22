@@ -93,10 +93,19 @@ describe('enrollment statistics', () => {
     ]);
   });
 
-  it('leaves out drafts and archived enrollments', async () => {
+  it('counts an enrollment as the app creates it, still a draft', async () => {
+    const klass = await createClass(tenant.subSchoolId);
+    await enroll(tenant.subSchoolId, klass.id, { status: 'draft' });
+    await enroll(tenant.subSchoolId, klass.id, { status: 'complete' });
+
+    const { data } = (await get(director).expect(200)).body;
+
+    expect(data.totals.total).toBe(2);
+  });
+
+  it('leaves out archived enrollments', async () => {
     const klass = await createClass(tenant.subSchoolId);
     await enroll(tenant.subSchoolId, klass.id);
-    await enroll(tenant.subSchoolId, klass.id, { status: 'draft' });
     await enroll(tenant.subSchoolId, klass.id, { archived: true });
 
     const { data } = (await get(director).expect(200)).body;

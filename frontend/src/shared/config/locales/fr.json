@@ -2913,7 +2913,7 @@
   },
   "statistics": {
     "title": "Statistiques",
-    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles. Seules les inscriptions complètes sont comptées.",
+    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles.",
     "schoolYear": "Année scolaire",
     "export": "Exporter en Excel",
     "exportFailed": "Impossible d'exporter le fichier.",

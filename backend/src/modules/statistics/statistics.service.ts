@@ -26,7 +26,9 @@ const add = (into: GenderCount, from: GenderCount): void => {
 export class StatisticsService {
   /**
    * How many students are enrolled in each class of a sub-school for a school year, by gender.
-   * Only complete, non-archived enrollments count, and a class nobody joined shows zeros.
+   * Every non-archived enrollment counts, and a class nobody joined shows zeros. The status is
+   * left out on purpose: nothing sets an enrollment to `complete` today, so filtering on it
+   * would count nobody; this is the place to filter again once something does.
    */
   async enrollment(subSchoolId: string, year?: string): Promise<EnrollmentStatistics> {
     const schoolYear = year ?? schoolYearOf(new Date());
@@ -45,7 +47,6 @@ export class StatisticsService {
         and(
           eq(enrollments.classId, classes.id),
           eq(enrollments.schoolYear, schoolYear),
-          eq(enrollments.status, 'complete'),
           isActiveEnrollment(),
         ),
       )

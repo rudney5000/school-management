@@ -2919,7 +2919,7 @@
   },
   "statistics": {
     "title": "Statistics",
-    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls. Only complete enrollments are counted.",
+    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls.",
     "schoolYear": "School year",
     "export": "Export to Excel",
     "exportFailed": "The file could not be exported.",
