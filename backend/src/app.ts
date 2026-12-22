@@ -50,6 +50,7 @@ import { changeRequestsRouter } from '@/modules/change-requests/change-requests.
 import { cloudOnly } from '@/middleware/cloud-only';
 import { feesRouter } from '@/modules/fees/fees.router';
 import { statisticsRouter } from '@/modules/statistics/statistics.router';
+import { promotionsRouter } from '@/modules/promotions/promotions.router';
 import { cardsRouter } from '@/modules/cards/cards.router';
 import { councilRouter } from '@/modules/council/council.router';
 import { backupsRouter } from '@/modules/backups/backups.router';
@@ -105,6 +106,7 @@ export function createApp(): express.Application {
   app.use('/api/chats', cloudOnly, chatRouter);
   app.use('/api/fees', cloudOnly, feesRouter);
   app.use('/api/statistics', statisticsRouter);
+  app.use('/api/promotions', promotionsRouter);
   app.use('/api/cards', cloudOnly, cardsRouter);
   app.use('/api/council', cloudOnly, councilRouter);
   app.use('/api/reports', reportsRouter);
