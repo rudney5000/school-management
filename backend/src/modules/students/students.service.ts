@@ -91,7 +91,7 @@ export class StudentsService {
           parentId: input.parentId,
           firstName: input.firstName,
           lastName: input.lastName,
-          email: input.email,
+          email: input.email ?? null,
           phone: input.phone,
           address: input.address,
           gender: input.gender,

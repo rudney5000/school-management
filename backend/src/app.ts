@@ -63,6 +63,8 @@ export function createApp(): express.Application {
   app.use('/api/school-servers/sync', express.json({ limit: '5mb' }));
   // The files a school's server sends (documents' PDFs, attachments) are the body itself.
   app.use('/api/school-servers/files', express.raw({ type: () => true, limit: '25mb' }));
+  // A school's list of students: a thousand rows is more than the default limit.
+  app.use('/api/students/import', express.json({ limit: '2mb' }));
   app.use(express.json());
 
   if (env.NODE_ENV !== 'test') {

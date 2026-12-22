@@ -49,6 +49,7 @@ export const EditStudentForm: React.FC<Props> = ({
     defaultValues: {
       ...student,
       image: student.image ?? undefined,
+      email: student.email ?? undefined,
       phone: student.phone ?? undefined,
       address: student.address ?? undefined,
       birthPlace: student.birthPlace ?? undefined,
@@ -64,7 +65,8 @@ export const EditStudentForm: React.FC<Props> = ({
 
   function onSubmit(dto: UpdateStudentFormValues) {
     // The form holds an empty string for "no class"; the API expects null.
-    const payload = { ...dto, classId: dto.classId || null };
+    // An empty address takes the address away.
+    const payload = { ...dto, classId: dto.classId || null, email: dto.email || null };
     mutate(
       { id: student.id, dto: payload, subSchoolId: subSchoolId! },
       {

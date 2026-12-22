@@ -93,10 +93,12 @@ const StudentDetailsPage = () => {
                 : t('dashboard.students.status.inactive')}
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5" />
-            {student.email}
-          </p>
+          {student.email && (
+            <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5" />
+              {student.email}
+            </p>
+          )}
         </div>
       </div>
 

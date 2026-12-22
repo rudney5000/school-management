@@ -1,7 +1,12 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
-import { CreateStudentDto, UpdateStudentDto } from '@/modules/students/students.schema';
+import {
+  CreateStudentDto,
+  ImportStudentsDto,
+  UpdateStudentDto,
+} from '@/modules/students/students.schema';
+import { StudentsImportService } from '@/modules/students/import/students-import.service';
 import { StudentsService } from '@/modules/students/students.service';
 import { AppError } from '@/shared/errors/app-error';
 import { readableStudentIds } from '@/shared/utils/resolvers/readable-students';
@@ -12,6 +17,7 @@ import {
 
 export class StudentsController {
   private readonly service = new StudentsService();
+  private readonly importer = new StudentsImportService();
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
@@ -50,6 +56,13 @@ export class StudentsController {
     const subSchoolId = await resolveSubSchoolId(req);
     const children = await this.service.resolveChildrenForParent(req.user.id, subSchoolId);
     respond(res, children);
+  });
+
+  /** Reads a list of students; creates them unless it is only a first look. */
+  importList = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const input = req.body as ImportStudentsDto;
+    await assertSubSchoolAllowed(req, input.subSchoolId);
+    respond(res, await this.importer.run(input));
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {

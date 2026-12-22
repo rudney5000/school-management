@@ -53,13 +53,16 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
 
   function onSubmit(dto: CreateStudentDto) {
     // An empty class is not a UUID: leave it out so the student is created without one.
-    const { classId, ...rest } = dto;
-    mutate(classId ? { ...rest, classId } : rest, {
-      onSuccess: () => {
-        form.reset();
-        handleSuccess?.();
+    const { classId, email, ...rest } = dto;
+    mutate(
+      { ...rest, ...(classId ? { classId } : {}), ...(email ? { email } : {}) },
+      {
+        onSuccess: () => {
+          form.reset();
+          handleSuccess?.();
+        },
       },
-    });
+    );
   }
 
   return (

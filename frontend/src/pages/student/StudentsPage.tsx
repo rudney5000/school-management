@@ -5,6 +5,7 @@ import { Button } from '@shared/ui';
 import { type StatCardItem } from '@shared/ui/data-table';
 import { type Student, useStudentsList } from '@entities/student';
 import { AddStudentForm, StudentOverviewPanel } from '@features/student';
+import { ImportStudentsDialog } from '@features/student-import';
 import { useTranslation } from '@shared/lib';
 import i18n from '@app/i18n/i18n';
 import { getStudentColumns } from '@/pages/student/ui/StudentColumns';
@@ -18,6 +19,7 @@ const REMOVER_ROLES = ['admin', 'director', 'super_admin'];
 const StudentsPage = () => {
   const { t } = useTranslation();
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
+  const [isImportOpen, setIsImportOpen] = React.useState(false);
   const [studentToUpdate, setStudentToUpdate] = React.useState<Student>();
   const [studentToDelete, setStudentToDelete] = React.useState<Student>();
   const navigate = useNavigate();
@@ -134,6 +136,19 @@ const StudentsPage = () => {
             handleSuccess={() => setIsCreateOpen(false)}
             submitButtonLabel={t('dashboard.students.add')}
           />
+          <Button
+            variant="outline"
+            onClick={() => setIsImportOpen(true)}
+            className="h-10 rounded-2xl gap-2 px-5"
+          >
+            {t('dashboard.students.import')}
+          </Button>
+          {isImportOpen && subSchoolId && (
+            <ImportStudentsDialog
+              subSchoolId={subSchoolId}
+              onClose={() => setIsImportOpen(false)}
+            />
+          )}
           <Button
             onClick={() => setIsCreateOpen(!isCreateOpen)}
             className="h-10 rounded-2xl bg-brand hover:bg-brand/90 shadow-sm gap-2 px-5"

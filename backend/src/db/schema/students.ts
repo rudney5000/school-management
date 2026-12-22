@@ -12,7 +12,8 @@ export const students = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     firstName: varchar('first_name', { length: 100 }).notNull(),
     lastName: varchar('last_name', { length: 100 }).notNull(),
-    email: varchar('email', { length: 255 }).notNull().unique(),
+    /** Many students have none: it is unique when given, and the student signs in another way. */
+    email: varchar('email', { length: 255 }).unique(),
     phone: varchar('phone', { length: 20 }),
     address: text('address'),
     gender: genderEnum('gender').notNull(),

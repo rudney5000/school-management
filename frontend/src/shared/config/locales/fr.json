@@ -297,7 +297,8 @@
         "academicProgress": "Progression académique",
         "attendance": "Assiduité",
         "thisMonth": "Ce mois-ci"
-      }
+      },
+      "import": "Importer"
     },
     "teachers": {
       "form": {
@@ -2729,5 +2730,75 @@
     "subtitle": "Suivez ce qui est payé pour chaque mois et imprimez vos reçus. Les paiements se font à l'école : l'application les note, elle n'encaisse pas d'argent.",
     "noChild": "Aucun élève à afficher pour ce compte.",
     "child": "Élève"
+  },
+  "studentImport": {
+    "title": "Importer des élèves",
+    "description": "Ajoutez toute une liste d'élèves d'un coup, depuis un fichier Excel ou CSV. Vous voyez ce qui sera créé avant de confirmer.",
+    "chooseFile": "Choisir un fichier",
+    "another": "Choisir un autre fichier",
+    "template": "Télécharger un modèle",
+    "accepted": "Fichier Excel (.xlsx) ou CSV, 1 000 élèves au plus. Colonnes lues : nom, postnom, prénom, sexe, date de naissance, lieu de naissance, classe, téléphone, e-mail, adresse.",
+    "file": {
+      "unsupported": "Ce type de fichier n'est pas pris en charge : choisissez un fichier Excel (.xlsx) ou CSV.",
+      "oldExcel": "Les anciens fichiers Excel (.xls) ne sont pas lus : enregistrez-le en .xlsx ou en CSV.",
+      "tooBig": "Ce fichier dépasse 5 Mo.",
+      "unreadable": "Ce fichier n'a pas pu être lu.",
+      "empty": "Ce fichier est vide."
+    },
+    "summary": {
+      "ok": "Prêts : {{count}}",
+      "duplicate": "Déjà là : {{count}}",
+      "error": "À corriger : {{count}}"
+    },
+    "columns": "Colonnes reconnues dans le fichier",
+    "ignored": "ignorée",
+    "missing": "Colonnes manquantes : {{fields}}.",
+    "missingHelp": "Ajoutez-les dans votre fichier (voir le modèle). Le nom et le prénom doivent être dans deux colonnes.",
+    "class": "Inscrire dans une classe",
+    "noClass": "Aucune",
+    "classHelp": "Une colonne « Classe » dans le fichier passe avant ce choix. Les élèves sans classe vont dans celle-ci, ou n'en ont pas.",
+    "status": {
+      "ok": "Prêt",
+      "duplicate": "Déjà là",
+      "error": "À corriger"
+    },
+    "duplicateOf": {
+      "school": "Cet élève est déjà dans l'école : ligne ignorée.",
+      "file": "Même élève plus haut dans le fichier : ligne ignorée."
+    },
+    "gender": {
+      "male": "Garçon",
+      "female": "Fille"
+    },
+    "fields": {
+      "lastName": "Nom",
+      "postName": "Postnom",
+      "firstName": "Prénom",
+      "gender": "Sexe",
+      "dateOfBirth": "Date de naissance",
+      "birthPlace": "Lieu de naissance",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "className": "Classe",
+      "enrollmentDate": "Date d'inscription"
+    },
+    "problems": {
+      "required": "{{field}} manquant.",
+      "tooLong": "{{field}} trop long.",
+      "invalidGender": "Sexe non reconnu : « {{value}} » (écrivez M ou F).",
+      "invalidDate": "{{field}} illisible : « {{value}} » (écrivez 12/03/2012).",
+      "implausibleDate": "Date de naissance peu plausible : « {{value}} » (un élève a entre 2 et 30 ans).",
+      "invalidEmail": "Adresse e-mail invalide : « {{value}} ».",
+      "emailTaken": "Adresse e-mail déjà utilisée : « {{value}} ».",
+      "invalidPhone": "Numéro de téléphone invalide : « {{value}} ».",
+      "unknownClass": "Classe inconnue : « {{value}} » (créez-la d'abord)."
+    },
+    "more": "Autres lignes non affichées : {{count}}.",
+    "cancel": "Annuler",
+    "import_one": "Importer {{count}} élève",
+    "import_other": "Importer {{count}} élèves",
+    "done_one": "{{count}} élève importé.",
+    "done_other": "{{count}} élèves importés."
   }
 }

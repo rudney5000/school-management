@@ -305,7 +305,8 @@
         "academicProgress": "Bokoli ya mayekoli",
         "attendance": "Bopesi ya bozali",
         "thisMonth": "Sanza oyo"
-      }
+      },
+      "import": "Kokotisa"
     },
     "teachers": {
       "form": {
@@ -2745,5 +2746,75 @@
     "subtitle": "Tala oyo efutami mpo na sanza nyonso mpe pimela ba reçu na yo. Kofuta esalemi na eteyelo : application ekomi yango, ezwaka mbongo te.",
     "noChild": "Mwana moko te mpo na kompte oyo.",
     "child": "Mwana"
+  },
+  "studentImport": {
+    "title": "Kokotisa bana",
+    "description": "Bakisa liste mobimba ya bana na mbala moko, uta na fichier Excel to CSV. Okomona oyo ekosalama liboso ya kondimisa.",
+    "chooseFile": "Pona fichier",
+    "another": "Pona fichier mosusu",
+    "template": "Zwa modèle",
+    "accepted": "Fichier Excel (.xlsx) to CSV, bana 1 000 mpo na mbala moko. Ba colonne tozali kotanga : nkombo, postnom, prénom, sexe, mokolo ya mbotama, esika ya mbotama, kelasi, téléphone, e-mail, adresse.",
+    "file": {
+      "unsupported": "Ndenge oyo ya fichier ezali te : pona fichier Excel (.xlsx) to CSV.",
+      "oldExcel": "Ba fichier Excel ya kala (.xls) ebandi te : kobomba yango na .xlsx to CSV.",
+      "tooBig": "Fichier oyo eleki 5 Mo.",
+      "unreadable": "Tokokaki kotanga fichier oyo te.",
+      "empty": "Fichier oyo ezali libela."
+    },
+    "summary": {
+      "ok": "Ebongi : {{count}}",
+      "duplicate": "Ezali déjà : {{count}}",
+      "error": "Esengeli kobongisa : {{count}}"
+    },
+    "columns": "Ba colonne emonani na fichier",
+    "ignored": "etiami pembeni",
+    "missing": "Ba colonne ezali te : {{fields}}.",
+    "missingHelp": "Bakisa yango na fichier na yo (tala modèle). Nkombo mpe prénom esengeli kozala na ba colonne mibale.",
+    "class": "Kokomisa na kelasi",
+    "noClass": "Moko te",
+    "classHelp": "Colonne « Kelasi » na fichier eleki cho yango. Bana oyo bazangi kelasi bakokende na oyo, to bakozala na yango te.",
+    "status": {
+      "ok": "Ebongi",
+      "duplicate": "Ezali déjà",
+      "error": "Esengeli kobongisa"
+    },
+    "duplicateOf": {
+      "school": "Mwana oyo azali déjà na eteyelo : ligne etiami pembeni.",
+      "file": "Mwana moko oyo na likolo ya fichier : ligne etiami pembeni."
+    },
+    "gender": {
+      "male": "Mwana mobali",
+      "female": "Mwana mwasi"
+    },
+    "fields": {
+      "lastName": "Nkombo",
+      "postName": "Postnom",
+      "firstName": "Prénom",
+      "gender": "Sexe",
+      "dateOfBirth": "Mokolo ya mbotama",
+      "birthPlace": "Esika ya mbotama",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "className": "Kelasi",
+      "enrollmentDate": "Mokolo ya bokomisi"
+    },
+    "problems": {
+      "required": "{{field}} ezali te.",
+      "tooLong": "{{field}} milayi mingi.",
+      "invalidGender": "Sexe eyebani te : « {{value}} » (koma M to F).",
+      "invalidDate": "{{field}} ekotangama te : « {{value}} » (koma 12/03/2012).",
+      "implausibleDate": "Mokolo ya mbotama ekoki te : « {{value}} » (mwana azali na mbula 2 tii 30).",
+      "invalidEmail": "Adresse e-mail ezali malamu te : « {{value}} ».",
+      "emailTaken": "Adresse e-mail esili kosalelama : « {{value}} ».",
+      "invalidPhone": "Nimero ya téléphone ezali malamu te : « {{value}} ».",
+      "unknownClass": "Kelasi eyebani te : « {{value}} » (sala yango liboso)."
+    },
+    "more": "Ba ligne mosusu emonisami te : {{count}}.",
+    "cancel": "Tika",
+    "import_one": "Kokotisa mwana {{count}}",
+    "import_other": "Kokotisa bana {{count}}",
+    "done_one": "Mwana {{count}} akotisami.",
+    "done_other": "Bana {{count}} bakotisami."
   }
 }

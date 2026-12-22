@@ -1,7 +1,13 @@
 import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
 import type { StudentParamsDto, StudentListQueryDto } from '@entities/student/model/dto';
-import type { CreateStudentDto, Student, UpdateStudentDto } from '@entities/student';
+import type {
+  CreateStudentDto,
+  ImportReport,
+  ImportStudentsDto,
+  Student,
+  UpdateStudentDto,
+} from '@entities/student';
 
 export class StudentApi extends ApiWrapper {
   constructor() {
@@ -20,6 +26,11 @@ export class StudentApi extends ApiWrapper {
       this._baseApi.get(`/students/${params.id}`, { subSchoolId: params.subSchoolId }),
       (raw) => raw as Student,
     );
+  }
+
+  /** Reads a school's list of students: a first look with `dryRun`, then the creation. */
+  importList(dto: ImportStudentsDto) {
+    return this.handleRequest<ImportReport>(this._baseApi.post('/students/import', dto));
   }
 
   getUnassigned(subSchoolId: string) {
