@@ -1,7 +1,18 @@
-import { pgTable, uuid, decimal, timestamp, text, index } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  decimal,
+  timestamp,
+  text,
+  index,
+  check,
+  varchar,
+} from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { relations } from 'drizzle-orm';
 import { students } from './students';
-import { paymentStatusEnum, paymentTypeEnum, payrollStatusEnum } from './enums';
+import { paymentMethodEnum, paymentStatusEnum, paymentTypeEnum, payrollStatusEnum } from './enums';
+import { users } from './users';
 import { workers } from './workers';
 import { teachers } from './teacher';
 
@@ -17,11 +28,22 @@ export const payments = pgTable(
     status: paymentStatusEnum('status').notNull().default('PENDING'),
     paymentDate: timestamp('payment_date').notNull().defaultNow(),
     description: text('description'),
+    method: paymentMethodEnum('method'),
+    /** Who took the money, kept so that a receipt can say it. */
+    /** The month a school fee is paid for, `YYYY-MM`; none for a fee of the whole year. */
+    feeMonth: varchar('fee_month', { length: 7 }),
+    /** The payments taken at once (several months in one go) share it, and one receipt. */
+    batchId: uuid('batch_id'),
+    receivedBy: uuid('received_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => ({
     idx_payments_student: index('idx_payments_student').on(table.studentId),
     idx_payments_status: index('idx_payments_status').on(table.status),
+    ck_payments_fee_month: check(
+      'ck_payments_fee_month',
+      sql`${table.feeMonth} IS NULL OR ${table.feeMonth} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
+    ),
   }),
 );
 

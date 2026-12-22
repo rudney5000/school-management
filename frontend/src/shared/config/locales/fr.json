@@ -121,7 +121,8 @@
     "messages": "Messages",
     "settings": "Paramètres",
     "events": "Événements",
-    "curricula": "Programmes"
+    "curricula": "Programmes",
+    "fees": "Frais de scolarité"
   },
   "header": {
     "search": "Rechercher...",
@@ -2621,5 +2622,112 @@
     "removed": "Logo supprimé",
     "saveFailed": "Impossible d'enregistrer le logo",
     "alt": "Logo de {{name}}"
+  },
+  "fees": {
+    "title": "Frais de scolarité",
+    "subtitle": "Suivez ce que doit chaque élève et notez les paiements reçus. L'application note les paiements : elle n'encaisse pas d'argent.",
+    "noClass": "Aucune classe pour le moment : créez une classe pour définir ses frais.",
+    "class": "Classe",
+    "loadFailed": "Impossible de charger les frais.",
+    "summary": {
+      "due": "À payer",
+      "paid": "Payé",
+      "balance": "Reste à payer"
+    },
+    "status": {
+      "paid": "Soldé",
+      "partial": "Partiel",
+      "unpaid": "Impayé"
+    },
+    "filter": {
+      "label": "Filtrer par situation",
+      "all": "Toutes les situations"
+    },
+    "table": {
+      "title_one": "{{count}} élève",
+      "title_other": "{{count}} élèves",
+      "student": "Élève",
+      "status": "Situation",
+      "collect": "Encaisser",
+      "noStudents": "Aucun élève n'est inscrit dans cette classe.",
+      "noMatch": "Aucun élève dans cette situation."
+    },
+    "items": {
+      "title": "Frais de la classe",
+      "help": "Chaque élève inscrit doit toutes ces lignes : les frais mensuels chaque mois de l'année scolaire, les autres une fois par an.",
+      "empty": "Aucun frais défini pour cette classe.",
+      "remove": "Retirer cette ligne",
+      "label": "Intitulé",
+      "labelPlaceholder": "Frais scolaires, inscription…",
+      "amount": "Montant",
+      "add": "Ajouter",
+      "frequency": "Fréquence",
+      "monthly": "Chaque mois",
+      "yearly": "Une fois par an"
+    },
+    "collect": {
+      "title": "Enregistrer un paiement",
+      "remaining": "Reste à payer pour ces mois : {{amount}}",
+      "amount": "Montant reçu",
+      "date": "Date",
+      "method": "Mode de paiement",
+      "note": "Remarque",
+      "notePlaceholder": "Premier versement, payé par la mère…",
+      "cancel": "Annuler",
+      "submit": "Enregistrer",
+      "done": "Paiement enregistré.",
+      "months": "Mois payés",
+      "yearFees": "Frais de l'année (inscription…)",
+      "noMonth": "Choisissez au moins un mois."
+    },
+    "methods": {
+      "CASH": "Espèces",
+      "MOBILE_MONEY": "Mobile Money",
+      "BANK_TRANSFER": "Virement bancaire",
+      "OTHER": "Autre"
+    },
+    "account": {
+      "title": "Compte de l'élève",
+      "noLines": "Aucun frais n'est défini pour sa classe.",
+      "payments": "Paiements reçus",
+      "noPayments": "Aucun paiement pour le moment.",
+      "receipt": "Reçu",
+      "cancel": "Annuler ce paiement",
+      "cancelled": "Annulé",
+      "cancelTitle": "Annuler ce paiement ?",
+      "cancelHelp": "Le paiement de {{amount}} ne comptera plus. Il reste affiché dans le compte, marqué comme annulé.",
+      "cancelConfirm": "Annuler le paiement",
+      "months": "Mois"
+    },
+    "receipt": {
+      "title": "Reçu de paiement",
+      "reference": "Référence",
+      "date": "Date",
+      "student": "Élève",
+      "class": "Classe",
+      "method": "Mode de paiement",
+      "amount": "Montant reçu",
+      "balance": "Reste à payer à ce jour",
+      "note": "Remarque",
+      "signature": "Signature et cachet de l'école",
+      "blocked": "Le navigateur a bloqué la fenêtre du reçu. Autorisez-la, puis recommencez.",
+      "months": "Mois payés",
+      "yearFees": "Frais de l'année"
+    },
+    "credit": "Avance de {{amount}}",
+    "search": {
+      "label": "Rechercher un élève",
+      "placeholder": "Rechercher un élève par son nom…",
+      "noResult": "Aucun élève de ce nom."
+    },
+    "month": {
+      "label": "Mois",
+      "all": "Toute l'année"
+    }
+  },
+  "myFees": {
+    "subtitle": "Suivez ce qui est payé pour chaque mois et imprimez vos reçus. Les paiements se font à l'école : l'application les note, elle n'encaisse pas d'argent.",
+    "noChild": "Aucun élève à afficher pour ce compte.",
+    "child": "Élève"
   }
 }

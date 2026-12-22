@@ -125,7 +125,8 @@
     "classes": "Classes",
     "courses": "Courses",
     "messages": "Messages",
-    "settings": "Settings"
+    "settings": "Settings",
+    "fees": "School fees"
   },
   "header": {
     "search": "Search...",
@@ -2627,5 +2628,112 @@
     "removed": "Logo removed",
     "saveFailed": "Could not save the logo",
     "alt": "Logo of {{name}}"
+  },
+  "fees": {
+    "title": "School fees",
+    "subtitle": "Follow what each student owes and record the payments received. The application records payments: it does not collect any money.",
+    "noClass": "No class yet: create a class to set its fees.",
+    "class": "Class",
+    "loadFailed": "The fees could not be loaded.",
+    "summary": {
+      "due": "Due",
+      "paid": "Paid",
+      "balance": "Left to pay"
+    },
+    "status": {
+      "paid": "Settled",
+      "partial": "Partial",
+      "unpaid": "Unpaid"
+    },
+    "filter": {
+      "label": "Filter by situation",
+      "all": "All situations"
+    },
+    "table": {
+      "title_one": "{{count}} student",
+      "title_other": "{{count}} students",
+      "student": "Student",
+      "status": "Situation",
+      "collect": "Collect",
+      "noStudents": "No student is enrolled in this class.",
+      "noMatch": "No student in this situation."
+    },
+    "items": {
+      "title": "Fees of the class",
+      "help": "Every enrolled student owes all these lines: monthly fees every month of the school year, the others once a year.",
+      "empty": "No fee set for this class.",
+      "remove": "Remove this line",
+      "label": "Label",
+      "labelPlaceholder": "School fees, registration…",
+      "amount": "Amount",
+      "add": "Add",
+      "frequency": "Frequency",
+      "monthly": "Every month",
+      "yearly": "Once a year"
+    },
+    "collect": {
+      "title": "Record a payment",
+      "remaining": "Left to pay for these months: {{amount}}",
+      "amount": "Amount received",
+      "date": "Date",
+      "method": "Payment method",
+      "note": "Note",
+      "notePlaceholder": "First instalment, paid by the mother…",
+      "cancel": "Cancel",
+      "submit": "Record",
+      "done": "Payment recorded.",
+      "months": "Months paid",
+      "yearFees": "Fees of the year (registration…)",
+      "noMonth": "Choose at least one month."
+    },
+    "methods": {
+      "CASH": "Cash",
+      "MOBILE_MONEY": "Mobile Money",
+      "BANK_TRANSFER": "Bank transfer",
+      "OTHER": "Other"
+    },
+    "account": {
+      "title": "Student's account",
+      "noLines": "No fee is set for their class.",
+      "payments": "Payments received",
+      "noPayments": "No payment yet.",
+      "receipt": "Receipt",
+      "cancel": "Cancel this payment",
+      "cancelled": "Cancelled",
+      "cancelTitle": "Cancel this payment?",
+      "cancelHelp": "The payment of {{amount}} will stop counting. It stays on the account, marked as cancelled.",
+      "cancelConfirm": "Cancel the payment",
+      "months": "Months"
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "reference": "Reference",
+      "date": "Date",
+      "student": "Student",
+      "class": "Class",
+      "method": "Payment method",
+      "amount": "Amount received",
+      "balance": "Left to pay to date",
+      "note": "Note",
+      "signature": "School signature and stamp",
+      "blocked": "The browser blocked the receipt window. Allow it, then try again.",
+      "months": "Months paid",
+      "yearFees": "Fees of the year"
+    },
+    "credit": "Advance of {{amount}}",
+    "search": {
+      "label": "Search a student",
+      "placeholder": "Search a student by name…",
+      "noResult": "No student with this name."
+    },
+    "month": {
+      "label": "Month",
+      "all": "Whole year"
+    }
+  },
+  "myFees": {
+    "subtitle": "Follow what is paid for each month and print your receipts. Payments are made at the school: the application records them, it does not collect any money.",
+    "noChild": "No student to show for this account.",
+    "child": "Student"
   }
 }
