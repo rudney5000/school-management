@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui';
-import { Download, Eye, PenLine } from 'lucide-react';
+import { Download, Eye, Gavel, PenLine } from 'lucide-react';
 import type { StudentBulletin } from '@entities/grades';
 import { formatResult, mentionOf, resultColor, type GradingScale } from '@entities/grading';
 import {
@@ -28,6 +28,7 @@ import {
 } from '@/pages/exams/ui/results-bulletin/model/resultsBulletin.utils';
 import type { SortBy } from '@/pages/exams/ui/results-bulletin/model/useResultsBulletin';
 import type { IssuedDocument } from '@entities/issued-document';
+import type { CouncilDecision } from '@entities/council';
 
 type BulletinRow = StudentBulletin & { issued?: IssuedDocument };
 
@@ -59,6 +60,11 @@ type ResultsTableProps = {
   isSigning: boolean;
   isOpeningPdfForStudent: (studentId: string) => boolean;
   isDownloadingPdfForStudent: (studentId: string) => boolean;
+  /** What the class council decided, by student; none when the screen does not show it. */
+  decisions?: Map<string, CouncilDecision>;
+  /** The decision can be written: the term is chosen, and the person is staff. */
+  canDecide?: boolean;
+  onDecide?: (result: StudentBulletin) => void;
 };
 
 // The table follows the width it is given: the student and the actions first, then
@@ -88,6 +94,9 @@ export function ResultsTable({
   isSigning,
   isOpeningPdfForStudent,
   isDownloadingPdfForStudent,
+  decisions,
+  canDecide = false,
+  onDecide,
 }: ResultsTableProps) {
   const { t } = useTranslation();
 
@@ -164,6 +173,29 @@ export function ResultsTable({
                     <div className="text-xs text-muted-foreground">
                       {result.grades.length} {t('dashboard.exams.results.gradesCount')}
                     </div>
+                    {decisions && (
+                      <div className="mt-1">
+                        {canDecide ? (
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs hover:bg-muted"
+                            onClick={() => onDecide?.(result)}
+                            title={t('council.title')}
+                          >
+                            <Gavel className="size-3" aria-hidden />
+                            {decisions.get(result.studentId)?.decision ?? t('council.add')}
+                          </button>
+                        ) : (
+                          decisions.has(result.studentId) && (
+                            <span className="text-xs text-muted-foreground">
+                              {t('council.label', {
+                                decision: decisions.get(result.studentId)!.decision,
+                              })}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    )}
                     <div className="mt-1 @xl:hidden">
                       <Badge className={resultColor(counted, scale)}>
                         {formatResult(counted, scale)}

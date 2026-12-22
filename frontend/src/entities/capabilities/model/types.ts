@@ -8,6 +8,8 @@ export interface Capabilities {
   fees: boolean;
   /** School cards are printed in the cloud, where their QR code can be checked. */
   cards: boolean;
+  /** The decisions of the class council are written in the cloud, and not synced yet. */
+  council: boolean;
   /** Video calls and live classes need LiveKit and the internet (ADR-010 D7). */
   video: boolean;
   /** Templates, rules and grading scales are designed in the cloud only (ADR-011). */
@@ -26,6 +28,7 @@ export const CLOUD_CAPABILITIES: Capabilities = {
   chat: true,
   fees: true,
   cards: true,
+  council: true,
   video: true,
   templates: true,
   addresses: [],

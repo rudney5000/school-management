@@ -28,7 +28,7 @@ const someone = () =>
   });
 const some = crypto.randomUUID();
 
-/** The chat, video calls, live classes, school fees and school cards: cloud-only (ADR-011, ADR-010 D7). */
+/** The chat, video calls, live classes, school fees, school cards and council decisions: cloud-only (ADR-011, ADR-010 D7). */
 const ROUTES = [
   ['get', '/api/chats'],
   ['post', `/api/chats/${some}/messages`],
@@ -39,6 +39,7 @@ const ROUTES = [
   ['post', `/api/fees/students/${some}/payments`],
   ['post', '/api/cards/issue'],
   ['get', `/api/cards/classes/${some}`],
+  ['put', `/api/council/periods/${some}/students/${some}`],
   ['post', `/api/live-sessions/${some}/join`],
 ] as const;
 

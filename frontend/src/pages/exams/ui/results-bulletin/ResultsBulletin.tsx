@@ -1,4 +1,5 @@
-import { PenLine } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Gavel, PenLine } from 'lucide-react';
 import { downloadCsv, fileSlug, useTranslation } from '@shared/lib';
 import { formatResult } from '@entities/grading';
 import { Alert, AlertDescription, Button, Spinner } from '@/shared/ui';
@@ -8,9 +9,15 @@ import { ResultsStatsCards } from './ResultsStatsCards';
 import { ResultsTable } from './ResultsTable';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole } from '@features/auth/model/selectors';
+import { CouncilDecisionDialog, CouncilFillDialog } from '@features/council-decision';
+import { useCapabilities } from '@entities/capabilities';
+import { useCouncilDecisions } from '@entities/council';
 
 /** Who may sign a report card; the server decides by the delegation of its template. */
 const SIGNING_ROLES = ['director', 'admin', 'secretary', 'super_admin'];
+/** Who writes what the class council decided, and who may read it. */
+const DECIDING_ROLES = ['director', 'admin'];
+const DECISION_READERS = [...DECIDING_ROLES, 'teacher'];
 export function ResultsBulletin() {
   const { t, locale } = useTranslation();
   const resultsLabels = {
@@ -52,6 +59,25 @@ export function ResultsBulletin() {
 
   const userRole = useAppSelector(selectRole);
   const canSign = !!userRole && SIGNING_ROLES.includes(userRole);
+
+  // The decisions of the council, for the term chosen: written in the cloud only.
+  const capabilities = useCapabilities();
+  const showDecisions =
+    capabilities.council && isPeriodSelected && !!userRole && DECISION_READERS.includes(userRole);
+  const canDecide = showDecisions && DECIDING_ROLES.includes(userRole!);
+  const { data: decisionList = [] } = useCouncilDecisions(
+    selectedPeriod,
+    selectedClassId,
+    showDecisions,
+  );
+  const decisions = useMemo(
+    () => new Map(decisionList.map((decision) => [decision.studentId, decision])),
+    [decisionList],
+  );
+  const [deciding, setDeciding] = useState<{ id: string; name: string }>();
+  const [filling, setFilling] = useState(false);
+  const periodName = academicPeriods.find((p) => p.id === selectedPeriod)?.name ?? '';
+  const className = classes.find((c) => c.id === selectedClassId)?.name ?? '';
 
   /** The results on screen, in the order they are on screen, as a spreadsheet. */
   const handleExport = () => {
@@ -126,6 +152,16 @@ export function ResultsBulletin() {
                 {t('dashboard.exams.results.signClass')}
               </Button>
             )}
+            {canDecide && (
+              <Button
+                variant="outline"
+                onClick={() => setFilling(true)}
+                disabled={sortedResults.length === 0}
+              >
+                <Gavel className="size-4 mr-2" />
+                {t('council.fillButton')}
+              </Button>
+            )}
             <ResultsFilterBar
               classes={classes}
               academicPeriods={academicPeriods}
@@ -172,7 +208,30 @@ export function ResultsBulletin() {
         isSigning={isSigning}
         isOpeningPdfForStudent={isOpeningPdfForStudent}
         isDownloadingPdfForStudent={isDownloadingPdfForStudent}
+        decisions={showDecisions ? decisions : undefined}
+        canDecide={canDecide}
+        onDecide={(result) => setDeciding({ id: result.studentId, name: result.studentName })}
       />
+
+      {deciding && (
+        <CouncilDecisionDialog
+          periodId={selectedPeriod}
+          periodName={periodName}
+          student={deciding}
+          current={decisions.get(deciding.id)}
+          onClose={() => setDeciding(undefined)}
+        />
+      )}
+      {filling && (
+        <CouncilFillDialog
+          periodId={selectedPeriod}
+          periodName={periodName}
+          classId={selectedClassId}
+          className={className}
+          withoutDecision={sortedResults.filter((r) => !decisions.has(r.studentId)).length}
+          onClose={() => setFilling(false)}
+        />
+      )}
     </div>
   );
 }

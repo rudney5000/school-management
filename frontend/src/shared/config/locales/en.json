@@ -1636,6 +1636,7 @@
       "rank_of": "Students ranked",
       "mention": "Distinction",
       "decision": "Decision",
+      "councilRemark": "Class council remark",
       "document_number": "Document number",
       "document_issuedAt": "Issue date",
       "document_signerName": "Signer name",
@@ -2875,5 +2876,31 @@
     "class": "Class",
     "schoolYear": "School year",
     "privacy": "To protect the student, their name is partly hidden and nothing else is shown. Compare with the card and the person presenting it."
+  },
+  "council": {
+    "title": "Class council decision",
+    "decision": "Decision",
+    "remark": "Council remark",
+    "remarkPlaceholder": "Congratulations, encouragement, warning…",
+    "issuedNote": "A report card that is already signed does not change: sign it again to show this change.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove the decision",
+    "add": "Decision",
+    "label": "Decision: {{decision}}",
+    "fillButton": "Decision for the class",
+    "fillTitle": "One decision for the whole class",
+    "fillHelp_one": "Applies to {{count}} student who has no decision for this term yet. Those who have one do not change.",
+    "fillHelp_other": "Applies to the {{count}} students who have no decision for this term yet. Those who have one do not change.",
+    "fillConfirm_one": "Apply to {{count}} student",
+    "fillConfirm_other": "Apply to {{count}} students",
+    "filled_one": "{{count}} decision saved.",
+    "filled_other": "{{count}} decisions saved.",
+    "suggestions": {
+      "admitted": "Admitted",
+      "repeat": "Repeats the year",
+      "excluded": "Excluded",
+      "redirected": "Redirected"
+    }
   }
 }

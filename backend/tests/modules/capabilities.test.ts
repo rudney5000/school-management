@@ -26,6 +26,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       chat: true,
       fees: true,
       cards: true,
+      council: true,
       video: true,
       templates: true,
       addresses: [],
@@ -42,6 +43,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       chat: false,
       fees: false,
       cards: false,
+      council: false,
       video: false,
       templates: false,
     });
