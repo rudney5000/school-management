@@ -19,6 +19,7 @@ import {
   FilePen,
   History,
   PieChart,
+  ArrowUpRight,
   Wallet,
   Contact,
 } from 'lucide-react';
@@ -93,6 +94,11 @@ export const adminNav: NavGroup[] = [
         labelKey: 'nav.statistics',
         icon: PieChart,
         path: '/sub-schools/$subSchoolId/statistics',
+      },
+      {
+        labelKey: 'nav.promotions',
+        icon: ArrowUpRight,
+        path: '/sub-schools/$subSchoolId/promotions',
       },
       changeRequestsItem,
       historyItem,
@@ -283,6 +289,11 @@ export const directorNav: NavGroup[] = [
         labelKey: 'nav.statistics',
         icon: PieChart,
         path: '/sub-schools/$subSchoolId/statistics',
+      },
+      {
+        labelKey: 'nav.promotions',
+        icon: ArrowUpRight,
+        path: '/sub-schools/$subSchoolId/promotions',
       },
       changeRequestsItem,
       historyItem,
