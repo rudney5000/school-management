@@ -2227,6 +2227,7 @@
       "contract_typeLabel": "Lolenge ya contrat (na makomi)",
       "contract_weeklyHours": "Bangonga na mposo",
       "decision": "Mokano",
+      "councilRemark": "Maloba ya conseil ya kelasi",
       "document_issuedAt": "Mokolo ya kobimisa",
       "document_number": "Nimero ya mokanda",
       "document_signerName": "Nkombo ya moto asaini",
@@ -2885,5 +2886,31 @@
     "class": "Kelasi",
     "schoolYear": "Mobu ya kelasi",
     "privacy": "Mpo na kobatela mwana, nkombo na ye ezali nsima-nsima mpe eloko mosusu emonisami te. Pesa ndakisa na carte mpe na moto oyo azali kolakisa yango."
+  },
+  "council": {
+    "title": "Likanisi ya conseil ya kelasi",
+    "decision": "Likanisi",
+    "remark": "Maloba ya conseil",
+    "remarkPlaceholder": "Masango, mpiko, likebisi…",
+    "issuedNote": "Bulletin oyo esili kosa signature ebongwani te : tia signature lisusu mpo ete mbongwana oyo emonana na yango.",
+    "save": "Kobomba",
+    "cancel": "Tika",
+    "remove": "Longola likanisi",
+    "add": "Likanisi",
+    "label": "Likanisi : {{decision}}",
+    "fillButton": "Likanisi mpo na kelasi",
+    "fillTitle": "Likanisi moko mpo na kelasi mobimba",
+    "fillHelp_one": "Ekosalela mwana {{count}} oyo azali naino na likanisi te mpo na tango oyo. Baoyo bazali na yango bakobongwana te.",
+    "fillHelp_other": "Ekosalela bana {{count}} oyo bazali naino na likanisi te mpo na tango oyo. Baoyo bazali na yango bakobongwana te.",
+    "fillConfirm_one": "Salela mwana {{count}}",
+    "fillConfirm_other": "Salela bana {{count}}",
+    "filled_one": "Likanisi {{count}} ebombami.",
+    "filled_other": "Bikanisi {{count}} ebombami.",
+    "suggestions": {
+      "admitted": "Akotisami",
+      "repeat": "Azongeli mobu",
+      "excluded": "Abengani",
+      "redirected": "Atindami na esika mosusu"
+    }
   }
 }

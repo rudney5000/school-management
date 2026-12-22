@@ -7,6 +7,7 @@ import { GradesService } from '@/modules/grades/grades.service';
 import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
+import { CouncilService } from '@/modules/council/council.service';
 import { schoolIdentity } from './school-identity';
 
 interface BulletinParams {
@@ -123,6 +124,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       coefficient: Number(row.coefficient ?? 1),
     }));
     const scale = await gradingScaleOf(subSchoolId);
+    const council = await new CouncilService().forReportCard(studentId, academicPeriodId);
     const classLines = new Map<string, typeof lines>();
     for (const row of classRows) {
       const own = classLines.get(row.studentId) ?? [];
@@ -156,8 +158,9 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         })),
       ),
       mention: mentionOf(percentOf(lines, scale.weighted), scale),
-      // Set by the school's rules (deliberation), not computed here.
-      decision: null,
+      // What the class council decided for this term, if it did.
+      decision: council?.decision ?? null,
+      councilRemark: council?.remark ?? null,
     };
   }
 }

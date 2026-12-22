@@ -59,6 +59,8 @@ export const bulletinPayload = z
       .nullable(),
     mention: z.string().nullable(),
     decision: z.string().nullable(),
+    /** What the class council wrote about the student, when it did. */
+    councilRemark: z.string().nullable().optional(),
   })
   .strict();
 
@@ -136,5 +138,6 @@ export const bulletin = defineDocumentType({
     rank: { position: 4, of: 38 },
     mention: 'Distinction',
     decision: 'Admise',
+    councilRemark: 'Félicitations du conseil de classe.',
   },
 });

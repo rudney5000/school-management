@@ -1630,6 +1630,7 @@
       "rank_of": "Nombre d'élèves classés",
       "mention": "Mention",
       "decision": "Décision",
+      "councilRemark": "Appréciation du conseil de classe",
       "document_number": "Numéro du document",
       "document_issuedAt": "Date d'émission",
       "document_signerName": "Nom du signataire",
@@ -2869,5 +2870,31 @@
     "class": "Classe",
     "schoolYear": "Année scolaire",
     "privacy": "Pour protéger l'élève, son nom est en partie masqué et aucune autre information n'est affichée. Comparez avec la carte et la personne qui la présente."
+  },
+  "council": {
+    "title": "Décision du conseil de classe",
+    "decision": "Décision",
+    "remark": "Appréciation du conseil",
+    "remarkPlaceholder": "Félicitations, encouragements, mise en garde…",
+    "issuedNote": "Le bulletin déjà signé ne change pas : signez-le de nouveau pour y faire figurer ce changement.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "remove": "Retirer la décision",
+    "add": "Décision",
+    "label": "Décision : {{decision}}",
+    "fillButton": "Décision pour la classe",
+    "fillTitle": "Une décision pour toute la classe",
+    "fillHelp_one": "S'applique à {{count}} élève qui n'a pas encore de décision pour ce trimestre. Ceux qui en ont une ne changent pas.",
+    "fillHelp_other": "S'applique aux {{count}} élèves qui n'ont pas encore de décision pour ce trimestre. Ceux qui en ont une ne changent pas.",
+    "fillConfirm_one": "Appliquer à {{count}} élève",
+    "fillConfirm_other": "Appliquer à {{count}} élèves",
+    "filled_one": "{{count}} décision enregistrée.",
+    "filled_other": "{{count}} décisions enregistrées.",
+    "suggestions": {
+      "admitted": "Admis(e)",
+      "repeat": "Redouble",
+      "excluded": "Exclu(e)",
+      "redirected": "Réorienté(e)"
+    }
   }
 }

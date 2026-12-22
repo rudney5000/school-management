@@ -1,0 +1,175 @@
+import { and, eq, inArray, isNull, or } from 'drizzle-orm';
+import { db } from '@/db';
+import {
+  academicPeriods,
+  classes,
+  councilDecisions,
+  enrollments,
+  grades,
+  isActiveEnrollment,
+  students,
+} from '@/db/schema';
+import { AppError } from '@/shared/errors/app-error';
+import type { FillDecisionDto, SetDecisionDto } from './council.schema';
+
+const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
+
+/** What the class council decided about each student, term by term. */
+export class CouncilService {
+  private async assertPeriodOf(periodId: string, subSchoolId: string) {
+    const [row] = await db
+      .select({ id: academicPeriods.id })
+      .from(academicPeriods)
+      .where(and(eq(academicPeriods.id, periodId), eq(academicPeriods.subSchoolId, subSchoolId)));
+    if (!row) throw notFound('Période');
+  }
+
+  /**
+   * The decisions for the term of the students of a class: those enrolled in it, and those it
+   * graded, who may have changed class since.
+   */
+  async ofClass(periodId: string, classId: string, subSchoolId: string) {
+    await this.assertPeriodOf(periodId, subSchoolId);
+    const [klass] = await db
+      .select({ id: classes.id })
+      .from(classes)
+      .where(and(eq(classes.id, classId), eq(classes.subSchoolId, subSchoolId)));
+    if (!klass) throw notFound('Classe');
+
+    const enrolled = db
+      .select({ id: enrollments.studentId })
+      .from(enrollments)
+      .where(and(eq(enrollments.classId, classId), isActiveEnrollment()));
+    const graded = db
+      .select({ id: grades.studentId })
+      .from(grades)
+      .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, periodId)));
+
+    return db
+      .select({
+        studentId: councilDecisions.studentId,
+        decision: councilDecisions.decision,
+        remark: councilDecisions.remark,
+        decidedAt: councilDecisions.decidedAt,
+      })
+      .from(councilDecisions)
+      .where(
+        and(
+          eq(councilDecisions.academicPeriodId, periodId),
+          eq(councilDecisions.subSchoolId, subSchoolId),
+          or(
+            inArray(councilDecisions.studentId, enrolled),
+            inArray(councilDecisions.studentId, graded),
+          ),
+        ),
+      );
+  }
+
+  /** Writes the decision of a student for a term, or takes it away when both fields are empty. */
+  async set(
+    periodId: string,
+    studentId: string,
+    subSchoolId: string,
+    decidedBy: string,
+    input: SetDecisionDto,
+  ) {
+    await this.assertPeriodOf(periodId, subSchoolId);
+    const [student] = await db
+      .select({ id: students.id })
+      .from(students)
+      .where(
+        and(
+          eq(students.id, studentId),
+          eq(students.subSchoolId, subSchoolId),
+          isNull(students.deletedAt),
+        ),
+      );
+    if (!student) throw notFound('Élève');
+
+    if (input.decision === '' && input.remark === '') {
+      await db
+        .delete(councilDecisions)
+        .where(
+          and(
+            eq(councilDecisions.studentId, studentId),
+            eq(councilDecisions.academicPeriodId, periodId),
+          ),
+        );
+      return null;
+    }
+    if (input.decision === '') {
+      throw new AppError('BAD_REQUEST', 'Une remarque sans décision n’a pas de sens', 400);
+    }
+
+    const values = {
+      decision: input.decision,
+      remark: input.remark === '' ? null : input.remark,
+      decidedBy,
+      decidedAt: new Date(),
+    };
+    const [row] = await db
+      .insert(councilDecisions)
+      .values({ subSchoolId, studentId, academicPeriodId: periodId, ...values })
+      .onConflictDoUpdate({
+        target: [councilDecisions.studentId, councilDecisions.academicPeriodId],
+        set: values,
+      })
+      .returning();
+    return row!;
+  }
+
+  /** Gives one decision to every student of a class who has none for the term yet. */
+  async fill(
+    periodId: string,
+    classId: string,
+    subSchoolId: string,
+    decidedBy: string,
+    input: FillDecisionDto,
+  ) {
+    const already = new Set(
+      (await this.ofClass(periodId, classId, subSchoolId)).map((d) => d.studentId),
+    );
+    const enrolled = await db
+      .select({ id: students.id })
+      .from(enrollments)
+      .innerJoin(students, eq(students.id, enrollments.studentId))
+      .where(
+        and(
+          eq(enrollments.classId, classId),
+          isActiveEnrollment(),
+          isNull(students.deletedAt),
+          eq(students.isActive, true),
+        ),
+      );
+    const todo = enrolled.map((s) => s.id).filter((id) => !already.has(id));
+    if (todo.length === 0) return { filled: 0 };
+
+    await db
+      .insert(councilDecisions)
+      .values(
+        todo.map((studentId) => ({
+          subSchoolId,
+          studentId,
+          academicPeriodId: periodId,
+          decision: input.decision,
+          decidedBy,
+        })),
+      )
+      .onConflictDoNothing();
+    return { filled: todo.length };
+  }
+
+  /** The decision of one student for a term, for the report card. */
+  async forReportCard(studentId: string, periodId: string) {
+    const [row] = await db
+      .select({ decision: councilDecisions.decision, remark: councilDecisions.remark })
+      .from(councilDecisions)
+      .where(
+        and(
+          eq(councilDecisions.studentId, studentId),
+          eq(councilDecisions.academicPeriodId, periodId),
+        ),
+      );
+    return row ?? null;
+  }
+}
