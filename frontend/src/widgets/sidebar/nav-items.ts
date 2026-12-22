@@ -18,6 +18,7 @@ import {
   BookMarked,
   FilePen,
   History,
+  PieChart,
   Wallet,
   Contact,
 } from 'lucide-react';
@@ -88,6 +89,11 @@ export const adminNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      {
+        labelKey: 'nav.statistics',
+        icon: PieChart,
+        path: '/sub-schools/$subSchoolId/statistics',
+      },
       changeRequestsItem,
       historyItem,
       {
@@ -273,6 +279,11 @@ export const directorNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/attendances',
       },
       { labelKey: 'nav.reports', icon: BarChart3, path: '/sub-schools/$subSchoolId/reports' },
+      {
+        labelKey: 'nav.statistics',
+        icon: PieChart,
+        path: '/sub-schools/$subSchoolId/statistics',
+      },
       changeRequestsItem,
       historyItem,
       {

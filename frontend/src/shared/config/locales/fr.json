@@ -123,7 +123,8 @@
     "events": "Événements",
     "curricula": "Programmes",
     "fees": "Frais de scolarité",
-    "studentCards": "Cartes scolaires"
+    "studentCards": "Cartes scolaires",
+    "statistics": "Statistiques"
   },
   "header": {
     "search": "Rechercher...",
@@ -2909,5 +2910,28 @@
     "tooLarge": "La photo ne doit pas dépasser 6 Mo",
     "mineTitle": "Ma photo",
     "mineDescription": "Votre photo apparaît à côté de votre nom dans l'application, pour l'école et les familles."
+  },
+  "statistics": {
+    "title": "Statistiques",
+    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles. Seules les inscriptions complètes sont comptées.",
+    "schoolYear": "Année scolaire",
+    "export": "Exporter en Excel",
+    "exportFailed": "Impossible d'exporter le fichier.",
+    "loadFailed": "Impossible de charger les statistiques.",
+    "summary": {
+      "total": "Élèves inscrits",
+      "male": "Garçons",
+      "female": "Filles"
+    },
+    "byLevel": "Par niveau",
+    "byClass": "Par classe",
+    "level": "Niveau",
+    "class": "Classe",
+    "classCount": "Classes",
+    "male": "Garçons",
+    "female": "Filles",
+    "total": "Total",
+    "noLevel": "Sans niveau",
+    "noClass": "Aucune classe pour le moment."
   }
 }
