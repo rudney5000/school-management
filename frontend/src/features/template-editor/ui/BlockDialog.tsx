@@ -213,11 +213,16 @@ function HeaderForm({ draft, set, variables }: FormProps) {
           }))}
           onChange={(align) => set({ align })}
         />
-        <div className="flex items-end pb-2">
+        <div className="flex flex-col justify-end gap-2 pb-2">
           <Check
             checked={draft.band === true}
             onChange={(band) => set({ band })}
             label={t('templateEditor.blocks.header.band')}
+          />
+          <Check
+            checked={draft.schoolLogo === true}
+            onChange={(schoolLogo) => set({ schoolLogo })}
+            label={t('templateEditor.blocks.header.schoolLogo')}
           />
         </div>
       </div>

@@ -295,6 +295,12 @@ export class MemoryFileStore implements FileStore {
 
 export class MemoryAssetStore implements AssetStore {
   readonly assets = new Map<string, { schoolId: string; file: AssetFile }>();
+  /** The logo of each campus, by sub-school id. */
+  readonly logos = new Map<string, AssetFile>();
+
+  async schoolLogo(subSchoolId: string) {
+    return this.logos.get(subSchoolId);
+  }
 
   add(schoolId: string, file: AssetFile, id: string = randomUUID()): string {
     this.assets.set(id, { schoolId, file });

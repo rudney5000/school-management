@@ -4,7 +4,7 @@
     "name": "Attestation de scolarité",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -20,6 +20,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -63,6 +64,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -228,7 +230,7 @@
     "name": "Attestation de réussite",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -244,6 +246,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -301,6 +304,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -513,7 +517,7 @@
     "name": "Certificat de transfert",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -529,6 +533,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -593,6 +598,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -804,7 +810,7 @@
     "name": "Certificat de bonne conduite",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -820,6 +826,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -870,6 +877,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -1049,7 +1057,7 @@
     "name": "Attestation de fin de cycle",
     "folder": "Certificats et attestations",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -1065,6 +1073,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -1122,6 +1131,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -1320,7 +1330,7 @@
     "name": "Diplôme de fin d'études",
     "folder": "Certificats et attestations",
     "delegable": false,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -1336,6 +1346,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSerif",
         "fontSize": 12
       },
@@ -1372,6 +1383,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -1532,7 +1544,7 @@
     "name": "Reçu de paiement",
     "folder": "Finances",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -1548,6 +1560,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -1626,6 +1639,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [
@@ -1884,7 +1898,7 @@
     "name": "Liste des fournitures scolaires",
     "folder": "Inscriptions",
     "delegable": true,
-    "revision": 3,
+    "revision": 4,
     "layout": {
       "format": 1,
       "page": {
@@ -1900,6 +1914,7 @@
       "theme": {
         "primary": "#1e3a5f",
         "accent": "#c9a227",
+        "schoolColor": true,
         "font": "NotoSans",
         "fontSize": 10
       },
@@ -1936,6 +1951,7 @@
       "blocks": [
         {
           "type": "header",
+          "schoolLogo": true,
           "band": true,
           "align": "center",
           "lines": [

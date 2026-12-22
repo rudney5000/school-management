@@ -1,6 +1,29 @@
 import { Image, Text, View } from '@react-pdf/renderer';
+import { contrastOf } from '../engine/colors';
 import type { BlockOf } from '../engine/layout';
 import { mm, type RenderContext } from './context';
+
+/** A text colour by name: `primary` as text is the school's colour, darkened if it would not read. */
+function textColor(ctx: RenderContext, name: keyof RenderContext['colors']): string {
+  return name === 'primary' ? ctx.colors.primaryText : ctx.colors[name];
+}
+
+/**
+ * The colour of a line of a header. On a band the line is white or dark by default, and an accent
+ * that would vanish on the school's colour (gold on yellow) gives way to what reads.
+ */
+function lineColor(
+  ctx: RenderContext,
+  name: keyof RenderContext['colors'] | undefined,
+  band: boolean,
+): string {
+  if (!band) return textColor(ctx, name ?? 'text');
+  if (name === undefined) return ctx.colors.onPrimary;
+  const fill = ctx.colors.primary;
+  return name === 'accent' && contrastOf(ctx.colors.accent, fill) < 3
+    ? ctx.colors.onPrimary
+    : textColor(ctx, name);
+}
 
 export const FLEX_ALIGN = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
 
@@ -18,6 +41,7 @@ function bleed(ctx: RenderContext, top: boolean) {
 
 export function Header({ block, ctx }: { block: BlockOf<'header'>; ctx: RenderContext }) {
   const logoWidth = mm(20);
+  const logo = block.logo ? ctx.asset(block.logo) : block.schoolLogo ? ctx.schoolLogo() : undefined;
   const lines = (
     <View style={{ flex: 1 }}>
       {block.lines.map((line, i) => (
@@ -27,7 +51,7 @@ export function Header({ block, ctx }: { block: BlockOf<'header'>; ctx: RenderCo
             textAlign: block.align,
             fontSize: line.size ?? ctx.layout.theme.fontSize,
             fontWeight: line.bold ? 'bold' : 'normal',
-            color: ctx.colors[line.color ?? (block.band ? 'white' : 'text')],
+            color: lineColor(ctx, line.color, block.band),
             marginBottom: 1.5,
           }}
         >
@@ -47,12 +71,10 @@ export function Header({ block, ctx }: { block: BlockOf<'header'>; ctx: RenderCo
           : {}),
       }}
     >
-      {block.logo && (
-        <Image src={ctx.asset(block.logo)} style={{ width: logoWidth, marginRight: mm(4) }} />
-      )}
+      {logo && <Image src={logo} style={{ width: logoWidth, marginRight: mm(4) }} />}
       {lines}
       {/* Keeps centred text centred on the page when a logo sits on the left. */}
-      {block.logo && block.align === 'center' && <View style={{ width: logoWidth + mm(4) }} />}
+      {logo && block.align === 'center' && <View style={{ width: logoWidth + mm(4) }} />}
     </View>
   );
 }
@@ -64,7 +86,7 @@ export function Title({ block, ctx }: { block: BlockOf<'title'>; ctx: RenderCont
         style={{
           fontSize: block.size,
           fontWeight: 'bold',
-          color: ctx.colors[block.color],
+          color: textColor(ctx, block.color),
           textAlign: block.align,
         }}
       >
@@ -189,7 +211,7 @@ export function Watermark({
         style={{
           fontSize: 72,
           fontWeight: 'bold',
-          color: ctx.colors.primary,
+          color: ctx.colors.primaryText,
           opacity,
           transform: 'rotate(-35deg)',
         }}

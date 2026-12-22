@@ -1512,7 +1512,8 @@
         "help": "School name and official lines, at the top of the page.",
         "band": "Coloured band",
         "lines": "Lines",
-        "addLine": "Add a line"
+        "addLine": "Add a line",
+        "schoolLogo": "School logo"
       },
       "title": {
         "name": "Title",
@@ -1741,6 +1742,15 @@
     "zoom": {
       "fit": "Fit to screen",
       "actual": "Actual size"
+    },
+    "colors": {
+      "title": "Colours",
+      "school": "School colour",
+      "schoolHelp": "The template takes the colour chosen in the school's settings.",
+      "schoolNone": "The school has not chosen a colour: the template keeps its own.",
+      "current": "School colour",
+      "primary": "Main colour",
+      "accent": "Accent colour"
     }
   },
   "issuePage": {

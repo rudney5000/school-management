@@ -32,6 +32,8 @@ export interface TemplateLayout {
     fontSize?: number;
     primary?: string;
     accent?: string;
+    /** Follows the colour of the school issuing the document in place of `primary`. */
+    schoolColor?: boolean;
     [key: string]: unknown;
   };
   fields?: TemplateField[];
@@ -167,14 +169,19 @@ export function fromEditorDoc(
   base: TemplateLayout,
   doc: JSONContent,
   fields: TemplateField[],
-  settings: { font: Font; size: PageSize; orientation: Orientation },
+  settings: {
+    font: Font;
+    size: PageSize;
+    orientation: Orientation;
+    colors: { primary: string; accent: string; schoolColor: boolean };
+  },
 ): TemplateLayout {
   const used = usedFieldKeys(doc);
   const kept = fields.filter((field) => used.has(field.key));
   const layout: TemplateLayout = {
     ...base,
     page: { ...base.page, size: settings.size, orientation: settings.orientation },
-    theme: { ...base.theme, font: settings.font },
+    theme: { ...base.theme, font: settings.font, ...settings.colors },
     fields: kept,
     blocks: blocksOf(doc),
   };

@@ -15,6 +15,8 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { useStudents } from '@entities/student';
+import { subSchoolLogoUrl, useSubSchool } from '@entities/sub-school';
+import { pageColors } from '@features/template-editor/model/colors';
 import { usePendingDocumentRequests } from '@entities/document-request';
 import { useAppSelector } from '@shared/store/hooks';
 import { selectRole, selectUserId } from '@features/auth/model/selectors';
@@ -85,6 +87,8 @@ export default function IssueDocumentPage() {
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const { data: typeInfo } = useDocumentTypeInfo('free');
   const { data: context } = useIssueContext(subSchoolId, userId);
+  const schoolId = useAppSelector((state) => state.auth.schoolId);
+  const { data: campus } = useSubSchool(subSchoolId, schoolId ?? undefined);
   const template = templates.find((tpl) => tpl.id === templateId);
   const { data: versions = [], isLoading: versionsLoading } = useTemplateVersions(template?.id);
   const version = versions.find((v) => v.version === template?.activeVersion);
@@ -440,8 +444,13 @@ export default function IssueDocumentPage() {
           <PreviewContext.Provider
             value={{
               sample: placeholders,
-              primary: layout.theme?.primary ?? DEFAULT_THEME.primary,
+              ...pageColors(
+                layout.theme?.schoolColor && context?.school.color
+                  ? context.school.color
+                  : (layout.theme?.primary ?? DEFAULT_THEME.primary),
+              ),
               accent: layout.theme?.accent ?? DEFAULT_THEME.accent,
+              schoolLogoUrl: subSchoolLogoUrl(campus),
               fontSize,
               margins,
             }}

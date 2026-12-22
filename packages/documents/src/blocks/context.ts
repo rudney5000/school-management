@@ -1,5 +1,6 @@
 import { DocumentError } from '../errors';
-import { assetIdOf, type Layout } from '../engine/layout';
+import { isHexColor, inkOf, readableOn } from '../engine/colors';
+import { assetIdOf, SCHOOL_LOGO, type Layout } from '../engine/layout';
 import { interpolate } from '../engine/variables';
 
 export interface AssetFile {
@@ -12,7 +13,12 @@ export interface RenderContext {
   layout: Layout;
   colors: {
     text: string;
+    /** Fills: the band of a header, the head of a table. */
     primary: string;
+    /** The same colour as text on white paper, darkened if it would not read. */
+    primaryText: string;
+    /** Text that sits on a `primary` fill. */
+    onPrimary: string;
     accent: string;
     muted: string;
     white: string;
@@ -24,6 +30,8 @@ export interface RenderContext {
   /** Raw payload value, for blocks that read structured data (grades table). */
   value: (path: string) => unknown;
   asset: (ref: string) => { data: Buffer; format: 'png' | 'jpg' };
+  /** The logo of the issuing campus, or undefined when it has none. */
+  schoolLogo: () => { data: Buffer; format: 'png' | 'jpg' } | undefined;
   qrDataUrl: string;
   /** Previews show empty fields as yellow zones; issued documents never do. */
   draft: boolean;
@@ -46,11 +54,21 @@ export function createContext(input: {
   draft?: boolean;
 }): RenderContext {
   const { layout, variables, assets } = input;
+  const own = (variables.school as { color?: unknown } | undefined)?.color;
+  const primary = layout.theme.schoolColor && isHexColor(own) ? own : layout.theme.primary;
+  const image = (file: AssetFile, ref: string) => {
+    const format = FORMATS[file.mime];
+    if (!format)
+      throw new DocumentError('UNKNOWN_ASSET', `${ref}: unsupported image type ${file.mime}`);
+    return { data: Buffer.from(file.data), format };
+  };
   return {
     layout,
     colors: {
       text: '#1a1a1a',
-      primary: layout.theme.primary,
+      primary,
+      primaryText: inkOf(primary),
+      onPrimary: readableOn(primary),
       accent: layout.theme.accent,
       muted: '#6b7280',
       white: '#ffffff',
@@ -70,10 +88,11 @@ export function createContext(input: {
       const file = assets.get(assetIdOf(ref));
       if (!file)
         throw new DocumentError('UNKNOWN_ASSET', `${ref} was not provided to the renderer`);
-      const format = FORMATS[file.mime];
-      if (!format)
-        throw new DocumentError('UNKNOWN_ASSET', `${ref}: unsupported image type ${file.mime}`);
-      return { data: Buffer.from(file.data), format };
+      return image(file, ref);
+    },
+    schoolLogo: () => {
+      const file = assets.get(SCHOOL_LOGO);
+      return file ? image(file, SCHOOL_LOGO) : undefined;
     },
     qrDataUrl: input.qrDataUrl,
     draft: input.draft ?? false,

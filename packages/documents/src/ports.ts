@@ -195,6 +195,8 @@ export interface AssetStore {
   listIds(schoolId: string): Promise<Set<string>>;
   /** Loads the given assets of the school; an id of another school is not returned. */
   load(schoolId: string, ids: readonly string[]): Promise<Map<string, AssetFile>>;
+  /** The logo of a campus, for the headers that print the logo of the school issuing the document. */
+  schoolLogo?(subSchoolId: string): Promise<AssetFile | undefined>;
 }
 
 /**

@@ -283,6 +283,8 @@ export class DocumentsController {
       version,
       layout,
       payload: await sampleOfOwnSchool(req, template.documentType),
+      // The logo of the campus of whoever looks at it.
+      subSchoolId: req.user!.subSchoolId ?? undefined,
     });
     sendPdf(res, pdf, 'apercu.pdf', true);
   });

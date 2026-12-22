@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import type { AssetFile, AssetStore, FileStore } from '@school-hub/documents';
 import { db } from '@/db';
-import { templateAssets } from '@/db/schema';
+import { subSchoolLogos, templateAssets } from '@/db/schema';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,6 +15,14 @@ export class DrizzleAssetStore implements AssetStore {
       .from(templateAssets)
       .where(eq(templateAssets.schoolId, schoolId));
     return new Set(rows.map((row) => row.id));
+  }
+
+  async schoolLogo(subSchoolId: string) {
+    const [row] = await db
+      .select({ data: subSchoolLogos.data, mime: subSchoolLogos.mime })
+      .from(subSchoolLogos)
+      .where(eq(subSchoolLogos.subSchoolId, subSchoolId));
+    return row ? { data: new Uint8Array(row.data), mime: row.mime } : undefined;
   }
 
   async load(schoolId: string, ids: readonly string[]) {

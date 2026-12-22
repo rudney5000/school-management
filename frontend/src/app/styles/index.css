@@ -7,6 +7,14 @@
 @variant dark (&:is(.dark *));
 
 /*
+ * The checkbox and the switch (shared/ui) style their state with `data-checked:` and
+ * `data-unchecked:`, but Radix writes `data-state="checked"`: without these two variants a checked
+ * box or a switch that is on keeps the colour of an empty one.
+ */
+@custom-variant data-checked (&[data-state='checked']);
+@custom-variant data-unchecked (&[data-state='unchecked']);
+
+/*
  * The colours of the interface, as CSS variables: the light values here, the dark ones
  * under `.dark` (next-themes puts that class on <html>). `@theme inline` maps them to the
  * utilities (`bg-card`, `text-muted-foreground`...), which then follow the theme.
