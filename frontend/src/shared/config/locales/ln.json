@@ -55,7 +55,8 @@
     "attendances": "Présence",
     "documentTemplates": "Modèles ya mikanda",
     "documents": "Mikanda",
-    "fees": "Mbongo ya kelasi"
+    "fees": "Mbongo ya kelasi",
+    "studentCards": "Ba carte ya kelasi"
   },
   "home": {
     "hero_section": {
@@ -2816,5 +2817,73 @@
     "import_other": "Kokotisa bana {{count}}",
     "done_one": "Mwana {{count}} akotisami.",
     "done_other": "Bana {{count}} bakotisami."
+  },
+  "studentCards": {
+    "title": "Ba carte ya kelasi",
+    "subtitle": "Pimela ba carte ya bana ya kelasi moko, na foto ya dossier ya bokomisi mpe code QR oyo ezali kosunga kotala carte.",
+    "noClass": "Kelasi ezali naino te : sala kelasi mpo na kopimela ba carte na yango.",
+    "class": "Kelasi",
+    "loadFailed": "Tokoki kofungola ba carte te.",
+    "noStudents": "Mwana moko te azali na kelasi oyo.",
+    "students_one": "Mwana {{count}}",
+    "students_other": "Bana {{count}}",
+    "print": {
+      "title": "Carte ya mwana",
+      "class": "Kelasi",
+      "schoolYear": "Mobu",
+      "number": "N°",
+      "sheet": "Ba carte ya kelasi",
+      "blocked": "Navigateur ekangi fenêtre ya kopimela. Pesa ndingisa, sima meka lisusu.",
+      "button_one": "Pimela carte {{count}}",
+      "button_other": "Pimela ba carte {{count}}"
+    },
+    "photo": {
+      "yes": "Foto",
+      "no": "Foto ezali te"
+    },
+    "issued": "N° {{number}} · epimelami na {{date}}",
+    "status": {
+      "issued": "Carte epimelami",
+      "none": "Carte ezali te"
+    },
+    "lost": {
+      "button": "Carte ebungi to ekɔtami",
+      "title": "Longola carte oyo ?",
+      "help": "Carte ya {{name}} ekotangama lisusu te : code QR na yango ekoloba ete elongolami. Carte ya sika ekosalama na mbala oyo ekoya ya kopimela.",
+      "cancel": "Tika carte",
+      "confirm": "Longola carte"
+    },
+    "help": "Foto ezali oyo ya dossier ya bokomisi, sima ya kondimisama. Soki foto ezali te, carte ezali na ba lettre ya liboso ya nkombo ya mwana. Kopimela bana moko lisusu epesi ba carte moko."
+  },
+  "verifyCard": {
+    "heading": "Kotala carte ya mwana",
+    "loading": "Tozali kotala…",
+    "valid": {
+      "title": "Carte ezali malamu",
+      "text": "Carte oyo epesami na eteyelo oyo ezali na nsima mpo na mobu oyo."
+    },
+    "revoked": {
+      "title": "Carte elongolami",
+      "text": "Carte oyo ezali lisusu malamu te : eteyelo elongoli yango, to mwana azali lisusu na eteyelo te."
+    },
+    "expired": {
+      "title": "Carte esili tango",
+      "text": "Carte oyo ezalaki malamu mpo na mobu mosusu. Ezali malamu lelo te."
+    },
+    "notFound": {
+      "title": "Carte eyebani te",
+      "text": "Carte moko te ekokani na code oyo. Ekoki kozala ekomami mabe, to carte ezali ya solo te."
+    },
+    "error": {
+      "title": "Kotala ekoki te",
+      "text": "Kotala ekweyi : connexion to serveur ezali te.",
+      "retry": "Meka lisusu"
+    },
+    "number": "Nimero",
+    "school": "Eteyelo",
+    "student": "Mwana",
+    "class": "Kelasi",
+    "schoolYear": "Mobu ya kelasi",
+    "privacy": "Mpo na kobatela mwana, nkombo na ye ezali nsima-nsima mpe eloko mosusu emonisami te. Pesa ndakisa na carte mpe na moto oyo azali kolakisa yango."
   }
 }

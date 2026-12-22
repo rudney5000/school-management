@@ -19,6 +19,7 @@ import {
   FilePen,
   History,
   Wallet,
+  Contact,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -29,7 +30,7 @@ export type NavItem = {
   path: string;
   badge?: number;
   /** Shown only when the API offers it: no chat on a school's server (ADR-013 D6). */
-  requires?: 'chat' | 'video' | 'templates' | 'fees';
+  requires?: 'chat' | 'video' | 'templates' | 'fees' | 'cards';
   /** Shown only for a campus with its own server, where changes are asked (ADR-010 D3). */
   changeRequests?: boolean;
 };
@@ -94,6 +95,12 @@ export const adminNav: NavGroup[] = [
         labelKey: 'nav.fees',
         icon: Wallet,
         path: '/sub-schools/$subSchoolId/fees',
+      },
+      {
+        requires: 'cards',
+        labelKey: 'nav.studentCards',
+        icon: Contact,
+        path: '/sub-schools/$subSchoolId/cards',
       },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
@@ -274,6 +281,12 @@ export const directorNav: NavGroup[] = [
         icon: Wallet,
         path: '/sub-schools/$subSchoolId/fees',
       },
+      {
+        requires: 'cards',
+        labelKey: 'nav.studentCards',
+        icon: Contact,
+        path: '/sub-schools/$subSchoolId/cards',
+      },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {
         requires: 'templates',
@@ -450,6 +463,12 @@ export const secretaryNav: NavGroup[] = [
         labelKey: 'nav.fees',
         icon: Wallet,
         path: '/sub-schools/$subSchoolId/fees',
+      },
+      {
+        requires: 'cards',
+        labelKey: 'nav.studentCards',
+        icon: Contact,
+        path: '/sub-schools/$subSchoolId/cards',
       },
       { labelKey: 'nav.documents', icon: FileText, path: '/sub-schools/$subSchoolId/documents' },
       {

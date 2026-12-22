@@ -18,6 +18,7 @@ export * from './schedule';
 export * from './attendances';
 export * from './payments';
 export * from './fees';
+export * from './studentCards';
 export * from './school';
 export * from './enums';
 export * from './students';

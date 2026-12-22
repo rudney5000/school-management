@@ -67,6 +67,12 @@ const localeRoute = createRoute({
 });
 
 // Opened from the QR code printed on issued documents: public, outside /$locale.
+const verifyCardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'verify/card/$cardId',
+  component: lazyRouteComponent(() => import('@/pages/verify/VerifyCardPage')),
+});
+
 const verifyDocumentRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'verify/$documentId',
@@ -305,6 +311,12 @@ const myDocumentsRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/documents/MyDocumentsPage')),
 });
 
+const studentCardsRoute = createRoute({
+  getParentRoute: () => subSchoolRoute,
+  path: 'cards',
+  component: lazyRouteComponent(() => import('@/pages/cards/StudentCardsPage')),
+});
+
 const myFeesRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'my-fees',
@@ -345,6 +357,7 @@ const issueDocumentRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRedirectRoute,
+  verifyCardRoute,
   verifyDocumentRoute,
   localeRoute.addChildren([
     homeLayoutRoute.addChildren([
@@ -382,6 +395,7 @@ const routeTree = rootRoute.addChildren([
         myDocumentsRoute,
         feesRoute,
         myFeesRoute,
+        studentCardsRoute,
         documentTemplatesRoute,
         documentTemplateRoute,
         documentTemplateEditorRoute,

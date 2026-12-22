@@ -126,7 +126,8 @@
     "courses": "Courses",
     "messages": "Messages",
     "settings": "Settings",
-    "fees": "School fees"
+    "fees": "School fees",
+    "studentCards": "School cards"
   },
   "header": {
     "search": "Search...",
@@ -2806,5 +2807,73 @@
     "import_other": "Import {{count}} students",
     "done_one": "{{count}} student imported.",
     "done_other": "{{count}} students imported."
+  },
+  "studentCards": {
+    "title": "School cards",
+    "subtitle": "Print the student cards of a class, with the photo of the enrolment file and a QR code that lets anyone check the card.",
+    "noClass": "No class yet: create a class to print its cards.",
+    "class": "Class",
+    "loadFailed": "The cards could not be loaded.",
+    "noStudents": "No active student is enrolled in this class.",
+    "students_one": "{{count}} student",
+    "students_other": "{{count}} students",
+    "print": {
+      "title": "Student card",
+      "class": "Class",
+      "schoolYear": "Year",
+      "number": "No.",
+      "sheet": "School cards",
+      "blocked": "The browser blocked the print window. Allow it, then try again.",
+      "button_one": "Print {{count}} card",
+      "button_other": "Print {{count}} cards"
+    },
+    "photo": {
+      "yes": "Photo",
+      "no": "No photo"
+    },
+    "issued": "No. {{number}} · printed on {{date}}",
+    "status": {
+      "issued": "Card printed",
+      "none": "No card"
+    },
+    "lost": {
+      "button": "Lost or stolen card",
+      "title": "Cancel this card?",
+      "help": "{{name}}'s card will stop being valid: its QR code will say it is cancelled. A new card is created the next time it is printed.",
+      "cancel": "Keep the card",
+      "confirm": "Cancel the card"
+    },
+    "help": "The photo is the one in the enrolment file, once validated. Without a photo, the card shows the initials of the student. Printing the same students again gives the same cards."
+  },
+  "verifyCard": {
+    "heading": "Student card check",
+    "loading": "Checking…",
+    "valid": {
+      "title": "Valid card",
+      "text": "This card was issued by the school below for the current year."
+    },
+    "revoked": {
+      "title": "Cancelled card",
+      "text": "This card is no longer valid: the school cancelled it, or the student is no longer enrolled."
+    },
+    "expired": {
+      "title": "Expired card",
+      "text": "This card was valid for another school year. It is not valid today."
+    },
+    "notFound": {
+      "title": "Unknown card",
+      "text": "No card matches this code. It may be copied wrongly, or the card is not genuine."
+    },
+    "error": {
+      "title": "Check not possible",
+      "text": "The check failed: the connection or the server is unavailable.",
+      "retry": "Try again"
+    },
+    "number": "Number",
+    "school": "School",
+    "student": "Student",
+    "class": "Class",
+    "schoolYear": "School year",
+    "privacy": "To protect the student, their name is partly hidden and nothing else is shown. Compare with the card and the person presenting it."
   }
 }
