@@ -11,4 +11,9 @@ export const enrollmentQuerySchema = z.object({
     .optional(),
 });
 
+export const enrollmentExportQuerySchema = enrollmentQuerySchema.extend({
+  /** The language of the sheet names and headings. */
+  locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr'),
+});
+
 export type EnrollmentQuery = z.infer<typeof enrollmentQuerySchema>;
