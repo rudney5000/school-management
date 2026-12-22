@@ -2912,5 +2912,16 @@
       "excluded": "Abengani",
       "redirected": "Atindami na esika mosusu"
     }
+  },
+  "studentPhoto": {
+    "choose": "Bakisa foto",
+    "change": "Bongola foto",
+    "remove": "Longola",
+    "saving": "Ezali kotinda…",
+    "saved": "Foto ebombami",
+    "removed": "Foto elongolami",
+    "failed": "Foto ebombamaki te",
+    "wrongType": "Pona elilingi PNG, JPEG to WebP",
+    "tooLarge": "Foto esengeli te koleka 6 Mo"
   }
 }

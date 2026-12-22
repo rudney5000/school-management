@@ -8,6 +8,8 @@ export type Student = {
   address?: string;
   gender: 'male' | 'female';
   image?: string;
+  /** A photo is kept for this student: ask for it with `useStudentPhoto`. */
+  hasPhoto?: boolean;
   dateOfBirth: string;
   birthPlace?: string | null;
   enrollmentDate: string;

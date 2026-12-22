@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router, type RequestHandler } from 'express';
 import { validate } from '@/shared/utils/validate';
 import { StudentsController } from '@/modules/students/students.controller';
 import {
@@ -10,9 +10,26 @@ import {
 } from '@/modules/students/students.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { cloudOnlyWrites } from '@/middleware/cloud-only';
+import { AppError } from '@/shared/errors/app-error';
+import { PHOTO_MAX_UPLOAD } from '@/modules/students/photo/student-photo.service';
 import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
 
 const router = Router();
+
+const readPicture = express.raw({
+  type: ['image/png', 'image/jpeg', 'image/webp'],
+  limit: PHOTO_MAX_UPLOAD,
+});
+/** The picture as the body, and one that is too big said in the API's own words. */
+const photoBody: RequestHandler = (req, res, next) =>
+  readPicture(req, res, (error?: unknown) => {
+    if ((error as { type?: string } | undefined)?.type === 'entity.too.large') {
+      next(new AppError('BAD_REQUEST', 'La photo ne doit pas dépasser 6 Mo', 413));
+      return;
+    }
+    next(error);
+  });
 const controller = new StudentsController();
 
 router.get(
@@ -48,13 +65,40 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin'),
+  // The secretary lists and edits the students: she opens their record too, to set their photo.
+  authorize('admin', 'director', 'secretary', 'teacher', 'parent', 'student', 'super_admin'),
   validate({
     params: studentParamsSchema,
     query: subSchoolQuerySchema,
   }),
   restrictToOwnStudent('id'),
   controller.getById,
+);
+
+router.get(
+  '/:id/photo',
+  authenticate,
+  authorize('admin', 'director', 'secretary', 'teacher', 'parent', 'student', 'super_admin'),
+  validate({ params: studentParamsSchema }),
+  restrictToOwnStudent('id'),
+  controller.getPhoto,
+);
+router.put(
+  '/:id/photo',
+  authenticate,
+  cloudOnlyWrites,
+  authorize('admin', 'director', 'secretary', 'super_admin'),
+  photoBody,
+  validate({ params: studentParamsSchema }),
+  controller.setPhoto,
+);
+router.delete(
+  '/:id/photo',
+  authenticate,
+  cloudOnlyWrites,
+  authorize('admin', 'director', 'secretary', 'super_admin'),
+  validate({ params: studentParamsSchema }),
+  controller.removePhoto,
 );
 
 router.get(

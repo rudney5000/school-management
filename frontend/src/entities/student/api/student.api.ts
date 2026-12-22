@@ -69,6 +69,31 @@ export class StudentApi extends ApiWrapper {
     );
   }
 
+  /** The photo as a small data URL: it is private, so it cannot be a plain image address. */
+  getPhoto(id: string) {
+    return this.handleRequest<string>(
+      this._baseApi.get(`/students/${id}/photo`),
+      (raw) => (raw as { photo: string }).photo,
+    );
+  }
+
+  /** Replaces the photo with this picture (PNG, JPEG or WebP): the body is the file itself. */
+  setPhoto(id: string, picture: Blob) {
+    return this.handleRequest<undefined>(
+      this._baseApi.put(`/students/${id}/photo`, picture, {
+        headers: { 'Content-Type': picture.type },
+      }),
+      () => undefined,
+    );
+  }
+
+  removePhoto(id: string) {
+    return this.handleRequest<undefined>(
+      this._baseApi.delete(`/students/${id}/photo`),
+      () => undefined,
+    );
+  }
+
   delete(id: string, subSchoolId: string) {
     return this.handleRequest(this._baseApi.delete(`/students/${id}`, { subSchoolId }), undefined);
   }

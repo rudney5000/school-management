@@ -11,6 +11,8 @@ export * from './lib/useUnassignedStudents';
 export * from './lib/useMyChildren';
 export * from './lib/useMyStudent';
 export * from './lib/useStudentsList';
+export * from './lib/useStudentPhoto';
+export * from './ui/StudentAvatar';
 export * from './model/types';
 export * from './model/selectors';
 export * from './model/slice';

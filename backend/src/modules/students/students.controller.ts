@@ -7,6 +7,7 @@ import {
   UpdateStudentDto,
 } from '@/modules/students/students.schema';
 import { StudentsImportService } from '@/modules/students/import/students-import.service';
+import { StudentPhotoService } from '@/modules/students/photo/student-photo.service';
 import { StudentsService } from '@/modules/students/students.service';
 import { AppError } from '@/shared/errors/app-error';
 import { readableStudentIds } from '@/shared/utils/resolvers/readable-students';
@@ -18,6 +19,7 @@ import {
 export class StudentsController {
   private readonly service = new StudentsService();
   private readonly importer = new StudentsImportService();
+  private readonly photos = new StudentPhotoService();
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
@@ -56,6 +58,32 @@ export class StudentsController {
     const subSchoolId = await resolveSubSchoolId(req);
     const children = await this.service.resolveChildrenForParent(req.user.id, subSchoolId);
     respond(res, children);
+  });
+
+  /** The photo of a student as a small data URL, for the screen; 404 when there is none. */
+  getPhoto = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    await this.photos.assertStudent(req.params.id, subSchoolId);
+    const photo = await this.photos.dataUrlOf(req.params.id);
+    if (!photo) throw new AppError('NOT_FOUND', 'Photo introuvable', 404);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    respond(res, { photo });
+  });
+
+  /** The body is the picture itself: it is reduced to a portrait and kept. */
+  setPhoto = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      throw new AppError('BAD_REQUEST', 'Envoyez une image JPEG, PNG ou WebP', 400);
+    }
+    await this.photos.set(req.params.id, subSchoolId, req.body);
+    respond(res, { hasPhoto: true });
+  });
+
+  removePhoto = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    await this.photos.remove(req.params.id, subSchoolId);
+    res.status(204).send();
   });
 
   /** Reads a list of students; creates them unless it is only a first look. */

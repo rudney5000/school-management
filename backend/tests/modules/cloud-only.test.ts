@@ -32,6 +32,9 @@ const WRITES = [
   ['put', `/api/sub-schools/${some}/theme`],
   ['put', `/api/sub-schools/${some}/logo`],
   ['delete', `/api/sub-schools/${some}/logo`],
+  // A photo is kept in the cloud: a school's server shows it, it does not change it.
+  ['put', `/api/students/${some}/photo`],
+  ['delete', `/api/students/${some}/photo`],
   // A family asks and cancels from home, in the cloud.
   ['post', '/api/document-requests/mine'],
   ['post', `/api/document-requests/mine/${some}/cancel`],

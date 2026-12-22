@@ -16,6 +16,7 @@ import {
   Spinner,
 } from '@shared/ui';
 import { useStudent } from '@entities/student';
+import { StudentPhotoControl } from '@features/student-photo';
 import { useParents } from '@entities/parent';
 import { cn, useTranslation } from '@shared/lib';
 import i18n from '@app/i18n/i18n';
@@ -39,7 +40,6 @@ const StudentDetailsPage = () => {
     );
   if (isError || !student) return <div className="p-8 text-destructive">{t('common.error')}</div>;
 
-  const avatar = student.image ?? `https://i.pravatar.cc/150?u=${student.id}`;
   const locale = i18n.language;
 
   const localeMap: Record<string, string> = { fr: 'fr-FR', en: 'en-US', ru: 'ru-RU', ln: 'ln-CD' };
@@ -71,11 +71,7 @@ const StudentDetailsPage = () => {
       </Button>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-        <img
-          src={avatar}
-          alt={`${student.firstName} ${student.lastName}`}
-          className="w-20 h-20 rounded-full object-cover border-2 border-border flex-shrink-0"
-        />
+        <StudentPhotoControl student={student} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-3xl font-extrabold tracking-tight">
