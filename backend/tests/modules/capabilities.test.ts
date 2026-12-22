@@ -25,6 +25,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       mode: 'cloud',
       chat: true,
       fees: true,
+      cards: true,
       video: true,
       templates: true,
       addresses: [],
@@ -40,6 +41,7 @@ describe('GET /api/capabilities', { timeout: 30_000 }, () => {
       mode: 'school',
       chat: false,
       fees: false,
+      cards: false,
       video: false,
       templates: false,
     });

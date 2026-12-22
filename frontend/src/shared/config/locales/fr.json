@@ -122,7 +122,8 @@
     "settings": "Paramètres",
     "events": "Événements",
     "curricula": "Programmes",
-    "fees": "Frais de scolarité"
+    "fees": "Frais de scolarité",
+    "studentCards": "Cartes scolaires"
   },
   "header": {
     "search": "Rechercher...",
@@ -2800,5 +2801,73 @@
     "import_other": "Importer {{count}} élèves",
     "done_one": "{{count}} élève importé.",
     "done_other": "{{count}} élèves importés."
+  },
+  "studentCards": {
+    "title": "Cartes scolaires",
+    "subtitle": "Imprimez les cartes d'élève d'une classe, avec la photo du dossier d'inscription et un code QR qui permet de vérifier la carte.",
+    "noClass": "Aucune classe pour le moment : créez une classe pour imprimer ses cartes.",
+    "class": "Classe",
+    "loadFailed": "Impossible de charger les cartes.",
+    "noStudents": "Aucun élève actif n'est inscrit dans cette classe.",
+    "students_one": "{{count}} élève",
+    "students_other": "{{count}} élèves",
+    "print": {
+      "title": "Carte d'élève",
+      "class": "Classe",
+      "schoolYear": "Année",
+      "number": "N°",
+      "sheet": "Cartes scolaires",
+      "blocked": "Le navigateur a bloqué la fenêtre d'impression. Autorisez-la, puis recommencez.",
+      "button_one": "Imprimer {{count}} carte",
+      "button_other": "Imprimer {{count}} cartes"
+    },
+    "photo": {
+      "yes": "Photo",
+      "no": "Sans photo"
+    },
+    "issued": "N° {{number}} · imprimée le {{date}}",
+    "status": {
+      "issued": "Carte imprimée",
+      "none": "Pas de carte"
+    },
+    "lost": {
+      "button": "Carte perdue ou volée",
+      "title": "Annuler cette carte ?",
+      "help": "La carte de {{name}} ne sera plus valable : son code QR dira qu'elle est annulée. Une nouvelle carte sera créée à la prochaine impression.",
+      "cancel": "Garder la carte",
+      "confirm": "Annuler la carte"
+    },
+    "help": "La photo est celle du dossier d'inscription, une fois validée. Sans photo, la carte porte les initiales de l'élève. Imprimer de nouveau les mêmes élèves redonne les mêmes cartes."
+  },
+  "verifyCard": {
+    "heading": "Vérification d'une carte d'élève",
+    "loading": "Vérification en cours…",
+    "valid": {
+      "title": "Carte valable",
+      "text": "Cette carte a bien été émise par l'établissement ci-dessous pour l'année en cours."
+    },
+    "revoked": {
+      "title": "Carte annulée",
+      "text": "Cette carte n'est plus valable : elle a été annulée par l'établissement, ou l'élève n'est plus inscrit."
+    },
+    "expired": {
+      "title": "Carte expirée",
+      "text": "Cette carte était valable pour une autre année scolaire. Elle n'est plus valable aujourd'hui."
+    },
+    "notFound": {
+      "title": "Carte inconnue",
+      "text": "Aucune carte ne correspond à ce code. Il peut être mal recopié, ou la carte n'est pas authentique."
+    },
+    "error": {
+      "title": "Vérification impossible",
+      "text": "La vérification a échoué : la connexion ou le serveur est indisponible.",
+      "retry": "Réessayer"
+    },
+    "number": "Numéro",
+    "school": "Établissement",
+    "student": "Élève",
+    "class": "Classe",
+    "schoolYear": "Année scolaire",
+    "privacy": "Pour protéger l'élève, son nom est en partie masqué et aucune autre information n'est affichée. Comparez avec la carte et la personne qui la présente."
   }
 }

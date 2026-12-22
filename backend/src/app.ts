@@ -49,6 +49,7 @@ import { dataHistoryRouter } from '@/modules/data-history/data-history.router';
 import { changeRequestsRouter } from '@/modules/change-requests/change-requests.router';
 import { cloudOnly } from '@/middleware/cloud-only';
 import { feesRouter } from '@/modules/fees/fees.router';
+import { cardsRouter } from '@/modules/cards/cards.router';
 import { backupsRouter } from '@/modules/backups/backups.router';
 import { schoolSignupsRouter } from '@/modules/school-signups/school-signups.router';
 
@@ -101,6 +102,7 @@ export function createApp(): express.Application {
   app.use('/api/grades', gradesRouter);
   app.use('/api/chats', cloudOnly, chatRouter);
   app.use('/api/fees', cloudOnly, feesRouter);
+  app.use('/api/cards', cloudOnly, cardsRouter);
   app.use('/api/reports', reportsRouter);
   app.use('/api/attachments', attachmentsRouter);
   app.use('/api/video-calls', cloudOnly, videoCallsRouter);
