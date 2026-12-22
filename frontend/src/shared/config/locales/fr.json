@@ -1506,7 +1506,8 @@
         "help": "Nom de l'école et mentions officielles, en haut de la page.",
         "band": "Bandeau de couleur",
         "lines": "Lignes",
-        "addLine": "Ajouter une ligne"
+        "addLine": "Ajouter une ligne",
+        "schoolLogo": "Logo de l'école"
       },
       "title": {
         "name": "Titre",
@@ -1735,6 +1736,15 @@
     "zoom": {
       "fit": "Ajuster à l'écran",
       "actual": "Taille réelle"
+    },
+    "colors": {
+      "title": "Couleurs",
+      "school": "Couleur de l'école",
+      "schoolHelp": "Le modèle prend la couleur choisie dans les paramètres de l'école.",
+      "schoolNone": "L'école n'a pas choisi de couleur : le modèle garde la sienne.",
+      "current": "Couleur de l'école",
+      "primary": "Couleur principale",
+      "accent": "Couleur d'accent"
     }
   },
   "issuePage": {

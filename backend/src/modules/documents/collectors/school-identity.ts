@@ -15,6 +15,7 @@ export async function schoolIdentity(subSchoolId: string) {
       city: cities.name,
       countryCode: countries.code,
       countryName: countries.name,
+      color: subSchools.themeColor,
     })
     .from(subSchools)
     .innerJoin(schools, eq(schools.id, subSchools.schoolId))
@@ -25,6 +26,11 @@ export async function schoolIdentity(subSchoolId: string) {
     .where(eq(subSchools.id, subSchoolId));
   if (!row) return undefined;
 
-  const { countryCode, countryName, ...school } = row;
-  return { ...school, ...countryProfile(countryCode, countryName) };
+  const { countryCode, countryName, color, ...school } = row;
+  return {
+    ...school,
+    ...countryProfile(countryCode, countryName),
+    // A campus that kept the default colour has none to print.
+    ...(color ? { color } : {}),
+  };
 }

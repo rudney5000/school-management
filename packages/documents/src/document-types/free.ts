@@ -11,6 +11,11 @@ export const freePayload = z
         country: z.string().optional(),
         currency: z.string().optional(),
         ministry: z.string().optional(),
+        /** The colour the campus chose for itself, when it chose one. */
+        color: z
+          .string()
+          .regex(/^#[0-9a-f]{6}$/)
+          .optional(),
       })
       .strict(),
     /** The values typed when issuing, by field key. Checked against the template's fields. */

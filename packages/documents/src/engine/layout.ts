@@ -98,6 +98,8 @@ export const blockSchemas = {
     .object({
       type: z.literal('header'),
       logo: assetRef.optional(),
+      /** The logo of the campus that issues the document, whichever campus it is. */
+      schoolLogo: z.boolean().optional(),
       align: align.default('center'),
       /** Coloured band across the full page width, text in white. */
       band: z.boolean().default(false),
@@ -247,6 +249,8 @@ export const layoutSchema = z
       .object({
         primary: hexColor.default('#1e3a5f'),
         accent: hexColor.default('#c9a227'),
+        /** Takes the colour of the school issuing the document in place of `primary`. */
+        schoolColor: z.boolean().default(false),
         font: z.enum(['NotoSans', 'NotoSerif']).default('NotoSans'),
         fontSize: z.number().min(6).max(16).default(10),
       })
@@ -337,3 +341,19 @@ export function blockAssets(block: Block): Array<{ path: string; ref: string }> 
 }
 
 export const assetIdOf = (ref: string) => ref.slice('asset:'.length);
+
+/** The key under which the logo of the issuing campus is handed to the renderer. */
+export const SCHOOL_LOGO = 'school-logo';
+
+/** Whether a header of this layout asks for the logo of the issuing campus. */
+export function usesSchoolLogo(layout: unknown): boolean {
+  const blocks = (layout as { blocks?: unknown })?.blocks;
+  return (
+    Array.isArray(blocks) &&
+    blocks.some(
+      (block) =>
+        (block as { type?: unknown })?.type === 'header' &&
+        (block as { schoolLogo?: unknown }).schoolLogo === true,
+    )
+  );
+}

@@ -178,7 +178,12 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
       );
     }
 
-    const assets = await loadLayoutAssets(this.deps.assets, template.schoolId, version.layout);
+    const assets = await loadLayoutAssets(
+      this.deps.assets,
+      template.schoolId,
+      version.layout,
+      scope.subSchoolId,
+    );
     const policy = await this.deps.policies.resolve(scope, input.type);
     const steps: PolicyStep[] = policy?.version.steps ?? [];
     const id = randomUUID();
@@ -370,6 +375,7 @@ export class IssuingService<Tx extends IssuingTx = IssuingTx> {
         this.deps.assets,
         resolved.template.schoolId,
         resolved.version.layout,
+        scope.subSchoolId,
       ),
       draft: true,
     });

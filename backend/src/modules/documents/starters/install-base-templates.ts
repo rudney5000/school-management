@@ -35,7 +35,7 @@ const BASE_TEMPLATES: BaseTemplate[] = [
     ...starter,
     folder: null,
     delegable: starter.delegable ?? false,
-    revision: 3,
+    revision: 4,
   })),
   ...baseTemplates.map((template) => ({
     ...template,

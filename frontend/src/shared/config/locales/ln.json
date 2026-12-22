@@ -2049,7 +2049,8 @@
         "band": "Bande ya langi",
         "help": "Nkombo ya eteyelo mpe makambo ya leta, na likolo ya lokasa.",
         "lines": "Ba molɔngɔ",
-        "name": "En-tête"
+        "name": "En-tête",
+        "schoolLogo": "Logo ya eteyelo"
       },
       "image": {
         "help": "Elilingi etindami na eteyelo.",
@@ -2266,6 +2267,15 @@
     "zoom": {
       "fit": "Ndenge ya ecran",
       "actual": "Monene ya solo"
+    },
+    "colors": {
+      "title": "Langi",
+      "school": "Langi ya eteyelo",
+      "schoolHelp": "Modèle ezwi langi oponi na ba paramètre ya eteyelo.",
+      "schoolNone": "Eteyelo eponi langi te: modèle etikali na langi na yango.",
+      "current": "Langi ya eteyelo",
+      "primary": "Langi monene",
+      "accent": "Langi ya kopesa nkona"
     }
   },
   "templatesPage": {

@@ -1,6 +1,8 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { ImageIcon, QrCode } from 'lucide-react';
 import { useTranslation } from '@shared/lib';
+import { contrast } from '@shared/lib/brand';
+import { pageColors } from '../model/colors';
 import { DEFAULT_MARGINS, DEFAULT_THEME, type LayoutBlock } from '../model/layout';
 import { formatNumber, interpolate } from '../model/variables';
 
@@ -12,14 +14,19 @@ import { formatNumber, interpolate } from '../model/variables';
 export interface PreviewSettings {
   sample: Record<string, unknown>;
   primary: string;
+  /** The primary colour as text, and the text that sits on it. */
+  primaryText: string;
+  onPrimary: string;
   accent: string;
+  /** The logo of the school, shown where a header asks for it. */
+  schoolLogoUrl?: string;
   fontSize: number;
   margins: { top: number; right: number; bottom: number; left: number };
 }
 
 export const PreviewContext = createContext<PreviewSettings>({
   sample: {},
-  primary: DEFAULT_THEME.primary,
+  ...pageColors(DEFAULT_THEME.primary),
   accent: DEFAULT_THEME.accent,
   fontSize: DEFAULT_THEME.fontSize,
   margins: DEFAULT_MARGINS,
@@ -39,7 +46,7 @@ const FLEX: Record<Align, CSSProperties['justifyContent']> = {
 function colorOf(name: unknown, p: PreviewSettings, fallback: string): string {
   switch (name) {
     case 'primary':
-      return p.primary;
+      return p.primaryText;
     case 'accent':
       return p.accent;
     case 'muted':
@@ -127,7 +134,12 @@ function GradesTableView({ block, p }: { block: LayoutBlock; p: PreviewSettings 
     <div style={{ marginBottom: '4mm' }}>
       <div style={{ border: `0.75pt solid ${BORDER}` }}>
         <div
-          style={{ display: 'flex', backgroundColor: p.primary, color: '#fff', fontWeight: 700 }}
+          style={{
+            display: 'flex',
+            backgroundColor: p.primary,
+            color: p.onPrimary,
+            fontWeight: 700,
+          }}
         >
           {columns.map((column) => (
             <div key={column} style={cellStyle(column)}>
@@ -213,6 +225,13 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
               : {}),
           }}
         >
+          {block.schoolLogo === true && p.schoolLogoUrl && (
+            <img
+              src={p.schoolLogoUrl}
+              alt=""
+              style={{ width: '20mm', objectFit: 'contain', marginRight: '4mm' }}
+            />
+          )}
           {typeof block.logo === 'string' && (
             <div
               style={{ width: '20mm', height: '20mm', marginRight: '4mm' }}
@@ -229,7 +248,10 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
                   textAlign: align,
                   fontSize: `${(line.size as number | undefined) ?? p.fontSize}pt`,
                   fontWeight: line.bold ? 700 : 400,
-                  color: colorOf(line.color, p, band ? '#ffffff' : '#1a1a1a'),
+                  color:
+                    band && line.color === 'accent' && contrast(p.accent, p.primary) < 3
+                      ? p.onPrimary
+                      : colorOf(line.color, p, band ? p.onPrimary : '#1a1a1a'),
                   lineHeight: 1.25,
                   marginBottom: '1.5pt',
                 }}
@@ -238,6 +260,10 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
               </div>
             ))}
           </div>
+          {/* Keeps centred text centred on the page when a logo sits on the left. */}
+          {block.schoolLogo === true && p.schoolLogoUrl && align === 'center' && (
+            <div style={{ width: 'calc(20mm + 4mm)' }} />
+          )}
         </div>
       );
     }
@@ -251,7 +277,7 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
               fontSize: `${(block.size as number | undefined) ?? 16}pt`,
               fontWeight: 700,
               lineHeight: 1.25,
-              color: colorOf(block.color ?? 'primary', p, p.primary),
+              color: colorOf(block.color ?? 'primary', p, p.primaryText),
             }}
           >
             {tx(block.text)}

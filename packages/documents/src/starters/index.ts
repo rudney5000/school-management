@@ -28,10 +28,17 @@ export const bulletinOfficielRdc: Starter = {
       orientation: 'portrait',
       margins: { top: 12, right: 14, bottom: 14, left: 14 },
     },
-    theme: { primary: '#1e3a5f', accent: '#c9a227', font: 'NotoSans', fontSize: 9.5 },
+    theme: {
+      primary: '#1e3a5f',
+      accent: '#c9a227',
+      schoolColor: true,
+      font: 'NotoSans',
+      fontSize: 9.5,
+    },
     blocks: [
       {
         type: 'header',
+        schoolLogo: true,
         band: true,
         align: 'center',
         lines: [
@@ -89,10 +96,17 @@ export const enrollmentFiche: Starter = {
       orientation: 'portrait',
       margins: { top: 14, right: 16, bottom: 14, left: 16 },
     },
-    theme: { primary: '#1e3a5f', accent: '#c9a227', font: 'NotoSans', fontSize: 10 },
+    theme: {
+      primary: '#1e3a5f',
+      accent: '#c9a227',
+      schoolColor: true,
+      font: 'NotoSans',
+      fontSize: 10,
+    },
     blocks: [
       {
         type: 'header',
+        schoolLogo: true,
         band: true,
         align: 'center',
         lines: [
@@ -178,10 +192,17 @@ export const teacherContractStarter: Starter = {
       orientation: 'portrait',
       margins: { top: 12, right: 16, bottom: 14, left: 16 },
     },
-    theme: { primary: '#1e3a5f', accent: '#c9a227', font: 'NotoSans', fontSize: 10 },
+    theme: {
+      primary: '#1e3a5f',
+      accent: '#c9a227',
+      schoolColor: true,
+      font: 'NotoSans',
+      fontSize: 10,
+    },
     blocks: [
       {
         type: 'header',
+        schoolLogo: true,
         band: true,
         align: 'center',
         lines: [

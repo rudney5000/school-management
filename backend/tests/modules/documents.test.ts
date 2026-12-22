@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { bulletinOfficielRdc } from '@school-hub/documents';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { countries, subSchools } from '@/db/schema';
+import { countries, subSchoolLogos, subSchools } from '@/db/schema';
 import { configureDocuments } from '@/modules/documents/documents.module';
 import {
   MemoryFiles,
@@ -293,6 +293,47 @@ describe('documents: templates and issuing', () => {
       currency: '',
       ministry: "Ministère de l'Éducation nationale",
     });
+  });
+
+  it('announces the colour a campus chose, and none when it kept the default', async () => {
+    const context = () =>
+      request(app).get('/api/documents/context').set('Authorization', director).expect(200);
+
+    expect((await context()).body.data.school).not.toHaveProperty('color');
+
+    await db.update(subSchools).set({ themeColor: '#2e7d32' });
+    expect((await context()).body.data.school.color).toBe('#2e7d32');
+  });
+
+  it('prints the logo of the campus on a preview, and still previews without one', async () => {
+    const template = await publishedStarter(director);
+    const images = async () => {
+      const res = await request(app)
+        .post(`/api/documents/templates/${template.id}/preview`)
+        .set('Authorization', director)
+        .send({})
+        .buffer(true)
+        .parse((r, done) => {
+          const chunks: Buffer[] = [];
+          r.on('data', (chunk: Buffer) => chunks.push(chunk));
+          r.on('end', () => done(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+      return ((res.body as Buffer).toString('latin1').match(/\/Subtype \/Image/g) ?? []).length;
+    };
+
+    // The QR code is an image too: the logo is what the count gains.
+    const before = await images();
+
+    await db.insert(subSchoolLogos).values({
+      subSchoolId: tenant.subSchoolId,
+      mime: 'image/png',
+      data: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    expect(await images()).toBeGreaterThan(before);
   });
 
   it('files templates in folders through the API', async () => {

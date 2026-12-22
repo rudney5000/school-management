@@ -50,7 +50,7 @@ export function GradesTable({ block, ctx }: { block: BlockOf<'gradesTable'>; ctx
           {block.columns.map((column) => (
             <Text
               key={column}
-              style={{ ...columnStyle(column), color: ctx.colors.white, fontWeight: 'bold' }}
+              style={{ ...columnStyle(column), color: ctx.colors.onPrimary, fontWeight: 'bold' }}
             >
               {labels[column]}
             </Text>

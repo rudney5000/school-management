@@ -1,6 +1,14 @@
 import { getDocumentType } from '../document-types';
 import type { DocumentTypeKey } from '../document-types/define';
-import { blockAssets, assetIdOf, LAYOUT_FORMAT, type LayoutInput } from '../engine/layout';
+import type { AssetFile } from '../blocks/context';
+import {
+  blockAssets,
+  assetIdOf,
+  LAYOUT_FORMAT,
+  SCHOOL_LOGO,
+  usesSchoolLogo,
+  type LayoutInput,
+} from '../engine/layout';
 import type { PdfRenderer } from '../engine/render';
 import { validateLayout } from '../engine/validate';
 import { DocumentError } from '../errors';
@@ -21,7 +29,13 @@ export function canAccess(actor: Actor, schoolId: string): boolean {
 }
 
 /** Loads the images a layout points to, from the school that owns the template. */
-export async function loadLayoutAssets(assets: AssetStore, schoolId: string, layout: unknown) {
+export async function loadLayoutAssets(
+  assets: AssetStore,
+  schoolId: string,
+  layout: unknown,
+  /** The campus issuing the document: the one whose logo a header may print. */
+  subSchoolId?: string | null,
+) {
   const parsed = layout as { blocks?: unknown };
   if (!Array.isArray(parsed?.blocks)) return new Map();
   const ids = new Set<string>();
@@ -32,7 +46,14 @@ export async function loadLayoutAssets(assets: AssetStore, schoolId: string, lay
       // An unreadable block is reported by validation, not here.
     }
   }
-  return ids.size ? assets.load(schoolId, [...ids]) : new Map();
+  const loaded: Map<string, AssetFile> = ids.size
+    ? await assets.load(schoolId, [...ids])
+    : new Map();
+  if (subSchoolId && assets.schoolLogo && usesSchoolLogo(layout)) {
+    const logo = await assets.schoolLogo(subSchoolId);
+    if (logo) loaded.set(SCHOOL_LOGO, logo);
+  }
+  return loaded;
 }
 
 /** What the template page shows: the school's folders and its live templates. */
@@ -351,7 +372,13 @@ export class TemplateService {
   async preview(
     actor: Actor,
     id: string,
-    options: { version?: number; layout?: unknown; payload?: unknown } = {},
+    options: {
+      version?: number;
+      layout?: unknown;
+      payload?: unknown;
+      /** The campus whose logo a header prints; the template's own campus when omitted. */
+      subSchoolId?: string;
+    } = {},
   ): Promise<Uint8Array> {
     const template = await this.get(actor, id);
     const type = getDocumentType(template.documentType);
@@ -377,7 +404,12 @@ export class TemplateService {
         signerTitle: 'Le Directeur',
         signerName: 'Nom du signataire',
       },
-      assets: await loadLayoutAssets(this.deps.assets, template.schoolId, layout),
+      assets: await loadLayoutAssets(
+        this.deps.assets,
+        template.schoolId,
+        layout,
+        options.subSchoolId ?? template.subSchoolId,
+      ),
       draft: true,
     });
   }

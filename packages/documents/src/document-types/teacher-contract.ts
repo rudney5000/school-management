@@ -15,6 +15,11 @@ export const teacherContractPayload = z
         country: z.string().optional(),
         currency: z.string().optional(),
         ministry: z.string().optional(),
+        /** The colour the campus chose for itself, when it chose one. */
+        color: z
+          .string()
+          .regex(/^#[0-9a-f]{6}$/)
+          .optional(),
         /** Head of the school, printed under the signature. */
         headName: z.string().nullable(),
       })

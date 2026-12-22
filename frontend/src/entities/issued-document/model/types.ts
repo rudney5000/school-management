@@ -82,6 +82,8 @@ export interface IssueContext {
     country: string;
     currency: string;
     ministry: string;
+    /** The colour the campus chose, when it chose one. */
+    color?: string;
   };
   document: { signerTitle: string; signerName: string };
 }

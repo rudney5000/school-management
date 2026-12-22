@@ -20,6 +20,7 @@ import {
   Italic,
   LayoutTemplate,
   Loader2,
+  Palette,
   Redo2,
   Save,
   Settings2,
@@ -32,6 +33,7 @@ import {
 import { useTranslation } from '@shared/lib';
 import { cn } from '@shared/lib/utils';
 import { useAppSelector } from '@shared/store/hooks';
+import { subSchoolLogoUrl, useSubSchool } from '@entities/sub-school';
 import {
   Button,
   ContextMenu,
@@ -50,12 +52,17 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Spinner,
+  Switch,
 } from '@/shared/ui';
 import { selectRole, selectUserId } from '@features/auth/model/selectors';
 import {
@@ -83,6 +90,7 @@ import {
   type TemplateField,
   type TemplateLayout,
 } from '@features/template-editor/model/layout';
+import { pageColors } from '@features/template-editor/model/colors';
 import {
   INSERTABLE_BLOCKS,
   newBlock,
@@ -137,10 +145,109 @@ function ToolButton({
 
 const Divider = () => <span className="mx-1 h-6 w-px bg-border" />;
 
+interface PageThemeColors {
+  primary: string;
+  accent: string;
+  schoolColor: boolean;
+}
+
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-3 text-sm">
+      {label}
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-8 w-12 cursor-pointer rounded border bg-transparent p-0.5"
+      />
+    </label>
+  );
+}
+
+/** The colours of the page: the school's own, or two chosen for this template. */
+function ColorsMenu({
+  colors,
+  onChange,
+  schoolColor,
+}: {
+  colors: PageThemeColors;
+  onChange: (colors: PageThemeColors) => void;
+  schoolColor?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 gap-1.5"
+          title={t('templateEditor.colors.title')}
+        >
+          <Palette className="size-4" />
+          <span className="hidden sm:inline">{t('templateEditor.colors.title')}</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <Label htmlFor="school-color-switch">{t('templateEditor.colors.school')}</Label>
+            <p className="text-xs text-muted-foreground">
+              {schoolColor
+                ? t('templateEditor.colors.schoolHelp')
+                : t('templateEditor.colors.schoolNone')}
+            </p>
+          </div>
+          <Switch
+            id="school-color-switch"
+            checked={colors.schoolColor}
+            onCheckedChange={(schoolColor) => onChange({ ...colors, schoolColor })}
+          />
+        </div>
+        {colors.schoolColor ? (
+          schoolColor && (
+            <div className="flex items-center justify-between gap-3 text-sm">
+              {t('templateEditor.colors.current')}
+              <span
+                className="h-8 w-12 rounded border"
+                style={{ backgroundColor: schoolColor }}
+                aria-hidden
+              />
+            </div>
+          )
+        ) : (
+          <ColorField
+            label={t('templateEditor.colors.primary')}
+            value={colors.primary}
+            onChange={(primary) => onChange({ ...colors, primary })}
+          />
+        )}
+        <ColorField
+          label={t('templateEditor.colors.accent')}
+          value={colors.accent}
+          onChange={(accent) => onChange({ ...colors, accent })}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function Toolbar({
   editor,
   font,
   onFont,
+  colors,
+  onColors,
+  schoolColor,
   format,
   onFormat,
   blocks,
@@ -152,6 +259,11 @@ function Toolbar({
   editor: Editor;
   font: Font;
   onFont: (font: Font) => void;
+  colors: PageThemeColors;
+  onColors: (colors: PageThemeColors) => void;
+  /** The colour the school chose for itself, when it did. */
+  schoolColor?: string;
+
   format: PageFormat;
   onFormat: (format: PageFormat) => void;
   blocks: InsertableBlock[];
@@ -240,6 +352,7 @@ function Toolbar({
           <SelectItem value="NotoSans">{t('templateEditor.toolbar.fonts.sans')}</SelectItem>
         </SelectContent>
       </Select>
+      <ColorsMenu colors={colors} onChange={onColors} schoolColor={schoolColor} />
       <Divider />
       <ToolButton
         label={t('templateEditor.toolbar.bold')}
@@ -372,6 +485,8 @@ export default function TemplateEditorPage() {
   const canManage = !!role && MANAGERS.includes(role);
   const userId = useAppSelector(selectUserId);
   const { data: issueContext } = useIssueContext(subSchoolId, userId);
+  const schoolId = useAppSelector((state) => state.auth.schoolId);
+  const { data: campus } = useSubSchool(subSchoolId, schoolId ?? undefined);
 
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const template = templates.find((tpl) => tpl.id === templateId);
@@ -382,6 +497,11 @@ export default function TemplateEditorPage() {
 
   const [fields, setFields] = useState<TemplateField[]>([]);
   const [font, setFont] = useState<Font>('NotoSerif');
+  const [colors, setColors] = useState<PageThemeColors>({
+    primary: DEFAULT_THEME.primary,
+    accent: DEFAULT_THEME.accent,
+    schoolColor: false,
+  });
   const [format, setFormat] = useState<PageFormat>('A4-portrait');
   // The paper is as wide as a sheet; on a narrow screen it is shown shrunk to the width
   // available, and the user can go back to its real size and scroll.
@@ -444,7 +564,10 @@ export default function TemplateEditorPage() {
   });
 
   const [size, orientation] = format.split('-') as [PageSize, Orientation];
-  const settings = useMemo(() => ({ font, size, orientation }), [font, size, orientation]);
+  const settings = useMemo(
+    () => ({ font, size, orientation, colors }),
+    [font, size, orientation, colors],
+  );
 
   // Loads the draft once per template, then the editor owns the page.
   useEffect(() => {
@@ -456,9 +579,15 @@ export default function TemplateEditorPage() {
       font: (base.theme?.font ?? DEFAULT_THEME.font) as Font,
       size: (base.page?.size ?? 'A4') as PageSize,
       orientation: (base.page?.orientation ?? 'portrait') as Orientation,
+      colors: {
+        primary: base.theme?.primary ?? DEFAULT_THEME.primary,
+        accent: base.theme?.accent ?? DEFAULT_THEME.accent,
+        schoolColor: base.theme?.schoolColor === true,
+      },
     };
     setFields(loadedFields);
     setFont(loaded.font);
+    setColors(loaded.colors);
     setFormat(`${loaded.size}-${loaded.orientation}`);
     // The draft as the editor writes it back, so opening a template is not a change.
     setSavedJson(JSON.stringify(fromEditorDoc(base, editor.getJSON(), loadedFields, loaded)));
@@ -496,12 +625,17 @@ export default function TemplateEditorPage() {
           verifyUrl: '',
         },
       },
-      primary: base?.theme?.primary ?? DEFAULT_THEME.primary,
-      accent: base?.theme?.accent ?? DEFAULT_THEME.accent,
+      ...pageColors(
+        colors.schoolColor && issueContext?.school.color
+          ? issueContext.school.color
+          : colors.primary,
+      ),
+      accent: colors.accent,
+      schoolLogoUrl: subSchoolLogoUrl(campus),
       fontSize: base?.theme?.fontSize ?? DEFAULT_THEME.fontSize,
       margins: base?.page?.margins ?? DEFAULT_MARGINS,
     }),
-    [typeInfo, base, issueContext],
+    [typeInfo, base, issueContext, colors, campus],
   );
   const insertable = INSERTABLE_BLOCKS.filter((type) => typeInfo?.blocks.includes(type) ?? false);
   const variables = typeInfo?.variables ?? [];
@@ -835,6 +969,9 @@ export default function TemplateEditorPage() {
                 editor={editor}
                 font={font}
                 onFont={setFont}
+                colors={colors}
+                onColors={setColors}
+                schoolColor={issueContext?.school.color}
                 format={format}
                 onFormat={setFormat}
                 blocks={insertable}
