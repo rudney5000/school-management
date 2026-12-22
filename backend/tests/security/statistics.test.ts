@@ -144,4 +144,42 @@ describe('enrollment statistics', () => {
     await get(await tokenFor(tenant, 'admin')).expect(200);
     await request(app).get('/api/statistics/enrollment').expect(401);
   });
+
+  describe('export', () => {
+    // An .xlsx is a zip: it opens with the "PK" signature and keeps each sheet name in a part.
+    const download = (token: string, query = '') =>
+      request(app)
+        .get(`/api/statistics/enrollment/export${query}`)
+        .set('Authorization', token)
+        .buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+
+    it('sends the headcount as a spreadsheet named after the year', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      await enroll(tenant.subSchoolId, klass.id);
+
+      const res = await download(director, '?year=2024-2025').expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('effectifs-2024-2025.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+    });
+
+    it('holds one sheet by level and one by class', async () => {
+      const res = await download(director, '?locale=en').expect(200);
+
+      const names = new TextDecoder('latin1').decode(res.body);
+      expect(names).toContain('xl/worksheets/sheet1.xml');
+      expect(names).toContain('xl/worksheets/sheet2.xml');
+    });
+
+    it('is for the administration only', async () => {
+      await download(await tokenFor(tenant, 'teacher')).expect(403);
+      await download(director, '?locale=xx').expect(400);
+    });
+  });
 });
