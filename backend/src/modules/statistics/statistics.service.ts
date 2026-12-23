@@ -1,4 +1,4 @@
-import { and, asc, between, eq, sql } from 'drizzle-orm';
+import { and, asc, between, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   classes,
@@ -7,6 +7,8 @@ import {
   studentAttendances,
   students,
 } from '@/db/schema';
+import { gradingScaleOf } from '@/modules/grading/grading.service';
+import { yearPercentages } from '@/modules/grading/year-percentage';
 import { schoolYearOf } from '@/shared/utils/school-year';
 
 export type GenderCount = { male: number; female: number; total: number };
@@ -81,6 +83,50 @@ const yearBounds = (schoolYear: string) => {
   const first = Number(schoolYear.slice(0, 4));
   return { from: `${first}-08-01`, to: `${first + 1}-07-31` };
 };
+
+export type ResultCounts = {
+  /** Students enrolled in the class that year. */
+  students: number;
+  /** Those graded in every course of every period of the year: the others have no result yet. */
+  graded: number;
+  passed: number;
+  failed: number;
+  /** Mean of the percentages of the year of the graded students, one decimal; null if none. */
+  averagePercent: number | null;
+  /** passed / graded, in percent with one decimal; null if none is graded. */
+  passRate: number | null;
+};
+
+export type ClassResults = ResultCounts & { classId: string; name: string };
+export type LevelResults = ResultCounts & { gradeLevel: string | null; classes: number };
+
+export type ResultStatistics = {
+  schoolYear: string;
+  /** How the school reads results: the unit they are shown in, and the pass mark in percent. */
+  scale: { display: 'percent' | 'out_of_20'; passPercent: number };
+  totals: ResultCounts;
+  byLevel: LevelResults[];
+  byClass: ClassResults[];
+};
+
+/** What is added up to give a `ResultCounts`: the percentages are summed, not averaged yet. */
+type ResultTally = { students: number; graded: number; passed: number; sumPercent: number };
+const newTally = (): ResultTally => ({ students: 0, graded: 0, passed: 0, sumPercent: 0 });
+const addTally = (into: ResultTally, from: ResultTally): void => {
+  into.students += from.students;
+  into.graded += from.graded;
+  into.passed += from.passed;
+  into.sumPercent += from.sumPercent;
+};
+const oneDecimal = (value: number) => Math.round(value * 10) / 10;
+const countsOf = (tally: ResultTally): ResultCounts => ({
+  students: tally.students,
+  graded: tally.graded,
+  passed: tally.passed,
+  failed: tally.graded - tally.passed,
+  averagePercent: tally.graded === 0 ? null : oneDecimal(tally.sumPercent / tally.graded),
+  passRate: tally.graded === 0 ? null : oneDecimal((tally.passed / tally.graded) * 100),
+});
 
 export class StatisticsService {
   /**
@@ -226,6 +272,89 @@ export class StatisticsService {
     }));
 
     return { schoolYear, from, to, totals: closeCounts(totals), byClass, byMonth };
+  }
+
+  /**
+   * How each class did over a school year: the students who have a result (graded in every course
+   * of every period of the year, the rule of the documents), their average and how many reached
+   * the pass mark of the school. A student without a complete year is counted among the enrolled
+   * but not among the graded, so a partial result never moves the figures.
+   */
+  async results(subSchoolId: string, year?: string): Promise<ResultStatistics> {
+    const schoolYear = year ?? schoolYearOf(new Date());
+    const scale = await gradingScaleOf(subSchoolId);
+
+    const classRows = await db
+      .select({ id: classes.id, name: classes.name, gradeLevel: classes.gradeLevel })
+      .from(classes)
+      .where(eq(classes.subSchoolId, subSchoolId))
+      .orderBy(asc(classes.gradeLevel), asc(classes.name));
+
+    const enrolled = classRows.length
+      ? await db
+          .select({ classId: enrollments.classId, studentId: enrollments.studentId })
+          .from(enrollments)
+          .where(
+            and(
+              inArray(
+                enrollments.classId,
+                classRows.map((row) => row.id),
+              ),
+              eq(enrollments.schoolYear, schoolYear),
+              isActiveEnrollment(),
+            ),
+          )
+      : [];
+    const studentsOf = new Map<string, string[]>();
+    for (const row of enrolled) {
+      studentsOf.set(row.classId, [...(studentsOf.get(row.classId) ?? []), row.studentId]);
+    }
+
+    const tallies = await Promise.all(
+      classRows.map(async (klass): Promise<ResultTally> => {
+        const ids = studentsOf.get(klass.id) ?? [];
+        const tally = { ...newTally(), students: ids.length };
+        if (ids.length === 0) return tally;
+        const percents = await yearPercentages(
+          subSchoolId,
+          ids,
+          klass.id,
+          schoolYear,
+          scale.weighted,
+        );
+        for (const percent of percents.values()) {
+          if (percent === null) continue;
+          tally.graded += 1;
+          tally.sumPercent += percent;
+          if (percent >= scale.passPercent) tally.passed += 1;
+        }
+        return tally;
+      }),
+    );
+
+    const totals = newTally();
+    const levels = new Map<string | null, { tally: ResultTally; classes: number }>();
+    const byClass = classRows.map((klass, index) => {
+      const tally = tallies[index]!;
+      addTally(totals, tally);
+      const level = levels.get(klass.gradeLevel) ?? { tally: newTally(), classes: 0 };
+      addTally(level.tally, tally);
+      level.classes += 1;
+      levels.set(klass.gradeLevel, level);
+      return { classId: klass.id, name: klass.name, ...countsOf(tally) };
+    });
+
+    return {
+      schoolYear,
+      scale: { display: scale.display, passPercent: scale.passPercent },
+      totals: countsOf(totals),
+      byLevel: [...levels].map(([gradeLevel, level]) => ({
+        gradeLevel,
+        classes: level.classes,
+        ...countsOf(level.tally),
+      })),
+      byClass,
+    };
   }
 }
 

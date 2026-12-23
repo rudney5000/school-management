@@ -7,6 +7,7 @@ import {
   attendanceQuerySchema,
   enrollmentExportQuerySchema,
   enrollmentQuerySchema,
+  resultsQuerySchema,
 } from './statistics.schema';
 
 const router = Router();
@@ -16,6 +17,8 @@ router.use(authenticate, authorize('admin', 'director'));
 
 router.get('/enrollment', validate({ query: enrollmentQuerySchema }), controller.enrollment);
 router.get('/attendance', validate({ query: attendanceQuerySchema }), controller.attendance);
+
+router.get('/results', validate({ query: resultsQuerySchema }), controller.results);
 
 router.get(
   '/attendance/export',
