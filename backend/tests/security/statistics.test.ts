@@ -93,7 +93,7 @@ describe('enrollment statistics', () => {
     ]);
   });
 
-  it('leaves out drafts and archived enrollments', async () => {
+  it('counts every active enrollment, draft or complete, and leaves out archived ones', async () => {
     const klass = await createClass(tenant.subSchoolId);
     await enroll(tenant.subSchoolId, klass.id);
     await enroll(tenant.subSchoolId, klass.id, { status: 'draft' });
@@ -101,7 +101,7 @@ describe('enrollment statistics', () => {
 
     const { data } = (await get(director).expect(200)).body;
 
-    expect(data.totals.total).toBe(1);
+    expect(data.totals.total).toBe(2);
   });
 
   it('counts the year asked for, and only that one', async () => {

@@ -170,6 +170,8 @@ export class PromotionsService {
             studentId: move.studentId,
             classId: move.toClassId,
             schoolYear: next,
+            // The director chose the place: nothing is left to complete, unlike a first enrollment.
+            status: 'complete' as const,
           })),
         );
       }
