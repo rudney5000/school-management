@@ -33,6 +33,18 @@ describe('the next level of a school system', () => {
     expect(nextLevelOf('COD', 'primaire 3')).toBe('4ème année primaire');
   });
 
+  it('follows the Guinean primary school, collège and lycée', () => {
+    expect(nextLevelOf('GIN', '1ère année')).toBe('2ème année');
+    expect(nextLevelOf('GIN', 'CM2')).toBe('7ème année');
+    expect(nextLevelOf('GIN', '6ème année')).toBe('7ème année');
+    expect(nextLevelOf('GIN', '10ème année')).toBe('11ème année');
+    expect(nextLevelOf('GIN', '11e')).toBe('12ème année');
+    expect(nextLevelOf('GIN', '12ème année')).toBe('Terminale');
+    expect(nextLevelOf('GIN', 'Terminale')).toBeNull();
+    expect(isLastLevel('GIN', 'Terminale')).toBe(true);
+    expect(isLastLevel('GIN', '12ème année')).toBe(false);
+  });
+
   it('guesses nothing for an unknown country or an unknown level', () => {
     expect(nextLevelOf('CIV', 'CM1')).toBeNull();
     expect(nextLevelOf('COG', 'Maternelle')).toBeNull();

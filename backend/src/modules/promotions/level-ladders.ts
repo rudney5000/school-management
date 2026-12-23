@@ -49,7 +49,23 @@ const DRC: Level[] = [
   })),
 ];
 
-const LADDERS: Record<string, Level[]> = { COG: CONGO, COD: DRC };
+/**
+ * Guinea: six years of primary school (1ère to 6ème année, also written CP1 to CM2), four of
+ * collège (7ème to 10ème année), then the lycée (11ème, 12ème année and Terminale). A class of the
+ * lycée written with its section ("Terminale SM") is not in the ladder, and proposes nothing.
+ */
+const GUINEA: Level[] = [
+  ...['CP1', 'CP2', 'CE1', 'CE2', 'CM1', 'CM2'].map((cycle, i) => ({
+    label: `${ordinal(i + 1)} année`,
+    aliases: [cycle, `${ordinal(i + 1)} année primaire`],
+  })),
+  ...range(7, 10).map((n) => ({ label: `${n}ème année`, aliases: [`${n}e`, `${n}ème`] })),
+  { label: '11ème année', aliases: ['11e', '11ème'] },
+  { label: '12ème année', aliases: ['12e', '12ème'] },
+  { label: 'Terminale', aliases: ['Tle'] },
+];
+
+const LADDERS: Record<string, Level[]> = { COG: CONGO, COD: DRC, GIN: GUINEA };
 
 /** `1ère Année Secondaire`, `1e secondaire` and `Secondaire 1`'s cousins all become comparable. */
 const keyOf = (text: string): string =>
