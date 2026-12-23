@@ -36,6 +36,12 @@ router.get(
 router.get('/teachers', validate({ query: teachersQuerySchema }), controller.teachers);
 
 router.get(
+  '/teachers/export',
+  validate({ query: enrollmentExportQuerySchema }),
+  controller.teachersExport,
+);
+
+router.get(
   '/enrollment/export',
   validate({ query: enrollmentExportQuerySchema }),
   controller.enrollmentExport,

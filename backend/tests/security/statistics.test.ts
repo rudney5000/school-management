@@ -647,6 +647,37 @@ describe('enrollment statistics', () => {
       expect(data.attendance.total).toBe(4);
     });
 
+    it('downloads the teachers as a spreadsheet', async () => {
+      await createTeacherIn(tenant.subSchoolId);
+
+      const res = await request(app)
+        .get(`/api/statistics/teachers/export?year=${YEAR}&locale=en`)
+        .set('Authorization', director)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('enseignants-2025-2026.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+      expect(new TextDecoder('latin1').decode(res.body)).toContain('xl/worksheets/sheet2.xml');
+    });
+
+    it('keeps the export for the administration', async () => {
+      await request(app)
+        .get('/api/statistics/teachers/export')
+        .set('Authorization', await tokenFor(tenant, 'teacher'))
+        .expect(403);
+      await request(app)
+        .get('/api/statistics/teachers/export?locale=xx')
+        .set('Authorization', director)
+        .expect(400);
+    });
+
     it('handles a school without teachers', async () => {
       const data = await teachersOf();
 
