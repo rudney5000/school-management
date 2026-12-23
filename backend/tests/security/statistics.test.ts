@@ -810,6 +810,38 @@ describe('enrollment statistics', () => {
       expect(data.totals).toMatchObject({ students: 0, due: 0, collectionRate: null });
     });
 
+    it('downloads the fees as a spreadsheet', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      await price(klass.id, 'YEARLY', '100.00');
+      await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+
+      const res = await request(app)
+        .get(`/api/statistics/fees/export?year=${YEAR}&locale=en`)
+        .set('Authorization', director)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('frais-2025-2026.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+    });
+
+    it('keeps the export for the administration', async () => {
+      await request(app)
+        .get('/api/statistics/fees/export')
+        .set('Authorization', await tokenFor(tenant, 'teacher'))
+        .expect(403);
+      await request(app)
+        .get('/api/statistics/fees/export?locale=xx')
+        .set('Authorization', director)
+        .expect(400);
+    });
+
     it('is for the administration only, and refuses a malformed year', async () => {
       for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
         await request(app)

@@ -109,3 +109,10 @@ export const useDownloadTeachersSheet = () =>
     mutationFn: async ({ year, locale }) =>
       saveFile(await statisticsApi.teachersSheet(year, locale), `enseignants-${year}.xlsx`),
   });
+
+/** Downloads what the classes owe and paid in school fees over a school year as a spreadsheet. */
+export const useDownloadFeesSheet = () =>
+  useMutation<void, Error, { year: string; locale: string }>({
+    mutationFn: async ({ year, locale }) =>
+      saveFile(await statisticsApi.feesSheet(year, locale), `frais-${year}.xlsx`),
+  });
