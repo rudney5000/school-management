@@ -11,7 +11,6 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { EnrollmentsService } from '@/modules/enrollments/enrollments.service';
-import { schoolYearOf } from './bulletin.collector';
 import { schoolIdentity } from './school-identity';
 
 interface EnrollmentParams {
@@ -102,7 +101,7 @@ export class EnrollmentCollector implements Collector<EnrollmentParams, Enrollme
       enrollment: {
         id: enrollment.id,
         date: enrollment.enrollmentDate.toISOString().slice(0, 10),
-        schoolYear: schoolYearOf(enrollment.enrollmentDate),
+        schoolYear: enrollment.schoolYear,
       },
     };
   }
