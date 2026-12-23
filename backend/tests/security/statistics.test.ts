@@ -3,9 +3,17 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { classes, enrollments, studentAttendances, students } from '@/db/schema';
+import {
+  academicPeriods,
+  classes,
+  enrollments,
+  grades,
+  studentAttendances,
+  students,
+} from '@/db/schema';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { bearer } from '../setup/auth';
+import { classWithGrades } from '../setup/documents';
 import {
   createClass,
   createStudent,
@@ -361,6 +369,158 @@ describe('enrollment statistics', () => {
       await request(app).get('/api/statistics/attendance').expect(401);
       await request(app)
         .get('/api/statistics/attendance?year=2026')
+        .set('Authorization', director)
+        .expect(400);
+    });
+  });
+
+  describe('results', () => {
+    const YEAR = '2025-2026';
+    let data: Awaited<ReturnType<typeof classWithGrades>>;
+
+    const results = async (query = `?year=${YEAR}`) =>
+      (
+        await request(app)
+          .get(`/api/statistics/results${query}`)
+          .set('Authorization', director)
+          .expect(200)
+      ).body.data;
+
+    beforeEach(async () => {
+      // The period of this class is in 2025-2026, and its three students are graded 75, 50 and 75.
+      data = await classWithGrades(tenant);
+      await db
+        .update(enrollments)
+        .set({ schoolYear: YEAR })
+        .where(eq(enrollments.classId, data.klass.id));
+    });
+
+    it('gives the average and who reached the pass mark, at the mark included', async () => {
+      const body = await results();
+
+      expect(body.schoolYear).toBe(YEAR);
+      expect(body.scale).toEqual({ display: 'percent', passPercent: 50 });
+      expect(body.byClass).toEqual([
+        {
+          classId: data.klass.id,
+          name: data.klass.name,
+          students: 3,
+          graded: 3,
+          passed: 3,
+          failed: 0,
+          averagePercent: 66.7,
+          passRate: 100,
+        },
+      ]);
+      expect(body.totals).toMatchObject({ students: 3, graded: 3, passed: 3, passRate: 100 });
+    });
+
+    it('counts a student under the pass mark as failed', async () => {
+      // A fourth student, graded 25 %: the period is opened again, as a closed one refuses grades.
+      await db
+        .update(academicPeriods)
+        .set({ closedAt: null })
+        .where(eq(academicPeriods.id, data.period.id));
+      const weak = await enroll(tenant.subSchoolId, data.klass.id, { schoolYear: YEAR });
+      const model = await db
+        .select()
+        .from(grades)
+        .where(eq(grades.studentId, data.students[0]!.id));
+      await db.insert(grades).values(
+        model.map((grade) => ({
+          studentId: weak.id,
+          courseId: grade.courseId,
+          classId: grade.classId,
+          academicPeriodId: grade.academicPeriodId,
+          subSchoolId: grade.subSchoolId,
+          gradeType: grade.gradeType,
+          score: String(Number(grade.maxScore) / 4),
+          maxScore: grade.maxScore,
+          coefficient: grade.coefficient,
+        })),
+      );
+
+      const body = await results();
+
+      expect(body.byClass[0]).toMatchObject({
+        students: 4,
+        graded: 4,
+        passed: 3,
+        failed: 1,
+        averagePercent: 56.3,
+        passRate: 75,
+      });
+    });
+
+    it('counts a student without a full year among the enrolled, not among the graded', async () => {
+      await enroll(tenant.subSchoolId, data.klass.id, { schoolYear: YEAR });
+
+      const body = await results();
+
+      expect(body.byClass[0]).toMatchObject({
+        students: 4,
+        graded: 3,
+        passed: 3,
+        averagePercent: 66.7,
+        passRate: 100,
+      });
+    });
+
+    it('shows no result for a year nobody was graded in', async () => {
+      const body = await results('?year=2024-2025');
+
+      expect(body.byClass[0]).toMatchObject({
+        students: 0,
+        graded: 0,
+        failed: 0,
+        averagePercent: null,
+        passRate: null,
+      });
+      expect(body.totals.averagePercent).toBeNull();
+    });
+
+    it('groups the classes by level', async () => {
+      await db.update(classes).set({ gradeLevel: '6ème' }).where(eq(classes.id, data.klass.id));
+      const other = await createClass(tenant.subSchoolId);
+      await db.update(classes).set({ gradeLevel: '6ème' }).where(eq(classes.id, other.id));
+
+      const body = await results();
+
+      expect(body.byLevel).toEqual([
+        {
+          gradeLevel: '6ème',
+          classes: 2,
+          students: 3,
+          graded: 3,
+          passed: 3,
+          failed: 0,
+          averagePercent: 66.7,
+          passRate: 100,
+        },
+      ]);
+    });
+
+    it('never counts the classes of another school', async () => {
+      const other = await createTenant();
+      const theirs = await createClass(other.subSchoolId);
+      await enroll(other.subSchoolId, theirs.id, { schoolYear: YEAR });
+
+      const body = await results();
+
+      expect(body.byClass.map((row: { classId: string }) => row.classId)).toEqual([data.klass.id]);
+      expect(body.totals.students).toBe(3);
+    });
+
+    it('is for the administration only, and refuses a malformed year', async () => {
+      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+        await request(app)
+          .get('/api/statistics/results')
+          .set('Authorization', await tokenFor(tenant, role))
+          .expect(403);
+      }
+      await request(app).get('/api/statistics/results').expect(401);
+      await request(app)
+        .get('/api/statistics/results?year=2026')
         .set('Authorization', director)
         .expect(400);
     });
