@@ -3,6 +3,7 @@ import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { attendanceWorkbook } from './attendance-export';
+import { resultsWorkbook } from './results-export';
 import { enrollmentWorkbook, exportLocaleOf, XLSX_MIME } from './enrollment-export';
 import { StatisticsService } from './statistics.service';
 
@@ -50,6 +51,20 @@ export class StatisticsController {
       'Content-Type': XLSX_MIME,
       'Content-Length': String(bytes.length),
       'Content-Disposition': `attachment; filename="presences-${stats.schoolYear}.xlsx"`,
+      'Cache-Control': 'no-store',
+    });
+    res.status(200).end(bytes);
+  });
+
+  resultsExport = asyncHandler(async (req: Request, res: Response) => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { year, locale } = req.query as { year?: string; locale?: string };
+    const stats = await this.service.results(subSchoolId, year);
+    const bytes = await resultsWorkbook(stats, exportLocaleOf(locale));
+    res.set({
+      'Content-Type': XLSX_MIME,
+      'Content-Length': String(bytes.length),
+      'Content-Disposition': `attachment; filename="resultats-${stats.schoolYear}.xlsx"`,
       'Cache-Control': 'no-store',
     });
     res.status(200).end(bytes);

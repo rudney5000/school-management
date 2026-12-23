@@ -1,5 +1,8 @@
+import { Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Spinner,
   Table,
   TableBody,
@@ -10,6 +13,7 @@ import {
 } from '@/shared/ui';
 import { formatResult } from '@entities/promotion';
 import {
+  useDownloadResultSheet,
   useResultStatistics,
   type ResultCounts,
   type ResultStatistics,
@@ -53,16 +57,29 @@ function CountHeads({ first }: { first: string }) {
 
 /** How each class did over a school year: who reached the pass mark, and the average. */
 export function ResultsSection({ year }: { year: string }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { data, isLoading, isError } = useResultStatistics(year);
+  const download = useDownloadResultSheet();
+  const exportSheet = () =>
+    download.mutate({ year, locale }, { onError: () => toast.error(t('statistics.exportFailed')) });
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold tracking-tight">{t('statistics.results.title')}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t('statistics.results.subtitle', { mark: data?.scale.passPercent ?? '' })}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">{t('statistics.results.title')}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t('statistics.results.subtitle', { mark: data?.scale.passPercent ?? '' })}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={exportSheet}
+          disabled={!data || data.totals.graded === 0 || download.isPending}
+        >
+          {download.isPending ? <Spinner /> : <Download className="size-4" aria-hidden />}
+          {t('statistics.export')}
+        </Button>
       </div>
 
       {isLoading ? (
