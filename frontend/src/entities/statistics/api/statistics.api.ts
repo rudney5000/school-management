@@ -27,6 +27,15 @@ export class StatisticsApi extends ApiWrapper {
     });
     return response.data as Blob;
   }
+
+  /** The attendance as a spreadsheet, with headings in the language given. */
+  async attendanceSheet(year: string, locale: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get('/statistics/attendance/export', {
+      params: { year, locale },
+      responseType: 'blob',
+    });
+    return response.data as Blob;
+  }
 }
 
 export const statisticsApi = new StatisticsApi();

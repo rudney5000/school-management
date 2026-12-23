@@ -1,5 +1,8 @@
+import { Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Spinner,
   Table,
   TableBody,
@@ -9,7 +12,11 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { formatMonth } from '@entities/fee';
-import { useAttendanceStatistics, type AttendanceCounts } from '@entities/statistics';
+import {
+  useAttendanceStatistics,
+  useDownloadAttendanceSheet,
+  type AttendanceCounts,
+} from '@entities/statistics';
 
 const cell = 'text-right tabular-nums';
 
@@ -48,12 +55,25 @@ function CountHeads({ first }: { first: string }) {
 export function AttendanceSection({ year }: { year: string }) {
   const { t, locale } = useTranslation();
   const { data, isLoading, isError } = useAttendanceStatistics(year);
+  const download = useDownloadAttendanceSheet();
+  const exportSheet = () =>
+    download.mutate({ year, locale }, { onError: () => toast.error(t('statistics.exportFailed')) });
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold tracking-tight">{t('statistics.attendance.title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('statistics.attendance.subtitle')}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">{t('statistics.attendance.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('statistics.attendance.subtitle')}</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={exportSheet}
+          disabled={!data || data.totals.total === 0 || download.isPending}
+        >
+          {download.isPending ? <Spinner /> : <Download className="size-4" aria-hidden />}
+          {t('statistics.export')}
+        </Button>
       </div>
 
       {isLoading ? (

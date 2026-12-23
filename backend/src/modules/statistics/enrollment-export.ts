@@ -69,12 +69,12 @@ const LABELS: Record<ExportLocale, Labels> = {
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 export const XLSX_MIME = MIME;
 
-const head = (value: string) => ({
+export const head = (value: string) => ({
   value,
   fontWeight: 'bold' as const,
   backgroundColor: '#E8EEF7',
 });
-const bold = (value: string | number) => ({ value, fontWeight: 'bold' as const });
+export const bold = (value: string | number) => ({ value, fontWeight: 'bold' as const });
 
 /** The headcount as a workbook of two sheets, by level and by class, each closed by a total row. */
 export async function enrollmentWorkbook(

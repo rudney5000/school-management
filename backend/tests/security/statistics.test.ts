@@ -318,6 +318,39 @@ describe('enrollment statistics', () => {
       expect(data.totals).toMatchObject({ present: 1, absent: 0, total: 1 });
     });
 
+    it('sends the attendance as a spreadsheet named after the year', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const student = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      await record(student.id, '2025-09-01', 'PRESENT');
+
+      const res = await request(app)
+        .get(`/api/statistics/attendance/export?year=${YEAR}&locale=en`)
+        .set('Authorization', director)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('presences-2025-2026.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+      expect(new TextDecoder('latin1').decode(res.body)).toContain('xl/worksheets/sheet2.xml');
+    });
+
+    it('keeps the export for the administration', async () => {
+      await request(app)
+        .get('/api/statistics/attendance/export')
+        .set('Authorization', await tokenFor(tenant, 'teacher'))
+        .expect(403);
+      await request(app)
+        .get('/api/statistics/attendance/export?locale=xx')
+        .set('Authorization', director)
+        .expect(400);
+    });
+
     it('is for the administration only, and refuses a malformed year', async () => {
       for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
         await request(app)
