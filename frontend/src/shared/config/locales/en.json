@@ -2957,6 +2957,7 @@
     "fillAll": "Everyone in class…",
     "leaves": "Does not continue",
     "repeats": "{{class}} (repeats)",
+    "suggested": "Proposed class: {{class}}. You can change it for each student.",
     "alreadyPlaced": "Already enrolled: {{class}}",
     "summary": "{{chosen}} of {{total}} to enroll",
     "submit": "Enroll for {{year}}",

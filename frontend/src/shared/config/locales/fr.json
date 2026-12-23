@@ -2951,6 +2951,7 @@
     "fillAll": "Tous dans la classe…",
     "leaves": "Ne continue pas",
     "repeats": "{{class}} (redouble)",
+    "suggested": "Classe proposée : {{class}}. Vous pouvez la changer pour chaque élève.",
     "alreadyPlaced": "Déjà inscrit : {{class}}",
     "summary": "{{chosen}} sur {{total}} à inscrire",
     "submit": "Inscrire pour {{year}}",

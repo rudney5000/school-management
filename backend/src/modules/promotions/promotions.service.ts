@@ -1,7 +1,19 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
-import { classes, enrollments, isActiveEnrollment, students } from '@/db/schema';
+import {
+  cities,
+  classes,
+  countries,
+  departments,
+  districts,
+  enrollments,
+  isActiveEnrollment,
+  schools,
+  students,
+  subSchools,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { nextClassOf } from './level-ladders';
 import type { PromoteDto } from './promotions.schema';
 
 /** `2026-2027` → `2027-2028`. */
@@ -21,6 +33,8 @@ export type RosterStudent = {
 
 export type Roster = {
   class: { id: string; name: string };
+  /** The class of the next level in the school system of the country, when it can be told. */
+  suggestedClass: { id: string; name: string } | null;
   schoolYear: string;
   nextSchoolYear: string;
   students: RosterStudent[];
@@ -36,11 +50,35 @@ export type PromotionResult = {
 export class PromotionsService {
   private async ownClass(classId: string, subSchoolId: string) {
     const [klass] = await db
-      .select({ id: classes.id, name: classes.name })
+      .select({ id: classes.id, name: classes.name, gradeLevel: classes.gradeLevel })
       .from(classes)
       .where(and(eq(classes.id, classId), eq(classes.subSchoolId, subSchoolId)));
     if (!klass) throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
     return klass;
+  }
+
+  /** The class the students of `klass` usually move up to, in the school system of the country. */
+  private async suggestedClass(
+    subSchoolId: string,
+    klass: { id: string; name: string; gradeLevel: string | null },
+  ) {
+    const [place] = await db
+      .select({ countryCode: countries.code })
+      .from(subSchools)
+      .innerJoin(schools, eq(schools.id, subSchools.schoolId))
+      .innerJoin(districts, eq(districts.id, schools.districtId))
+      .innerJoin(cities, eq(cities.id, districts.cityId))
+      .innerJoin(departments, eq(departments.id, cities.departmentId))
+      .innerJoin(countries, eq(countries.id, departments.countryId))
+      .where(eq(subSchools.id, subSchoolId));
+    if (!place) return null;
+
+    const own = await db
+      .select({ id: classes.id, name: classes.name, gradeLevel: classes.gradeLevel })
+      .from(classes)
+      .where(eq(classes.subSchoolId, subSchoolId));
+    const next = nextClassOf(place.countryCode, klass, own);
+    return next ? { id: next.id, name: next.name } : null;
   }
 
   /** The students of a class for the year that ends, and where each already goes next. */
@@ -91,7 +129,8 @@ export class PromotionsService {
     const placedBy = new Map(placed.map((row) => [row.studentId, row]));
 
     return {
-      class: klass,
+      class: { id: klass.id, name: klass.name },
+      suggestedClass: await this.suggestedClass(subSchoolId, klass),
       schoolYear: year,
       nextSchoolYear: next,
       students: rows.map((row) => {

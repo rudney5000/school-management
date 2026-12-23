@@ -38,9 +38,11 @@ export default function PromotionsPage() {
   const { data: roster, isLoading, isError } = useRoster(classId, year);
   const promote = usePromote();
 
-  // What the director chose for each student; nothing chosen means the student does not continue.
+  // What the director chose for each student. Nothing chosen means the class proposed for the
+  // next level, or when there is none, that the student does not continue.
   const [choices, setChoices] = useState<Record<string, string>>({});
-  const choiceOf = (studentId: string) => choices[studentId] ?? LEAVES;
+  const suggestedId = roster?.suggestedClass?.id;
+  const choiceOf = (studentId: string) => choices[studentId] ?? suggestedId ?? LEAVES;
   const choose = (studentId: string, value: string) =>
     setChoices((current) => ({ ...current, [studentId]: value }));
 
@@ -172,6 +174,12 @@ export default function PromotionsPage() {
                     </Select>
                   )}
                 </div>
+
+                {roster.suggestedClass && open.length > 0 && (
+                  <p className="px-4 pb-3 text-sm text-muted-foreground sm:px-5">
+                    {t('promotions.suggested', { class: roster.suggestedClass.name })}
+                  </p>
+                )}
 
                 <Table>
                   <TableHeader>
