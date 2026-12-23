@@ -1,11 +1,12 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
-import { enrollments, isActiveEnrollment } from '@/db/schema/enrollments';
+import { enrollments, isCurrentEnrollment } from '@/db/schema/enrollments';
 import { parentStudents } from '@/db/schema/parents';
 import { users } from '@/db/schema/users';
 import { courses } from '@/db/schema/courses';
 import { classCourses } from '@/db/schema/classes';
 import { schedules } from '@/db/schema/schedule';
+import { currentClassIdsOf } from '@/modules/classes/class-links';
 
 /**
  * The students whose records this account may read: a student reads their own, a parent
@@ -22,7 +23,7 @@ export async function readableStudentIds(user: {
     const rows = await db
       .select({ studentId: enrollments.studentId })
       .from(enrollments)
-      .where(and(inArray(enrollments.classId, scope.classIds), isActiveEnrollment()));
+      .where(and(inArray(enrollments.classId, scope.classIds), isCurrentEnrollment()));
     return [...new Set(rows.map((r) => r.studentId))];
   }
 
@@ -56,11 +57,7 @@ export async function readableClassIds(user: {
   if (studentIds === null) return null;
   if (studentIds.length === 0) return [];
 
-  const rows = await db
-    .select({ classId: enrollments.classId })
-    .from(enrollments)
-    .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
-  return [...new Set(rows.map((r) => r.classId))];
+  return currentClassIdsOf(studentIds);
 }
 
 /**

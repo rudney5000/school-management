@@ -1,17 +1,9 @@
 import { eq, and, inArray, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import {
-  classes,
-  courses,
-  enrollments,
-  isActiveEnrollment,
-  parentStudents,
-  schedules,
-  teachers,
-  users,
-} from '@/db/schema';
+import { classes, courses, parentStudents, schedules, teachers, users } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateScheduleDto, UpdateScheduleDto } from './schedules.schema';
+import { currentClassIdsOf } from '@/modules/classes/class-links';
 
 export type ScheduleRecord = typeof schedules.$inferSelect;
 
@@ -139,12 +131,7 @@ export class SchedulesService {
     const studentIds = childLinks.map((l) => l.studentId);
     if (studentIds.length === 0) return [];
 
-    const childEnrollments = await db
-      .select({ classId: enrollments.classId })
-      .from(enrollments)
-      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
-
-    const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
+    const classIds = await currentClassIdsOf(studentIds);
     if (classIds.length === 0) return [];
 
     return this.listWithNames(

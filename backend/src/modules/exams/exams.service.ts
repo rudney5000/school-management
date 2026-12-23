@@ -24,6 +24,7 @@ import {
   workers,
 } from '@/db/schema';
 import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
+import { currentClassIdsOf } from '@/modules/classes/class-links';
 
 /** Who may enter the results of a regular exam, on top of the course's teacher (ADR-010 D4). */
 const DELEGATE_ROLES = ['admin', 'director', 'super_admin'];
@@ -185,12 +186,7 @@ export class ExamsService {
     const studentIds = childLinks.map((l) => l.studentId);
     if (studentIds.length === 0) return [];
 
-    const childEnrollments = await db
-      .select({ classId: enrollments.classId })
-      .from(enrollments)
-      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
-
-    const classIds = [...new Set(childEnrollments.map((e) => e.classId))];
+    const classIds = await currentClassIdsOf(studentIds);
     if (classIds.length === 0) return [];
 
     return db
