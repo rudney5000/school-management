@@ -95,6 +95,22 @@ describe('year-end promotion', () => {
     expect(await placesOf(leaves.id)).toEqual([{ classId: sixth.id, schoolYear: '2025-2026' }]);
   });
 
+  it('enrolls them as complete: the director has chosen the place, nothing is left to do', async () => {
+    const student = await enroll(tenant.subSchoolId, sixth.id);
+
+    await promote(director, {
+      year: '2025-2026',
+      fromClassId: sixth.id,
+      moves: [{ studentId: student.id, toClassId: seventh.id }],
+    }).expect(201);
+
+    const [next] = await db
+      .select({ status: enrollments.status })
+      .from(enrollments)
+      .where(and(eq(enrollments.studentId, student.id), eq(enrollments.schoolYear, '2026-2027')));
+    expect(next?.status).toBe('complete');
+  });
+
   it('shows where a student already goes next, and does not place them twice', async () => {
     const student = await enroll(tenant.subSchoolId, sixth.id);
     const body = {
