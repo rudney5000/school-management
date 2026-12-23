@@ -2914,7 +2914,7 @@
   },
   "statistics": {
     "title": "Statistiques",
-    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles.",
+    "subtitle": "Les effectifs, les résultats et les présences de l'établissement pour une année scolaire, par niveau et par classe.",
     "schoolYear": "Année scolaire",
     "export": "Exporter en Excel",
     "exportFailed": "Impossible d'exporter le fichier.",
@@ -2946,6 +2946,18 @@
       "byMonth": "Par mois",
       "none": "Aucune présence relevée pour {{year}}.",
       "loadFailed": "Impossible de charger les présences."
+    },
+    "results": {
+      "title": "Résultats",
+      "subtitle": "Les résultats de l'année scolaire, par classe et par niveau. Seuls comptent les élèves notés dans tous les cours de toutes les périodes de l'année ; les autres sont inscrits mais sans résultat. Seuil de réussite de l'école : {{mark}} %.",
+      "students": "Inscrits",
+      "graded": "Avec résultat",
+      "passed": "Réussis",
+      "failed": "Échecs",
+      "average": "Moyenne",
+      "passRate": "Taux de réussite",
+      "none": "Aucun élève n'a encore de résultat complet pour {{year}}.",
+      "loadFailed": "Impossible de charger les résultats."
     }
   },
   "promotions": {

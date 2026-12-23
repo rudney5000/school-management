@@ -2920,7 +2920,7 @@
   },
   "statistics": {
     "title": "Statistics",
-    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls.",
+    "subtitle": "The headcount, the results and the attendance of the school for a school year, by level and by class.",
     "schoolYear": "School year",
     "export": "Export to Excel",
     "exportFailed": "The file could not be exported.",
@@ -2952,6 +2952,18 @@
       "byMonth": "By month",
       "none": "No attendance recorded for {{year}}.",
       "loadFailed": "The attendance could not be loaded."
+    },
+    "results": {
+      "title": "Results",
+      "subtitle": "The results of the school year, by class and by level. Only students graded in every course of every period of the year count; the others are enrolled but have no result. Pass mark of the school: {{mark}} %.",
+      "students": "Enrolled",
+      "graded": "With a result",
+      "passed": "Passed",
+      "failed": "Failed",
+      "average": "Average",
+      "passRate": "Success rate",
+      "none": "No student has a complete result for {{year}} yet.",
+      "loadFailed": "The results could not be loaded."
     }
   },
   "promotions": {

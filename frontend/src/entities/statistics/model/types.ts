@@ -52,3 +52,36 @@ export interface AttendanceStatistics {
   byClass: ClassAttendance[];
   byMonth: MonthAttendance[];
 }
+
+export interface ResultCounts {
+  /** Students enrolled in the class that year. */
+  students: number;
+  /** Those graded in every course of every period of the year: the others have no result yet. */
+  graded: number;
+  passed: number;
+  failed: number;
+  /** Mean of the percentages of the year of the graded students; null when none is graded. */
+  averagePercent: number | null;
+  /** passed / graded in percent; null when none is graded. */
+  passRate: number | null;
+}
+
+export interface ClassResults extends ResultCounts {
+  classId: string;
+  name: string;
+}
+
+export interface LevelResults extends ResultCounts {
+  gradeLevel: string | null;
+  classes: number;
+}
+
+/** How each class did over a school year. */
+export interface ResultStatistics {
+  schoolYear: string;
+  /** How the school reads results: the unit they are shown in, and the pass mark in percent. */
+  scale: { display: 'percent' | 'out_of_20'; passPercent: number };
+  totals: ResultCounts;
+  byLevel: LevelResults[];
+  byClass: ClassResults[];
+}

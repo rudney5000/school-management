@@ -1,11 +1,16 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { CommonError } from '@shared/helperClass/CommonError';
 import { statisticsApi } from '@entities/statistics/api/statistics.api';
-import type { AttendanceStatistics, EnrollmentStatistics } from '@entities/statistics/model/types';
+import type {
+  AttendanceStatistics,
+  EnrollmentStatistics,
+  ResultStatistics,
+} from '@entities/statistics/model/types';
 
 export const statisticsKeys = {
   enrollment: (year?: string) => ['statistics', 'enrollment', year ?? null] as const,
   attendance: (year?: string) => ['statistics', 'attendance', year ?? null] as const,
+  results: (year?: string) => ['statistics', 'results', year ?? null] as const,
 };
 
 /** The headcount of the campus for a school year; the current one when none is given. */
@@ -26,6 +31,17 @@ export const useAttendanceStatistics = (year?: string) =>
     queryFn: async () => {
       const response = await statisticsApi.attendance(year);
       if (response.IsSuccess) return response.result as AttendanceStatistics;
+      throw new Error((response.result as CommonError).Message);
+    },
+  });
+
+/** How each class did over a school year. */
+export const useResultStatistics = (year?: string) =>
+  useQuery<ResultStatistics, Error>({
+    queryKey: statisticsKeys.results(year),
+    queryFn: async () => {
+      const response = await statisticsApi.results(year);
+      if (response.IsSuccess) return response.result as ResultStatistics;
       throw new Error((response.result as CommonError).Message);
     },
   });

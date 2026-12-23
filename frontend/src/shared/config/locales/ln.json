@@ -2930,7 +2930,7 @@
   },
   "statistics": {
     "title": "Mibalo",
-    "subtitle": "Motango ya bana ya eteyelo mpo na mobu moko ya kelasi : bana na etape mpe na kalasi, mibali mpe basi.",
+    "subtitle": "Motango ya bana, mbuma mpe bozali ya eteyelo mpo na mobu moko ya kelasi, na etape mpe na kalasi.",
     "schoolYear": "Mobu ya kelasi",
     "export": "Kobimisa na Excel",
     "exportFailed": "Fisyé ebimaki te.",
@@ -2962,6 +2962,18 @@
       "byMonth": "Na sanza",
       "none": "Bozali ekomamaki te mpo na {{year}}.",
       "loadFailed": "Bozali emonani te."
+    },
+    "results": {
+      "title": "Mbuma",
+      "subtitle": "Mbuma ya mobu ya kelasi, na kalasi mpe na etape. Bana kaka oyo bazwi bamoko na makambo nyonso na bilei nyonso ya mobu bazali na mbuma ; basusu bakomisami kasi bazali na mbuma te. Esika ya kolekisa ya eteyelo : {{mark}} %.",
+      "students": "Bakomisami",
+      "graded": "Na mbuma",
+      "passed": "Balekaki",
+      "failed": "Balekaki te",
+      "average": "Moyenne",
+      "passRate": "Motango ya bolekisi",
+      "none": "Mwana moko te azali naino na mbuma mobimba mpo na {{year}}.",
+      "loadFailed": "Mbuma emonani te."
     }
   },
   "promotions": {
