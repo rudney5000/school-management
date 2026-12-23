@@ -2920,7 +2920,7 @@
   },
   "statistics": {
     "title": "Statistics",
-    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls. Only complete enrollments are counted.",
+    "subtitle": "Enrollment of the school for a school year: students by level and by class, boys and girls.",
     "schoolYear": "School year",
     "export": "Export to Excel",
     "exportFailed": "The file could not be exported.",
@@ -2939,7 +2939,20 @@
     "female": "Girls",
     "total": "Total",
     "noLevel": "No level",
-    "noClass": "No class yet."
+    "noClass": "No class yet.",
+    "attendance": {
+      "title": "Attendance",
+      "subtitle": "The attendance of the students over the school year, from August to July. Each student counts in the class they were enrolled in that year. The rate is the share of presences and lates among all records.",
+      "rate": "Attendance rate",
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused",
+      "month": "Month",
+      "byMonth": "By month",
+      "none": "No attendance recorded for {{year}}.",
+      "loadFailed": "The attendance could not be loaded."
+    }
   },
   "promotions": {
     "title": "Year-end promotion",

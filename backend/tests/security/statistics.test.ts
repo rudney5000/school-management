@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { classes, enrollments, students } from '@/db/schema';
+import { classes, enrollments, studentAttendances, students } from '@/db/schema';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { bearer } from '../setup/auth';
 import {
@@ -54,6 +54,7 @@ describe('enrollment statistics', () => {
       ...(options.schoolYear ? { schoolYear: options.schoolYear } : {}),
       ...(options.archived ? { archivedAt: new Date() } : {}),
     });
+    return student;
   };
 
   const get = (token: string, query = '') =>
@@ -180,6 +181,155 @@ describe('enrollment statistics', () => {
     it('is for the administration only', async () => {
       await download(await tokenFor(tenant, 'teacher')).expect(403);
       await download(director, '?locale=xx').expect(400);
+    });
+  });
+
+  describe('attendance', () => {
+    type Status = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+    const YEAR = '2025-2026';
+
+    const record = (
+      studentId: string,
+      date: string,
+      status: Status,
+      extra: { subSchoolId?: string; classId?: string | null } = {},
+    ) =>
+      db.insert(studentAttendances).values({
+        subSchoolId: extra.subSchoolId ?? tenant.subSchoolId,
+        studentId,
+        classId: extra.classId ?? null,
+        date,
+        status,
+      });
+    const attendance = async (query = `?year=${YEAR}`) =>
+      (
+        await request(app)
+          .get(`/api/statistics/attendance${query}`)
+          .set('Authorization', director)
+          .expect(200)
+      ).body.data;
+
+    it('counts the records of each class by status, and the rate of presence', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const a = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      const b = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      await record(a.id, '2025-09-01', 'PRESENT');
+      await record(a.id, '2025-09-02', 'PRESENT');
+      await record(a.id, '2025-09-03', 'LATE');
+      await record(b.id, '2025-09-01', 'ABSENT');
+      await record(b.id, '2025-10-01', 'EXCUSED');
+
+      const data = await attendance();
+
+      expect(data.schoolYear).toBe(YEAR);
+      expect([data.from, data.to]).toEqual(['2025-08-01', '2026-07-31']);
+      expect(data.byClass).toEqual([
+        {
+          classId: klass.id,
+          name: klass.name,
+          gradeLevel: null,
+          present: 2,
+          absent: 1,
+          late: 1,
+          excused: 1,
+          total: 5,
+          presenceRate: 60,
+        },
+      ]);
+      expect(data.totals).toMatchObject({ total: 5, presenceRate: 60 });
+      expect(data.byMonth.map((m: { month: string; total: number }) => [m.month, m.total])).toEqual(
+        [
+          ['2025-09', 4],
+          ['2025-10', 1],
+        ],
+      );
+    });
+
+    it('shows a class with no record with zeros and no rate', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+
+      const data = await attendance();
+
+      expect(data.byClass).toEqual([
+        {
+          classId: klass.id,
+          name: klass.name,
+          gradeLevel: null,
+          present: 0,
+          absent: 0,
+          late: 0,
+          excused: 0,
+          total: 0,
+          presenceRate: null,
+        },
+      ]);
+      expect(data.totals.presenceRate).toBeNull();
+      expect(data.byMonth).toEqual([]);
+    });
+
+    it('reads the school year from August to July, nothing outside it', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      const student = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      await record(student.id, '2025-07-31', 'ABSENT');
+      await record(student.id, '2025-08-01', 'PRESENT');
+      await record(student.id, '2026-07-31', 'PRESENT');
+      await record(student.id, '2026-08-01', 'ABSENT');
+
+      const data = await attendance();
+
+      expect(data.totals).toMatchObject({ present: 2, absent: 0, total: 2, presenceRate: 100 });
+    });
+
+    it('puts a student in the class they had that year, not the one a record names', async () => {
+      const before = await createClass(tenant.subSchoolId);
+      const after = await createClass(tenant.subSchoolId);
+      const student = await enroll(tenant.subSchoolId, before.id, { schoolYear: '2024-2025' });
+      await db.insert(enrollments).values({
+        studentId: student.id,
+        classId: after.id,
+        schoolYear: YEAR,
+      });
+      await record(student.id, '2024-10-01', 'ABSENT', { classId: after.id });
+      await record(student.id, '2025-10-01', 'ABSENT', { classId: before.id });
+
+      const last = await attendance('?year=2024-2025');
+      const current = await attendance();
+
+      const totalOf = (data: { byClass: { classId: string; total: number }[] }, id: string) =>
+        data.byClass.find((row) => row.classId === id)!.total;
+      expect(totalOf(last, before.id)).toBe(1);
+      expect(totalOf(last, after.id)).toBe(0);
+      expect(totalOf(current, after.id)).toBe(1);
+      expect(totalOf(current, before.id)).toBe(0);
+    });
+
+    it('never counts the records or the classes of another school', async () => {
+      const mine = await createClass(tenant.subSchoolId);
+      const me = await enroll(tenant.subSchoolId, mine.id, { schoolYear: YEAR });
+      await record(me.id, '2025-09-01', 'PRESENT');
+      const other = await createTenant();
+      const theirs = await createClass(other.subSchoolId);
+      const them = await enroll(other.subSchoolId, theirs.id, { schoolYear: YEAR });
+      await record(them.id, '2025-09-01', 'ABSENT', { subSchoolId: other.subSchoolId });
+
+      const data = await attendance();
+
+      expect(data.byClass.map((row: { classId: string }) => row.classId)).toEqual([mine.id]);
+      expect(data.totals).toMatchObject({ present: 1, absent: 0, total: 1 });
+    });
+
+    it('is for the administration only, and refuses a malformed year', async () => {
+      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+        await request(app)
+          .get('/api/statistics/attendance')
+          .set('Authorization', await tokenFor(tenant, role))
+          .expect(403);
+      }
+      await request(app).get('/api/statistics/attendance').expect(401);
+      await request(app)
+        .get('/api/statistics/attendance?year=2026')
+        .set('Authorization', director)
+        .expect(400);
     });
   });
 });

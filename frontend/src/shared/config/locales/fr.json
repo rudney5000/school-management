@@ -2914,7 +2914,7 @@
   },
   "statistics": {
     "title": "Statistiques",
-    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles. Seules les inscriptions complètes sont comptées.",
+    "subtitle": "Les effectifs de l'établissement pour une année scolaire : nombre d'élèves par niveau et par classe, garçons et filles.",
     "schoolYear": "Année scolaire",
     "export": "Exporter en Excel",
     "exportFailed": "Impossible d'exporter le fichier.",
@@ -2933,7 +2933,20 @@
     "female": "Filles",
     "total": "Total",
     "noLevel": "Sans niveau",
-    "noClass": "Aucune classe pour le moment."
+    "noClass": "Aucune classe pour le moment.",
+    "attendance": {
+      "title": "Présences",
+      "subtitle": "Les présences des élèves sur l'année scolaire, d'août à juillet. Chaque élève compte dans la classe où il était inscrit cette année-là. Le taux est la part des présences et des retards parmi tous les relevés.",
+      "rate": "Taux de présence",
+      "present": "Présents",
+      "absent": "Absents",
+      "late": "Retards",
+      "excused": "Justifiés",
+      "month": "Mois",
+      "byMonth": "Par mois",
+      "none": "Aucune présence relevée pour {{year}}.",
+      "loadFailed": "Impossible de charger les présences."
+    }
   },
   "promotions": {
     "title": "Passage de fin d'année",
