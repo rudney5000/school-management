@@ -511,6 +511,35 @@ describe('enrollment statistics', () => {
       expect(body.totals.students).toBe(3);
     });
 
+    it('sends the results as a spreadsheet named after the year', async () => {
+      const res = await request(app)
+        .get(`/api/statistics/results/export?year=${YEAR}&locale=en`)
+        .set('Authorization', director)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('resultats-2025-2026.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+      expect(new TextDecoder('latin1').decode(res.body)).toContain('xl/worksheets/sheet2.xml');
+    });
+
+    it('keeps the export for the administration', async () => {
+      await request(app)
+        .get('/api/statistics/results/export')
+        .set('Authorization', await tokenFor(tenant, 'teacher'))
+        .expect(403);
+      await request(app)
+        .get('/api/statistics/results/export?locale=xx')
+        .set('Authorization', director)
+        .expect(400);
+    });
+
     it('is for the administration only, and refuses a malformed year', async () => {
       for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
         await request(app)
