@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextClassOf, nextLevelOf } from '@/modules/promotions/level-ladders';
+import { isLastLevel, nextClassOf, nextLevelOf } from '@/modules/promotions/level-ladders';
 
 describe('the next level of a school system', () => {
   it('follows the Congo-Brazzaville primary school, then the collège and the lycée', () => {
@@ -38,6 +38,21 @@ describe('the next level of a school system', () => {
     expect(nextLevelOf('COG', 'Maternelle')).toBeNull();
     expect(nextLevelOf('COG', null)).toBeNull();
     expect(nextLevelOf('COG', '')).toBeNull();
+  });
+});
+
+describe('the last level of a school system', () => {
+  it('is the one nothing follows', () => {
+    expect(isLastLevel('COG', 'Terminale')).toBe(true);
+    expect(isLastLevel('COG', 'tle')).toBe(true);
+    expect(isLastLevel('COD', '6ème année secondaire')).toBe(true);
+  });
+
+  it('is not said of a level that is not in the ladder, nor of one with a next level', () => {
+    expect(isLastLevel('COG', '1ère')).toBe(false);
+    expect(isLastLevel('COG', 'Maternelle')).toBe(false);
+    expect(isLastLevel('CIV', 'Terminale')).toBe(false);
+    expect(isLastLevel('COG', null)).toBe(false);
   });
 });
 

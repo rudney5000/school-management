@@ -2943,7 +2943,7 @@
   },
   "promotions": {
     "title": "Year-end promotion",
-    "subtitle": "Choose, for each student, the class they will be in next year. To repeat a year, keep the same class; a student who leaves is not enrolled and keeps their history.",
+    "subtitle": "Choose, for each student, the class they will be in next year. To repeat a year, keep the same class; a student who graduates or leaves is not enrolled, the decision is recorded and they keep their history.",
     "endingYear": "Year that is ending",
     "class": "Class",
     "noClass": "No class yet.",
@@ -2955,13 +2955,15 @@
       "next": "Class in {{year}}"
     },
     "fillAll": "Everyone in class…",
-    "leaves": "Does not continue",
+    "undecided": "Not decided yet",
+    "graduated": "Graduated",
+    "left": "Left the school",
     "repeats": "{{class}} (repeats)",
     "suggested": "Proposed class: {{class}}. You can change it for each student.",
     "alreadyPlaced": "Already enrolled: {{class}}",
-    "summary": "{{chosen}} of {{total}} to enroll",
-    "submit": "Enroll for {{year}}",
-    "done": "{{created}} student(s) enrolled for {{year}}.",
-    "failed": "The students could not be enrolled."
+    "summary": "{{chosen}} of {{total}} decided",
+    "submit": "Confirm for {{year}}",
+    "done": "{{created}} student(s) enrolled for {{year}}, {{departed}} departure(s) recorded.",
+    "failed": "The decisions could not be saved."
   }
 }

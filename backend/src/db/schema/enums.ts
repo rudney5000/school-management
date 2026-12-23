@@ -123,6 +123,14 @@ export const certificateTypeEnum = pgEnum('certificate_type', [
 
 export const enrollmentStatusEnum = pgEnum('enrollment_status', ['draft', 'complete']);
 
+/** What became of a student at the end of the year of an enrollment. */
+export const enrollmentOutcomeEnum = pgEnum('enrollment_outcome', [
+  'promoted',
+  'repeated',
+  'graduated',
+  'left',
+]);
+
 export const attachmentCategoryEnum = pgEnum('attachment_category', [
   'birth_certificate',
   'medical_certificate',

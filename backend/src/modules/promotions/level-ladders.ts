@@ -85,6 +85,12 @@ export function nextLevelOf(countryCode: string, gradeLevel: string | null): str
   return at === -1 ? null : (indexed.get(countryCode)![at + 1]?.label ?? null);
 }
 
+/** Whether nothing follows this level in the school system (the last year of the lycée, say). */
+export function isLastLevel(countryCode: string, gradeLevel: string | null): boolean {
+  const at = positionOf(countryCode, gradeLevel);
+  return at !== -1 && at === indexed.get(countryCode)!.length - 1;
+}
+
 type ClassLevel = { id: string; name: string; gradeLevel: string | null };
 
 /** The section of a class when its name ends with one letter: `1ère Année Secondaire A` → `A`. */

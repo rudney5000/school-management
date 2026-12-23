@@ -2,7 +2,7 @@ import { pgTable, uuid, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-c
 import { isNull, relations, sql } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { classes } from '@/db/schema/classes';
-import { enrollmentStatusEnum } from '@/db/schema/enums';
+import { enrollmentOutcomeEnum, enrollmentStatusEnum } from '@/db/schema/enums';
 import { schoolYearOf } from '@/shared/utils/school-year';
 
 export const enrollments = pgTable(
@@ -25,6 +25,11 @@ export const enrollments = pgTable(
       .notNull()
       .$defaultFn(() => schoolYearOf(new Date())),
     status: enrollmentStatusEnum('status').notNull().default('draft'),
+    /**
+     * What became of the student at the end of the year of this enrollment, set by the year-end
+     * promotion: moved up, repeated, graduated or left. Empty while the year is not decided.
+     */
+    outcome: enrollmentOutcomeEnum('outcome'),
     // Set when the enrollment is removed: the row stays, so the student keeps
     // their history and the removal syncs like any other change (ADR-011).
     archivedAt: timestamp('archived_at'),
