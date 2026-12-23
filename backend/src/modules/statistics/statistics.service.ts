@@ -6,7 +6,11 @@ import {
   isActiveEnrollment,
   studentAttendances,
   students,
+  teacherAttendances,
+  teacherSchools,
+  teachers,
 } from '@/db/schema';
+import { classesByTeacher } from '@/modules/classes/class-links';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
 import { yearPercentages } from '@/modules/grading/year-percentage';
 import { schoolYearOf } from '@/shared/utils/school-year';
@@ -127,6 +131,37 @@ const countsOf = (tally: ResultTally): ResultCounts => ({
   averagePercent: tally.graded === 0 ? null : oneDecimal(tally.sumPercent / tally.graded),
   passRate: tally.graded === 0 ? null : oneDecimal((tally.passed / tally.graded) * 100),
 });
+
+export type TeacherGender = { male: number; female: number; total: number };
+export type ContractType = 'permanent' | 'fixed_term' | 'part_time';
+
+export type TeacherRow = {
+  teacherId: string;
+  name: string;
+  gender: 'male' | 'female';
+  contractType: ContractType | null;
+  /** Hours a week in the contract; null when none is set. */
+  weeklyHours: number | null;
+  /** Classes the teacher is in the timetable of, or teaches a course of. */
+  classes: number;
+  attendance: AttendanceCounts;
+};
+
+export type TeacherStatistics = {
+  schoolYear: string;
+  from: string;
+  to: string;
+  totals: TeacherGender & {
+    /** Hours a week of all the contracts added up; contracts without hours add nothing. */
+    weeklyHours: number;
+    /** Mean years of experience, one decimal; null without teachers. */
+    averageExperience: number | null;
+  };
+  byContract: (TeacherGender & { contractType: ContractType | null })[];
+  /** The attendance of all the teachers over the school year. */
+  attendance: AttendanceCounts;
+  teachers: TeacherRow[];
+};
 
 export class StatisticsService {
   /**
@@ -354,6 +389,102 @@ export class StatisticsService {
         ...countsOf(level.tally),
       })),
       byClass,
+    };
+  }
+
+  /**
+   * The teachers of a sub-school as they are today (the active ones, by gender and by contract),
+   * with the attendance of each over a school year. The staff has no year of its own: only the
+   * attendance follows the year asked for.
+   */
+  async teachers(subSchoolId: string, year?: string): Promise<TeacherStatistics> {
+    const schoolYear = year ?? schoolYearOf(new Date());
+    const { from, to } = yearBounds(schoolYear);
+
+    const [staff, classesOf, attendanceRows] = await Promise.all([
+      db
+        .select({
+          teacherId: teachers.id,
+          firstName: teachers.firstName,
+          lastName: teachers.lastName,
+          gender: teachers.gender,
+          experience: teachers.yearsOfExperience,
+          contractType: teacherSchools.contractType,
+          weeklyHours: teacherSchools.weeklyHours,
+        })
+        .from(teacherSchools)
+        .innerJoin(teachers, eq(teachers.id, teacherSchools.teacherId))
+        .where(and(eq(teacherSchools.subSchoolId, subSchoolId), eq(teacherSchools.isActive, true)))
+        .orderBy(asc(teachers.lastName), asc(teachers.firstName)),
+      classesByTeacher(subSchoolId),
+      db
+        .select({
+          teacherId: teacherAttendances.teacherId,
+          status: teacherAttendances.status,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(teacherAttendances)
+        .where(
+          and(
+            eq(teacherAttendances.subSchoolId, subSchoolId),
+            between(teacherAttendances.date, from, to),
+          ),
+        )
+        .groupBy(teacherAttendances.teacherId, teacherAttendances.status),
+    ]);
+
+    const countsOf = new Map<string, AttendanceCounts>();
+    for (const row of attendanceRows) {
+      const counts = countsOf.get(row.teacherId) ?? noCounts();
+      counts[row.status.toLowerCase() as 'present' | 'absent' | 'late' | 'excused'] += row.count;
+      countsOf.set(row.teacherId, counts);
+    }
+
+    const everyone = noCounts();
+    const contracts = new Map<ContractType | null, TeacherGender>();
+    let weeklyHours = 0;
+    let experience = 0;
+    const rows = staff.map((member): TeacherRow => {
+      const attendance = closeCounts(countsOf.get(member.teacherId) ?? noCounts());
+      everyone.present += attendance.present;
+      everyone.absent += attendance.absent;
+      everyone.late += attendance.late;
+      everyone.excused += attendance.excused;
+      weeklyHours += member.weeklyHours ?? 0;
+      experience += member.experience ?? 0;
+
+      const contract = contracts.get(member.contractType) ?? { male: 0, female: 0, total: 0 };
+      contract[member.gender] += 1;
+      contract.total += 1;
+      contracts.set(member.contractType, contract);
+
+      return {
+        teacherId: member.teacherId,
+        name: `${member.lastName} ${member.firstName}`,
+        gender: member.gender,
+        contractType: member.contractType,
+        weeklyHours: member.weeklyHours,
+        classes: classesOf.get(member.teacherId)?.length ?? 0,
+        attendance,
+      };
+    });
+
+    const male = rows.filter((row) => row.gender === 'male').length;
+    return {
+      schoolYear,
+      from,
+      to,
+      totals: {
+        male,
+        female: rows.length - male,
+        total: rows.length,
+        weeklyHours,
+        averageExperience:
+          rows.length === 0 ? null : Math.round((experience / rows.length) * 10) / 10,
+      },
+      byContract: [...contracts].map(([contractType, counts]) => ({ contractType, ...counts })),
+      attendance: closeCounts(everyone),
+      teachers: rows,
     };
   }
 }

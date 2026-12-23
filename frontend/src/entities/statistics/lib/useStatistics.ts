@@ -5,12 +5,14 @@ import type {
   AttendanceStatistics,
   EnrollmentStatistics,
   ResultStatistics,
+  TeacherStatistics,
 } from '@entities/statistics/model/types';
 
 export const statisticsKeys = {
   enrollment: (year?: string) => ['statistics', 'enrollment', year ?? null] as const,
   attendance: (year?: string) => ['statistics', 'attendance', year ?? null] as const,
   results: (year?: string) => ['statistics', 'results', year ?? null] as const,
+  teachers: (year?: string) => ['statistics', 'teachers', year ?? null] as const,
 };
 
 /** The headcount of the campus for a school year; the current one when none is given. */
@@ -42,6 +44,17 @@ export const useResultStatistics = (year?: string) =>
     queryFn: async () => {
       const response = await statisticsApi.results(year);
       if (response.IsSuccess) return response.result as ResultStatistics;
+      throw new Error((response.result as CommonError).Message);
+    },
+  });
+
+/** The teachers of the campus, with their attendance over a school year. */
+export const useTeacherStatistics = (year?: string) =>
+  useQuery<TeacherStatistics, Error>({
+    queryKey: statisticsKeys.teachers(year),
+    queryFn: async () => {
+      const response = await statisticsApi.teachers(year);
+      if (response.IsSuccess) return response.result as TeacherStatistics;
       throw new Error((response.result as CommonError).Message);
     },
   });

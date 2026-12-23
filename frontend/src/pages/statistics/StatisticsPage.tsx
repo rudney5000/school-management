@@ -19,6 +19,7 @@ import {
 } from '@/shared/ui';
 import { AttendanceSection } from './ui/AttendanceSection';
 import { ResultsSection } from './ui/ResultsSection';
+import { TeachersSection } from './ui/TeachersSection';
 import {
   recentSchoolYears,
   useDownloadEnrollmentSheet,
@@ -162,6 +163,8 @@ export default function StatisticsPage() {
         <ResultsSection year={year} />
 
         <AttendanceSection year={year} />
+
+        <TeachersSection year={year} />
       </main>
     </div>
   );
