@@ -2953,7 +2953,7 @@
   },
   "promotions": {
     "title": "Kokende kalasi na suka ya mobu",
-    "subtitle": "Pona mwana na mwana kalasi akozala na mobu oyo ekoya. Mpo na kokoma lisusu na kalasi moko, tika kalasi yango; mwana oyo akei akomisami te mpe bomoyi na ye ekobombama.",
+    "subtitle": "Pona mwana na mwana kalasi akozala na mobu oyo ekoya. Mpo na kokoma lisusu na kalasi moko, tika kalasi yango; mwana oyo asilisi kelasi to akei akomisami te, likanisi ekomami mpe bomoyi na ye ekobombama.",
     "endingYear": "Mobu ezali kosuka",
     "class": "Kalasi",
     "noClass": "Kalasi ezali naino te.",
@@ -2965,13 +2965,15 @@
       "next": "Kalasi na {{year}}"
     },
     "fillAll": "Bango nyonso na kalasi…",
-    "leaves": "Akoki kokoba te",
+    "undecided": "Ekanisami naino te",
+    "graduated": "Asilisi",
+    "left": "Abimi na kelasi",
     "repeats": "{{class}} (azongeli)",
     "suggested": "Kalasi epesami: {{class}}. Okoki kobongola yango mpo na moyekoli moko na moko.",
     "alreadyPlaced": "Akomisami yambo : {{class}}",
-    "summary": "{{chosen}} na {{total}} mpo na kokomisa",
-    "submit": "Komisa mpo na {{year}}",
-    "done": "Bana {{created}} bakomisami mpo na {{year}}.",
-    "failed": "Bana bakomisami te."
+    "summary": "{{chosen}} na {{total}} ekanisami",
+    "submit": "Kondima mpo na {{year}}",
+    "done": "Bana {{created}} bakomisami mpo na {{year}}, bato {{departed}} bakei.",
+    "failed": "Makanisi ekomami te."
   }
 }

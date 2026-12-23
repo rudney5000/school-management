@@ -14,22 +14,34 @@ export const rosterQuerySchema = z.object({
   year: schoolYear,
 });
 
-export const promoteSchema = z.object({
-  /** The year that is ending: its students are the ones who can move on. */
-  year: schoolYear,
-  fromClassId: z.string().uuid(),
-  /**
-   * Who continues, and into which class. A student who repeats goes back to the same class; a
-   * student who leaves is simply not listed.
-   */
-  moves: z
-    .array(z.object({ studentId: z.string().uuid(), toClassId: z.string().uuid() }))
-    .min(1)
-    .max(500)
-    .refine((moves) => new Set(moves.map((m) => m.studentId)).size === moves.length, {
-      message: 'Each student once',
-    }),
-});
+export const promoteSchema = z
+  .object({
+    /** The year that is ending: its students are the ones who can move on. */
+    year: schoolYear,
+    fromClassId: z.string().uuid(),
+    /**
+     * Who continues, and into which class. A student who repeats goes back to the same class.
+     */
+    moves: z
+      .array(z.object({ studentId: z.string().uuid(), toClassId: z.string().uuid() }))
+      .max(500)
+      .default([]),
+    /** Who does not continue: they graduate or they leave, and keep their history. */
+    departures: z
+      .array(z.object({ studentId: z.string().uuid(), outcome: z.enum(['graduated', 'left']) }))
+      .max(500)
+      .default([]),
+  })
+  .refine((dto) => dto.moves.length + dto.departures.length > 0, {
+    message: 'At least one student',
+  })
+  .refine(
+    (dto) => {
+      const ids = [...dto.moves, ...dto.departures].map((entry) => entry.studentId);
+      return new Set(ids).size === ids.length;
+    },
+    { message: 'Each student once' },
+  );
 
 export type RosterQuery = z.infer<typeof rosterQuerySchema>;
 export type PromoteDto = z.infer<typeof promoteSchema>;

@@ -2937,7 +2937,7 @@
   },
   "promotions": {
     "title": "Passage de fin d'année",
-    "subtitle": "Choisissez, pour chaque élève, la classe où il sera l'année suivante. Pour un redoublement, gardez la même classe ; un élève qui part n'est pas inscrit et garde son historique.",
+    "subtitle": "Choisissez, pour chaque élève, la classe où il sera l'année suivante. Pour un redoublement, gardez la même classe ; un élève diplômé ou qui part n'est pas inscrit, la décision est notée et il garde son historique.",
     "endingYear": "Année qui se termine",
     "class": "Classe",
     "noClass": "Aucune classe pour le moment.",
@@ -2949,13 +2949,15 @@
       "next": "Classe en {{year}}"
     },
     "fillAll": "Tous dans la classe…",
-    "leaves": "Ne continue pas",
+    "undecided": "Pas encore décidé",
+    "graduated": "Diplômé",
+    "left": "A quitté l'école",
     "repeats": "{{class}} (redouble)",
     "suggested": "Classe proposée : {{class}}. Vous pouvez la changer pour chaque élève.",
     "alreadyPlaced": "Déjà inscrit : {{class}}",
-    "summary": "{{chosen}} sur {{total}} à inscrire",
-    "submit": "Inscrire pour {{year}}",
-    "done": "{{created}} élève(s) inscrit(s) pour {{year}}.",
-    "failed": "Impossible d'inscrire les élèves."
+    "summary": "{{chosen}} sur {{total}} décidés",
+    "submit": "Valider pour {{year}}",
+    "done": "{{created}} élève(s) inscrit(s) pour {{year}}, {{departed}} sortie(s) notée(s).",
+    "failed": "Impossible d'enregistrer les décisions."
   }
 }

@@ -52,6 +52,19 @@ describe('year-end promotion', () => {
     request(app).post('/api/promotions').set('Authorization', token).send(body);
   const roster = (token: string, classId: string, year = '2025-2026') =>
     request(app).get(`/api/promotions?classId=${classId}&year=${year}`).set('Authorization', token);
+  const outcomeOf = async (studentId: string, classId: string, year = '2025-2026') => {
+    const [row] = await db
+      .select({ outcome: enrollments.outcome })
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          eq(enrollments.classId, classId),
+          eq(enrollments.schoolYear, year),
+        ),
+      );
+    return row?.outcome;
+  };
   const placesOf = (studentId: string) =>
     db
       .select({ classId: enrollments.classId, schoolYear: enrollments.schoolYear })
@@ -91,7 +104,12 @@ describe('year-end promotion', () => {
       ],
     }).expect(201);
 
-    expect(res.body.data).toEqual({ schoolYear: '2026-2027', created: 2, skipped: [] });
+    expect(res.body.data).toEqual({
+      schoolYear: '2026-2027',
+      created: 2,
+      departed: 0,
+      skipped: [],
+    });
     expect(await placesOf(passes.id)).toContainEqual({
       classId: seventh.id,
       schoolYear: '2026-2027',
@@ -134,6 +152,7 @@ describe('year-end promotion', () => {
     expect(again.body.data).toEqual({
       schoolYear: '2026-2027',
       created: 0,
+      departed: 0,
       skipped: [student.id],
     });
     const { data } = (await roster(director, sixth.id).expect(200)).body;
@@ -198,6 +217,115 @@ describe('year-end promotion', () => {
     await request(app).get('/api/promotions').expect(401);
   });
 
+  describe('what became of each student', () => {
+    it('records on the ending year that a student moved up or repeated', async () => {
+      const passes = await enroll(tenant.subSchoolId, sixth.id);
+      const repeats = await enroll(tenant.subSchoolId, sixth.id);
+
+      await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        moves: [
+          { studentId: passes.id, toClassId: seventh.id },
+          { studentId: repeats.id, toClassId: sixth.id },
+        ],
+      }).expect(201);
+
+      expect(await outcomeOf(passes.id, sixth.id)).toBe('promoted');
+      expect(await outcomeOf(repeats.id, sixth.id)).toBe('repeated');
+    });
+
+    it('records the ones who graduate or leave, and enrolls them nowhere', async () => {
+      const graduate = await enroll(tenant.subSchoolId, sixth.id);
+      const leaver = await enroll(tenant.subSchoolId, sixth.id);
+
+      const res = await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        departures: [
+          { studentId: graduate.id, outcome: 'graduated' },
+          { studentId: leaver.id, outcome: 'left' },
+        ],
+      }).expect(201);
+
+      expect(res.body.data).toMatchObject({ created: 0, departed: 2 });
+      expect(await outcomeOf(graduate.id, sixth.id)).toBe('graduated');
+      expect(await outcomeOf(leaver.id, sixth.id)).toBe('left');
+      expect(await placesOf(graduate.id)).toHaveLength(1);
+      expect(await placesOf(leaver.id)).toHaveLength(1);
+    });
+
+    it('takes moves and departures of the same class in one request', async () => {
+      const passes = await enroll(tenant.subSchoolId, sixth.id);
+      const leaver = await enroll(tenant.subSchoolId, sixth.id);
+
+      const res = await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        moves: [{ studentId: passes.id, toClassId: seventh.id }],
+        departures: [{ studentId: leaver.id, outcome: 'left' }],
+      }).expect(201);
+
+      expect(res.body.data).toMatchObject({ created: 1, departed: 1 });
+    });
+
+    it('records nothing when one student was not in the class that year', async () => {
+      const inClass = await enroll(tenant.subSchoolId, sixth.id);
+      const stranger = await enroll(tenant.subSchoolId, seventh.id);
+
+      await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        departures: [
+          { studentId: inClass.id, outcome: 'left' },
+          { studentId: stranger.id, outcome: 'left' },
+        ],
+      }).expect(422);
+
+      expect(await outcomeOf(inClass.id, sixth.id)).toBeNull();
+    });
+
+    it('refuses a student who is both moved and gone', async () => {
+      const student = await enroll(tenant.subSchoolId, sixth.id);
+
+      await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        moves: [{ studentId: student.id, toClassId: seventh.id }],
+        departures: [{ studentId: student.id, outcome: 'left' }],
+      }).expect(400);
+    });
+
+    it('leaves alone a student who already has a place for the next year', async () => {
+      const student = await enroll(tenant.subSchoolId, sixth.id);
+      await db
+        .insert(enrollments)
+        .values({ studentId: student.id, classId: seventh.id, schoolYear: '2026-2027' });
+
+      const res = await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        departures: [{ studentId: student.id, outcome: 'left' }],
+      }).expect(201);
+
+      expect(res.body.data).toMatchObject({ departed: 0, skipped: [student.id] });
+      expect(await outcomeOf(student.id, sixth.id)).toBeNull();
+    });
+
+    it('shows in the list what was already decided', async () => {
+      const gone = await enroll(tenant.subSchoolId, sixth.id);
+      await promote(director, {
+        year: '2025-2026',
+        fromClassId: sixth.id,
+        departures: [{ studentId: gone.id, outcome: 'graduated' }],
+      }).expect(201);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.students[0]).toMatchObject({ studentId: gone.id, outcome: 'graduated' });
+    });
+  });
+
   describe('the class proposed for the next year', () => {
     /** Puts the school of the tenant in a country the ladders know, whatever the test data is. */
     const inCountry = async (subSchoolId: string, code: string) => {
@@ -257,6 +385,17 @@ describe('year-end promotion', () => {
       const { data } = (await roster(director, sixth.id).expect(200)).body;
 
       expect(data.suggestedClass).toBeNull();
+      expect(data.lastLevel).toBe(true);
+    });
+
+    it('is not the last level when the class is simply not in the ladder', async () => {
+      await inCountry(tenant.subSchoolId, 'COG');
+      await level(sixth.id, 'Maternelle', 'Maternelle');
+      await enroll(tenant.subSchoolId, sixth.id);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.lastLevel).toBe(false);
     });
   });
 });
