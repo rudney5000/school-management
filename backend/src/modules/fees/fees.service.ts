@@ -6,7 +6,7 @@ import {
   classes,
   classFees,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
   payments,
   students,
 } from '@/db/schema';
@@ -108,7 +108,7 @@ export class FeesService {
       })
       .from(enrollments)
       .innerJoin(classFees, eq(classFees.classId, enrollments.classId))
-      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()))
+      .where(and(inArray(enrollments.studentId, studentIds), isCurrentEnrollment()))
       .groupBy(enrollments.studentId, classFees.frequency);
     for (const row of owed) {
       const position = positions.get(row.studentId)!;
@@ -154,7 +154,7 @@ export class FeesService {
       .select({ id: students.id, firstName: students.firstName, lastName: students.lastName })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(and(eq(enrollments.classId, classId), isActiveEnrollment()))
+      .where(and(eq(enrollments.classId, classId), isCurrentEnrollment()))
       .orderBy(asc(students.lastName), asc(students.firstName));
 
     const positions = await this.positionsOf(enrolled.map((student) => student.id));
@@ -272,7 +272,7 @@ export class FeesService {
             enrollments.studentId,
             found.map((student) => student.id),
           ),
-          isActiveEnrollment(),
+          isCurrentEnrollment(),
         ),
       );
     return found.map((student) => ({
@@ -298,7 +298,7 @@ export class FeesService {
       .from(enrollments)
       .innerJoin(classFees, eq(classFees.classId, enrollments.classId))
       .innerJoin(classes, eq(classes.id, enrollments.classId))
-      .where(and(eq(enrollments.studentId, studentId), isActiveEnrollment()))
+      .where(and(eq(enrollments.studentId, studentId), isCurrentEnrollment()))
       .orderBy(asc(classFees.createdAt));
 
     const rows = await db

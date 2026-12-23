@@ -1,5 +1,5 @@
 import { pgTable, uuid, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
-import { isNull, relations, sql } from 'drizzle-orm';
+import { and, isNull, relations, sql } from 'drizzle-orm';
 import { students } from '@/db/schema/students';
 import { classes } from '@/db/schema/classes';
 import { enrollmentOutcomeEnum, enrollmentStatusEnum } from '@/db/schema/enums';
@@ -49,6 +49,25 @@ export const enrollments = pgTable(
  * archived enrollment is gone for the app, and only kept for history and sync.
  */
 export const isActiveEnrollment = () => isNull(enrollments.archivedAt);
+
+/**
+ * The enrollments that count today: for each student, those of the latest school year that is not
+ * after the current one. An enrollment made ahead of time (the year-end promotion) does not count
+ * until its year begins, a year gone by stops counting once the student is enrolled in a later one,
+ * and a student not enrolled again yet stays in their last class. Use it, not
+ * `isActiveEnrollment`, wherever the question is "where is the student now". It reads the table
+ * unaliased, as a correlated subquery.
+ */
+export const isCurrentEnrollment = (today = new Date()) =>
+  and(
+    isActiveEnrollment(),
+    sql`${enrollments.schoolYear} = (
+      SELECT max(latest.school_year) FROM enrollments latest
+      WHERE latest.student_id = ${enrollments.studentId}
+        AND latest.archived_at IS NULL
+        AND latest.school_year <= ${schoolYearOf(today)}
+    )`,
+  );
 
 export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   student: one(students, {
