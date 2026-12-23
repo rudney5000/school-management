@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { academicPeriods, councilDecisions, enrollments } from '@/db/schema';
+import { academicPeriods, councilDecisions, enrollments, grades } from '@/db/schema';
 import { classWithGrades, directorOf } from '../setup/documents';
 import { createEnrollment, createStudent, createTenant, type Tenant } from '../setup/factories';
 
@@ -56,6 +56,32 @@ describe('year-end promotion: what the year gave each student', () => {
 
     const row = body.data.students.find((s: { studentId: string }) => s.studentId === ungraded.id);
     expect(row.yearPercent).toBeNull();
+  });
+
+  it('keeps a missing grade of one student from touching the others', async () => {
+    // A closed period refuses corrections: open it again, as the test needs a gap in it.
+    await db
+      .update(academicPeriods)
+      .set({ closedAt: null })
+      .where(eq(academicPeriods.id, data.period.id));
+    const [partial] = await db
+      .select({ id: grades.id })
+      .from(grades)
+      .where(eq(grades.studentId, data.students[1]!.id))
+      .limit(1);
+    await db.update(grades).set({ score: null }).where(eq(grades.id, partial!.id));
+
+    const { body } = await roster().expect(200);
+
+    const byId = new Map(
+      body.data.students.map((s: { studentId: string; yearPercent: number | null }) => [
+        s.studentId,
+        s.yearPercent,
+      ]),
+    );
+    expect(byId.get(data.students[0]!.id)).toBe(75);
+    expect(byId.get(data.students[1]!.id)).toBeNull();
+    expect(byId.get(data.students[2]!.id)).toBe(75);
   });
 
   it('shows what the class council decided, the last term of the year first', async () => {

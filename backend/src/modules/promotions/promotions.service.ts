@@ -17,7 +17,7 @@ import {
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
-import { yearPercentage } from '@/modules/grading/year-percentage';
+import { yearPercentages } from '@/modules/grading/year-percentage';
 import { isLastLevel, nextClassOf } from './level-ladders';
 import type { PromoteDto } from './promotions.schema';
 
@@ -154,8 +154,12 @@ export class PromotionsService {
       .orderBy(asc(students.lastName), asc(students.firstName));
 
     const scale = await gradingScaleOf(subSchoolId);
-    const percents = await Promise.all(
-      rows.map((row) => yearPercentage(subSchoolId, row.studentId, classId, year, scale.weighted)),
+    const percents = await yearPercentages(
+      subSchoolId,
+      rows.map((row) => row.studentId),
+      classId,
+      year,
+      scale.weighted,
     );
     const decisions = await this.councilDecisionsOf(
       subSchoolId,
@@ -193,11 +197,11 @@ export class PromotionsService {
       scale: { display: scale.display, passPercent: scale.passPercent },
       schoolYear: year,
       nextSchoolYear: next,
-      students: rows.map((row, index) => {
+      students: rows.map((row) => {
         const place = placedBy.get(row.studentId);
         return {
           ...row,
-          yearPercent: percents[index] ?? null,
+          yearPercent: percents.get(row.studentId) ?? null,
           councilDecision: decisions.get(row.studentId) ?? null,
           next: place
             ? {
