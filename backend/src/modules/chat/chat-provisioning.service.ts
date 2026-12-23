@@ -5,7 +5,7 @@ import {
   conversationMembers,
   conversations,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
   parents,
   parentStudents,
   users,
@@ -39,7 +39,7 @@ export class ChatProvisioningService {
       .innerJoin(parentStudents, eq(parentStudents.parentId, parents.id))
       .innerJoin(
         enrollments,
-        and(eq(enrollments.studentId, parentStudents.studentId), isActiveEnrollment()),
+        and(eq(enrollments.studentId, parentStudents.studentId), isCurrentEnrollment()),
       )
       .innerJoin(classes, eq(classes.id, enrollments.classId))
       .where(inArray(parents.id, parentIds));

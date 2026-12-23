@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
 import { enrollments } from '@/db/schema';
-import { currentClassByStudent } from '@/modules/classes/class-links';
+import { currentClassByStudent, currentClassIdsOf } from '@/modules/classes/class-links';
+import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
 import { nextSchoolYear } from '@/modules/promotions/promotions.service';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { bearer } from '../setup/auth';
@@ -130,5 +131,25 @@ describe('the enrollment that counts for a student', () => {
     const classes = await currentClassByStudent([student.id]);
 
     expect(classes.get(student.id)?.id).toBe(current.id);
+  });
+
+  it('lists the classes of this year for the family, the timetable, the exams and the programmes', async () => {
+    const student = await createStudent(tenant.subSchoolId);
+    await enroll(student.id, past.id, PAST);
+    await enroll(student.id, current.id, NOW);
+    await enroll(student.id, next.id, NEXT);
+
+    expect(await currentClassIdsOf([student.id])).toEqual([current.id]);
+
+    const account = await createUser('student', { studentId: student.id });
+    expect(await readableClassIds({ id: account.id, role: 'student' })).toEqual([current.id]);
+  });
+
+  it('lists the last class of a student not enrolled again yet, and nothing for nobody', async () => {
+    const student = await createStudent(tenant.subSchoolId);
+    await enroll(student.id, past.id, PAST);
+
+    expect(await currentClassIdsOf([student.id])).toEqual([past.id]);
+    expect(await currentClassIdsOf([])).toEqual([]);
   });
 });

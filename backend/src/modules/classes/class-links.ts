@@ -130,3 +130,13 @@ export const currentClassByStudent = async (
   for (const row of rows) result.set(row.studentId, { id: row.id, name: row.name });
   return result;
 };
+
+/** The classes these students are in now (see `isCurrentEnrollment`), each class once. */
+export const currentClassIdsOf = async (studentIds: string[]): Promise<string[]> => {
+  if (studentIds.length === 0) return [];
+  const rows = await db
+    .select({ classId: enrollments.classId })
+    .from(enrollments)
+    .where(and(inArray(enrollments.studentId, studentIds), isCurrentEnrollment()));
+  return [...new Set(rows.map((row) => row.classId))];
+};

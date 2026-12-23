@@ -1,16 +1,9 @@
 import { and, eq, inArray, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import {
-  attachments,
-  curricula,
-  curriculumClasses,
-  enrollments,
-  isActiveEnrollment,
-  parentStudents,
-  users,
-} from '@/db/schema';
+import { attachments, curricula, curriculumClasses, parentStudents, users } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CurriculumRecord, CurriculumViewer } from './curricula.types';
+import { currentClassIdsOf } from '@/modules/classes/class-links';
 
 export const curriculumNotFound = (): AppError =>
   new AppError('NOT_FOUND', 'Programme introuvable', 404);
@@ -52,12 +45,7 @@ export async function resolveFamilyClassIds(
 
   if (studentIds.length === 0) return [];
 
-  const rows = await db
-    .select({ classId: enrollments.classId })
-    .from(enrollments)
-    .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
-
-  return [...new Set(rows.map((row) => row.classId))];
+  return currentClassIdsOf(studentIds);
 }
 
 /** Subquery: the programmes linked to any of these classes. */

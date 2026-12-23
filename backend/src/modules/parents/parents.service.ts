@@ -4,7 +4,7 @@ import { db } from '@/db';
 import {
   classes,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
   parents,
   parentStudents,
   students,
@@ -179,7 +179,7 @@ export class ParentsService {
       })
       .from(enrollments)
       .innerJoin(classes, eq(classes.id, enrollments.classId))
-      .where(and(inArray(enrollments.studentId, studentIds), isActiveEnrollment()));
+      .where(and(inArray(enrollments.studentId, studentIds), isCurrentEnrollment()));
 
     for (const link of classLinks) {
       await this.chatProvisioning.onParentLinked(
