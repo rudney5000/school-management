@@ -1,5 +1,8 @@
+import { Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Spinner,
   Table,
   TableBody,
@@ -8,14 +11,21 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui';
-import { useTeacherStatistics, type ContractType } from '@entities/statistics';
+import {
+  useDownloadTeachersSheet,
+  useTeacherStatistics,
+  type ContractType,
+} from '@entities/statistics';
 
 const cell = 'text-right tabular-nums';
 
 /** The teaching staff as it is today, with each teacher's attendance over the school year. */
 export function TeachersSection({ year }: { year: string }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { data, isLoading, isError } = useTeacherStatistics(year);
+  const download = useDownloadTeachersSheet();
+  const exportSheet = () =>
+    download.mutate({ year, locale }, { onError: () => toast.error(t('statistics.exportFailed')) });
 
   const contract = (type: ContractType | null) =>
     type === null
@@ -25,9 +35,19 @@ export function TeachersSection({ year }: { year: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold tracking-tight">{t('statistics.teachers.title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('statistics.teachers.subtitle')}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">{t('statistics.teachers.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('statistics.teachers.subtitle')}</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={exportSheet}
+          disabled={!data || data.totals.total === 0 || download.isPending}
+        >
+          {download.isPending ? <Spinner /> : <Download className="size-4" aria-hidden />}
+          {t('statistics.export')}
+        </Button>
       </div>
 
       {isLoading ? (

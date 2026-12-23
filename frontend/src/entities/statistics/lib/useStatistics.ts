@@ -89,3 +89,10 @@ export const useDownloadResultSheet = () =>
     mutationFn: async ({ year, locale }) =>
       saveFile(await statisticsApi.resultsSheet(year, locale), `resultats-${year}.xlsx`),
   });
+
+/** Downloads the teachers, with their attendance over a school year, as a spreadsheet. */
+export const useDownloadTeachersSheet = () =>
+  useMutation<void, Error, { year: string; locale: string }>({
+    mutationFn: async ({ year, locale }) =>
+      saveFile(await statisticsApi.teachersSheet(year, locale), `enseignants-${year}.xlsx`),
+  });
