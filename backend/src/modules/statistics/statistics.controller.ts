@@ -14,6 +14,12 @@ export class StatisticsController {
     respond(res, await this.service.enrollment(subSchoolId, year));
   });
 
+  attendance = asyncHandler(async (req: Request, res: Response) => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { year } = req.query as { year?: string };
+    respond(res, await this.service.attendance(subSchoolId, year));
+  });
+
   enrollmentExport = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { year, locale } = req.query as { year?: string; locale?: string };

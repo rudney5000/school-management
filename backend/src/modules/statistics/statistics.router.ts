@@ -3,7 +3,11 @@ import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { validate } from '@/shared/utils/validate';
 import { StatisticsController } from './statistics.controller';
-import { enrollmentExportQuerySchema, enrollmentQuerySchema } from './statistics.schema';
+import {
+  attendanceQuerySchema,
+  enrollmentExportQuerySchema,
+  enrollmentQuerySchema,
+} from './statistics.schema';
 
 const router = Router();
 const controller = new StatisticsController();
@@ -11,6 +15,8 @@ const controller = new StatisticsController();
 router.use(authenticate, authorize('admin', 'director'));
 
 router.get('/enrollment', validate({ query: enrollmentQuerySchema }), controller.enrollment);
+router.get('/attendance', validate({ query: attendanceQuerySchema }), controller.attendance);
+
 router.get(
   '/enrollment/export',
   validate({ query: enrollmentExportQuerySchema }),

@@ -2930,7 +2930,7 @@
   },
   "statistics": {
     "title": "Mibalo",
-    "subtitle": "Motango ya bana ya eteyelo mpo na mobu moko ya kelasi : bana na etape mpe na kalasi, mibali mpe basi. Bakomisi kaka bana oyo bakomisami mobimba.",
+    "subtitle": "Motango ya bana ya eteyelo mpo na mobu moko ya kelasi : bana na etape mpe na kalasi, mibali mpe basi.",
     "schoolYear": "Mobu ya kelasi",
     "export": "Kobimisa na Excel",
     "exportFailed": "Fisyé ebimaki te.",
@@ -2949,7 +2949,20 @@
     "female": "Basi",
     "total": "Nyonso",
     "noLevel": "Etape ezali te",
-    "noClass": "Kalasi ezali naino te."
+    "noClass": "Kalasi ezali naino te.",
+    "attendance": {
+      "title": "Bozali",
+      "subtitle": "Bozali ya bana na mobu ya kelasi, uta sanza ya mwambe tii sanza ya nsambo. Mwana moko na moko azali na kalasi oyo akomisamaki na mobu yango. Motango ezali bozali mpe kolenda na bokoma nyonso.",
+      "rate": "Motango ya bozali",
+      "present": "Bazalaki",
+      "absent": "Bazalaki te",
+      "late": "Balendaki",
+      "excused": "Bazwi nzela",
+      "month": "Sanza",
+      "byMonth": "Na sanza",
+      "none": "Bozali ekomamaki te mpo na {{year}}.",
+      "loadFailed": "Bozali emonani te."
+    }
   },
   "promotions": {
     "title": "Kokende kalasi na suka ya mobu",

@@ -21,3 +21,34 @@ export interface EnrollmentStatistics {
   byLevel: LevelEnrollment[];
   byClass: ClassEnrollment[];
 }
+
+export interface AttendanceCounts {
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  total: number;
+  /** (present + late) / total in percent; null when nothing was recorded. */
+  presenceRate: number | null;
+}
+
+export interface ClassAttendance extends AttendanceCounts {
+  classId: string;
+  name: string;
+  gradeLevel: string | null;
+}
+
+export interface MonthAttendance extends AttendanceCounts {
+  /** `2025-09` */
+  month: string;
+}
+
+/** The attendance of the students of a sub-school over a school year. */
+export interface AttendanceStatistics {
+  schoolYear: string;
+  from: string;
+  to: string;
+  totals: AttendanceCounts;
+  byClass: ClassAttendance[];
+  byMonth: MonthAttendance[];
+}

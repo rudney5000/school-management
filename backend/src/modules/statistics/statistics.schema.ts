@@ -11,6 +11,9 @@ export const enrollmentQuerySchema = z.object({
     .optional(),
 });
 
+/** The attendance is read over a school year, as the headcount is. */
+export const attendanceQuerySchema = enrollmentQuerySchema;
+
 export const enrollmentExportQuerySchema = enrollmentQuerySchema.extend({
   /** The language of the sheet names and headings. */
   locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr'),

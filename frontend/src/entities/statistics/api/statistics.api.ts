@@ -1,6 +1,6 @@
 import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
-import type { EnrollmentStatistics } from '@entities/statistics/model/types';
+import type { AttendanceStatistics, EnrollmentStatistics } from '@entities/statistics/model/types';
 
 export class StatisticsApi extends ApiWrapper {
   constructor() {
@@ -10,6 +10,12 @@ export class StatisticsApi extends ApiWrapper {
   enrollment(year?: string) {
     return this.handleRequest<EnrollmentStatistics>(
       this._baseApi.get('/statistics/enrollment', year ? { year } : undefined),
+    );
+  }
+
+  attendance(year?: string) {
+    return this.handleRequest<AttendanceStatistics>(
+      this._baseApi.get('/statistics/attendance', year ? { year } : undefined),
     );
   }
 
