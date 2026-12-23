@@ -30,15 +30,26 @@ export const useAttendanceStatistics = (year?: string) =>
     },
   });
 
+/** Hands a file to the browser to save. */
+const saveFile = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
 /** Downloads the headcount of a school year as a spreadsheet. */
 export const useDownloadEnrollmentSheet = () =>
   useMutation<void, Error, { year: string; locale: string }>({
-    mutationFn: async ({ year, locale }) => {
-      const url = URL.createObjectURL(await statisticsApi.enrollmentSheet(year, locale));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `effectifs-${year}.xlsx`;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
+    mutationFn: async ({ year, locale }) =>
+      saveFile(await statisticsApi.enrollmentSheet(year, locale), `effectifs-${year}.xlsx`),
+  });
+
+/** Downloads the attendance of a school year as a spreadsheet. */
+export const useDownloadAttendanceSheet = () =>
+  useMutation<void, Error, { year: string; locale: string }>({
+    mutationFn: async ({ year, locale }) =>
+      saveFile(await statisticsApi.attendanceSheet(year, locale), `presences-${year}.xlsx`),
   });

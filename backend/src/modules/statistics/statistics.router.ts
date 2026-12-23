@@ -18,6 +18,12 @@ router.get('/enrollment', validate({ query: enrollmentQuerySchema }), controller
 router.get('/attendance', validate({ query: attendanceQuerySchema }), controller.attendance);
 
 router.get(
+  '/attendance/export',
+  validate({ query: enrollmentExportQuerySchema }),
+  controller.attendanceExport,
+);
+
+router.get(
   '/enrollment/export',
   validate({ query: enrollmentExportQuerySchema }),
   controller.enrollmentExport,
