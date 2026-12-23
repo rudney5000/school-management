@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { nextClassOf, nextLevelOf } from '@/modules/promotions/level-ladders';
+
+describe('the next level of a school system', () => {
+  it('follows the Congo-Brazzaville primary school, then the collège and the lycée', () => {
+    expect(nextLevelOf('COG', 'CP1')).toBe('CP2');
+    expect(nextLevelOf('COG', 'CP2')).toBe('CE1');
+    expect(nextLevelOf('COG', 'CE1')).toBe('CE2');
+    expect(nextLevelOf('COG', 'CE2')).toBe('CM1');
+    expect(nextLevelOf('COG', 'CM1')).toBe('CM2');
+    expect(nextLevelOf('COG', 'CM2')).toBe('6ème');
+    expect(nextLevelOf('COG', '3ème')).toBe('2nde');
+    expect(nextLevelOf('COG', '1ère')).toBe('Terminale');
+  });
+
+  it('has nothing after the last level', () => {
+    expect(nextLevelOf('COG', 'Terminale')).toBeNull();
+    expect(nextLevelOf('COD', '6ème année secondaire')).toBeNull();
+  });
+
+  it('follows the DRC primary and secondary years', () => {
+    expect(nextLevelOf('COD', '1ère année primaire')).toBe('2ème année primaire');
+    expect(nextLevelOf('COD', '6ème année primaire')).toBe('1ère année secondaire');
+    expect(nextLevelOf('COD', 'Secondaire 1')).toBe('2ème année secondaire');
+  });
+
+  it('reads the way people write a level', () => {
+    expect(nextLevelOf('COG', 'cm 1')).toBe('CM2');
+    expect(nextLevelOf('COG', ' Cm-2 ')).toBe('6ème');
+    expect(nextLevelOf('COG', '6e')).toBe('5ème');
+    expect(nextLevelOf('COG', 'Première')).toBe('Terminale');
+    expect(nextLevelOf('COG', 'Seconde')).toBe('1ère');
+    expect(nextLevelOf('COD', 'primaire 3')).toBe('4ème année primaire');
+  });
+
+  it('guesses nothing for an unknown country or an unknown level', () => {
+    expect(nextLevelOf('CIV', 'CM1')).toBeNull();
+    expect(nextLevelOf('COG', 'Maternelle')).toBeNull();
+    expect(nextLevelOf('COG', null)).toBeNull();
+    expect(nextLevelOf('COG', '')).toBeNull();
+  });
+});
+
+describe('the class that follows a class', () => {
+  const classes = [
+    { id: 'a1', name: '1ère Année Secondaire A', gradeLevel: 'Secondaire 1' },
+    { id: 'b1', name: '1ère Année Secondaire B', gradeLevel: 'Secondaire 1' },
+    { id: 'a2', name: '2ème Année Secondaire A', gradeLevel: 'Secondaire 2' },
+    { id: 'b2', name: '2ème Année Secondaire B', gradeLevel: 'Secondaire 2' },
+    { id: 'a3', name: '3ème Année Secondaire A', gradeLevel: 'Secondaire 3' },
+    { id: 'cm1', name: 'CM1', gradeLevel: 'CM1' },
+    { id: 'cm2', name: 'CM2', gradeLevel: 'CM2' },
+  ];
+
+  it('is the only class of the next level', () => {
+    expect(nextClassOf('COD', classes[2]!, classes)?.id).toBe('a3');
+    expect(nextClassOf('COG', classes[5]!, classes)?.id).toBe('cm2');
+  });
+
+  it('keeps the section when the next level has several classes', () => {
+    expect(nextClassOf('COD', classes[0]!, classes)?.id).toBe('a2');
+    expect(nextClassOf('COD', classes[1]!, classes)?.id).toBe('b2');
+  });
+
+  it('proposes nothing when the section cannot be told', () => {
+    const lonely = { id: 'x', name: '1ère Année Secondaire C', gradeLevel: 'Secondaire 1' };
+    expect(nextClassOf('COD', lonely, [...classes, lonely])).toBeNull();
+  });
+
+  it('proposes nothing at the last level, or when no class exists for the next one', () => {
+    expect(nextClassOf('COD', classes[4]!, classes)).toBeNull();
+    expect(nextClassOf('COG', classes[6]!, classes)).toBeNull();
+  });
+});

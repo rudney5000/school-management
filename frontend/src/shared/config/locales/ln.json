@@ -2967,6 +2967,7 @@
     "fillAll": "Bango nyonso na kalasi…",
     "leaves": "Akoki kokoba te",
     "repeats": "{{class}} (azongeli)",
+    "suggested": "Kalasi epesami: {{class}}. Okoki kobongola yango mpo na moyekoli moko na moko.",
     "alreadyPlaced": "Akomisami yambo : {{class}}",
     "summary": "{{chosen}} na {{total}} mpo na kokomisa",
     "submit": "Komisa mpo na {{year}}",

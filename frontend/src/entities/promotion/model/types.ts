@@ -10,6 +10,8 @@ export interface RosterStudent {
 /** The students of a class for the year that ends. */
 export interface Roster {
   class: { id: string; name: string };
+  /** The class of the next level in the school system of the country, when it can be told. */
+  suggestedClass: { id: string; name: string } | null;
   schoolYear: string;
   nextSchoolYear: string;
   students: RosterStudent[];

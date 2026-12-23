@@ -3,7 +3,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { and, eq } from 'drizzle-orm';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { enrollments } from '@/db/schema';
+import {
+  cities,
+  classes,
+  countries,
+  departments,
+  districts,
+  enrollments,
+  schools,
+  subSchools,
+} from '@/db/schema';
 import { bearer } from '../setup/auth';
 import {
   createClass,
@@ -187,5 +196,67 @@ describe('year-end promotion', () => {
       await promote(token, { year: '2025-2026', fromClassId: sixth.id, moves: [] }).expect(403);
     }
     await request(app).get('/api/promotions').expect(401);
+  });
+
+  describe('the class proposed for the next year', () => {
+    /** Puts the school of the tenant in a country the ladders know, whatever the test data is. */
+    const inCountry = async (subSchoolId: string, code: string) => {
+      const [existing] = await db.select().from(countries).where(eq(countries.code, code));
+      const [country] = existing
+        ? [existing]
+        : await db
+            .insert(countries)
+            .values({ name: `Country ${code}`, code })
+            .returning();
+      const [row] = await db
+        .select({ departmentId: cities.departmentId })
+        .from(subSchools)
+        .innerJoin(schools, eq(schools.id, subSchools.schoolId))
+        .innerJoin(districts, eq(districts.id, schools.districtId))
+        .innerJoin(cities, eq(cities.id, districts.cityId))
+        .where(eq(subSchools.id, subSchoolId));
+      await db
+        .update(departments)
+        .set({ countryId: country!.id })
+        .where(eq(departments.id, row!.departmentId));
+    };
+    const level = (id: string, gradeLevel: string, name?: string) =>
+      db
+        .update(classes)
+        .set({ gradeLevel, ...(name ? { name } : {}) })
+        .where(eq(classes.id, id));
+
+    it('is the class of the next level in the school system of the country', async () => {
+      await inCountry(tenant.subSchoolId, 'COG');
+      await level(sixth.id, 'CM1', 'CM1');
+      await level(seventh.id, 'CM2', 'CM2');
+      await enroll(tenant.subSchoolId, sixth.id);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.suggestedClass).toEqual({ id: seventh.id, name: 'CM2' });
+    });
+
+    it('follows the system of the country: the same levels mean nothing in another one', async () => {
+      await inCountry(tenant.subSchoolId, 'CIV');
+      await level(sixth.id, 'CM1', 'CM1');
+      await level(seventh.id, 'CM2', 'CM2');
+      await enroll(tenant.subSchoolId, sixth.id);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.suggestedClass).toBeNull();
+    });
+
+    it('proposes nothing for the last level', async () => {
+      await inCountry(tenant.subSchoolId, 'COG');
+      await level(sixth.id, 'Terminale', 'Terminale');
+      await level(seventh.id, 'CM2', 'CM2');
+      await enroll(tenant.subSchoolId, sixth.id);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.suggestedClass).toBeNull();
+    });
   });
 });
