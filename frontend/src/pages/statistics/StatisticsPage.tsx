@@ -18,6 +18,7 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { AttendanceSection } from './ui/AttendanceSection';
+import { FeesSection } from './ui/FeesSection';
 import { ResultsSection } from './ui/ResultsSection';
 import { TeachersSection } from './ui/TeachersSection';
 import {
@@ -163,6 +164,8 @@ export default function StatisticsPage() {
         <ResultsSection year={year} />
 
         <AttendanceSection year={year} />
+
+        <FeesSection year={year} />
 
         <TeachersSection year={year} />
       </main>

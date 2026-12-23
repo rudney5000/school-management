@@ -17,15 +17,38 @@ import { schoolYearMonths, YEAR } from './school-year';
 import { schoolYearOf } from '@/shared/utils/school-year';
 
 /** Money is kept with two decimals; sums are rounded so that 0.1 + 0.2 reads 0.3. */
-const money = (value: unknown): number => Math.round(Number(value ?? 0) * 100) / 100;
+export const money = (value: unknown): number => Math.round(Number(value ?? 0) * 100) / 100;
 const cents = (value: number): number => Math.round(value * 100);
 
 /** What counts toward a student's school fees: money received and not given back. */
-const isFeePayment = and(eq(payments.type, 'TUITION'), eq(payments.status, 'PAID'));
+export const isFeePayment = and(eq(payments.type, 'TUITION'), eq(payments.status, 'PAID'));
+
+/**
+ * The fee payments that are for a school year: a month of it, or the whole year when named so.
+ * A year starts in August.
+ */
+export const paidInYear = (year: string) => {
+  const first = Number(year.slice(0, 4));
+  return or(
+    and(gte(payments.feeMonth, `${first}-08`), lte(payments.feeMonth, `${first + 1}-07`)),
+    and(
+      isNull(payments.feeMonth),
+      or(
+        eq(payments.feeYear, year),
+        // Taken without naming a year (the generic payments): the year of its date.
+        and(
+          isNull(payments.feeYear),
+          gte(payments.paymentDate, new Date(Date.UTC(first, 7, 1))),
+          lt(payments.paymentDate, new Date(Date.UTC(first + 1, 7, 1))),
+        ),
+      ),
+    ),
+  );
+};
 
 export type FeeStatus = 'paid' | 'partial' | 'unpaid';
 
-const statusOf = (due: number, paid: number): FeeStatus =>
+export const statusOf = (due: number, paid: number): FeeStatus =>
   due > 0 && paid <= 0 ? 'unpaid' : paid >= due ? 'paid' : 'partial';
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
@@ -93,7 +116,6 @@ export class FeesService {
    */
   private async positionsOf(studentIds: string[], today = new Date()) {
     const year = schoolYearOf(today);
-    const first = Number(year.slice(0, 4));
     const positions = new Map<string, Position>();
     for (const id of studentIds) {
       positions.set(id, {
@@ -129,28 +151,7 @@ export class FeesService {
         total: sql<string>`sum(${payments.amount})`,
       })
       .from(payments)
-      .where(
-        and(
-          inArray(payments.studentId, studentIds),
-          isFeePayment,
-          // A month carries its year; a year's payment names it. A year starts in August.
-          or(
-            and(gte(payments.feeMonth, `${first}-08`), lte(payments.feeMonth, `${first + 1}-07`)),
-            and(
-              isNull(payments.feeMonth),
-              or(
-                eq(payments.feeYear, year),
-                // Taken without naming a year (the generic payments): the year of its date.
-                and(
-                  isNull(payments.feeYear),
-                  gte(payments.paymentDate, new Date(Date.UTC(first, 7, 1))),
-                  lt(payments.paymentDate, new Date(Date.UTC(first + 1, 7, 1))),
-                ),
-              ),
-            ),
-          ),
-        ),
-      )
+      .where(and(inArray(payments.studentId, studentIds), isFeePayment, paidInYear(year)))
       .groupBy(payments.studentId, payments.feeMonth);
     for (const row of received) {
       const position = positions.get(row.studentId)!;

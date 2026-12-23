@@ -6,8 +6,10 @@ import { db } from '@/db';
 import {
   academicPeriods,
   classes,
+  classFees,
   enrollments,
   grades,
+  payments,
   studentAttendances,
   students,
   teacherAttendances,
@@ -696,6 +698,128 @@ describe('enrollment statistics', () => {
       await request(app).get('/api/statistics/teachers').expect(401);
       await request(app)
         .get('/api/statistics/teachers?year=2026')
+        .set('Authorization', director)
+        .expect(400);
+    });
+  });
+
+  describe('fees', () => {
+    const YEAR = '2025-2026';
+    const feesOf = async (query = `?year=${YEAR}`) =>
+      (
+        await request(app)
+          .get(`/api/statistics/fees${query}`)
+          .set('Authorization', director)
+          .expect(200)
+      ).body.data;
+    const price = (classId: string, frequency: 'MONTHLY' | 'YEARLY', amount: string) =>
+      db.insert(classFees).values({
+        subSchoolId: tenant.subSchoolId,
+        classId,
+        label: `${frequency} fee`,
+        frequency,
+        amount,
+      });
+    const pay = (
+      studentId: string,
+      amount: string,
+      extra: { feeYear?: string; feeMonth?: string; status?: 'PAID' | 'PENDING' } = {},
+    ) =>
+      db.insert(payments).values({
+        studentId,
+        amount,
+        type: 'TUITION',
+        status: extra.status ?? 'PAID',
+        feeYear: extra.feeYear ?? null,
+        feeMonth: extra.feeMonth ?? null,
+      });
+
+    // The campus has set no terms: fees run from September to June, ten months.
+    it('adds up what a class owes and what it received, student by student', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      await price(klass.id, 'MONTHLY', '100.00');
+      await price(klass.id, 'YEARLY', '200.00');
+      const a = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      const b = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      // 10 x 100 + 200 = 1200 each.
+      await pay(a.id, '1200.00', { feeYear: YEAR });
+      await pay(b.id, '300.00', { feeMonth: '2025-09' });
+      await pay(b.id, '200.00', { feeMonth: '2025-10' });
+
+      const data = await feesOf();
+
+      expect(data.schoolYear).toBe(YEAR);
+      expect(data.byClass).toHaveLength(1);
+      expect(data.byClass[0]).toMatchObject({
+        classId: klass.id,
+        students: 3,
+        paid: 1,
+        partial: 1,
+        unpaid: 1,
+        due: 3600,
+        received: 1700,
+        balance: 1900,
+        collectionRate: 47.2,
+      });
+      expect(data.totals).toMatchObject({ students: 3, due: 3600, received: 1700 });
+    });
+
+    it('ignores the payments that are not for the year, or not paid', async () => {
+      const klass = await createClass(tenant.subSchoolId);
+      await price(klass.id, 'YEARLY', '500.00');
+      const a = await enroll(tenant.subSchoolId, klass.id, { schoolYear: YEAR });
+      await pay(a.id, '100.00', { feeYear: '2024-2025' });
+      await pay(a.id, '100.00', { feeMonth: '2024-10' });
+      await pay(a.id, '100.00', { feeYear: YEAR, status: 'PENDING' });
+      await pay(a.id, '50.00', { feeYear: YEAR });
+
+      const data = await feesOf();
+
+      expect(data.totals).toMatchObject({ due: 500, received: 50, unpaid: 0, partial: 1 });
+    });
+
+    it('leaves out the classes without fee lines and the students of other years', async () => {
+      const priced = await createClass(tenant.subSchoolId);
+      const free = await createClass(tenant.subSchoolId);
+      await price(priced.id, 'YEARLY', '100.00');
+      await enroll(tenant.subSchoolId, priced.id, { schoolYear: '2024-2025' });
+      await enroll(tenant.subSchoolId, free.id, { schoolYear: YEAR });
+      await enroll(tenant.subSchoolId, priced.id, { schoolYear: YEAR });
+
+      const data = await feesOf();
+
+      expect(data.byClass.map((row: { classId: string }) => row.classId)).toEqual([priced.id]);
+      expect(data.totals).toMatchObject({ students: 1, due: 100 });
+    });
+
+    it('never counts the classes of another school', async () => {
+      const other = await createTenant();
+      const theirs = await createClass(other.subSchoolId);
+      await db.insert(classFees).values({
+        subSchoolId: other.subSchoolId,
+        classId: theirs.id,
+        label: 'Fees',
+        amount: '100.00',
+      });
+      await enroll(other.subSchoolId, theirs.id, { schoolYear: YEAR });
+
+      const data = await feesOf();
+
+      expect(data.byClass).toEqual([]);
+      expect(data.totals).toMatchObject({ students: 0, due: 0, collectionRate: null });
+    });
+
+    it('is for the administration only, and refuses a malformed year', async () => {
+      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+        await request(app)
+          .get('/api/statistics/fees')
+          .set('Authorization', await tokenFor(tenant, role))
+          .expect(403);
+      }
+      await request(app).get('/api/statistics/fees').expect(401);
+      await request(app)
+        .get('/api/statistics/fees?year=2026')
         .set('Authorization', director)
         .expect(400);
     });

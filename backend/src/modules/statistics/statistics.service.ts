@@ -2,8 +2,10 @@ import { and, asc, between, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   classes,
+  classFees,
   enrollments,
   isActiveEnrollment,
+  payments,
   studentAttendances,
   students,
   teacherAttendances,
@@ -11,6 +13,14 @@ import {
   teachers,
 } from '@/db/schema';
 import { classesByTeacher } from '@/modules/classes/class-links';
+import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
+import {
+  FeesService,
+  isFeePayment,
+  money,
+  paidInYear,
+  statusOf,
+} from '@/modules/fees/fees.service';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
 import { yearPercentages } from '@/modules/grading/year-percentage';
 import { schoolYearOf } from '@/shared/utils/school-year';
@@ -161,6 +171,52 @@ export type TeacherStatistics = {
   /** The attendance of all the teachers over the school year. */
   attendance: AttendanceCounts;
   teachers: TeacherRow[];
+};
+
+export type FeeCollection = {
+  /** Students owing fees: those enrolled that year in a class with fee lines. */
+  students: number;
+  /** Students who paid all they owe, some of it, none of it. */
+  paid: number;
+  partial: number;
+  unpaid: number;
+  due: number;
+  received: number;
+  balance: number;
+  /** received / due in percent, one decimal; null when nothing is due. */
+  collectionRate: number | null;
+};
+
+export type ClassFees = FeeCollection & {
+  classId: string;
+  name: string;
+  gradeLevel: string | null;
+};
+
+export type FeeStatistics = {
+  schoolYear: string;
+  currency: string;
+  totals: FeeCollection;
+  byClass: ClassFees[];
+};
+
+const noFees = (): FeeCollection => ({
+  students: 0,
+  paid: 0,
+  partial: 0,
+  unpaid: 0,
+  due: 0,
+  received: 0,
+  balance: 0,
+  collectionRate: null,
+});
+
+const closeFees = (fees: FeeCollection): FeeCollection => {
+  fees.due = money(fees.due);
+  fees.received = money(fees.received);
+  fees.balance = money(fees.due - fees.received);
+  fees.collectionRate = fees.due === 0 ? null : Math.round((fees.received / fees.due) * 1000) / 10;
+  return fees;
 };
 
 export class StatisticsService {
@@ -485,6 +541,108 @@ export class StatisticsService {
       byContract: [...contracts].map(([contractType, counts]) => ({ contractType, ...counts })),
       attendance: closeCounts(everyone),
       teachers: rows,
+    };
+  }
+
+  /**
+   * What each class owes in school fees for a school year, and what was received. A student owes
+   * the fee lines of the class they were enrolled in that year: each monthly line for every month
+   * of the year, each yearly line once. What they paid is counted the way the fees screen counts it.
+   */
+  async fees(subSchoolId: string, year?: string): Promise<FeeStatistics> {
+    const schoolYear = year ?? schoolYearOf(new Date());
+    const first = Number(schoolYear.slice(0, 4));
+
+    const [months, identity, lines, enrolled] = await Promise.all([
+      new FeesService().monthsOf(subSchoolId, new Date(Date.UTC(first, 8, 1))),
+      schoolIdentity(subSchoolId),
+      db
+        .select({
+          classId: classFees.classId,
+          frequency: classFees.frequency,
+          total: sql<string>`sum(${classFees.amount})`,
+        })
+        .from(classFees)
+        .where(eq(classFees.subSchoolId, subSchoolId))
+        .groupBy(classFees.classId, classFees.frequency),
+      db
+        .select({
+          studentId: enrollments.studentId,
+          classId: classes.id,
+          name: classes.name,
+          gradeLevel: classes.gradeLevel,
+        })
+        .from(classes)
+        .innerJoin(
+          enrollments,
+          and(
+            eq(enrollments.classId, classes.id),
+            eq(enrollments.schoolYear, schoolYear),
+            isActiveEnrollment(),
+          ),
+        )
+        .where(eq(classes.subSchoolId, subSchoolId)),
+    ]);
+
+    const perStudent = new Map<string, number>();
+    for (const line of lines) {
+      const amount = Number(line.total) * (line.frequency === 'MONTHLY' ? months.length : 1);
+      perStudent.set(line.classId, (perStudent.get(line.classId) ?? 0) + amount);
+    }
+
+    const received = new Map<string, number>();
+    if (enrolled.length > 0) {
+      const rows = await db
+        .select({ studentId: payments.studentId, total: sql<string>`sum(${payments.amount})` })
+        .from(payments)
+        .where(
+          and(
+            inArray(
+              payments.studentId,
+              enrolled.map((row) => row.studentId),
+            ),
+            isFeePayment,
+            paidInYear(schoolYear),
+          ),
+        )
+        .groupBy(payments.studentId);
+      for (const row of rows) received.set(row.studentId, money(row.total));
+    }
+
+    const totals = noFees();
+    const classesOf = new Map<string, ClassFees>();
+    for (const row of enrolled) {
+      const due = perStudent.get(row.classId) ?? 0;
+      // A class without fee lines owes nothing: its students are not part of the collection.
+      if (due === 0) continue;
+      const paid = received.get(row.studentId) ?? 0;
+      const status = statusOf(due, paid);
+
+      const klass = classesOf.get(row.classId) ?? {
+        classId: row.classId,
+        name: row.name,
+        gradeLevel: row.gradeLevel,
+        ...noFees(),
+      };
+      for (const target of [klass, totals]) {
+        target.students += 1;
+        target[status] += 1;
+        target.due += due;
+        target.received += paid;
+      }
+      classesOf.set(row.classId, klass);
+    }
+
+    return {
+      schoolYear,
+      currency: identity?.currency ?? '',
+      totals: closeFees(totals),
+      byClass: [...classesOf.values()]
+        .map((row) => ({ ...row, ...closeFees(row) }))
+        .sort(
+          (a, b) =>
+            (a.gradeLevel ?? '').localeCompare(b.gradeLevel ?? '') || a.name.localeCompare(b.name),
+        ),
     };
   }
 }
