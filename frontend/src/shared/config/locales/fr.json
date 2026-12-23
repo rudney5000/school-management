@@ -2958,6 +2958,7 @@
     "belowPass": "Sous le seuil de réussite de l'école",
     "alreadyPlaced": "Déjà inscrit : {{class}}",
     "summary": "{{chosen}} sur {{total}} décidés",
+    "allSettled": "Tous les élèves de cette classe ont déjà une place ou une décision pour {{year}}.",
     "submit": "Valider pour {{year}}",
     "done": "{{created}} élève(s) inscrit(s) pour {{year}}, {{departed}} sortie(s) notée(s).",
     "failed": "Impossible d'enregistrer les décisions."

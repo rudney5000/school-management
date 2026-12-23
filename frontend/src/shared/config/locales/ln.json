@@ -2974,6 +2974,7 @@
     "belowPass": "Na nse ya ndelo ya kolonga ya kelasi",
     "alreadyPlaced": "Akomisami yambo : {{class}}",
     "summary": "{{chosen}} na {{total}} ekanisami",
+    "allSettled": "Bana nyonso ya kalasi oyo bazali na esika to na likanisi mpo na {{year}}.",
     "submit": "Kondima mpo na {{year}}",
     "done": "Bana {{created}} bakomisami mpo na {{year}}, bato {{departed}} bakei.",
     "failed": "Makanisi ekomami te."

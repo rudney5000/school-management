@@ -293,12 +293,16 @@ export default function PromotionsPage() {
 
                 <div className="flex items-center justify-between gap-3 p-4 sm:p-5">
                   <p className="text-sm text-muted-foreground">
-                    {t('promotions.summary', { chosen: decided.length, total: open.length })}
+                    {open.length === 0
+                      ? t('promotions.allSettled', { year: roster.nextSchoolYear })
+                      : t('promotions.summary', { chosen: decided.length, total: open.length })}
                   </p>
-                  <Button onClick={submit} disabled={decided.length === 0 || promote.isPending}>
-                    {promote.isPending && <Spinner />}
-                    {t('promotions.submit', { year: roster.nextSchoolYear })}
-                  </Button>
+                  {open.length > 0 && (
+                    <Button onClick={submit} disabled={decided.length === 0 || promote.isPending}>
+                      {promote.isPending && <Spinner />}
+                      {t('promotions.submit', { year: roster.nextSchoolYear })}
+                    </Button>
+                  )}
                 </div>
               </section>
             )}

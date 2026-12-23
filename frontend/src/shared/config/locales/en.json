@@ -2964,6 +2964,7 @@
     "belowPass": "Below the pass mark of the school",
     "alreadyPlaced": "Already enrolled: {{class}}",
     "summary": "{{chosen}} of {{total}} decided",
+    "allSettled": "Every student of this class already has a place or a decision for {{year}}.",
     "submit": "Confirm for {{year}}",
     "done": "{{created}} student(s) enrolled for {{year}}, {{departed}} departure(s) recorded.",
     "failed": "The decisions could not be saved."
