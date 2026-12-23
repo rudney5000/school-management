@@ -107,14 +107,21 @@ function Set-ServiceDefaults([string]$Name, [string]$DisplayName, [string]$Descr
 }
 
 # The address the other workstations reach this PC at: an adapter that is up,
-# has a gateway (the school's box) and is not a VM's or a VPN's.
+# has a gateway (the school's box) and is a real network card, not a VM's or a
+# VPN's. A VPN's tunnel (Happ, Xray, Wintun, WireGuard...) also gets a gateway
+# and an address, but nobody else on the network can reach it.
 function Find-SchoolAddress {
-  $virtual = '^(vEthernet|VirtualBox|VMware|Hyper-V|Tailscale|ZeroTier|WireGuard|OpenVPN|Outline|TAP|Npcap)'
-  $found = @(Get-NetIPConfiguration |
+  $virtual = '^(vEthernet|VirtualBox|VMware|Hyper-V|Tailscale|ZeroTier|WireGuard|OpenVPN|Outline|TAP|Npcap|Wintun|Xray|Happ|V2Ray|Clash|sing-box|Nekoray|Proton|NordLynx|Cisco AnyConnect|Fortinet|Check Point)'
+  $candidates = @(Get-NetIPConfiguration |
       Where-Object {
         $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' -and
         $_.InterfaceAlias -notmatch $virtual -and $_.NetAdapter.InterfaceDescription -notmatch $virtual
-      } |
+      })
+  # Windows knows which adapters are real hardware: prefer them, and fall back
+  # on the name filter alone if a driver does not say.
+  $physical = @($candidates | Where-Object { $_.NetAdapter.HardwareInterface })
+  if ($physical.Count -gt 0) { $candidates = $physical }
+  $found = @($candidates |
       ForEach-Object { $_.IPv4Address.IPAddress } |
       Where-Object { $_ -and $_ -notlike '169.254.*' })
   if ($found.Count -eq 0) {
@@ -259,6 +266,12 @@ function Step-Database {
     ) | Out-Null
     $passwordFile = Join-Path $DataDir 'db-password.tmp'
     Write-TextFile $passwordFile $DbPassword
+    # The data folder is closed to everyone but the administrators group, and
+    # initdb runs without that group's rights: it could not read this file
+    # ("Permission denied"). It is this user's own, for the length of initdb only.
+    Invoke-Native 'Les droits du fichier du mot de passe' 'icacls.exe' @(
+      $passwordFile, '/grant', "*$($me):R", '/Q'
+    ) | Out-Null
     try {
       # French collation (ICU), so that names sort as the school expects.
       Invoke-Native 'La création de la base' (Join-Path $bin 'initdb.exe') @(
