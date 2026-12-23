@@ -2952,6 +2952,7 @@
     "table": {
       "title": "Students for {{year}}",
       "student": "Student",
+      "result": "Result {{year}}",
       "next": "Class in {{year}}"
     },
     "fillAll": "Everyone in class…",
@@ -2960,6 +2961,7 @@
     "left": "Left the school",
     "repeats": "{{class}} (repeats)",
     "suggested": "Proposed class: {{class}}. You can change it for each student.",
+    "belowPass": "Below the pass mark of the school",
     "alreadyPlaced": "Already enrolled: {{class}}",
     "summary": "{{chosen}} of {{total}} decided",
     "submit": "Confirm for {{year}}",

@@ -1,8 +1,10 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import {
+  academicPeriods,
   cities,
   classes,
+  councilDecisions,
   countries,
   departments,
   districts,
@@ -13,6 +15,9 @@ import {
   subSchools,
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolYearOf } from '@/shared/utils/school-year';
+import { gradingScaleOf } from '@/modules/grading/grading.service';
+import { yearPercentage } from '@/modules/grading/year-percentage';
 import { isLastLevel, nextClassOf } from './level-ladders';
 import type { PromoteDto } from './promotions.schema';
 
@@ -27,6 +32,10 @@ export type RosterStudent = {
   firstName: string;
   lastName: string;
   gender: 'male' | 'female';
+  /** The percentage of the year, or null unless every course is graded in every period of it. */
+  yearPercent: number | null;
+  /** What the class council decided in the last term of the year, as the school wrote it. */
+  councilDecision: string | null;
   /** What was already decided for the student at the end of this year, if anything. */
   outcome: 'promoted' | 'repeated' | 'graduated' | 'left' | null;
   /** Where the student is already placed for the next year, if anywhere. */
@@ -39,6 +48,8 @@ export type Roster = {
   suggestedClass: { id: string; name: string } | null;
   /** Nothing follows the level of this class in the school system: its students graduate. */
   lastLevel: boolean;
+  /** How the school reads results: the unit they are shown in, and the pass mark in percent. */
+  scale: { display: 'percent' | 'out_of_20'; passPercent: number };
   schoolYear: string;
   nextSchoolYear: string;
   students: RosterStudent[];
@@ -93,6 +104,31 @@ export class PromotionsService {
     };
   }
 
+  /** The last council decision of the year for each student: later terms replace earlier ones. */
+  private async councilDecisionsOf(subSchoolId: string, studentIds: string[], year: string) {
+    if (studentIds.length === 0) return new Map<string, string>();
+    const rows = await db
+      .select({
+        studentId: councilDecisions.studentId,
+        decision: councilDecisions.decision,
+        startDate: academicPeriods.startDate,
+      })
+      .from(councilDecisions)
+      .innerJoin(academicPeriods, eq(academicPeriods.id, councilDecisions.academicPeriodId))
+      .where(
+        and(
+          eq(councilDecisions.subSchoolId, subSchoolId),
+          inArray(councilDecisions.studentId, studentIds),
+        ),
+      )
+      .orderBy(asc(academicPeriods.startDate));
+    const latest = new Map<string, string>();
+    for (const row of rows) {
+      if (schoolYearOf(row.startDate) === year) latest.set(row.studentId, row.decision);
+    }
+    return latest;
+  }
+
   /** The students of a class for the year that ends, and where each already goes next. */
   async roster(subSchoolId: string, classId: string, year: string): Promise<Roster> {
     const klass = await this.ownClass(classId, subSchoolId);
@@ -116,6 +152,16 @@ export class PromotionsService {
         ),
       )
       .orderBy(asc(students.lastName), asc(students.firstName));
+
+    const scale = await gradingScaleOf(subSchoolId);
+    const percents = await Promise.all(
+      rows.map((row) => yearPercentage(subSchoolId, row.studentId, classId, year, scale.weighted)),
+    );
+    const decisions = await this.councilDecisionsOf(
+      subSchoolId,
+      rows.map((row) => row.studentId),
+      year,
+    );
 
     const next = nextSchoolYear(year);
     const placed = rows.length
@@ -144,12 +190,15 @@ export class PromotionsService {
     return {
       class: { id: klass.id, name: klass.name },
       ...(await this.nextOf(subSchoolId, klass)),
+      scale: { display: scale.display, passPercent: scale.passPercent },
       schoolYear: year,
       nextSchoolYear: next,
-      students: rows.map((row) => {
+      students: rows.map((row, index) => {
         const place = placedBy.get(row.studentId);
         return {
           ...row,
+          yearPercent: percents[index] ?? null,
+          councilDecision: decisions.get(row.studentId) ?? null,
           next: place
             ? {
                 enrollmentId: place.enrollmentId,

@@ -19,7 +19,7 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { useClasses } from '@entities/class';
-import { usePromote, useRoster } from '@entities/promotion';
+import { formatResult, usePromote, useRoster } from '@entities/promotion';
 import { recentSchoolYears } from '@entities/statistics';
 
 /** Nothing is decided for the student yet: they are not in the request. */
@@ -206,6 +206,9 @@ export default function PromotionsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('promotions.table.student')}</TableHead>
+                      <TableHead className="w-40">
+                        {t('promotions.table.result', { year: roster.schoolYear })}
+                      </TableHead>
                       <TableHead className="w-72">
                         {t('promotions.table.next', { year: roster.nextSchoolYear })}
                       </TableHead>
@@ -216,6 +219,31 @@ export default function PromotionsPage() {
                       <TableRow key={student.studentId}>
                         <TableCell className="font-medium">
                           {student.lastName} {student.firstName}
+                        </TableCell>
+                        <TableCell>
+                          {student.yearPercent === null ? (
+                            <span className="text-sm text-muted-foreground">—</span>
+                          ) : (
+                            <span
+                              className={
+                                student.yearPercent < roster.scale.passPercent
+                                  ? 'text-sm font-medium text-destructive'
+                                  : 'text-sm font-medium'
+                              }
+                              title={
+                                student.yearPercent < roster.scale.passPercent
+                                  ? t('promotions.belowPass')
+                                  : undefined
+                              }
+                            >
+                              {formatResult(student.yearPercent, roster.scale.display)}
+                            </span>
+                          )}
+                          {student.councilDecision && (
+                            <p className="text-xs text-muted-foreground">
+                              {student.councilDecision}
+                            </p>
+                          )}
                         </TableCell>
                         <TableCell>
                           {student.next ? (

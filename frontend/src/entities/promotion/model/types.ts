@@ -3,6 +3,10 @@ export interface RosterStudent {
   firstName: string;
   lastName: string;
   gender: 'male' | 'female';
+  /** The percentage of the year, or null unless every course is graded in every period of it. */
+  yearPercent: number | null;
+  /** What the class council decided in the last term of the year, as the school wrote it. */
+  councilDecision: string | null;
   /** What was already decided for the student at the end of this year, if anything. */
   outcome: 'promoted' | 'repeated' | 'graduated' | 'left' | null;
   /** Where the student is already placed for the next year, if anywhere. */
@@ -16,6 +20,8 @@ export interface Roster {
   suggestedClass: { id: string; name: string } | null;
   /** Nothing follows the level of this class in the school system: its students graduate. */
   lastLevel: boolean;
+  /** How the school reads results: the unit they are shown in, and the pass mark in percent. */
+  scale: { display: 'percent' | 'out_of_20'; passPercent: number };
   schoolYear: string;
   nextSchoolYear: string;
   students: RosterStudent[];

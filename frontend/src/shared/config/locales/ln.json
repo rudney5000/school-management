@@ -2962,6 +2962,7 @@
     "table": {
       "title": "Bana mpo na {{year}}",
       "student": "Mwana",
+      "result": "Libanda {{year}}",
       "next": "Kalasi na {{year}}"
     },
     "fillAll": "Bango nyonso na kalasi…",
@@ -2970,6 +2971,7 @@
     "left": "Abimi na kelasi",
     "repeats": "{{class}} (azongeli)",
     "suggested": "Kalasi epesami: {{class}}. Okoki kobongola yango mpo na moyekoli moko na moko.",
+    "belowPass": "Na nse ya ndelo ya kolonga ya kelasi",
     "alreadyPlaced": "Akomisami yambo : {{class}}",
     "summary": "{{chosen}} na {{total}} ekanisami",
     "submit": "Kondima mpo na {{year}}",

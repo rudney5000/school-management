@@ -2946,6 +2946,7 @@
     "table": {
       "title": "Élèves pour {{year}}",
       "student": "Élève",
+      "result": "Résultat {{year}}",
       "next": "Classe en {{year}}"
     },
     "fillAll": "Tous dans la classe…",
@@ -2954,6 +2955,7 @@
     "left": "A quitté l'école",
     "repeats": "{{class}} (redouble)",
     "suggested": "Classe proposée : {{class}}. Vous pouvez la changer pour chaque élève.",
+    "belowPass": "Sous le seuil de réussite de l'école",
     "alreadyPlaced": "Déjà inscrit : {{class}}",
     "summary": "{{chosen}} sur {{total}} décidés",
     "submit": "Valider pour {{year}}",
