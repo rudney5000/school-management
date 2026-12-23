@@ -4,6 +4,7 @@ import type {
   AttendanceStatistics,
   EnrollmentStatistics,
   ResultStatistics,
+  TeacherStatistics,
 } from '@entities/statistics/model/types';
 
 export class StatisticsApi extends ApiWrapper {
@@ -26,6 +27,12 @@ export class StatisticsApi extends ApiWrapper {
   results(year?: string) {
     return this.handleRequest<ResultStatistics>(
       this._baseApi.get('/statistics/results', year ? { year } : undefined),
+    );
+  }
+
+  teachers(year?: string) {
+    return this.handleRequest<TeacherStatistics>(
+      this._baseApi.get('/statistics/teachers', year ? { year } : undefined),
     );
   }
 

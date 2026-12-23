@@ -8,6 +8,7 @@ import {
   enrollmentExportQuerySchema,
   enrollmentQuerySchema,
   resultsQuerySchema,
+  teachersQuerySchema,
 } from './statistics.schema';
 
 const router = Router();
@@ -31,6 +32,8 @@ router.get(
   validate({ query: enrollmentExportQuerySchema }),
   controller.attendanceExport,
 );
+
+router.get('/teachers', validate({ query: teachersQuerySchema }), controller.teachers);
 
 router.get(
   '/enrollment/export',

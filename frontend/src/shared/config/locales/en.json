@@ -2964,6 +2964,30 @@
       "passRate": "Success rate",
       "none": "No student has a complete result for {{year}} yet.",
       "loadFailed": "The results could not be loaded."
+    },
+    "teachers": {
+      "title": "Teachers",
+      "subtitle": "The teaching staff of the school as it is today (the active teachers). Only the attendance follows the school year chosen, from August to July.",
+      "headcount": "Teachers",
+      "weeklyHours": "Hours per week",
+      "averageExperience": "Average experience",
+      "years": "{{count}} years",
+      "byContract": "By contract type",
+      "contract": "Contract",
+      "noContract": "No contract",
+      "contractTypes": {
+        "permanent": "Permanent",
+        "fixed_term": "Fixed term",
+        "part_time": "Part time"
+      },
+      "list": "Detail by teacher",
+      "teacher": "Teacher",
+      "gender": "Gender",
+      "hours": "Hours",
+      "classes": "Classes",
+      "rate": "Attendance rate",
+      "none": "No active teacher in this school.",
+      "loadFailed": "The teachers could not be loaded."
     }
   },
   "promotions": {

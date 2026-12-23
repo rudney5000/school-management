@@ -85,3 +85,35 @@ export interface ResultStatistics {
   byLevel: LevelResults[];
   byClass: ClassResults[];
 }
+
+export type ContractType = 'permanent' | 'fixed_term' | 'part_time';
+
+export interface TeacherRow {
+  teacherId: string;
+  name: string;
+  gender: 'male' | 'female';
+  contractType: ContractType | null;
+  weeklyHours: number | null;
+  /** Classes the teacher is in the timetable of, or teaches a course of. */
+  classes: number;
+  attendance: AttendanceCounts;
+}
+
+export interface ContractCount extends GenderCount {
+  contractType: ContractType | null;
+}
+
+/** The active teachers of a sub-school, with their attendance over a school year. */
+export interface TeacherStatistics {
+  schoolYear: string;
+  from: string;
+  to: string;
+  totals: GenderCount & {
+    weeklyHours: number;
+    /** Years, one decimal; null without teachers. */
+    averageExperience: number | null;
+  };
+  byContract: ContractCount[];
+  attendance: AttendanceCounts;
+  teachers: TeacherRow[];
+}

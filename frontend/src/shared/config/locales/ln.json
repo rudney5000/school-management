@@ -2974,6 +2974,30 @@
       "passRate": "Motango ya bolekisi",
       "none": "Mwana moko te azali naino na mbuma mobimba mpo na {{year}}.",
       "loadFailed": "Mbuma emonani te."
+    },
+    "teachers": {
+      "title": "Bateyi",
+      "subtitle": "Bateyi ya lekolo lelo oyo (bateyi oyo bazali kosala). Kaka bozali elandi mobu ya kelasi poli ya mwambe tii nsambo.",
+      "headcount": "Bateyi",
+      "weeklyHours": "Ngonga na poso",
+      "averageExperience": "Boyebi ya katikati",
+      "years": "{{count}} mbula",
+      "byContract": "Na lolenge ya kontra",
+      "contract": "Kontra",
+      "noContract": "Kontra te",
+      "contractTypes": {
+        "permanent": "Ya pérmanan",
+        "fixed_term": "Ya ntango moke",
+        "part_time": "Ya ngonga moke"
+      },
+      "list": "Na mosusu na mosusu",
+      "teacher": "Moteyi",
+      "gender": "Mobali to mwasi",
+      "hours": "Ngonga",
+      "classes": "Kalasi",
+      "rate": "Motango ya bozali",
+      "none": "Moteyi moko te azali kosala na lekolo oyo.",
+      "loadFailed": "Bateyi emonani te."
     }
   },
   "promotions": {

@@ -17,6 +17,9 @@ export const attendanceQuerySchema = enrollmentQuerySchema;
 /** The results are read over a school year, as the headcount is. */
 export const resultsQuerySchema = enrollmentQuerySchema;
 
+/** The staff is read as it is today; its attendance over a school year. */
+export const teachersQuerySchema = enrollmentQuerySchema;
+
 export const enrollmentExportQuerySchema = enrollmentQuerySchema.extend({
   /** The language of the sheet names and headings. */
   locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr'),

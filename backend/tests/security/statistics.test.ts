@@ -10,6 +10,9 @@ import {
   grades,
   studentAttendances,
   students,
+  teacherAttendances,
+  teacherSchools,
+  teachers,
 } from '@/db/schema';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { bearer } from '../setup/auth';
@@ -17,6 +20,7 @@ import { classWithGrades } from '../setup/documents';
 import {
   createClass,
   createStudent,
+  createTeacherIn,
   createTenant,
   createUser,
   type Tenant,
@@ -550,6 +554,117 @@ describe('enrollment statistics', () => {
       await request(app).get('/api/statistics/results').expect(401);
       await request(app)
         .get('/api/statistics/results?year=2026')
+        .set('Authorization', director)
+        .expect(400);
+    });
+  });
+
+  describe('teachers', () => {
+    const YEAR = '2025-2026';
+    const teachersOf = async (query = `?year=${YEAR}`) =>
+      (
+        await request(app)
+          .get(`/api/statistics/teachers${query}`)
+          .set('Authorization', director)
+          .expect(200)
+      ).body.data;
+    const present = (teacherId: string, date: string, status: 'PRESENT' | 'ABSENT' | 'LATE') =>
+      db.insert(teacherAttendances).values({
+        subSchoolId: tenant.subSchoolId,
+        teacherId,
+        date,
+        status,
+      });
+
+    it('counts the active teachers by gender and by contract, with their hours', async () => {
+      const a = await createTeacherIn(tenant.subSchoolId);
+      const b = await createTeacherIn(tenant.subSchoolId);
+      const c = await createTeacherIn(tenant.subSchoolId);
+      await db
+        .update(teachers)
+        .set({ gender: 'male', yearsOfExperience: 10 })
+        .where(eq(teachers.id, b.teacher.id));
+      await db.update(teachers).set({ yearsOfExperience: 5 }).where(eq(teachers.id, a.teacher.id));
+      await db
+        .update(teacherSchools)
+        .set({ contractType: 'permanent', weeklyHours: 20 })
+        .where(eq(teacherSchools.teacherId, a.teacher.id));
+      await db
+        .update(teacherSchools)
+        .set({ contractType: 'permanent', weeklyHours: 10 })
+        .where(eq(teacherSchools.teacherId, b.teacher.id));
+      await db
+        .update(teacherSchools)
+        .set({ contractType: 'part_time' })
+        .where(eq(teacherSchools.teacherId, c.teacher.id));
+
+      const data = await teachersOf();
+
+      expect(data.totals).toMatchObject({ male: 1, female: 2, total: 3, weeklyHours: 30 });
+      expect(data.totals.averageExperience).toBe(5);
+      const contract = (type: string | null) =>
+        data.byContract.find((row: { contractType: string | null }) => row.contractType === type);
+      expect(contract('permanent')).toMatchObject({ male: 1, female: 1, total: 2 });
+      expect(contract('part_time')).toMatchObject({ male: 0, female: 1, total: 1 });
+      expect(data.teachers).toHaveLength(3);
+    });
+
+    it('leaves out the inactive teachers and those of another school', async () => {
+      const kept = await createTeacherIn(tenant.subSchoolId);
+      const gone = await createTeacherIn(tenant.subSchoolId);
+      await db
+        .update(teacherSchools)
+        .set({ isActive: false })
+        .where(eq(teacherSchools.teacherId, gone.teacher.id));
+      const other = await createTenant();
+      await createTeacherIn(other.subSchoolId);
+
+      const data = await teachersOf();
+
+      expect(data.teachers.map((row: { teacherId: string }) => row.teacherId)).toEqual([
+        kept.teacher.id,
+      ]);
+      expect(data.totals.total).toBe(1);
+    });
+
+    it('counts the attendance of each teacher inside the school year only', async () => {
+      const a = await createTeacherIn(tenant.subSchoolId);
+      await present(a.teacher.id, '2025-09-01', 'PRESENT');
+      await present(a.teacher.id, '2025-09-02', 'LATE');
+      await present(a.teacher.id, '2025-09-03', 'ABSENT');
+      await present(a.teacher.id, '2025-09-04', 'PRESENT');
+      await present(a.teacher.id, '2026-09-01', 'ABSENT');
+
+      const data = await teachersOf();
+
+      expect(data.teachers[0].attendance).toMatchObject({
+        present: 2,
+        late: 1,
+        absent: 1,
+        total: 4,
+        presenceRate: 75,
+      });
+      expect(data.attendance.total).toBe(4);
+    });
+
+    it('handles a school without teachers', async () => {
+      const data = await teachersOf();
+
+      expect(data.totals).toMatchObject({ total: 0, weeklyHours: 0, averageExperience: null });
+      expect(data.byContract).toEqual([]);
+      expect(data.teachers).toEqual([]);
+    });
+
+    it('is for the administration only, and refuses a malformed year', async () => {
+      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+        await request(app)
+          .get('/api/statistics/teachers')
+          .set('Authorization', await tokenFor(tenant, role))
+          .expect(403);
+      }
+      await request(app).get('/api/statistics/teachers').expect(401);
+      await request(app)
+        .get('/api/statistics/teachers?year=2026')
         .set('Authorization', director)
         .expect(400);
     });

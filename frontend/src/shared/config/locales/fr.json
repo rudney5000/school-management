@@ -2958,6 +2958,30 @@
       "passRate": "Taux de réussite",
       "none": "Aucun élève n'a encore de résultat complet pour {{year}}.",
       "loadFailed": "Impossible de charger les résultats."
+    },
+    "teachers": {
+      "title": "Enseignants",
+      "subtitle": "Le personnel enseignant de l'établissement tel qu'il est aujourd'hui (les enseignants actifs). Seules les présences suivent l'année scolaire choisie, d'août à juillet.",
+      "headcount": "Enseignants",
+      "weeklyHours": "Heures par semaine",
+      "averageExperience": "Expérience moyenne",
+      "years": "{{count}} ans",
+      "byContract": "Par type de contrat",
+      "contract": "Contrat",
+      "noContract": "Sans contrat",
+      "contractTypes": {
+        "permanent": "Permanent",
+        "fixed_term": "Durée déterminée",
+        "part_time": "Temps partiel"
+      },
+      "list": "Détail par enseignant",
+      "teacher": "Enseignant",
+      "gender": "Genre",
+      "hours": "Heures",
+      "classes": "Classes",
+      "rate": "Taux de présence",
+      "none": "Aucun enseignant actif dans cet établissement.",
+      "loadFailed": "Impossible de charger les enseignants."
     }
   },
   "promotions": {
