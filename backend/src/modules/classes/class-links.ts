@@ -5,7 +5,7 @@ import {
   classes,
   courses,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
   schedules,
   students,
   teachers,
@@ -92,21 +92,25 @@ export const classesByTeacher = async (subSchoolId: string): Promise<Map<string,
   return result;
 };
 
-/** Number of enrolled students per class (archived enrollments and deleted students excluded). */
+/**
+ * Number of enrolled students per class, for this year (archived enrollments, those of other
+ * years and deleted students excluded).
+ */
 export const studentCountByClass = async (subSchoolId: string): Promise<Map<string, number>> => {
   const rows = await db
     .select({ classId: enrollments.classId, count: sql<number>`count(*)::int` })
     .from(enrollments)
     .innerJoin(students, eq(enrollments.studentId, students.id))
     .where(
-      and(isActiveEnrollment(), eq(students.subSchoolId, subSchoolId), isNull(students.deletedAt)),
+      and(isCurrentEnrollment(), eq(students.subSchoolId, subSchoolId), isNull(students.deletedAt)),
     )
     .groupBy(enrollments.classId);
   return new Map(rows.map((r) => [r.classId, r.count]));
 };
 
 /**
- * Current class of each student: the most recent enrollment still in effect.
+ * Current class of each student: the one of this year, or the last one until they are enrolled
+ * again.
  * Only the given students are looked up.
  */
 export const currentClassByStudent = async (
@@ -119,7 +123,7 @@ export const currentClassByStudent = async (
     .select({ studentId: enrollments.studentId, id: classes.id, name: classes.name })
     .from(enrollments)
     .innerJoin(classes, eq(enrollments.classId, classes.id))
-    .where(and(isActiveEnrollment(), inArray(enrollments.studentId, studentIds)))
+    .where(and(isCurrentEnrollment(), inArray(enrollments.studentId, studentIds)))
     .orderBy(enrollments.enrollmentDate);
 
   // Ordered oldest to newest: the last row wins.
