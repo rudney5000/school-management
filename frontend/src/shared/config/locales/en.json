@@ -2965,7 +2965,7 @@
   },
   "statistics": {
     "title": "Statistics",
-    "subtitle": "The headcount, the results and the attendance of the school for a school year, by level and by class.",
+    "subtitle": "The headcount, results, attendance, school fees and teachers of the school for a school year, by level and by class.",
     "schoolYear": "School year",
     "export": "Export to Excel",
     "exportFailed": "The file could not be exported.",
