@@ -2982,6 +2982,20 @@
       "rate": "Taux de présence",
       "none": "Aucun enseignant actif dans cet établissement.",
       "loadFailed": "Impossible de charger les enseignants."
+    },
+    "fees": {
+      "title": "Frais de scolarité",
+      "subtitle": "Ce que chaque classe doit et ce qui a été encaissé sur l'année scolaire. Un élève doit les frais de la classe où il était inscrit cette année-là : chaque frais mensuel pour tous les mois de l'année, chaque frais annuel une fois. Les classes sans frais ne sont pas comptées.",
+      "collected": "Encaissé",
+      "due": "À encaisser",
+      "balance": "Reste dû",
+      "rate": "Taux de recouvrement",
+      "students": "Élèves",
+      "paid": "Soldés",
+      "partial": "Partiels",
+      "unpaid": "Impayés",
+      "none": "Aucun frais n'est défini pour les classes de {{year}}.",
+      "loadFailed": "Impossible de charger les frais de scolarité."
     }
   },
   "promotions": {

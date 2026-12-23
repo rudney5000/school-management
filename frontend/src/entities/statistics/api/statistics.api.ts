@@ -3,6 +3,7 @@ import { baseApi } from '@shared/api/instance';
 import type {
   AttendanceStatistics,
   EnrollmentStatistics,
+  FeeStatistics,
   ResultStatistics,
   TeacherStatistics,
 } from '@entities/statistics/model/types';
@@ -27,6 +28,12 @@ export class StatisticsApi extends ApiWrapper {
   results(year?: string) {
     return this.handleRequest<ResultStatistics>(
       this._baseApi.get('/statistics/results', year ? { year } : undefined),
+    );
+  }
+
+  fees(year?: string) {
+    return this.handleRequest<FeeStatistics>(
+      this._baseApi.get('/statistics/fees', year ? { year } : undefined),
     );
   }
 

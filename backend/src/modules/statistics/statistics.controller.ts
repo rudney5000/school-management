@@ -29,6 +29,12 @@ export class StatisticsController {
     respond(res, await this.service.results(subSchoolId, year));
   });
 
+  fees = asyncHandler(async (req: Request, res: Response) => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { year } = req.query as { year?: string };
+    respond(res, await this.service.fees(subSchoolId, year));
+  });
+
   teachers = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { year } = req.query as { year?: string };

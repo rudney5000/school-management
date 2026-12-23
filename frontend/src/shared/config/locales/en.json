@@ -2988,6 +2988,20 @@
       "rate": "Attendance rate",
       "none": "No active teacher in this school.",
       "loadFailed": "The teachers could not be loaded."
+    },
+    "fees": {
+      "title": "School fees",
+      "subtitle": "What each class owes and what was collected over the school year. A student owes the fees of the class they were enrolled in that year: each monthly fee for every month of the year, each yearly fee once. Classes without fees are not counted.",
+      "collected": "Collected",
+      "due": "Due",
+      "balance": "Balance",
+      "rate": "Collection rate",
+      "students": "Students",
+      "paid": "Settled",
+      "partial": "Partial",
+      "unpaid": "Unpaid",
+      "none": "No fees are set for the classes of {{year}}.",
+      "loadFailed": "The school fees could not be loaded."
     }
   },
   "promotions": {

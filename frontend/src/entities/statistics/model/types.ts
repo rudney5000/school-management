@@ -117,3 +117,30 @@ export interface TeacherStatistics {
   attendance: AttendanceCounts;
   teachers: TeacherRow[];
 }
+
+export interface FeeCollection {
+  /** Students enrolled that year in a class with fee lines. */
+  students: number;
+  paid: number;
+  partial: number;
+  unpaid: number;
+  due: number;
+  received: number;
+  balance: number;
+  /** received / due in percent; null when nothing is due. */
+  collectionRate: number | null;
+}
+
+export interface ClassFees extends FeeCollection {
+  classId: string;
+  name: string;
+  gradeLevel: string | null;
+}
+
+/** What the classes owe in school fees over a school year, and what was received. */
+export interface FeeStatistics {
+  schoolYear: string;
+  currency: string;
+  totals: FeeCollection;
+  byClass: ClassFees[];
+}

@@ -2998,6 +2998,20 @@
       "rate": "Motango ya bozali",
       "none": "Moteyi moko te azali kosala na lekolo oyo.",
       "loadFailed": "Bateyi emonani te."
+    },
+    "fees": {
+      "title": "Mosolo ya kelasi",
+      "subtitle": "Oyo kalasi moko na moko asengeli kofuta mpe oyo ezwami na mobu ya kelasi. Mwana asengeli kofuta mosolo ya kalasi oyo akomisamaki na mobu yango: mosolo ya sanza na sanza mpo na ba sanza nyonso, mosolo ya mobu mbala moko. Kalasi oyo ezali na mosolo te ebalukami te.",
+      "collected": "Ezwami",
+      "due": "Esengeli kozwama",
+      "balance": "Etikali",
+      "rate": "Motango ya kozwama",
+      "students": "Bana",
+      "paid": "Bafuti nyonso",
+      "partial": "Bafuti eteni",
+      "unpaid": "Bafuti te",
+      "none": "Mosolo moko te etyami mpo na bakalasi ya {{year}}.",
+      "loadFailed": "Mosolo ya kelasi emonani te."
     }
   },
   "promotions": {

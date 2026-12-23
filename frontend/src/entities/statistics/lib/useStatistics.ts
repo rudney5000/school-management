@@ -4,6 +4,7 @@ import { statisticsApi } from '@entities/statistics/api/statistics.api';
 import type {
   AttendanceStatistics,
   EnrollmentStatistics,
+  FeeStatistics,
   ResultStatistics,
   TeacherStatistics,
 } from '@entities/statistics/model/types';
@@ -12,6 +13,7 @@ export const statisticsKeys = {
   enrollment: (year?: string) => ['statistics', 'enrollment', year ?? null] as const,
   attendance: (year?: string) => ['statistics', 'attendance', year ?? null] as const,
   results: (year?: string) => ['statistics', 'results', year ?? null] as const,
+  fees: (year?: string) => ['statistics', 'fees', year ?? null] as const,
   teachers: (year?: string) => ['statistics', 'teachers', year ?? null] as const,
 };
 
@@ -44,6 +46,17 @@ export const useResultStatistics = (year?: string) =>
     queryFn: async () => {
       const response = await statisticsApi.results(year);
       if (response.IsSuccess) return response.result as ResultStatistics;
+      throw new Error((response.result as CommonError).Message);
+    },
+  });
+
+/** What the classes owe in school fees over a school year, and what was received. */
+export const useFeeStatistics = (year?: string) =>
+  useQuery<FeeStatistics, Error>({
+    queryKey: statisticsKeys.fees(year),
+    queryFn: async () => {
+      const response = await statisticsApi.fees(year);
+      if (response.IsSuccess) return response.result as FeeStatistics;
       throw new Error((response.result as CommonError).Message);
     },
   });
