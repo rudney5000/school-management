@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   academicPeriods,
@@ -14,6 +14,7 @@ import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import { AppError } from '@/shared/errors/app-error';
 import type { CollectPaymentDto, CreateFeeItemDto, UpdateFeeItemDto } from './fees.schema';
 import { schoolYearMonths, YEAR } from './school-year';
+import { schoolYearOf } from '@/shared/utils/school-year';
 
 /** Money is kept with two decimals; sums are rounded so that 0.1 + 0.2 reads 0.3. */
 const money = (value: unknown): number => Math.round(Number(value ?? 0) * 100) / 100;
@@ -86,8 +87,13 @@ export class FeesService {
     if (!row) throw new AppError('BAD_REQUEST', 'Période inconnue pour cette école', 400);
   }
 
-  /** What each of these students owes and has paid, month by month. */
-  private async positionsOf(studentIds: string[]) {
+  /**
+   * What each of these students owes and has paid, month by month, for the school year of
+   * `today`. What was paid for another year, months or the whole year, is not counted.
+   */
+  private async positionsOf(studentIds: string[], today = new Date()) {
+    const year = schoolYearOf(today);
+    const first = Number(year.slice(0, 4));
     const positions = new Map<string, Position>();
     for (const id of studentIds) {
       positions.set(id, {
@@ -123,7 +129,28 @@ export class FeesService {
         total: sql<string>`sum(${payments.amount})`,
       })
       .from(payments)
-      .where(and(inArray(payments.studentId, studentIds), isFeePayment))
+      .where(
+        and(
+          inArray(payments.studentId, studentIds),
+          isFeePayment,
+          // A month carries its year; a year's payment names it. A year starts in August.
+          or(
+            and(gte(payments.feeMonth, `${first}-08`), lte(payments.feeMonth, `${first + 1}-07`)),
+            and(
+              isNull(payments.feeMonth),
+              or(
+                eq(payments.feeYear, year),
+                // Taken without naming a year (the generic payments): the year of its date.
+                and(
+                  isNull(payments.feeYear),
+                  gte(payments.paymentDate, new Date(Date.UTC(first, 7, 1))),
+                  lt(payments.paymentDate, new Date(Date.UTC(first + 1, 7, 1))),
+                ),
+              ),
+            ),
+          ),
+        ),
+      )
       .groupBy(payments.studentId, payments.feeMonth);
     for (const row of received) {
       const position = positions.get(row.studentId)!;
@@ -423,6 +450,8 @@ export class FeesService {
           studentId,
           batchId,
           feeMonth: part.month,
+          // A payment of the whole year says which one; a month already does.
+          feeYear: part.month === null ? schoolYearOf(new Date()) : null,
           amount: (part.amount / 100).toFixed(2),
           type: 'TUITION' as const,
           status: 'PAID' as const,

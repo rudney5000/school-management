@@ -414,6 +414,13 @@
       "when": 1798029401536,
       "tag": "0058_enrollment_outcome",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798038462655,
+      "tag": "0059_payment_fee_year",
+      "breakpoints": true
     }
   ]
 }
