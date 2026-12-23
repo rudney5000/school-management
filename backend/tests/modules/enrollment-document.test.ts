@@ -87,7 +87,7 @@ describe('the fiche d’inscription as an issued document', () => {
     const enrollment = await createEnrollment(student.id, klass.id);
     await db
       .update(enrollments)
-      .set({ enrollmentDate: new Date('2025-09-01') })
+      .set({ enrollmentDate: new Date('2025-09-01'), schoolYear: '2025-2026' })
       .where(eq(enrollments.id, enrollment.id));
     const parent = await createParent(tenant.subSchoolId);
     await linkParentToStudent(parent.id, student.id);
@@ -236,5 +236,44 @@ describe('the fiche d’inscription as an issued document', () => {
       })
       .expect(422);
     expect(res.body.error.code).toBe('DOCUMENTS_INCOMPLETE');
+  });
+
+  it('prints the school year of the enrollment, not the day it was created', async () => {
+    const tenant = await createTenant();
+    const director = await createUser('director');
+    const token = bearer({
+      id: director.id,
+      email: director.email ?? undefined,
+      role: 'director',
+      schoolId: tenant.schoolId,
+      subSchoolId: tenant.subSchoolId,
+    });
+    await publishedEnrollmentTemplate(token);
+
+    const klass = await createClass(tenant.subSchoolId);
+    const student = await createStudent(tenant.subSchoolId);
+    // Created today by the year-end promotion, for a year that has not started.
+    await db
+      .insert(enrollments)
+      .values({ studentId: student.id, classId: klass.id, schoolYear: '2039-2040' });
+    const [next] = await db
+      .insert(enrollments)
+      .values({ studentId: student.id, classId: klass.id, schoolYear: '2040-2041' })
+      .returning();
+    const parent = await createParent(tenant.subSchoolId);
+    await linkParentToStudent(parent.id, student.id);
+
+    const issued = await request(app)
+      .post('/api/documents/issued')
+      .set('Authorization', token)
+      .send({
+        type: 'enrollment',
+        subSchoolId: tenant.subSchoolId,
+        params: { studentId: student.id, enrollmentId: next!.id },
+      })
+      .expect(201);
+
+    expect(issued.body.data.payload.enrollment.schoolYear).toBe('2040-2041');
+    expect(issued.body.data.number).toContain('-INS-2040-2041-');
   });
 });
