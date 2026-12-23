@@ -1,5 +1,8 @@
+import { Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Spinner,
   Table,
   TableBody,
@@ -9,7 +12,7 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { formatMoney } from '@entities/fee';
-import { useFeeStatistics } from '@entities/statistics';
+import { useDownloadFeesSheet, useFeeStatistics } from '@entities/statistics';
 
 const cell = 'text-right tabular-nums';
 
@@ -17,15 +20,28 @@ const cell = 'text-right tabular-nums';
 export function FeesSection({ year }: { year: string }) {
   const { t, locale } = useTranslation();
   const { data, isLoading, isError } = useFeeStatistics(year);
+  const download = useDownloadFeesSheet();
+  const exportSheet = () =>
+    download.mutate({ year, locale }, { onError: () => toast.error(t('statistics.exportFailed')) });
 
   const money = (amount: number) => formatMoney(amount, data?.currency ?? '', locale);
   const rate = (value: number | null) => (value === null ? '–' : `${value} %`);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold tracking-tight">{t('statistics.fees.title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('statistics.fees.subtitle')}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">{t('statistics.fees.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('statistics.fees.subtitle')}</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={exportSheet}
+          disabled={!data || data.totals.students === 0 || download.isPending}
+        >
+          {download.isPending ? <Spinner /> : <Download className="size-4" aria-hidden />}
+          {t('statistics.export')}
+        </Button>
       </div>
 
       {isLoading ? (

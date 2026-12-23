@@ -38,6 +38,8 @@ router.get('/fees', validate({ query: feesQuerySchema }), controller.fees);
 
 router.get('/teachers', validate({ query: teachersQuerySchema }), controller.teachers);
 
+router.get('/fees/export', validate({ query: enrollmentExportQuerySchema }), controller.feesExport);
+
 router.get(
   '/teachers/export',
   validate({ query: enrollmentExportQuerySchema }),

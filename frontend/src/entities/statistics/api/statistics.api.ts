@@ -52,6 +52,15 @@ export class StatisticsApi extends ApiWrapper {
     return response.data as Blob;
   }
 
+  /** The school fees as a spreadsheet, with headings in the language given. */
+  async feesSheet(year: string, locale: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get('/statistics/fees/export', {
+      params: { year, locale },
+      responseType: 'blob',
+    });
+    return response.data as Blob;
+  }
+
   /** The teachers as a spreadsheet, with headings in the language given. */
   async teachersSheet(year: string, locale: string): Promise<Blob> {
     const response = await this._baseApi.axiosInstance.get('/statistics/teachers/export', {
