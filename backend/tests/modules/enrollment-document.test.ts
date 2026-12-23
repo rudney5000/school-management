@@ -164,4 +164,77 @@ describe('the fiche d’inscription as an issued document', () => {
       .expect(200);
     expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
   });
+
+  it('does not ask for the pieces again when the student comes back for another year', async () => {
+    const tenant = await createTenant();
+    const director = await createUser('director');
+    const token = bearer({
+      id: director.id,
+      email: director.email ?? undefined,
+      role: 'director',
+      schoolId: tenant.schoolId,
+      subSchoolId: tenant.subSchoolId,
+    });
+    await publishedEnrollmentTemplate(token);
+
+    const klass = await createClass(tenant.subSchoolId);
+    const student = await createStudent(tenant.subSchoolId);
+    // Their first enrollment last year, then the one the year-end promotion made.
+    await db
+      .insert(enrollments)
+      .values({ studentId: student.id, classId: klass.id, schoolYear: '2025-2026' });
+    const [again] = await db
+      .insert(enrollments)
+      .values({ studentId: student.id, classId: klass.id, schoolYear: '2026-2027' })
+      .returning();
+    const parent = await createParent(tenant.subSchoolId);
+    await linkParentToStudent(parent.id, student.id);
+
+    await request(app)
+      .post('/api/documents/issued')
+      .set('Authorization', token)
+      .send({
+        type: 'enrollment',
+        subSchoolId: tenant.subSchoolId,
+        params: { studentId: student.id, enrollmentId: again!.id },
+      })
+      .expect(201);
+  });
+
+  it('still asks for the pieces when the earlier enrollment was archived', async () => {
+    const tenant = await createTenant();
+    const director = await createUser('director');
+    const token = bearer({
+      id: director.id,
+      email: director.email ?? undefined,
+      role: 'director',
+      schoolId: tenant.schoolId,
+      subSchoolId: tenant.subSchoolId,
+    });
+    await publishedEnrollmentTemplate(token);
+
+    const klass = await createClass(tenant.subSchoolId);
+    const student = await createStudent(tenant.subSchoolId);
+    await db.insert(enrollments).values({
+      studentId: student.id,
+      classId: klass.id,
+      schoolYear: '2025-2026',
+      archivedAt: new Date(),
+    });
+    const [first] = await db
+      .insert(enrollments)
+      .values({ studentId: student.id, classId: klass.id, schoolYear: '2026-2027' })
+      .returning();
+
+    const res = await request(app)
+      .post('/api/documents/issued')
+      .set('Authorization', token)
+      .send({
+        type: 'enrollment',
+        subSchoolId: tenant.subSchoolId,
+        params: { studentId: student.id, enrollmentId: first!.id },
+      })
+      .expect(422);
+    expect(res.body.error.code).toBe('DOCUMENTS_INCOMPLETE');
+  });
 });

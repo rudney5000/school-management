@@ -1,4 +1,4 @@
-import { eq, and, getTableColumns, SQL } from 'drizzle-orm';
+import { eq, and, getTableColumns, lt, SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { attachments, classes, enrollments, isActiveEnrollment, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
@@ -127,7 +127,30 @@ export class EnrollmentsService {
     return { enrollment, docsState };
   }
 
+  /**
+   * A student who already had an active enrollment in an earlier year comes back: the school has
+   * their pieces from the first time, so none is asked again (the year-end promotion creates
+   * these enrollments with nothing attached).
+   */
+  private async isReenrollment(enrollment: EnrollmentRecord): Promise<boolean> {
+    const [earlier] = await db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.studentId, enrollment.studentId),
+          lt(enrollments.schoolYear, enrollment.schoolYear),
+          isActiveEnrollment(),
+        ),
+      )
+      .limit(1);
+    return Boolean(earlier);
+  }
+
   private async getRequiredDocumentsState(enrollmentId: string) {
+    const enrollment = await this.findByIdUnscoped(enrollmentId);
+    if (await this.isReenrollment(enrollment)) return [];
+
     const docs = await db
       .select({
         id: attachments.id,
