@@ -470,6 +470,13 @@
       "when": 1798118290595,
       "tag": "0066_class_course_teacher",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798120122667,
+      "tag": "0067_announcements",
+      "breakpoints": true
     }
   ]
 }

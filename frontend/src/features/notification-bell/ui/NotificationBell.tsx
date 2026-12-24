@@ -38,7 +38,9 @@ export function NotificationBell() {
           ? 'change-requests'
           : notification.type === 'report_received'
             ? 'reports'
-            : null;
+            : notification.type === 'announcement_published'
+              ? 'announcements'
+              : null;
     if (page) {
       void navigate({
         to: `/$locale/sub-schools/$subSchoolId/${page}`,

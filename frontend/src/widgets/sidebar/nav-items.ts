@@ -24,6 +24,7 @@ import {
   ArrowUpRight,
   Wallet,
   Contact,
+  Megaphone,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -70,6 +71,12 @@ export const adminNav: NavGroup[] = [
       { labelKey: 'nav.classes', icon: DoorOpen, path: '/sub-schools/$subSchoolId/classes' },
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
+      },
     ],
   },
   {
@@ -171,6 +178,12 @@ export const teacherNav: NavGroup[] = [
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.courses', icon: BookOpen, path: '/sub-schools/$subSchoolId/courses' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
+      },
     ],
   },
   {
@@ -220,6 +233,12 @@ export const studentNav: NavGroup[] = [
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.courses', icon: BookOpen, path: '/sub-schools/$subSchoolId/courses' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
+      },
     ],
   },
   {
@@ -277,6 +296,12 @@ export const directorNav: NavGroup[] = [
       { labelKey: 'nav.classes', icon: DoorOpen, path: '/sub-schools/$subSchoolId/classes' },
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
+      },
     ],
   },
   {
@@ -389,6 +414,12 @@ export const parentNav: NavGroup[] = [
         labelKey: 'nav.events',
         icon: CalendarCheck,
         path: '/sub-schools/$subSchoolId/events',
+      },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
       },
     ],
   },
@@ -539,6 +570,12 @@ export const secretaryNav: NavGroup[] = [
       { labelKey: 'nav.teachers', icon: Users, path: '/sub-schools/$subSchoolId/teachers' },
       { labelKey: 'nav.parents', icon: UserCheck, path: '/sub-schools/$subSchoolId/parents' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      {
+        requires: 'chat',
+        labelKey: 'nav.announcements',
+        icon: Megaphone,
+        path: '/sub-schools/$subSchoolId/announcements',
+      },
       {
         labelKey: 'nav.attendances',
         icon: ClipboardList,

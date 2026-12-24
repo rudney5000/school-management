@@ -127,7 +127,8 @@
     "statistics": "Statistiques",
     "promotions": "Passage de classe",
     "cash": "Caisse",
-    "payroll": "Paie"
+    "payroll": "Paie",
+    "announcements": "Annonces"
   },
   "header": {
     "search": "Rechercher...",
@@ -2089,7 +2090,8 @@
     "unread": "{{total}} non lue(s)",
     "document_requested": "{{studentName}} demande : {{title}}",
     "document_ready": "Document prêt pour {{studentName}} : {{title}}",
-    "document_refused": "Demande refusée pour {{studentName}} ({{title}}) : {{reason}}"
+    "document_refused": "Demande refusée pour {{studentName}} ({{title}}) : {{reason}}",
+    "announcement_published": "Nouvelle annonce : {{title}}"
   },
   "changeRequests": {
     "title": "Modifications demandées",
@@ -3205,6 +3207,28 @@
     },
     "payslip": {
       "failed": "La fiche de paie n'a pas pu être donnée."
+    }
+  },
+  "announcements": {
+    "title": "Annonces",
+    "write": "Écrire une annonce",
+    "empty": "Aucune annonce pour le moment.",
+    "loadFailed": "Impossible de charger les annonces.",
+    "wholeSchool": "Toute l'école",
+    "published": "Annonce publiée.",
+    "removed": "Annonce retirée.",
+    "remove": "Retirer",
+    "keep": "Garder",
+    "new": {
+      "title": "Nouvelle annonce",
+      "help": "Les élèves et les parents des classes choisies la lisent et en sont avertis. Elle n'a pas de réponse : pour discuter, utilisez les messages.",
+      "subject": "Titre",
+      "text": "Texte",
+      "audience": "Pour qui ?",
+      "wholeSchool": "Toute l'école (élèves, parents et enseignants)",
+      "noClass": "Aucune classe à choisir.",
+      "cancel": "Annuler",
+      "publish": "Publier"
     }
   }
 }

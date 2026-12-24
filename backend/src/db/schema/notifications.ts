@@ -14,6 +14,8 @@ export const NOTIFICATION_TYPES = [
   'change_request_decided',
   // A report was made and waits for the director or the administration.
   'report_received',
+  // A teacher or the direction published an announcement for the reader's class.
+  'announcement_published',
 ] as const;
 
 /**
