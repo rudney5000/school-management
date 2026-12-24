@@ -13,6 +13,7 @@ import { ClassesService } from '@/modules/classes/classes.service';
 import { enrollments, isActiveEnrollment, isEnrollmentOfYear } from '@/db/schema';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { chosenScaleOf } from '@/modules/grading/grading.service';
+import { coefficientOfClassCourse } from '@/modules/grading/class-course-coefficient';
 import { createHash } from 'crypto';
 
 export type GradeRecord = typeof grades.$inferSelect;
@@ -149,6 +150,8 @@ export class GradesService {
       throw new AppError('NOT_FOUND', 'Période académique introuvable', 404);
     }
 
+    // The class sets the weight of a subject once: what is typed gives way to it.
+    const classCoefficient = await coefficientOfClassCourse(input.classId, input.courseId);
     const [grade] = await withPeriodRules(input.academicPeriodId, correction, (exec) =>
       exec
         .insert(grades)
@@ -161,7 +164,7 @@ export class GradesService {
           gradeType: input.gradeType,
           score: String(input.score),
           maxScore: String(input.maxScore ?? 20),
-          coefficient: String(input.coefficient ?? 1),
+          coefficient: String(classCoefficient ?? input.coefficient ?? 1),
           comment: input.comment ?? null,
           gradedBy: input.gradedBy,
           teacherId: input.teacherId,
@@ -195,6 +198,7 @@ export class GradesService {
       throw new AppError('NOT_FOUND', 'Période académique introuvable', 404);
     }
 
+    const classCoefficient = await coefficientOfClassCourse(input.classId, input.courseId);
     const rows = input.results.map((r) => ({
       subSchoolId: subSchoolId,
       studentId: r.studentId,
@@ -205,7 +209,7 @@ export class GradesService {
       gradeType: input.gradeType,
       score: r.score !== null ? String(r.score) : null,
       maxScore: String(input.maxScore ?? 20),
-      coefficient: String(input.coefficient ?? 1),
+      coefficient: String(classCoefficient ?? input.coefficient ?? 1),
       comment: r.comment ?? null,
       gradedBy,
       teacherId,

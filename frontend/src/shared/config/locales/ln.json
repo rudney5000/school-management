@@ -490,6 +490,18 @@
       },
       "columns": {
         "name": "Nkombo"
+      },
+      "subjects": {
+        "menu": "Makambo oyo ezali koteyama mpe coefficient",
+        "title": "Makambo oyo ezali koteyama mpe coefficient",
+        "help": "Pona makambo ya kalasi mpe pesa coefficient ya moko na moko na moyenne. Ezali mpo na mikanda nyonso ya kalasi, ata nani akomi yango.",
+        "readOnly": "Makambo ya kalasi mpe coefficient na yango na moyenne.",
+        "coefficient": "Coefficient",
+        "noCoefficient": "Coef.",
+        "saved": "Coefficient ebombami.",
+        "invalid": "Coefficient esengeli kozala koleka zéro mpe nse ya 100.",
+        "loadFailed": "Makambo ezwami te.",
+        "empty": "Kelasi ezali naino na makambo te."
       }
     },
     "courses": {
@@ -1624,7 +1636,9 @@
     "cloudOnly": "Likambo oyo ezali kaka na cloud, na serveur ya eteyelo te.",
     "atSchool": "Eteyelo oyo ezali na serveur na yango moko : sala bobongisi oyo uta na serveur yango.",
     "payment": "Kofuta ekondimami naino te.",
-    "liveUnavailable": "Séance oyo ezali te : esili to ebandi naino te."
+    "liveUnavailable": "Séance oyo ezali te : esili to ebandi naino te.",
+    "coefficientLocked": "Coefficient oyo esili esalelami na tango ekangami : fungola yango lisusu (na ntina) liboso ya kobongola yango.",
+    "subjectHasGrades": "Mikanda epesami na likambo oyo mpo na kalasi oyo : ekoki lisusu kolongolama te."
   },
   "common": {
     "add": "Kobakisa",

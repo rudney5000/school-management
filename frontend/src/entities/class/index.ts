@@ -9,3 +9,5 @@ export * from './model/types';
 export * from './model/selectors';
 export * from './model/slice';
 export * from './model/dto';
+export * from './model/subjects';
+export * from './lib/useClassSubjects';

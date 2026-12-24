@@ -6,8 +6,10 @@ import {
   index,
   integer,
   uniqueIndex,
+  numeric,
+  check,
 } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { courses } from '@/db/schema/courses';
 
@@ -40,9 +42,18 @@ export const classCourses = pgTable(
     courseId: uuid('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
+    /**
+     * The weight of this subject in the average of this class, set once for the class. Empty until
+     * the school sets it: the report card then falls back on the coefficient of the grades.
+     */
+    coefficient: numeric('coefficient', { precision: 4, scale: 2 }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => ({
+    ck_class_courses_coefficient: check(
+      'ck_class_courses_coefficient',
+      sql`${table.coefficient} IS NULL OR (${table.coefficient} > 0 AND ${table.coefficient} < 100)`,
+    ),
     idx_class_courses_unique: uniqueIndex('idx_class_courses_unique').on(
       table.classId,
       table.courseId,

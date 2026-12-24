@@ -1,11 +1,12 @@
-import { and, asc, eq, max, sql, sum } from 'drizzle-orm';
+import { and, asc, eq, sql, sum } from 'drizzle-orm';
 import type { BulletinPayload, Collector } from '@school-hub/documents';
 import { db } from '@/db';
-import { academicPeriods, classes, courses, grades, students } from '@/db/schema';
+import { academicPeriods, classCourses, classes, courses, grades, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { GradesService } from '@/modules/grades/grades.service';
 import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
+import { classCourseOfGrade, subjectCoefficient } from '@/modules/grading/class-course-coefficient';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
 import { CouncilService } from '@/modules/council/council.service';
@@ -88,10 +89,11 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         course: courses.name,
         score: sum(grades.score),
         max: sum(grades.maxScore),
-        coefficient: max(grades.coefficient),
+        coefficient: subjectCoefficient,
       })
       .from(grades)
       .innerJoin(courses, eq(courses.id, grades.courseId))
+      .leftJoin(classCourses, classCourseOfGrade)
       .where(
         and(
           eq(grades.studentId, studentId),
@@ -108,9 +110,10 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         studentId: grades.studentId,
         score: sum(grades.score),
         max: sum(grades.maxScore),
-        coefficient: max(grades.coefficient),
+        coefficient: subjectCoefficient,
       })
       .from(grades)
+      .leftJoin(classCourses, classCourseOfGrade)
       .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, academicPeriodId)))
       .groupBy(grades.studentId, grades.courseId);
 

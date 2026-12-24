@@ -6,9 +6,8 @@ import {
   classParamsSchema,
   subSchoolQuerySchema,
   updateClassSchema,
-  classCourseQuerySchema,
-  createClassCourseSchema,
   classCourseParamsSchema,
+  setClassCourseSchema,
 } from '@/modules/classes/classes.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
@@ -26,14 +25,27 @@ router.get(
   controller.getAll,
 );
 
+// The subjects of a class and their coefficients. Before '/:id', which would answer them.
 router.get(
-  '/',
+  '/:id/courses',
   authenticate,
   authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
-  validate({
-    query: classCourseQuerySchema,
-  }),
-  controller.getByClass,
+  validate({ params: classParamsSchema }),
+  controller.courseList,
+);
+router.put(
+  '/:id/courses/:courseId',
+  authenticate,
+  authorize('admin', 'director', 'super_admin'),
+  validate({ params: classCourseParamsSchema, body: setClassCourseSchema }),
+  controller.courseSet,
+);
+router.delete(
+  '/:id/courses/:courseId',
+  authenticate,
+  authorize('admin', 'director', 'super_admin'),
+  validate({ params: classCourseParamsSchema }),
+  controller.courseRemove,
 );
 
 router.get(
@@ -54,16 +66,6 @@ router.post(
     body: createClassSchema,
   }),
   controller.create,
-);
-
-router.post(
-  '/',
-  authenticate,
-  authorize('admin', 'director', 'super_admin'),
-  validate({
-    body: createClassCourseSchema,
-  }),
-  controller.createClassCourse,
 );
 
 router.patch(
@@ -87,16 +89,6 @@ router.delete(
     query: subSchoolQuerySchema,
   }),
   controller.remove,
-);
-
-router.delete(
-  '/:id',
-  authenticate,
-  authorize('admin', 'director', 'super_admin'),
-  validate({
-    params: classCourseParamsSchema,
-  }),
-  controller.removeClassCourse,
 );
 
 export { router as classesRouter };

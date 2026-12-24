@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
-import { Badge, Button } from '@shared/ui';
+import { ArrowUpDown, Scale } from 'lucide-react';
+import { Badge, Button, DropdownMenuItem } from '@shared/ui';
 import { ActionsComponent } from '@shared/ui/common/ActionsComponent';
 import { cn } from '@shared/lib';
 import type { TFunction } from 'i18next';
@@ -10,9 +10,15 @@ interface ClassColumnsOptions {
   t: TFunction;
   onEdit: (classItem: Class) => void;
   onDelete: (classItem: Class) => void;
+  onSubjects: (classItem: Class) => void;
 }
 
-export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): ColumnDef<Class>[] {
+export function getClassColumns({
+  t,
+  onEdit,
+  onDelete,
+  onSubjects,
+}: ClassColumnsOptions): ColumnDef<Class>[] {
   return [
     {
       accessorKey: 'name',
@@ -147,7 +153,12 @@ export function getClassColumns({ t, onEdit, onDelete }: ClassColumnsOptions): C
           row={row}
           onEditAction={() => onEdit(row.original)}
           onDeleteAction={() => onDelete(row.original)}
-        />
+        >
+          <DropdownMenuItem className="space-x-4" onClick={() => onSubjects(row.original)}>
+            <Scale className="h-4 w-4" />
+            <p>{t('dashboard.classes.subjects.menu')}</p>
+          </DropdownMenuItem>
+        </ActionsComponent>
       ),
     },
   ];

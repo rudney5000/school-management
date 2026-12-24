@@ -29,7 +29,9 @@ export type ErrorCode =
   | 'PERIOD_CLOSED'
   | 'REASON_REQUIRED'
   | 'SHEET_OUTDATED'
-  | 'PERIOD_OPEN';
+  | 'PERIOD_OPEN'
+  | 'COEFFICIENT_LOCKED'
+  | 'SUBJECT_HAS_GRADES';
 
 export class AppError extends Error {
   readonly code: ErrorCode;
