@@ -51,6 +51,12 @@ export class ClassesController {
     respond(res, await this.classCourses.list(req.params.id!, subSchoolId));
   });
 
+  courseCopy = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { fromClassId } = req.body as { fromClassId: string };
+    respond(res, await this.classCourses.copy(req.params.id!, fromClassId, subSchoolId));
+  });
+
   courseRemove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     await this.classCourses.unlink(req.params.id!, req.params.courseId!, subSchoolId);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Checkbox,
   Dialog,
   DialogContent,
@@ -9,10 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
 } from '@/shared/ui';
 import {
   useClassSubjects,
+  useCopyClassSubjects,
   useRemoveClassSubject,
   useSetClassSubject,
   type Class,
@@ -93,16 +100,75 @@ function SubjectRow({
   );
 }
 
+/** Completes the class with the subjects and coefficients of another one of the school. */
+function CopyFrom({ classItem, classes }: { classItem: Class; classes: Class[] }) {
+  const { t } = useTranslation();
+  const copy = useCopyClassSubjects(classItem.id);
+  const [from, setFrom] = useState<string>();
+  const others = classes.filter((klass) => klass.id !== classItem.id);
+  if (others.length === 0) return null;
+
+  const run = () => {
+    if (!from) return;
+    copy.mutate(from, {
+      onSuccess: (result) => {
+        const done = t('dashboard.classes.subjects.copied', {
+          added: result.added,
+          filled: result.filled,
+          kept: result.kept,
+        });
+        toast.success(
+          result.locked > 0
+            ? `${done} ${t('dashboard.classes.subjects.copiedLocked', { count: result.locked })}`
+            : done,
+        );
+        setFrom(undefined);
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-2 rounded-lg bg-muted/40 p-3">
+      <p className="text-sm font-medium">{t('dashboard.classes.subjects.copyTitle')}</p>
+      <p className="text-xs text-muted-foreground">{t('dashboard.classes.subjects.copyHelp')}</p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Select value={from ?? ''} onValueChange={setFrom}>
+          <SelectTrigger
+            className="w-full bg-background"
+            aria-label={t('dashboard.classes.subjects.copyFrom')}
+          >
+            <SelectValue placeholder={t('dashboard.classes.subjects.copyFrom')} />
+          </SelectTrigger>
+          <SelectContent>
+            {others.map((klass) => (
+              <SelectItem key={klass.id} value={klass.id}>
+                {klass.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button onClick={run} disabled={!from || copy.isPending}>
+          {copy.isPending && <Spinner />}
+          {t('dashboard.classes.subjects.copyButton')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * The subjects of a class and the coefficient of each in its average, set once for the class
  * rather than on every grade. Everyone who works with the class reads it; the direction sets it.
  */
 export function ClassSubjectsDialog({
   classItem,
+  classes,
   canEdit,
   onClose,
 }: {
   classItem: Class | null;
+  /** The classes of the school, to copy the subjects of one of them. */
+  classes: Class[];
   canEdit: boolean;
   onClose: () => void;
 }) {
@@ -136,16 +202,21 @@ export function ClassSubjectsDialog({
             {t('dashboard.classes.subjects.empty')}
           </p>
         ) : (
-          <ul className="divide-y">
-            {data.courses.map((subject) => (
-              <SubjectRow
-                key={subject.courseId}
-                classId={classItem.id}
-                subject={subject}
-                canEdit={canEdit}
-              />
-            ))}
-          </ul>
+          <>
+            {canEdit && <CopyFrom key={classItem.id} classItem={classItem} classes={classes} />}
+            <ul className="divide-y">
+              {data.courses.map((subject) => (
+                <SubjectRow
+                  // The field starts from what the class holds: it is made again when that changes
+                  // (a copy, or a refusal), rather than keeping what was typed before.
+                  key={`${subject.courseId}:${subject.coefficient ?? ''}`}
+                  classId={classItem.id}
+                  subject={subject}
+                  canEdit={canEdit}
+                />
+              ))}
+            </ul>
+          </>
         )}
       </DialogContent>
     </Dialog>

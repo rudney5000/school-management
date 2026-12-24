@@ -143,6 +143,7 @@ const ClassesPage = () => {
 
       <ClassSubjectsDialog
         classItem={subjectsOf}
+        classes={classes}
         canEdit={role === 'admin' || role === 'director' || role === 'super_admin'}
         onClose={() => setSubjectsOf(null)}
       />

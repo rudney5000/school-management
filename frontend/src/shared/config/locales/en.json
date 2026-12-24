@@ -494,7 +494,13 @@
         "saved": "Coefficient saved.",
         "invalid": "The coefficient must be positive and under 100.",
         "loadFailed": "The subjects could not be loaded.",
-        "empty": "The school has no subject yet."
+        "empty": "The school has no subject yet.",
+        "copyTitle": "Copy from another class",
+        "copyHelp": "Completes this class with the subjects and coefficients of the other. Nothing is overwritten or removed.",
+        "copyFrom": "Class to copy",
+        "copyButton": "Copy",
+        "copied": "{{added}} subject(s) added, {{filled}} coefficient(s) filled in, {{kept}} left as they were.",
+        "copiedLocked": "{{count}} left untouched: a closed period already counted them."
       },
       "cycles": {
         "none": "Not set",

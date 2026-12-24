@@ -504,7 +504,13 @@
         "saved": "Coefficient ebombami.",
         "invalid": "Coefficient esengeli kozala koleka zéro mpe nse ya 100.",
         "loadFailed": "Makambo ezwami te.",
-        "empty": "Kelasi ezali naino na makambo te."
+        "empty": "Kelasi ezali naino na makambo te.",
+        "copyTitle": "Kokopi uta na kalasi mosusu",
+        "copyHelp": "Ekokokisa kalasi oyo na makambo mpe coefficient ya kalasi mosusu. Eloko moko te ekomama likolo to ekolongolama.",
+        "copyFrom": "Kalasi ya kokopi",
+        "copyButton": "Kokopi",
+        "copied": "Makambo {{added}} ebakisami, coefficient {{filled}} ekomami, {{kept}} etikali ndenge ezalaki.",
+        "copiedLocked": "{{count}} etikali : tango ekangami esili kotanga yango."
       },
       "cycles": {
         "none": "Elobami te",
