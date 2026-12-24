@@ -2674,7 +2674,11 @@
       "add": "Add",
       "frequency": "Frequency",
       "monthly": "Every month",
-      "yearly": "Once a year"
+      "yearly": "Once a year",
+      "audience": "Asked from",
+      "audienceALL": "Every student",
+      "audienceNEW": "New students",
+      "audienceRETURNING": "Returning students"
     },
     "collect": {
       "title": "Record a payment",

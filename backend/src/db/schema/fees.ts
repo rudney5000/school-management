@@ -1,5 +1,5 @@
 import { check, decimal, index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-import { feeFrequencyEnum } from './enums';
+import { feeAudienceEnum, feeFrequencyEnum } from './enums';
 import { sql } from 'drizzle-orm';
 import { academicPeriods } from './academicPeriod';
 import { classes } from './classes';
@@ -25,6 +25,8 @@ export const classFees = pgTable(
     }),
     label: varchar('label', { length: 100 }).notNull(),
     frequency: feeFrequencyEnum('frequency').notNull().default('YEARLY'),
+    /** Whom the line is asked from: everyone, the new students, or the ones coming back. */
+    audience: feeAudienceEnum('audience').notNull().default('ALL'),
     amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),

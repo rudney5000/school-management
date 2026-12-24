@@ -21,6 +21,8 @@ export const createFeeItemSchema = z.object({
   frequency: z.enum(['MONTHLY', 'YEARLY']).default('MONTHLY'),
   /** The term the fee is due for; omitted for a fee of the whole year. */
   academicPeriodId: uuid.optional(),
+  /** Whom it is asked from: everyone, the new students, or those who come back. */
+  audience: z.enum(['ALL', 'NEW', 'RETURNING']).default('ALL'),
 });
 
 export const updateFeeItemSchema = z.object({
@@ -28,6 +30,7 @@ export const updateFeeItemSchema = z.object({
   amount: amount.optional(),
   frequency: z.enum(['MONTHLY', 'YEARLY']).optional(),
   academicPeriodId: uuid.nullable().optional(),
+  audience: z.enum(['ALL', 'NEW', 'RETURNING']).optional(),
 });
 
 export const collectPaymentSchema = z.object({
