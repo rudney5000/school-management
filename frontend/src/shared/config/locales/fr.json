@@ -495,7 +495,11 @@
         "copyFrom": "Classe à copier",
         "copyButton": "Copier",
         "copied": "{{added}} matière(s) ajoutée(s), {{filled}} coefficient(s) repris, {{kept}} inchangée(s).",
-        "copiedLocked": "{{count}} laissée(s) telle(s) quelle(s) : une période clôturée les a déjà comptées."
+        "copiedLocked": "{{count}} laissée(s) telle(s) quelle(s) : une période clôturée les a déjà comptées.",
+        "teacher": "Enseignant",
+        "teacherSaved": "Enseignant enregistré.",
+        "teacherOfSubject": "{{name}} (enseignant de la matière)",
+        "teacherNone": "Aucun enseignant désigné"
       },
       "cycles": {
         "none": "Non précisé",

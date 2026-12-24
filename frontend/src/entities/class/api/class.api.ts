@@ -44,12 +44,19 @@ export class ClassApi extends ApiWrapper {
     );
   }
 
-  /** Gives the subject to the class, or changes its coefficient (`null` takes it away). */
-  setSubject(classId: string, courseId: string, coefficient?: number | null) {
+  /**
+   * Gives the subject to the class, or changes its coefficient or its teacher. A value of `null`
+   * takes it away (the teacher of the subject then teaches it); what is not given stays as it is.
+   */
+  setSubject(
+    classId: string,
+    courseId: string,
+    changes: { coefficient?: number | null; teacherId?: string | null },
+  ) {
     return this.handleRequest<ClassSubjects>(
       this._baseApi.put(
         `/classes/${encodeURIComponent(classId)}/courses/${encodeURIComponent(courseId)}`,
-        coefficient === undefined ? {} : { coefficient },
+        changes,
       ),
     );
   }

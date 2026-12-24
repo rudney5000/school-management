@@ -7,6 +7,12 @@ export interface ClassSubject {
   linked: boolean;
   /** The weight in the average of the class; null until the school sets it. */
   coefficient: number | null;
+  /** The teacher this class named for the subject, if any. */
+  teacherId: string | null;
+  teacherName: string | null;
+  /** The teacher of the subject itself: the one who teaches it in the classes naming none. */
+  courseTeacherId: string | null;
+  courseTeacherName: string | null;
 }
 
 /** What copying the subjects of another class did. */

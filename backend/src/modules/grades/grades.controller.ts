@@ -9,6 +9,7 @@ import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.reso
 import { readableStudentIds, teacherScope } from '@/shared/utils/resolvers/readable-students';
 import { AppError } from '@/shared/errors/app-error';
 import { assertMayEnterResults } from '@/modules/exams/exams.service';
+import { teacherOfClassCourse } from '@/modules/classes/class-course-teacher';
 
 export class GradesController {
   private readonly service = new GradesService();
@@ -20,7 +21,7 @@ export class GradesController {
       subSchoolId,
       { classId, courseId, academicPeriodId, studentId },
       (await readableStudentIds(req.user!)) ?? undefined,
-      (await teacherScope(req.user!))?.courseIds,
+      (await teacherScope(req.user!))?.teacherId,
     );
     respond(res, data);
   });
@@ -29,10 +30,12 @@ export class GradesController {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
     const readable = await readableStudentIds(req.user!);
-    const taught = (await teacherScope(req.user!))?.courseIds;
+    const scope = await teacherScope(req.user!);
     if (
       (readable && !readable.includes(data.studentId)) ||
-      (taught && !taught.includes(data.courseId))
+      (scope &&
+        (!scope.teacherId ||
+          (await teacherOfClassCourse(data.classId, data.courseId)) !== scope.teacherId))
     ) {
       throw new AppError('FORBIDDEN', 'Accès refusé', 403);
     }
@@ -42,7 +45,13 @@ export class GradesController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as CreateGradeInput;
-    await assertMayEnterResults(body.courseId, subSchoolId, req.user!.id, req.user!.role);
+    await assertMayEnterResults(
+      body.courseId,
+      body.classId,
+      subSchoolId,
+      req.user!.id,
+      req.user!.role,
+    );
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
     const data = await this.service.create(
       { ...body, subSchoolId, teacherId, gradedBy: req.user!.id },
@@ -54,7 +63,13 @@ export class GradesController {
   bulkCreate = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as BulkCreateGradesInput;
-    await assertMayEnterResults(body.courseId, subSchoolId, req.user!.id, req.user!.role);
+    await assertMayEnterResults(
+      body.courseId,
+      body.classId,
+      subSchoolId,
+      req.user!.id,
+      req.user!.role,
+    );
     const teacherId = await resolveEntryTeacher(req, subSchoolId, body.teacherId);
     const data = await this.service.bulkCreate(
       body,
@@ -70,7 +85,13 @@ export class GradesController {
     const subSchoolId = await resolveSubSchoolId(req);
     const { teacherId: requested, ...changes } = req.body as UpdateGradeInput;
     const grade = await this.service.findById(req.params.id, subSchoolId);
-    await assertMayEnterResults(grade.courseId, subSchoolId, req.user!.id, req.user!.role);
+    await assertMayEnterResults(
+      grade.courseId,
+      grade.classId,
+      subSchoolId,
+      req.user!.id,
+      req.user!.role,
+    );
     // Only a teacher, or a delegate naming one, changes whom the grade is for.
     const teacherId =
       req.user!.role === 'teacher' || requested
@@ -89,7 +110,13 @@ export class GradesController {
   remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const grade = await this.service.findById(req.params.id, subSchoolId);
-    await assertMayEnterResults(grade.courseId, subSchoolId, req.user!.id, req.user!.role);
+    await assertMayEnterResults(
+      grade.courseId,
+      grade.classId,
+      subSchoolId,
+      req.user!.id,
+      req.user!.role,
+    );
     await this.service.delete(req.params.id, subSchoolId, req.user!.id, correctionOf(req));
     res.status(204).send();
   });

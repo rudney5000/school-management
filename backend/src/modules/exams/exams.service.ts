@@ -15,6 +15,7 @@ import {
 import { mapExamTypeToGradeType } from '@/modules/exams/exam-type-to-grade-type.mapper';
 import { GradesService } from '@/modules/grades/grades.service';
 import {
+  classCourses,
   courses,
   enrollments,
   isEnrollmentOfYear,
@@ -26,17 +27,19 @@ import {
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
 import { currentClassIdsOf } from '@/modules/classes/class-links';
+import { effectiveTeacherId, teacherOfClassCourse } from '@/modules/classes/class-course-teacher';
 
 /** Who may enter the results of a regular exam, on top of the course's teacher (ADR-010 D4). */
 const DELEGATE_ROLES = ['admin', 'director', 'super_admin'];
 
 /**
- * The results of a regular exam are entered by the course's teacher, or by the
- * school's management for them (delegated entry). A course with no teacher
- * assigned stays open to any teacher of the sub-school, so nobody is blocked.
+ * The results of a regular exam are entered by the teacher of the subject in that class, or by
+ * the school's management for them (delegated entry). A subject with no teacher assigned stays
+ * open to any teacher of the sub-school, so nobody is blocked.
  */
 export async function assertMayEnterResults(
   courseId: string,
+  classId: string,
   subSchoolId: string,
   userId: string,
   userRole: string,
@@ -52,12 +55,9 @@ export async function assertMayEnterResults(
   }
 
   const own = await teacherOfAccount(userId, subSchoolId);
-  const [course] = await db
-    .select({ teacherId: courses.teacherId })
-    .from(courses)
-    .where(eq(courses.id, courseId));
+  const taughtBy = await teacherOfClassCourse(classId, courseId);
 
-  if (course?.teacherId && course.teacherId !== own) {
+  if (taughtBy && taughtBy !== own) {
     throw new AppError(
       'FORBIDDEN',
       'Seul le professeur de ce cours peut saisir les notes de cet examen',
@@ -94,12 +94,16 @@ export class ExamsService {
       .select({ exam: exams })
       .from(exams)
       .innerJoin(courses, eq(exams.courseId, courses.id))
+      .leftJoin(
+        classCourses,
+        and(eq(classCourses.courseId, exams.courseId), eq(classCourses.classId, exams.classId)),
+      )
       .where(
         and(
           eq(exams.subSchoolId, subSchoolId),
           filters?.classId ? eq(exams.classId, filters.classId) : undefined,
           filters?.onlyClassIds ? inArray(exams.classId, filters.onlyClassIds) : undefined,
-          teacherId ? eq(courses.teacherId, teacherId) : undefined,
+          teacherId ? eq(effectiveTeacherId, teacherId) : undefined,
         ),
       );
 
@@ -286,7 +290,7 @@ export class ExamResultsService {
     }
 
     if (!isRetake) {
-      await assertMayEnterResults(exam.courseId, subSchoolId, gradedBy, userRole);
+      await assertMayEnterResults(exam.courseId, exam.classId, subSchoolId, gradedBy, userRole);
     }
 
     const max = Number(exam.maxScore);
@@ -343,12 +347,9 @@ export class ExamResultsService {
       return;
     }
 
-    // The grades are for the course's teacher, whoever typed the results: a
+    // The grades are for the teacher of the subject in this class, whoever typed the results: a
     // director entering them is a delegated entry (ADR-010 D4).
-    const [course] = await db
-      .select({ teacherId: courses.teacherId })
-      .from(courses)
-      .where(eq(courses.id, exam.courseId));
+    const teacherId = await teacherOfClassCourse(exam.classId, exam.courseId);
 
     await this.gradesService.bulkCreate(
       {
@@ -367,7 +368,7 @@ export class ExamResultsService {
       },
       subSchoolId,
       gradedBy,
-      course?.teacherId ?? null,
+      teacherId,
       correction,
     );
   }

@@ -510,7 +510,11 @@
         "copyFrom": "Kalasi ya kokopi",
         "copyButton": "Kokopi",
         "copied": "Makambo {{added}} ebakisami, coefficient {{filled}} ekomami, {{kept}} etikali ndenge ezalaki.",
-        "copiedLocked": "{{count}} etikali : tango ekangami esili kotanga yango."
+        "copiedLocked": "{{count}} etikali : tango ekangami esili kotanga yango.",
+        "teacher": "Molakisi",
+        "teacherSaved": "Molakisi akomami.",
+        "teacherOfSubject": "{{name}} (molakisi ya matiere)",
+        "teacherNone": "Molakisi moko te"
       },
       "cycles": {
         "none": "Elobami te",

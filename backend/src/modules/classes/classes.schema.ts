@@ -36,6 +36,8 @@ export const setClassCourseSchema = z.object({
     .refine((value) => Math.round(value * 100) === value * 100, 'At most two decimals')
     .nullable()
     .optional(),
+  /** The teacher of the subject in this class. `null` goes back to the teacher of the subject. */
+  teacherId: z.string().uuid('Invalid teacher ID').nullable().optional(),
 });
 
 export const copyClassCoursesSchema = z.object({

@@ -500,7 +500,11 @@
         "copyFrom": "Class to copy",
         "copyButton": "Copy",
         "copied": "{{added}} subject(s) added, {{filled}} coefficient(s) filled in, {{kept}} left as they were.",
-        "copiedLocked": "{{count}} left untouched: a closed period already counted them."
+        "copiedLocked": "{{count}} left untouched: a closed period already counted them.",
+        "teacher": "Teacher",
+        "teacherSaved": "Teacher saved.",
+        "teacherOfSubject": "{{name}} (teacher of the subject)",
+        "teacherNone": "No teacher named"
       },
       "cycles": {
         "none": "Not set",

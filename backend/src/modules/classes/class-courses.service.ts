@@ -1,6 +1,14 @@
-import { and, asc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { db } from '@/db';
-import { academicPeriods, classCourses, classes, courses, grades } from '@/db/schema';
+import {
+  academicPeriods,
+  classCourses,
+  classes,
+  courses,
+  grades,
+  teachers,
+  teacherSchools,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
@@ -42,6 +50,8 @@ export class ClassCoursesService {
         code: courses.code,
         coefficient: classCourses.coefficient,
         linkId: classCourses.id,
+        teacherId: classCourses.teacherId,
+        courseTeacherId: courses.teacherId,
       })
       .from(courses)
       .leftJoin(
@@ -51,6 +61,10 @@ export class ClassCoursesService {
       .where(eq(courses.subSchoolId, subSchoolId))
       .orderBy(asc(courses.name));
 
+    const names = await this.teacherNames(
+      rows.flatMap((row) => [row.teacherId, row.courseTeacherId]),
+    );
+
     return {
       class: klass,
       courses: rows.map((row) => ({
@@ -59,8 +73,35 @@ export class ClassCoursesService {
         code: row.code,
         linked: row.linkId !== null,
         coefficient: coefficientOf(row.coefficient),
+        /** The teacher this class named for the subject, if any. */
+        teacherId: row.teacherId,
+        teacherName: row.teacherId ? (names.get(row.teacherId) ?? null) : null,
+        /** The teacher of the subject itself, who teaches it in the classes that name none. */
+        courseTeacherId: row.courseTeacherId,
+        courseTeacherName: row.courseTeacherId ? (names.get(row.courseTeacherId) ?? null) : null,
       })),
     };
+  }
+
+  private async teacherNames(ids: (string | null)[]): Promise<Map<string, string>> {
+    const wanted = [...new Set(ids.filter((id): id is string => id !== null))];
+    if (wanted.length === 0) return new Map();
+    const rows = await db
+      .select({ id: teachers.id, firstName: teachers.firstName, lastName: teachers.lastName })
+      .from(teachers)
+      .where(inArray(teachers.id, wanted));
+    return new Map(rows.map((t) => [t.id, `${t.firstName} ${t.lastName}`]));
+  }
+
+  /** A teacher who works in the school: only those can be named for a class. */
+  private async assertTeacherOfSchool(teacherId: string, subSchoolId: string): Promise<void> {
+    const [row] = await db
+      .select({ teacherId: teacherSchools.teacherId })
+      .from(teacherSchools)
+      .where(
+        and(eq(teacherSchools.teacherId, teacherId), eq(teacherSchools.subSchoolId, subSchoolId)),
+      );
+    if (!row) throw notFound('Enseignant');
   }
 
   /** Grades given in this subject for this class, over periods that are closed. */
@@ -81,18 +122,22 @@ export class ClassCoursesService {
   }
 
   /**
-   * Gives the subject to the class, or changes its coefficient. A coefficient that a closed period
-   * already used is not changed: it would rewrite a report card that was official. The period is
-   * reopened first, with its reason, as for any correction.
+   * Gives the subject to the class, or changes its coefficient or its teacher. What is not given
+   * is left as it is. A coefficient that a closed period already used is not changed: it would
+   * rewrite a report card that was official. The period is reopened first, with its reason, as
+   * for any correction. The teacher is free to change at any time: the grades already entered
+   * keep the teacher who gave them.
    */
   async set(
     classId: string,
     courseId: string,
     subSchoolId: string,
-    coefficient: number | null | undefined,
+    changes: { coefficient?: number | null; teacherId?: string | null },
   ) {
+    const { coefficient, teacherId } = changes;
     await this.classOf(classId, subSchoolId);
     await this.courseOf(courseId, subSchoolId);
+    if (teacherId) await this.assertTeacherOfSchool(teacherId, subSchoolId);
 
     const [existing] = await db
       .select()
@@ -101,25 +146,29 @@ export class ClassCoursesService {
     const next = coefficient === null || coefficient === undefined ? null : coefficient.toFixed(2);
 
     if (existing) {
-      const changed =
+      const coefficientChanged =
         coefficient !== undefined && coefficientOf(existing.coefficient) !== coefficient;
-      if (changed && (await this.hasClosedGrades(classId, courseId))) {
+      if (coefficientChanged && (await this.hasClosedGrades(classId, courseId))) {
         throw new AppError(
           'COEFFICIENT_LOCKED',
           'Une période clôturée a déjà compté cette matière : rouvrez-la avant de changer son coefficient.',
           409,
         );
       }
-      if (changed) {
+      const teacherChanged = teacherId !== undefined && existing.teacherId !== teacherId;
+      if (coefficientChanged || teacherChanged) {
         await db
           .update(classCourses)
-          .set({ coefficient: next })
+          .set({
+            ...(coefficientChanged ? { coefficient: next } : {}),
+            ...(teacherChanged ? { teacherId } : {}),
+          })
           .where(eq(classCourses.id, existing.id));
       }
     } else {
       await db
         .insert(classCourses)
-        .values({ classId, courseId, coefficient: next })
+        .values({ classId, courseId, coefficient: next, teacherId: teacherId ?? null })
         .onConflictDoNothing();
     }
   }

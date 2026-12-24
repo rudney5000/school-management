@@ -46,8 +46,14 @@ export class ClassesController {
 
   courseSet = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { coefficient } = req.body as { coefficient?: number | null };
-    await this.classCourses.set(req.params.id!, req.params.courseId!, subSchoolId, coefficient);
+    const { coefficient, teacherId } = req.body as {
+      coefficient?: number | null;
+      teacherId?: string | null;
+    };
+    await this.classCourses.set(req.params.id!, req.params.courseId!, subSchoolId, {
+      coefficient,
+      teacherId,
+    });
     respond(res, await this.classCourses.list(req.params.id!, subSchoolId));
   });
 
