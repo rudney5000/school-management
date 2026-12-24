@@ -28,8 +28,39 @@ import {
   UNDECIDED,
   usePromote,
   useRoster,
+  type Roster,
+  type RosterStudent,
 } from '@entities/promotion';
 import { recentSchoolYears } from '@entities/statistics';
+
+/** The result of the year of a student, in red under the pass mark, and the council's decision. */
+function YearResult({
+  student,
+  scale,
+}: {
+  student: Pick<RosterStudent, 'yearPercent' | 'councilDecision'>;
+  scale: Roster['scale'];
+}) {
+  const { t } = useTranslation();
+  const below = student.yearPercent !== null && student.yearPercent < scale.passPercent;
+  return (
+    <>
+      {student.yearPercent === null ? (
+        <span className="text-sm text-muted-foreground">—</span>
+      ) : (
+        <span
+          className={below ? 'text-sm font-medium text-destructive' : 'text-sm font-medium'}
+          title={below ? t('promotions.belowPass') : undefined}
+        >
+          {formatResult(student.yearPercent, scale.display)}
+        </span>
+      )}
+      {student.councilDecision && (
+        <p className="text-xs text-muted-foreground">{student.councilDecision}</p>
+      )}
+    </>
+  );
+}
 
 export default function PromotionsPage() {
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
@@ -186,10 +217,10 @@ export default function PromotionsPage() {
                 )}
 
                 <Table>
-                  <TableHeader>
+                  <TableHeader className="hidden sm:table-header-group">
                     <TableRow>
                       <TableHead>{t('promotions.table.student')}</TableHead>
-                      <TableHead className="w-40">
+                      <TableHead className="hidden w-40 sm:table-cell">
                         {t('promotions.table.result', { year: roster.schoolYear })}
                       </TableHead>
                       <TableHead className="w-72">
@@ -199,36 +230,22 @@ export default function PromotionsPage() {
                   </TableHeader>
                   <TableBody>
                     {roster.students.map((student) => (
-                      <TableRow key={student.studentId}>
-                        <TableCell className="font-medium">
+                      <TableRow
+                        key={student.studentId}
+                        className="grid grid-cols-1 gap-1 py-2 sm:table-row sm:py-0"
+                      >
+                        <TableCell className="block font-medium sm:table-cell">
                           {student.lastName} {student.firstName}
+                          {/* On a phone the result sits under the name: a column of its own
+                              would push the choice out of the screen. */}
+                          <div className="sm:hidden">
+                            <YearResult student={student} scale={roster.scale} />
+                          </div>
                         </TableCell>
-                        <TableCell>
-                          {student.yearPercent === null ? (
-                            <span className="text-sm text-muted-foreground">—</span>
-                          ) : (
-                            <span
-                              className={
-                                student.yearPercent < roster.scale.passPercent
-                                  ? 'text-sm font-medium text-destructive'
-                                  : 'text-sm font-medium'
-                              }
-                              title={
-                                student.yearPercent < roster.scale.passPercent
-                                  ? t('promotions.belowPass')
-                                  : undefined
-                              }
-                            >
-                              {formatResult(student.yearPercent, roster.scale.display)}
-                            </span>
-                          )}
-                          {student.councilDecision && (
-                            <p className="text-xs text-muted-foreground">
-                              {student.councilDecision}
-                            </p>
-                          )}
+                        <TableCell className="hidden sm:table-cell">
+                          <YearResult student={student} scale={roster.scale} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="block sm:table-cell">
                           {student.next ? (
                             <span className="text-sm text-muted-foreground">
                               {t('promotions.alreadyPlaced', { class: student.next.className })}
