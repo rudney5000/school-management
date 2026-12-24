@@ -39,18 +39,20 @@ export function DashboardLayout() {
   }, [pathname]);
 
   // An account tied to a school only ever receives that school's data: an address
-  // naming another one would show its own figures under the wrong name.
+  // naming another one would show its own figures under the wrong name. The administrator
+  // of a group is the exception: the address is the campus they work in, and the API checks
+  // that it is one of their school (see shared/api/campus).
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   const dispatch = useAppDispatch();
   const router = useRouter();
   useEffect(() => {
     if (!subSchoolId || subSchoolId === 'select') return;
-    if (auth.subSchoolId && auth.subSchoolId !== subSchoolId) {
+    if (auth.role !== 'admin' && auth.subSchoolId && auth.subSchoolId !== subSchoolId) {
       router.history.replace(pathname.replace(subSchoolId, auth.subSchoolId));
       return;
     }
     dispatch(setSelectedSubSchoolId(subSchoolId));
-  }, [auth.subSchoolId, subSchoolId, pathname, dispatch, router]);
+  }, [auth.role, auth.subSchoolId, subSchoolId, pathname, dispatch, router]);
 
   const role: UserRole = auth.role || 'admin';
   const rawName = auth.email?.split('@')[0] || 'Admin';

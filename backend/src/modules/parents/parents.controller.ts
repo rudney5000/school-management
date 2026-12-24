@@ -3,7 +3,10 @@ import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import type { CreateParentDto, UpdateParentDto } from '@/modules/parents/parents.schema';
 import { ParentsService } from '@/modules/parents/parents.service';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class ParentsController {
   private readonly service = new ParentsService();
@@ -21,7 +24,9 @@ export class ParentsController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateParentDto);
+    const body = req.body as CreateParentDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 

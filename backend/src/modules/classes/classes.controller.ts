@@ -4,7 +4,10 @@ import { respond } from '@/shared/utils/respond';
 import type { CreateClassDto, UpdateClassDto } from '@/modules/classes/classes.schema';
 import { ClassesService } from '@/modules/classes/classes.service';
 import { ClassCoursesService } from '@/modules/classes/class-courses.service';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class ClassesController {
   private readonly service = new ClassesService();
@@ -23,7 +26,9 @@ export class ClassesController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateClassDto);
+    const body = req.body as CreateClassDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 
