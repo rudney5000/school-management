@@ -124,6 +124,76 @@ export class ClassCoursesService {
     }
   }
 
+  /** The subjects of a class that a closed period already counted. */
+  private async lockedCourses(classId: string): Promise<Set<string>> {
+    const rows = await db
+      .selectDistinct({ courseId: grades.courseId })
+      .from(grades)
+      .innerJoin(academicPeriods, eq(academicPeriods.id, grades.academicPeriodId))
+      .where(and(eq(grades.classId, classId), isNotNull(academicPeriods.closedAt)));
+    return new Set(rows.map((row) => row.courseId));
+  }
+
+  /**
+   * Gives a class the subjects and coefficients of another class of the school. It completes and
+   * never overwrites: a subject the class lacks is added, a coefficient it lacks is filled in,
+   * and what it already holds is kept, so a class set by hand is not undone. A subject that a
+   * closed period already counted is left as it is, as setting it would rewrite a report card.
+   */
+  async copy(classId: string, fromClassId: string, subSchoolId: string) {
+    if (classId === fromClassId) {
+      throw new AppError('BAD_REQUEST', 'Choisissez une autre classe à copier', 400);
+    }
+    await this.classOf(classId, subSchoolId);
+    await this.classOf(fromClassId, subSchoolId);
+
+    const source = await db
+      .select()
+      .from(classCourses)
+      .where(eq(classCourses.classId, fromClassId));
+    const held = new Map(
+      (await db.select().from(classCourses).where(eq(classCourses.classId, classId))).map((row) => [
+        row.courseId,
+        row,
+      ]),
+    );
+    const locked = await this.lockedCourses(classId);
+
+    const result = { added: 0, filled: 0, kept: 0, locked: 0 };
+    const toAdd: { classId: string; courseId: string; coefficient: string | null }[] = [];
+    const toFill: { id: string; coefficient: string }[] = [];
+
+    for (const row of source) {
+      const own = held.get(row.courseId);
+      if (!own) {
+        if (locked.has(row.courseId) && row.coefficient !== null) result.locked += 1;
+        else {
+          toAdd.push({ classId, courseId: row.courseId, coefficient: row.coefficient });
+          result.added += 1;
+        }
+      } else if (own.coefficient === null && row.coefficient !== null) {
+        if (locked.has(row.courseId)) result.locked += 1;
+        else {
+          toFill.push({ id: own.id, coefficient: row.coefficient });
+          result.filled += 1;
+        }
+      } else {
+        result.kept += 1;
+      }
+    }
+
+    await db.transaction(async (tx) => {
+      if (toAdd.length > 0) await tx.insert(classCourses).values(toAdd).onConflictDoNothing();
+      for (const fill of toFill) {
+        await tx
+          .update(classCourses)
+          .set({ coefficient: fill.coefficient })
+          .where(and(eq(classCourses.id, fill.id), eq(classCourses.classId, classId)));
+      }
+    });
+    return result;
+  }
+
   /** Takes the subject away from the class; refused when grades were given in it. */
   async unlink(classId: string, courseId: string, subSchoolId: string) {
     await this.classOf(classId, subSchoolId);

@@ -159,6 +159,123 @@ describe('the subjects of a class and their coefficients', () => {
     });
   });
 
+  describe('copying the subjects of another class', () => {
+    let source: { id: string };
+    let science: { id: string; name: string };
+
+    const copy = (fromClassId: string, token = director, classId = klass.id) =>
+      request(app)
+        .post(`${path(classId)}/copy`)
+        .set('Authorization', token)
+        .send({ fromClassId });
+    const link = (classId: string, courseId: string, coefficient: number | null = null) =>
+      db.insert(classCourses).values({
+        classId,
+        courseId,
+        coefficient: coefficient === null ? null : coefficient.toFixed(2),
+      });
+    const held = async (classId = klass.id) =>
+      new Map(
+        (await db.select().from(classCourses).where(eq(classCourses.classId, classId))).map(
+          (row) => [row.courseId, row.coefficient === null ? null : Number(row.coefficient)],
+        ),
+      );
+
+    beforeEach(async () => {
+      source = await createClass(tenant.subSchoolId);
+      science = await createCourse(tenant.subSchoolId);
+      await link(source.id, maths.id, 5);
+      await link(source.id, french.id, 3);
+      await link(source.id, science.id);
+    });
+
+    it('gives an empty class the subjects and the coefficients of the other', async () => {
+      const res = await copy(source.id).expect(200);
+
+      expect(res.body.data).toEqual({ added: 3, filled: 0, kept: 0, locked: 0 });
+      expect(await held()).toEqual(
+        new Map([
+          [maths.id, 5],
+          [french.id, 3],
+          [science.id, null],
+        ]),
+      );
+    });
+
+    it('never overwrites a coefficient the class already has', async () => {
+      await link(klass.id, maths.id, 2);
+
+      const res = await copy(source.id).expect(200);
+
+      expect(res.body.data).toEqual({ added: 2, filled: 0, kept: 1, locked: 0 });
+      expect((await held()).get(maths.id)).toBe(2);
+      expect((await held()).get(french.id)).toBe(3);
+    });
+
+    it('fills in a subject the class has with no coefficient yet', async () => {
+      await link(klass.id, maths.id);
+
+      const res = await copy(source.id).expect(200);
+
+      expect(res.body.data).toMatchObject({ added: 2, filled: 1, kept: 0 });
+      expect((await held()).get(maths.id)).toBe(5);
+    });
+
+    it('keeps the subjects the class has and the other does not', async () => {
+      const extra = await createCourse(tenant.subSchoolId);
+      await link(klass.id, extra.id, 1.5);
+
+      await copy(source.id).expect(200);
+
+      expect((await held()).get(extra.id)).toBe(1.5);
+      expect((await held()).size).toBe(4);
+    });
+
+    it('can be done again: nothing changes the second time', async () => {
+      await copy(source.id).expect(200);
+
+      const again = await copy(source.id).expect(200);
+
+      expect(again.body.data).toEqual({ added: 0, filled: 0, kept: 3, locked: 0 });
+    });
+
+    it('leaves alone a coefficient that a closed period already used', async () => {
+      const data = await classWithGrades(tenant);
+      const named = await db
+        .select()
+        .from(courses)
+        .where(eq(courses.subSchoolId, tenant.subSchoolId));
+      const math = named.find((c) => c.code === 'MATH')!;
+      const other = await createClass(tenant.subSchoolId);
+      await link(other.id, math.id, 4);
+      await link(other.id, science.id, 2);
+
+      const res = await copy(other.id, director, data.klass.id).expect(200);
+
+      // Mathematics was counted by a closed period of the class: not changed. Science is new.
+      expect(res.body.data).toEqual({ added: 1, filled: 0, kept: 0, locked: 1 });
+      expect((await held(data.klass.id)).get(math.id)).toBeNull();
+      expect((await held(data.klass.id)).get(science.id)).toBe(2);
+    });
+
+    it('refuses a class copied onto itself, and a class of another school', async () => {
+      const other = await createTenant();
+      const theirs = await createClass(other.subSchoolId);
+
+      await copy(klass.id).expect(400);
+      await copy(theirs.id).expect(404);
+      await copy(source.id, director, theirs.id).expect(404);
+      expect(await held(theirs.id)).toEqual(new Map());
+    });
+
+    it('is for the admin and the director', async () => {
+      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+        await copy(source.id, await tokenFor(tenant, role)).expect(403);
+      }
+      await copy(source.id, await tokenFor(tenant, 'admin')).expect(200);
+    });
+  });
+
   describe('what a coefficient does', () => {
     it('is the one of the report card, whatever the grades were entered with', async () => {
       // The grades of the fixture carry 4 for mathematics and 2 for French.
