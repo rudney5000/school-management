@@ -67,7 +67,12 @@ export type PromotionResult = {
 export class PromotionsService {
   private async ownClass(classId: string, subSchoolId: string) {
     const [klass] = await db
-      .select({ id: classes.id, name: classes.name, gradeLevel: classes.gradeLevel })
+      .select({
+        id: classes.id,
+        name: classes.name,
+        gradeLevel: classes.gradeLevel,
+        series: classes.series,
+      })
       .from(classes)
       .where(and(eq(classes.id, classId), eq(classes.subSchoolId, subSchoolId)));
     if (!klass) throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
@@ -80,7 +85,7 @@ export class PromotionsService {
    */
   private async nextOf(
     subSchoolId: string,
-    klass: { id: string; name: string; gradeLevel: string | null },
+    klass: { id: string; name: string; gradeLevel: string | null; series: string | null },
   ): Promise<{ suggestedClass: { id: string; name: string } | null; lastLevel: boolean }> {
     const [place] = await db
       .select({ countryCode: countries.code })
@@ -94,7 +99,12 @@ export class PromotionsService {
     if (!place) return { suggestedClass: null, lastLevel: false };
 
     const own = await db
-      .select({ id: classes.id, name: classes.name, gradeLevel: classes.gradeLevel })
+      .select({
+        id: classes.id,
+        name: classes.name,
+        gradeLevel: classes.gradeLevel,
+        series: classes.series,
+      })
       .from(classes)
       .where(eq(classes.subSchoolId, subSchoolId));
     const next = nextClassOf(place.countryCode, klass, own);

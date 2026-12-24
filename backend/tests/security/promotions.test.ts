@@ -376,6 +376,29 @@ describe('year-end promotion', () => {
       expect(data.suggestedClass).toBeNull();
     });
 
+    it('goes to the class of the same series when the next level has several', async () => {
+      await inCountry(tenant.subSchoolId, 'COG');
+      // The names say nothing of the series: it is the series that tells them apart.
+      await db
+        .update(classes)
+        .set({ gradeLevel: '1ère', series: 'C', name: '1ère Maths' })
+        .where(eq(classes.id, sixth.id));
+      await db
+        .update(classes)
+        .set({ gradeLevel: 'Terminale', series: 'D', name: 'Terminale Sciences' })
+        .where(eq(classes.id, seventh.id));
+      const sameSeries = await createClass(tenant.subSchoolId);
+      await db
+        .update(classes)
+        .set({ gradeLevel: 'Terminale', series: 'C', name: 'Terminale Maths' })
+        .where(eq(classes.id, sameSeries.id));
+      await enroll(tenant.subSchoolId, sixth.id);
+
+      const { data } = (await roster(director, sixth.id).expect(200)).body;
+
+      expect(data.suggestedClass).toEqual({ id: sameSeries.id, name: 'Terminale Maths' });
+    });
+
     it('proposes nothing for the last level', async () => {
       await inCountry(tenant.subSchoolId, 'COG');
       await level(sixth.id, 'Terminale', 'Terminale');

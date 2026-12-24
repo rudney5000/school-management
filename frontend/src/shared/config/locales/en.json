@@ -476,7 +476,10 @@
       "fields": {
         "name": "Name",
         "gradeLevel": "Grade level",
-        "capacity": "Capacity"
+        "capacity": "Capacity",
+        "cycle": "Cycle",
+        "series": "Series",
+        "seriesPlaceholder": "E.g. C, D, TI, G (upper secondary)"
       },
       "columns": {
         "name": "Name"
@@ -492,6 +495,13 @@
         "invalid": "The coefficient must be positive and under 100.",
         "loadFailed": "The subjects could not be loaded.",
         "empty": "The school has no subject yet."
+      },
+      "cycles": {
+        "none": "Not set",
+        "preschool": "Preschool",
+        "primary": "Primary",
+        "lower_secondary": "Lower secondary",
+        "upper_secondary": "Upper secondary"
       }
     },
     "courses": {

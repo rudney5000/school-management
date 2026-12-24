@@ -107,15 +107,21 @@ export function isLastLevel(countryCode: string, gradeLevel: string | null): boo
   return at !== -1 && at === indexed.get(countryCode)!.length - 1;
 }
 
-type ClassLevel = { id: string; name: string; gradeLevel: string | null };
+type ClassLevel = { id: string; name: string; gradeLevel: string | null; series?: string | null };
+
+/** A series compared the way it is read: without spaces or case (`SM`, ` sm `). */
+const seriesKey = (series: string | null | undefined): string =>
+  (series ?? '').replace(/\s+/g, '').toLowerCase();
 
 /** The section of a class when its name ends with one letter: `1ère Année Secondaire A` → `A`. */
 const sectionOf = (name: string): string | null =>
   /(?:^|\s)([A-Za-z])$/.exec(name.trim())?.[1]?.toUpperCase() ?? null;
 
 /**
- * The class of the next level a class moves up to. With several classes at that level, the one of
- * the same section (A to A); when that cannot be told, none rather than a guess.
+ * The class of the next level a class moves up to. A class with a series goes to the class of the
+ * same series: a class of another series is not a candidate, since a pupil of series C does not
+ * move to series D. With several classes left at that level, the one of the same section (A to A);
+ * when that cannot be told, none rather than a guess.
  */
 export function nextClassOf<T extends ClassLevel>(
   countryCode: string,
@@ -125,8 +131,13 @@ export function nextClassOf<T extends ClassLevel>(
   const at = positionOf(countryCode, current.gradeLevel);
   if (at === -1 || at + 1 >= indexed.get(countryCode)!.length) return null;
 
+  const wanted = seriesKey(current.series);
   const candidates = classes.filter(
-    (klass) => klass.id !== current.id && positionOf(countryCode, klass.gradeLevel) === at + 1,
+    (klass) =>
+      klass.id !== current.id &&
+      positionOf(countryCode, klass.gradeLevel) === at + 1 &&
+      // A class with no series is open to every one; one with a series is for that series only.
+      (!wanted || !seriesKey(klass.series) || seriesKey(klass.series) === wanted),
   );
   if (candidates.length <= 1) return candidates[0] ?? null;
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getErrorMessage } from '@shared/lib';
+import { CLASS_CYCLES } from '@entities/class/model/types';
 
 export const createClassSchema = z.object({
   name: z
@@ -14,6 +15,15 @@ export const createClassSchema = z.object({
     .max(100, getErrorMessage('validation.maxLength100'))
     .optional()
     .or(z.literal('')),
+
+  series: z
+    .string()
+    .trim()
+    .max(20, getErrorMessage('validation.maxLength20'))
+    .optional()
+    .or(z.literal('')),
+
+  cycle: z.enum(CLASS_CYCLES).nullable().optional(),
 
   capacity: z.coerce
     .number({ invalid_type_error: getErrorMessage('validation.capacityInvalid') })

@@ -139,6 +139,14 @@ export const certificateTypeEnum = pgEnum('certificate_type', [
   'graduation',
 ]);
 
+/** The stage of schooling a class belongs to, whatever the school system calls it. */
+export const classCycleEnum = pgEnum('class_cycle', [
+  'preschool',
+  'primary',
+  'lower_secondary',
+  'upper_secondary',
+]);
+
 export const enrollmentStatusEnum = pgEnum('enrollment_status', ['draft', 'complete']);
 
 /** What became of a student at the end of the year of an enrollment. */

@@ -471,7 +471,10 @@
       "fields": {
         "name": "Nom",
         "gradeLevel": "Niveau",
-        "capacity": "Capacité"
+        "capacity": "Capacité",
+        "cycle": "Cycle",
+        "series": "Série",
+        "seriesPlaceholder": "Ex. : C, D, TI, G (lycée)"
       },
       "columns": {
         "name": "Nom"
@@ -487,6 +490,13 @@
         "invalid": "Le coefficient doit être positif et inférieur à 100.",
         "loadFailed": "Impossible de charger les matières.",
         "empty": "Aucune matière n'existe encore dans l'école."
+      },
+      "cycles": {
+        "none": "Non précisé",
+        "preschool": "Maternelle",
+        "primary": "Primaire",
+        "lower_secondary": "Collège (1er cycle du secondaire)",
+        "upper_secondary": "Lycée (2e cycle du secondaire)"
       }
     },
     "courses": {
