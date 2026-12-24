@@ -79,3 +79,29 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
     references: [classes.id],
   }),
 }));
+
+/**
+ * The enrollments a class had in a school year, for what belongs to that year: a period, an exam.
+ * For each student, the latest enrollment of that year or before it, so that a student who moved
+ * on keeps their old class for the years they were in it, and one enrolled ahead (the year-end
+ * promotion) is not counted yet. A student whose enrollments all come after the year, because the
+ * records were entered late, is counted in the earliest. Reads the table unaliased, as a
+ * correlated subquery.
+ */
+export const isEnrollmentOfYear = (year: string) =>
+  and(
+    isActiveEnrollment(),
+    sql`${enrollments.schoolYear} = COALESCE(
+      (
+        SELECT max(known.school_year) FROM enrollments known
+        WHERE known.student_id = ${enrollments.studentId}
+          AND known.archived_at IS NULL
+          AND known.school_year <= ${year}
+      ),
+      (
+        SELECT min(known.school_year) FROM enrollments known
+        WHERE known.student_id = ${enrollments.studentId}
+          AND known.archived_at IS NULL
+      )
+    )`,
+  );

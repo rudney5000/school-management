@@ -6,22 +6,25 @@ import {
   councilDecisions,
   enrollments,
   grades,
-  isActiveEnrollment,
+  isEnrollmentOfYear,
   students,
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import type { FillDecisionDto, SetDecisionDto } from './council.schema';
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
 
 /** What the class council decided about each student, term by term. */
 export class CouncilService {
+  /** The school year the period belongs to, once it is known to be one of the school. */
   private async assertPeriodOf(periodId: string, subSchoolId: string) {
     const [row] = await db
-      .select({ id: academicPeriods.id })
+      .select({ startDate: academicPeriods.startDate })
       .from(academicPeriods)
       .where(and(eq(academicPeriods.id, periodId), eq(academicPeriods.subSchoolId, subSchoolId)));
     if (!row) throw notFound('Période');
+    return schoolYearOf(row.startDate);
   }
 
   /**
@@ -29,7 +32,7 @@ export class CouncilService {
    * graded, who may have changed class since.
    */
   async ofClass(periodId: string, classId: string, subSchoolId: string) {
-    await this.assertPeriodOf(periodId, subSchoolId);
+    const year = await this.assertPeriodOf(periodId, subSchoolId);
     const [klass] = await db
       .select({ id: classes.id })
       .from(classes)
@@ -39,7 +42,7 @@ export class CouncilService {
     const enrolled = db
       .select({ id: enrollments.studentId })
       .from(enrollments)
-      .where(and(eq(enrollments.classId, classId), isActiveEnrollment()));
+      .where(and(eq(enrollments.classId, classId), isEnrollmentOfYear(year)));
     const graded = db
       .select({ id: grades.studentId })
       .from(grades)
@@ -126,6 +129,7 @@ export class CouncilService {
     decidedBy: string,
     input: FillDecisionDto,
   ) {
+    const year = await this.assertPeriodOf(periodId, subSchoolId);
     const already = new Set(
       (await this.ofClass(periodId, classId, subSchoolId)).map((d) => d.studentId),
     );
@@ -136,7 +140,7 @@ export class CouncilService {
       .where(
         and(
           eq(enrollments.classId, classId),
-          isActiveEnrollment(),
+          isEnrollmentOfYear(year),
           isNull(students.deletedAt),
           eq(students.isActive, true),
         ),

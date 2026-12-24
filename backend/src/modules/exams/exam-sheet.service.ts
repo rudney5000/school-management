@@ -7,11 +7,12 @@ import {
   courses,
   enrollments,
   exams,
-  isActiveEnrollment,
+  isEnrollmentOfYear,
   students,
   subSchools,
   teachers,
 } from '@/db/schema';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { AppError } from '@/shared/errors/app-error';
 import { assertMayEnterResults } from './exams.service';
 import { normalizeSheetCode, readSheet, sheetCode, type SheetStudent } from './exam-sheet';
@@ -50,13 +51,17 @@ export class ExamSheetService {
   }
 
   /** The class of the exam, in the order of the sheet: last name, first name, then id. */
-  private async studentsOf(classId: string): Promise<SheetStudent[]> {
+  private async studentsOf(classId: string, examDate: Date): Promise<SheetStudent[]> {
     const rows = await db
       .select({ id: students.id, firstName: students.firstName, lastName: students.lastName })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
       .where(
-        and(eq(enrollments.classId, classId), isActiveEnrollment(), isNull(students.deletedAt)),
+        and(
+          eq(enrollments.classId, classId),
+          isEnrollmentOfYear(schoolYearOf(examDate)),
+          isNull(students.deletedAt),
+        ),
       )
       .orderBy(
         asc(sql`lower(${students.lastName})`),
@@ -72,7 +77,7 @@ export class ExamSheetService {
 
   async roster(examId: string, who: Who) {
     const exam = await this.examOf(examId, who);
-    const list = await this.studentsOf(exam.classId);
+    const list = await this.studentsOf(exam.classId, exam.examDate);
     return {
       examId: exam.id,
       title: exam.title,
@@ -91,7 +96,7 @@ export class ExamSheetService {
     locale: string,
   ): Promise<{ bytes: Buffer; filename: string }> {
     const exam = await this.examOf(examId, who);
-    const list = await this.studentsOf(exam.classId);
+    const list = await this.studentsOf(exam.classId, exam.examDate);
     const [course] = await db
       .select({ name: courses.name, teacherId: courses.teacherId })
       .from(courses)
@@ -152,7 +157,7 @@ export class ExamSheetService {
    */
   async read(examId: string, who: Who, code: string, text: string) {
     const exam = await this.examOf(examId, who);
-    const list = await this.studentsOf(exam.classId);
+    const list = await this.studentsOf(exam.classId, exam.examDate);
     const current = sheetCode(
       exam.id,
       list.map((s) => s.id),

@@ -10,7 +10,8 @@ import { AppError } from '@/shared/errors/app-error';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { academicPeriods } from '@/db/schema/academicPeriod';
 import { ClassesService } from '@/modules/classes/classes.service';
-import { enrollments, isActiveEnrollment } from '@/db/schema';
+import { enrollments, isActiveEnrollment, isEnrollmentOfYear } from '@/db/schema';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { chosenScaleOf } from '@/modules/grading/grading.service';
 import { createHash } from 'crypto';
 
@@ -58,6 +59,12 @@ export class GradesService {
     classId: string,
     academicPeriodId: string,
   ): Promise<void> {
+    // Enrolled in the class for the year of the period: a student who has moved on keeps the
+    // report cards of the class they were in, and one enrolled ahead has none yet.
+    const [period] = await db
+      .select({ startDate: academicPeriods.startDate })
+      .from(academicPeriods)
+      .where(eq(academicPeriods.id, academicPeriodId));
     const [enrollment] = await db
       .select()
       .from(enrollments)
@@ -65,7 +72,7 @@ export class GradesService {
         and(
           eq(enrollments.studentId, studentId),
           eq(enrollments.classId, classId),
-          isActiveEnrollment(),
+          period ? isEnrollmentOfYear(schoolYearOf(period.startDate)) : isActiveEnrollment(),
         ),
       );
 
