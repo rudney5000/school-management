@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { handleApiError } from '@shared/lib';
 import type { CommonError } from '@shared/helperClass/CommonError';
 import { classApi } from '@entities/class/api/class.api';
-import type { ClassSubjects } from '@entities/class/model/subjects';
+import type { ClassSubjects, CopySubjectsResult } from '@entities/class/model/subjects';
 
 /** The answer of a call, or the error as a message a person can read. */
 function unwrap<T>(response: { IsSuccess: boolean; result: unknown }): T {
@@ -43,4 +43,9 @@ export const useSetClassSubject = (classId: string) =>
 export const useRemoveClassSubject = (classId: string) =>
   useSubjectMutation(classId, async (courseId: string) =>
     unwrap<void>(await classApi.removeSubject(classId, courseId)),
+  );
+
+export const useCopyClassSubjects = (classId: string) =>
+  useSubjectMutation(classId, async (fromClassId: string) =>
+    unwrap<CopySubjectsResult>(await classApi.copySubjects(classId, fromClassId)),
   );

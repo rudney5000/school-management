@@ -25,6 +25,10 @@ export const setClassCourseSchema = z.object({
     .optional(),
 });
 
+export const copyClassCoursesSchema = z.object({
+  fromClassId: z.string().uuid('Invalid class ID'),
+});
+
 export const classCourseParamsSchema = z.object({
   id: z.string().uuid('Invalid class ID'),
   courseId: z.string().uuid('Invalid course ID'),

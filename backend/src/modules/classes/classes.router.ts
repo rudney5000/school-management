@@ -7,6 +7,7 @@ import {
   subSchoolQuerySchema,
   updateClassSchema,
   classCourseParamsSchema,
+  copyClassCoursesSchema,
   setClassCourseSchema,
 } from '@/modules/classes/classes.schema';
 import { authenticate } from '@/middleware/authenticate';
@@ -32,6 +33,13 @@ router.get(
   authorize('admin', 'director', 'teacher', 'super_admin', 'secretary'),
   validate({ params: classParamsSchema }),
   controller.courseList,
+);
+router.post(
+  '/:id/courses/copy',
+  authenticate,
+  authorize('admin', 'director', 'super_admin'),
+  validate({ params: classParamsSchema, body: copyClassCoursesSchema }),
+  controller.courseCopy,
 );
 router.put(
   '/:id/courses/:courseId',

@@ -486,7 +486,13 @@
         "saved": "Coefficient enregistré.",
         "invalid": "Le coefficient doit être positif et inférieur à 100.",
         "loadFailed": "Impossible de charger les matières.",
-        "empty": "Aucune matière n'existe encore dans l'école."
+        "empty": "Aucune matière n'existe encore dans l'école.",
+        "copyTitle": "Copier d'une autre classe",
+        "copyHelp": "Complète cette classe avec les matières et les coefficients de l'autre. Rien n'est écrasé ni retiré.",
+        "copyFrom": "Classe à copier",
+        "copyButton": "Copier",
+        "copied": "{{added}} matière(s) ajoutée(s), {{filled}} coefficient(s) repris, {{kept}} inchangée(s).",
+        "copiedLocked": "{{count}} laissée(s) telle(s) quelle(s) : une période clôturée les a déjà comptées."
       }
     },
     "courses": {

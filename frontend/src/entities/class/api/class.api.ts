@@ -2,7 +2,7 @@ import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
 import type { ClassParamsDto, ClassListQueryDto } from '@entities/class/model/dto';
 import type { CreateClassDto, Class, UpdateClassDto } from '@entities/class';
-import type { ClassSubjects } from '@entities/class/model/subjects';
+import type { ClassSubjects, CopySubjectsResult } from '@entities/class/model/subjects';
 
 export class ClassApi extends ApiWrapper {
   constructor() {
@@ -51,6 +51,13 @@ export class ClassApi extends ApiWrapper {
         `/classes/${encodeURIComponent(classId)}/courses/${encodeURIComponent(courseId)}`,
         coefficient === undefined ? {} : { coefficient },
       ),
+    );
+  }
+
+  /** Completes the class with the subjects and coefficients of another one; overwrites nothing. */
+  copySubjects(classId: string, fromClassId: string) {
+    return this.handleRequest<CopySubjectsResult>(
+      this._baseApi.post(`/classes/${encodeURIComponent(classId)}/courses/copy`, { fromClassId }),
     );
   }
 

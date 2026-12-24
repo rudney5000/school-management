@@ -9,6 +9,18 @@ export interface ClassSubject {
   coefficient: number | null;
 }
 
+/** What copying the subjects of another class did. */
+export interface CopySubjectsResult {
+  /** Subjects the class did not have. */
+  added: number;
+  /** Coefficients filled in on subjects the class had without one. */
+  filled: number;
+  /** Subjects the class already held, left as they were. */
+  kept: number;
+  /** Subjects a closed period already counted, left as they were. */
+  locked: number;
+}
+
 export interface ClassSubjects {
   class: { id: string; name: string };
   courses: ClassSubject[];
