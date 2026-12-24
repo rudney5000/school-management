@@ -5,6 +5,7 @@ export type IssuedDocumentType =
   | 'diploma'
   | 'enrollment'
   | 'teacher_contract'
+  | 'payslip'
   | 'reenrollment'
   | 'supplies'
   | 'free';
@@ -109,6 +110,12 @@ export interface IssueEnrollmentDto {
 export interface IssueTeacherContractDto {
   subSchoolId: string;
   teacherId: string;
+}
+
+/** The payslip of one line of the payroll, once it was paid. */
+export interface IssuePayslipDto {
+  subSchoolId: string;
+  payrollId: string;
 }
 
 export interface IssuedDocumentFilters {

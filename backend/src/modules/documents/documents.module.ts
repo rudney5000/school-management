@@ -10,6 +10,7 @@ import { S3FileStore } from './adapters/s3-file-store';
 import { BulletinCollector } from './collectors/bulletin.collector';
 import { EnrollmentCollector } from './collectors/enrollment.collector';
 import { FreeDocumentCollector } from './collectors/free.collector';
+import { PayslipCollector } from './collectors/payslip.collector';
 import { TeacherContractCollector } from './collectors/teacher-contract.collector';
 import { policyFunctions } from './policies/policy-functions';
 
@@ -56,6 +57,7 @@ export function getDocuments(): BackendDocuments {
       enrollment: new EnrollmentCollector(),
       free: new FreeDocumentCollector(),
       teacher_contract: new TeacherContractCollector(),
+      payslip: new PayslipCollector(),
     },
     ...overrides,
     verifyBaseUrl,

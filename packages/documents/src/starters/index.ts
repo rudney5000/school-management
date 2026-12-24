@@ -284,8 +284,99 @@ export const teacherContractStarter: Starter = {
   },
 };
 
+/**
+ * The payslip of one person for one month, issued once the pay has been paid. The amounts are
+ * the ones of the payroll, written with the currency of the school.
+ */
+export const payslipStarter: Starter = {
+  key: 'payslip',
+  name: 'Fiche de paie',
+  documentType: 'payslip',
+  // The admin runs the payroll with the head of the school, so the admin may issue it too. The
+  // secretary may not, and never reads it: a pay is private (see private-documents.ts).
+  delegable: true,
+  layout: {
+    format: 1,
+    page: {
+      size: 'A4',
+      orientation: 'portrait',
+      margins: { top: 12, right: 16, bottom: 14, left: 16 },
+    },
+    theme: {
+      primary: '#1e3a5f',
+      accent: '#c9a227',
+      schoolColor: true,
+      font: 'NotoSans',
+      fontSize: 10,
+    },
+    blocks: [
+      {
+        type: 'header',
+        schoolLogo: true,
+        band: true,
+        align: 'center',
+        lines: [
+          { text: '{{school.country|upper}}', size: 8 },
+          { text: '{{school.ministry}}', size: 7.5 },
+          { text: '{{school.name|upper}}', size: 15, bold: true },
+        ],
+      },
+      { type: 'spacer', height: 8 },
+      {
+        type: 'title',
+        text: 'FICHE DE PAIE',
+        subtitle: '{{pay.monthLabel}} — N° {{document.number}}',
+        size: 16,
+        color: 'primary',
+        align: 'center',
+      },
+      { type: 'spacer', height: 6 },
+      {
+        type: 'infoGrid',
+        columns: 2,
+        band: true,
+        items: [
+          { label: 'Nom', value: '{{employee.fullName}}' },
+          { label: 'Fonction', value: '{{employee.position}}' },
+          { label: 'Mois', value: '{{pay.monthLabel}}' },
+          { label: 'Payé le', value: '{{pay.paidOn|date}}' },
+        ],
+      },
+      { type: 'spacer', height: 6 },
+      {
+        type: 'infoGrid',
+        columns: 2,
+        band: false,
+        items: [
+          { label: 'Salaire de base', value: '{{pay.baseAmount|number}} {{school.currency}}' },
+          { label: 'Primes', value: '{{pay.bonus|number}} {{school.currency}}' },
+          { label: 'Retenues', value: '{{pay.deduction|number}} {{school.currency}}' },
+          { label: 'Net payé', value: '{{pay.net|number}} {{school.currency}}' },
+        ],
+      },
+      { type: 'spacer', height: 4 },
+      {
+        type: 'text',
+        text: '**Mode de paiement :** {{pay.methodLabel}}',
+      },
+      { type: 'text', text: '{{pay.note|default:}}' },
+      { type: 'spacer', height: 8 },
+      {
+        type: 'signatures',
+        place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
+        slots: [
+          { role: '{{document.signerTitle}}', name: '{{document.signerName}}' },
+          { role: "L'intéressé(e)" },
+        ],
+      },
+      { type: 'qrVerify', position: 'bottom-left', size: 22 },
+    ],
+  },
+};
+
 export const STARTERS: readonly Starter[] = [
   bulletinOfficielRdc,
   enrollmentFiche,
   teacherContractStarter,
+  payslipStarter,
 ];

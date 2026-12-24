@@ -2,6 +2,7 @@ import { DocumentError } from '../errors';
 import { bulletin } from './bulletin';
 import { enrollment } from './enrollment';
 import { freeDocument } from './free';
+import { payslip } from './payslip';
 import { teacherContract } from './teacher-contract';
 import type { DocumentTypeDefinition, DocumentTypeKey } from './define';
 
@@ -9,6 +10,7 @@ export * from './define';
 export { bulletin, bulletinPayload, type BulletinPayload } from './bulletin';
 export { enrollment, enrollmentPayload, type EnrollmentPayload } from './enrollment';
 export { freeDocument, freePayload, type FreePayload } from './free';
+export { payslip, payslipPayload, type PayslipPayload } from './payslip';
 export {
   teacherContract,
   teacherContractPayload,
@@ -21,6 +23,7 @@ export const DOCUMENT_TYPES: Partial<Record<DocumentTypeKey, DocumentTypeDefinit
   enrollment,
   free: freeDocument,
   teacher_contract: teacherContract,
+  payslip,
 };
 
 export function getDocumentType(key: string): DocumentTypeDefinition {

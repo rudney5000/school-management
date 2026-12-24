@@ -14,6 +14,7 @@ import { subSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
+import { isPrivateType, mayReadPrivate } from './private-documents';
 import {
   assertSubSchoolAllowed,
   resolveSchoolId,
@@ -114,7 +115,18 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
   if (own && req.user!.role !== 'super_admin' && doc.subSchoolId !== own) {
     throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
   }
+  // A pay is private: for the others the document is not there.
+  if (isPrivateType(doc.documentType) && !mayReadPrivate(req.user!.role)) {
+    throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
+  }
   return doc;
+}
+
+/** Refuses a type that carries a pay to those who do not run the payroll. */
+function assertMayUseType(req: Request, type: string): void {
+  if (isPrivateType(type) && !mayReadPrivate(req.user!.role)) {
+    throw new AppError('FORBIDDEN', 'Ce document est réservé à la direction', 403);
+  }
 }
 
 const familyDocuments = new FamilyDocumentsService();
@@ -320,6 +332,7 @@ export class DocumentsController {
 
   issue = asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof issueSchema>;
+    assertMayUseType(req, body.type);
     const subSchool = await subSchoolOf(req, body.subSchoolId);
     await assertDocumentsWrittenHere(subSchool.id);
     const signer = await signerOf(req.user!);
@@ -359,6 +372,7 @@ export class DocumentsController {
   /** The document as it would print now, with its real data: no number, no issue. */
   previewIssue = asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof previewIssueSchema>;
+    assertMayUseType(req, body.type);
     const subSchool = await subSchoolOf(req, body.subSchoolId);
     const signer = await signerOf(req.user!);
     const pdf = await getDocuments().issuing.preview({
@@ -376,6 +390,7 @@ export class DocumentsController {
 
   listIssued = asyncHandler(async (req, res) => {
     const query = req.query as unknown as z.infer<typeof listIssuedQuerySchema>;
+    if (query.documentType) assertMayUseType(req, query.documentType);
     const requested = query.subSchoolId ?? req.user!.subSchoolId;
     // A sub-school names its group: super_admin needs no ?schoolId= then.
     const subSchool = requested ? await subSchoolOf(req, requested) : null;
@@ -388,7 +403,10 @@ export class DocumentsController {
       subjectIds: query.subjectIds,
       limit: query.limit,
     });
-    respond(res, await withAccounts(docs));
+    const readable = mayReadPrivate(req.user!.role)
+      ? docs
+      : docs.filter((doc) => !isPrivateType(doc.documentType));
+    respond(res, await withAccounts(readable));
   });
 
   getIssued = asyncHandler(async (req, res) => {

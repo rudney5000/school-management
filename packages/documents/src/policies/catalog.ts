@@ -72,7 +72,7 @@ export const oncePerSubject = definePolicyFunction({
   description:
     'Refuse a second valid document of this type for the same subject in the period, the month, or ever. A correction replaces the old one and is allowed.',
   events: ['beforeIssue'],
-  subjects: ['student', 'payment', 'class', 'level', 'teacher'],
+  subjects: ['student', 'payment', 'class', 'level', 'teacher', 'payroll'],
   args: z.object({ per: z.enum(['period', 'month', 'ever']).default('period') }).strict(),
   refusals: ['ALREADY_ISSUED'],
 });

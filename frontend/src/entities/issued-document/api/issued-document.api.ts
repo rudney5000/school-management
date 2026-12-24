@@ -6,6 +6,7 @@ import type {
   IssueContext,
   IssueBulletinDto,
   IssueEnrollmentDto,
+  IssuePayslipDto,
   IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentType,
@@ -65,6 +66,17 @@ export class IssuedDocumentApi extends ApiWrapper {
         type: 'teacher_contract',
         subSchoolId,
         params: { teacherId },
+      }),
+    );
+  }
+
+  /** The payslip of one paid line of the payroll, signed by whoever issues it. */
+  issuePayslip({ subSchoolId, payrollId }: IssuePayslipDto) {
+    return this.handleRequest<IssuedDocument>(
+      this._baseApi.post('/documents/issued', {
+        type: 'payslip',
+        subSchoolId,
+        params: { payrollId },
       }),
     );
   }

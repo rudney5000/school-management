@@ -169,6 +169,11 @@ function NewTemplateDialog({
       title: t('templatesPage.newTemplate.teacherContract'),
       help: t('templatesPage.newTemplate.teacherContractHelp'),
     },
+    {
+      value: 'payslip' as const,
+      title: t('templatesPage.newTemplate.payslip'),
+      help: t('templatesPage.newTemplate.payslipHelp'),
+    },
   ];
 
   return (
@@ -210,7 +215,9 @@ function NewTemplateDialog({
                   aria-checked={documentType === kind.value}
                   onClick={() => {
                     setDocumentType(kind.value);
-                    setStart('blank');
+                    // A payslip starts from the ready-made design: an empty page would lack the
+                    // signature a payslip cannot be published without.
+                    setStart(kind.value === 'payslip' ? 'payslip' : 'blank');
                   }}
                   className={cn(
                     'rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
@@ -247,18 +254,20 @@ function NewTemplateDialog({
                       value: s.key,
                       label: t('templatesPage.newTemplate.fromStarter', { name: s.name }),
                     })),
-                  ].map((option) => (
-                    <label key={option.value} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="radio"
-                        name={`${documentType}-start`}
-                        className="accent-primary"
-                        checked={start === option.value}
-                        onChange={() => setStart(option.value)}
-                      />
-                      {option.label}
-                    </label>
-                  ))}
+                  ]
+                    .filter((option) => !(documentType === 'payslip' && option.value === 'blank'))
+                    .map((option) => (
+                      <label key={option.value} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="radio"
+                          name={`${documentType}-start`}
+                          className="accent-primary"
+                          checked={start === option.value}
+                          onChange={() => setStart(option.value)}
+                        />
+                        {option.label}
+                      </label>
+                    ))}
                 </div>
               </div>
             ))}
@@ -434,6 +443,7 @@ export default function DocumentTemplatesPage() {
           bulletin: groupTemplateOf('bulletin'),
           enrollment: groupTemplateOf('enrollment'),
           teacher_contract: groupTemplateOf('teacher_contract'),
+          payslip: groupTemplateOf('payslip'),
         }}
         onClose={close}
         onSubmit={({ name, documentType, starter }) =>

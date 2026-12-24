@@ -22,7 +22,12 @@ export type InsertableBlock = (typeof INSERTABLE_BLOCKS)[number];
  * in French: the school rewords them in the block's settings.
  */
 /** The types a school keeps one template of: the person issuing names no template. */
-export const SINGLE_TEMPLATE_TYPES = ['bulletin', 'enrollment', 'teacher_contract'] as const;
+export const SINGLE_TEMPLATE_TYPES = [
+  'bulletin',
+  'enrollment',
+  'teacher_contract',
+  'payslip',
+] as const;
 export type SingleTemplateType = (typeof SINGLE_TEMPLATE_TYPES)[number];
 export const isSingleTemplateType = (type: string): type is SingleTemplateType =>
   (SINGLE_TEMPLATE_TYPES as readonly string[]).includes(type);

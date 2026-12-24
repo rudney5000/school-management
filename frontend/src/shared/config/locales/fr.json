@@ -1379,7 +1379,9 @@
       "blankEnrollment": "Une page simple (en-tête, infos de l'élève, signatures)",
       "teacherContract": "Contrat d'enseignant",
       "teacherContractHelp": "Imprime le contrat d'un enseignant : son identité, son poste, sa durée, ses horaires et sa rémunération.",
-      "blankTeacherContract": "Une page simple (en-tête, informations de l'enseignant, signatures)"
+      "blankTeacherContract": "Une page simple (en-tête, informations de l'enseignant, signatures)",
+      "payslip": "Fiche de paie",
+      "payslipHelp": "Imprime la fiche de paie d'une personne pour un mois payé : son nom, sa fonction, la base, les primes, les retenues et le net."
     },
     "library": {
       "issue": "Émettre un document",
@@ -3138,7 +3140,8 @@
     "actions": {
       "edit": "Ajuster",
       "pay": "Payer",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "payslip": "Fiche de paie"
     },
     "back": "Retour",
     "edit": {
@@ -3164,6 +3167,9 @@
       "reason": "Motif",
       "confirm": "Annuler la ligne",
       "done": "Ligne annulée."
+    },
+    "payslip": {
+      "failed": "La fiche de paie n'a pas pu être donnée."
     }
   }
 }

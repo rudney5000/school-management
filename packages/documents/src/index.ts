@@ -43,6 +43,7 @@ export {
   bulletinOfficielRdc,
   enrollmentFiche,
   teacherContractStarter,
+  payslipStarter,
   type Starter,
 } from './starters';
 export { createDocuments, type Documents, type DocumentsConfig } from './create-documents';

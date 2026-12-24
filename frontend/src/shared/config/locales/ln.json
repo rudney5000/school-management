@@ -2383,7 +2383,9 @@
       "singleExists": "Eteyelo na yo ezali na « {{name}} » déjà. Fungola yango mpo na kobongisa, to bomba yango na archive mpo na kosala ya sika.",
       "start": "Banda na",
       "teacherContract": "Contrat ya molakisi",
-      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta."
+      "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta.",
+      "payslip": "Mokanda ya mosolo",
+      "payslipHelp": "Etangi mokanda ya mosolo ya moto moko mpo na sanza efutami : nkombo, mosala, mosolo ya moboko, mbongo ya liboso, bokati mpe oyo efutami."
     },
     "noDraft": "Modèle oyo ezali na brouillon te.",
     "noVersions": "Version ebimisami naino te.",
@@ -3154,7 +3156,8 @@
     "actions": {
       "edit": "Bongisa",
       "pay": "Futa",
-      "cancel": "Longola"
+      "cancel": "Longola",
+      "payslip": "Mokanda ya mosolo"
     },
     "back": "Zonga",
     "edit": {
@@ -3180,6 +3183,9 @@
       "reason": "Ntina",
       "confirm": "Longola ligne",
       "done": "Ligne elongolami."
+    },
+    "payslip": {
+      "failed": "Mokanda ya mosolo epesami te."
     }
   }
 }
