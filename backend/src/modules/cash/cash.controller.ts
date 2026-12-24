@@ -2,6 +2,9 @@ import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import { XLSX_MIME } from '@/modules/statistics/enrollment-export';
+import type { ExportLocale } from '@/modules/statistics/enrollment-export';
+import { journalWorkbook } from './cash-export';
 import { CashService } from './cash.service';
 import type { CreateExpenseDto, ExpenseQuery, JournalQuery } from './cash.schema';
 
@@ -34,5 +37,22 @@ export class CashController {
   journal = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
     respond(res, await this.service.journal(subSchoolId, req.query as unknown as JournalQuery));
+  });
+
+  journalExport = asyncHandler(async (req: Request, res: Response) => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { from, to, locale } = req.query as unknown as JournalQuery & { locale: ExportLocale };
+    const [journal, expenses] = await Promise.all([
+      this.service.journal(subSchoolId, { from, to }),
+      this.service.listExpenses(subSchoolId, { from, to }),
+    ]);
+    const bytes = await journalWorkbook(journal, expenses, locale);
+    res.set({
+      'Content-Type': XLSX_MIME,
+      'Content-Length': String(bytes.length),
+      'Content-Disposition': `attachment; filename="caisse-${from}_${to}.xlsx"`,
+      'Cache-Control': 'no-store',
+    });
+    res.status(200).end(bytes);
   });
 }

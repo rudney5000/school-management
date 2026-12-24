@@ -7,6 +7,7 @@ import {
   createExpenseSchema,
   expenseParamsSchema,
   expenseQuerySchema,
+  journalExportQuerySchema,
   journalQuerySchema,
   voidExpenseSchema,
 } from './cash.schema';
@@ -34,5 +35,11 @@ router.post(
   controller.voidExpense,
 );
 router.get('/journal', keepers, validate({ query: journalQuerySchema }), controller.journal);
+router.get(
+  '/journal/export',
+  keepers,
+  validate({ query: journalExportQuerySchema }),
+  controller.journalExport,
+);
 
 export { router as cashRouter };
