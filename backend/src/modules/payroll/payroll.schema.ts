@@ -32,6 +32,8 @@ export const updatePayrollSchema = z
     bonus: amount.optional(),
     deduction: amount.optional(),
     note: z.string().trim().max(300).optional(),
+    /** Keep the base as the monthly salary of this person, for the months to come. */
+    saveAsSalary: z.boolean().optional(),
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), {
     message: 'Nothing to change',

@@ -184,6 +184,64 @@ describe('the payroll', () => {
       expect(res.body.data.amount).toBe(60000);
     });
 
+    it('can keep the base as the monthly salary of a worker, for the months to come', async () => {
+      await db.update(workers).set({ salary: null }).where(eq(workers.id, workerId));
+      await generate().expect(201);
+      const target = await line('worker');
+
+      await request(app)
+        .patch(`/api/payroll/${target.id}`)
+        .set('Authorization', director)
+        .send({ baseAmount: 60000, saveAsSalary: true })
+        .expect(200);
+
+      const [saved] = await db.select().from(workers).where(eq(workers.id, workerId));
+      expect(saved?.salary).toBe('60000.00');
+      await generate('2027-01').expect(201);
+      expect((await line('worker', '2027-01')).baseAmount).toBe(60000);
+    });
+
+    it('can keep it as the monthly salary of a teacher at this school only', async () => {
+      await generate().expect(201);
+      const target = await line('teacher');
+      const other = await createTenant();
+      await db.insert(teacherSchools).values({
+        teacherId,
+        subSchoolId: other.subSchoolId,
+        hireDate: '2020-09-01',
+        salary: '1.00',
+      });
+
+      await request(app)
+        .patch(`/api/payroll/${target.id}`)
+        .set('Authorization', director)
+        .send({ baseAmount: 175000, saveAsSalary: true })
+        .expect(200);
+
+      const rows = await db
+        .select()
+        .from(teacherSchools)
+        .where(eq(teacherSchools.teacherId, teacherId));
+      const here = rows.find((row) => row.subSchoolId === tenant.subSchoolId);
+      const there = rows.find((row) => row.subSchoolId === other.subSchoolId);
+      expect(here?.salary).toBe('175000.00');
+      expect(there?.salary).toBe('1.00');
+    });
+
+    it('keeps nothing unless asked: a base set for a month stays for that month', async () => {
+      await generate().expect(201);
+      const target = await line('worker');
+
+      await request(app)
+        .patch(`/api/payroll/${target.id}`)
+        .set('Authorization', director)
+        .send({ baseAmount: 70000 })
+        .expect(200);
+
+      const [unchanged] = await db.select().from(workers).where(eq(workers.id, workerId));
+      expect(unchanged?.salary).toBe('90000.00');
+    });
+
     it('refuses a net below zero, and amounts that are not amounts', async () => {
       await generate().expect(201);
       const target = await line('worker');

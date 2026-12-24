@@ -3156,7 +3156,8 @@
       "notePlaceholder": "E.g. extra hours, advance of the month",
       "negative": "The deductions are more than what is due.",
       "save": "Save",
-      "done": "Line updated."
+      "done": "Line updated.",
+      "keep": "Keep this base as the monthly salary of the person, for the months to come"
     },
     "pay": {
       "title": "Pay this line",

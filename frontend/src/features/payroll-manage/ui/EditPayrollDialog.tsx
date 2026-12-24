@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
   Button,
+  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,6 +34,7 @@ function EditForm({
   const [bonus, setBonus] = useState(String(line.bonus));
   const [deduction, setDeduction] = useState(String(line.deduction));
   const [note, setNote] = useState(line.note ?? '');
+  const [keep, setKeep] = useState(false);
 
   const fields = [base, bonus, deduction].map(cents);
   const wellFormed = [base, bonus, deduction].every(
@@ -52,6 +54,7 @@ function EditForm({
           bonus: Number(bonus),
           deduction: Number(deduction),
           note: note.trim(),
+          ...(keep ? { saveAsSalary: true } : {}),
         },
       },
       {
@@ -101,6 +104,16 @@ function EditForm({
           placeholder={t('payroll.edit.notePlaceholder')}
           onChange={(e) => setNote(e.target.value)}
         />
+      </div>
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id="payroll-keep"
+          checked={keep}
+          onCheckedChange={(checked) => setKeep(checked === true)}
+        />
+        <Label htmlFor="payroll-keep" className="font-normal leading-snug">
+          {t('payroll.edit.keep')}
+        </Label>
       </div>
       <p className={net < 0 ? 'text-sm text-destructive' : 'text-sm font-medium'}>
         {net < 0
