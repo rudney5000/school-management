@@ -5,7 +5,7 @@ import {
   classCourses,
   enrollments,
   grades,
-  isActiveEnrollment,
+  isEnrollmentOfYear,
 } from '@/db/schema';
 import { ClassesService } from '@/modules/classes/classes.service';
 import { schoolYearOf } from '@/shared/utils/school-year';
@@ -48,7 +48,7 @@ export async function yearPercentages(
         and(
           eq(enrollments.classId, classId),
           inArray(enrollments.studentId, studentIds),
-          isActiveEnrollment(),
+          isEnrollmentOfYear(schoolYear),
         ),
       )
   ).map((row) => row.studentId);
