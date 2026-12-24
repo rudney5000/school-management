@@ -60,7 +60,8 @@
     "statistics": "Mibalo",
     "promotions": "Kokende kalasi mosusu",
     "cash": "Kaisi",
-    "payroll": "Mosolo ya basali"
+    "payroll": "Mosolo ya basali",
+    "announcements": "Basango"
   },
   "home": {
     "hero_section": {
@@ -1415,7 +1416,8 @@
     "unread": "{{total}} ebalukami naino te",
     "document_ready": "Mokanda ebongi mpo na {{studentName}}: {{title}}",
     "document_refused": "Demande eboyami mpo na {{studentName}} ({{title}}): {{reason}}",
-    "document_requested": "{{studentName}} asengi: {{title}}"
+    "document_requested": "{{studentName}} asengi: {{title}}",
+    "announcement_published": "Losango ya sika : {{title}}"
   },
   "password": {
     "title": "Libanga na ngai",
@@ -3221,6 +3223,28 @@
     },
     "payslip": {
       "failed": "Mokanda ya mosolo epesami te."
+    }
+  },
+  "announcements": {
+    "title": "Basango",
+    "write": "Koma losango",
+    "empty": "Losango moko te naino.",
+    "loadFailed": "Tokoki te kofungola basango.",
+    "wholeSchool": "Eteyelo mobimba",
+    "published": "Losango epesami.",
+    "removed": "Losango elongolami.",
+    "remove": "Longola",
+    "keep": "Bomba",
+    "new": {
+      "title": "Losango ya sika",
+      "help": "Bana mpe baboti ya bakilasi baponami bakobanda kotanga yango mpe bakoyeba. Eyano ezali te : mpo na koloba, salelá batsti ya masolo.",
+      "subject": "Kombo",
+      "text": "Makomi",
+      "audience": "Mpo na nani ?",
+      "wholeSchool": "Eteyelo mobimba (bana, baboti mpe bateyi)",
+      "noClass": "Kilasi moko te ya kopona.",
+      "cancel": "Kolongola",
+      "publish": "Kopesa"
     }
   }
 }

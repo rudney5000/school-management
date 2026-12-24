@@ -48,6 +48,7 @@ import { syncRouter } from '@/modules/sync/sync.router';
 import { dataHistoryRouter } from '@/modules/data-history/data-history.router';
 import { changeRequestsRouter } from '@/modules/change-requests/change-requests.router';
 import { cloudOnly } from '@/middleware/cloud-only';
+import { announcementsRouter } from '@/modules/announcements/announcements.router';
 import { cashRouter } from '@/modules/cash/cash.router';
 import { payrollRouter } from '@/modules/payroll/payroll.router';
 import { feesRouter } from '@/modules/fees/fees.router';
@@ -107,6 +108,7 @@ export function createApp(): express.Application {
   app.use('/api/grades', gradesRouter);
   app.use('/api/chats', cloudOnly, chatRouter);
   app.use('/api/fees', cloudOnly, feesRouter);
+  app.use('/api/announcements', cloudOnly, announcementsRouter);
   app.use('/api/cash', cloudOnly, cashRouter);
   app.use('/api/payroll', cloudOnly, payrollRouter);
   app.use('/api/statistics', statisticsRouter);

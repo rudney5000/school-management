@@ -127,7 +127,8 @@
     "statistics": "Статистика",
     "promotions": "Перевод в следующий класс",
     "cash": "Касса",
-    "payroll": "Зарплата"
+    "payroll": "Зарплата",
+    "announcements": "Объявления"
   },
   "header": {
     "search": "Поиск...",
@@ -2146,7 +2147,8 @@
     "unread": "Непрочитанных: {{total}}",
     "document_requested": "{{studentName}} запрашивает: {{title}}",
     "document_ready": "Документ готов для {{studentName}}: {{title}}",
-    "document_refused": "Запрос отклонён для {{studentName}} ({{title}}): {{reason}}"
+    "document_refused": "Запрос отклонён для {{studentName}} ({{title}}): {{reason}}",
+    "announcement_published": "Новое объявление: {{title}}"
   },
   "changeRequests": {
     "title": "Запросы на изменение",
@@ -3284,6 +3286,28 @@
     },
     "payslip": {
       "failed": "Не удалось выдать расчётный листок."
+    }
+  },
+  "announcements": {
+    "title": "Объявления",
+    "write": "Написать объявление",
+    "empty": "Пока нет объявлений.",
+    "loadFailed": "Не удалось загрузить объявления.",
+    "wholeSchool": "Вся школа",
+    "published": "Объявление опубликовано.",
+    "removed": "Объявление удалено.",
+    "remove": "Удалить",
+    "keep": "Оставить",
+    "new": {
+      "title": "Новое объявление",
+      "help": "Ученики и родители выбранных классов прочтут его и получат уведомление. Ответов нет: для обсуждения используйте сообщения.",
+      "subject": "Заголовок",
+      "text": "Текст",
+      "audience": "Для кого?",
+      "wholeSchool": "Вся школа (ученики, родители и преподаватели)",
+      "noClass": "Нет классов для выбора.",
+      "cancel": "Отмена",
+      "publish": "Опубликовать"
     }
   }
 }

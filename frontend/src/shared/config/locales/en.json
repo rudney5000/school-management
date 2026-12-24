@@ -131,7 +131,8 @@
     "statistics": "Statistics",
     "promotions": "Year-end promotion",
     "cash": "Cash",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "announcements": "Announcements"
   },
   "header": {
     "search": "Search...",
@@ -2095,7 +2096,8 @@
     "unread": "{{total}} unread",
     "document_requested": "{{studentName}} asks for: {{title}}",
     "document_ready": "Document ready for {{studentName}}: {{title}}",
-    "document_refused": "Request refused for {{studentName}} ({{title}}): {{reason}}"
+    "document_refused": "Request refused for {{studentName}} ({{title}}): {{reason}}",
+    "announcement_published": "New announcement: {{title}}"
   },
   "changeRequests": {
     "title": "Change requests",
@@ -3211,6 +3213,28 @@
     },
     "payslip": {
       "failed": "The payslip could not be given."
+    }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "write": "Write an announcement",
+    "empty": "No announcements yet.",
+    "loadFailed": "Could not load the announcements.",
+    "wholeSchool": "Whole school",
+    "published": "Announcement published.",
+    "removed": "Announcement removed.",
+    "remove": "Remove",
+    "keep": "Keep",
+    "new": {
+      "title": "New announcement",
+      "help": "The students and parents of the chosen classes read it and are notified. It has no replies: use messages to talk.",
+      "subject": "Title",
+      "text": "Text",
+      "audience": "For whom?",
+      "wholeSchool": "Whole school (students, parents and teachers)",
+      "noClass": "No class to choose from.",
+      "cancel": "Cancel",
+      "publish": "Publish"
     }
   }
 }
