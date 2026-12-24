@@ -130,7 +130,8 @@
     "studentCards": "School cards",
     "statistics": "Statistics",
     "promotions": "Year-end promotion",
-    "cash": "Cash"
+    "cash": "Cash",
+    "payroll": "Payroll"
   },
   "header": {
     "search": "Search...",
@@ -3099,6 +3100,76 @@
       "back": "Back",
       "confirm": "Void the expense",
       "done": "Expense voided."
+    }
+  },
+  "payroll": {
+    "title": "Staff payroll",
+    "subtitle": "The salary of each teacher and each member of staff, month by month. Open the month, adjust a line (bonus, deduction), then pay it: the salary is also written among the expenses of the cash.",
+    "month": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "current": "This month"
+    },
+    "open": {
+      "button": "Open the month",
+      "done": "{{count}} line(s) added.",
+      "nothing": "Nothing to add: everyone already has a line."
+    },
+    "empty": "No line for this month. Open the month to write a line for each person, at the salary on their record.",
+    "loadFailed": "The payroll could not be loaded.",
+    "summary": {
+      "net": "Total of the month",
+      "paid": "Already paid",
+      "pending": "Left to pay"
+    },
+    "columns": {
+      "person": "Person",
+      "base": "Base",
+      "bonus": "Bonus",
+      "deduction": "Deduction",
+      "net": "Net",
+      "status": "Status"
+    },
+    "status": {
+      "PENDING": "Waiting",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled"
+    },
+    "kinds": {
+      "teacher": "Teacher",
+      "worker": "Staff"
+    },
+    "noSalary": "salary not set",
+    "cancelledFor": "Cancelled: {{reason}}",
+    "actions": {
+      "edit": "Adjust",
+      "pay": "Pay",
+      "cancel": "Cancel"
+    },
+    "back": "Back",
+    "edit": {
+      "title": "Adjust the line",
+      "note": "Note (optional)",
+      "notePlaceholder": "E.g. extra hours, advance of the month",
+      "negative": "The deductions are more than what is due.",
+      "save": "Save",
+      "done": "Line updated."
+    },
+    "pay": {
+      "title": "Pay this line",
+      "help": "The salary will also be written among the expenses of the cash.",
+      "method": "Payment method",
+      "date": "Day of payment",
+      "confirm": "Pay",
+      "done": "Salary paid."
+    },
+    "cancel": {
+      "title": "Cancel this line",
+      "helpWaiting": "it will not be paid this month.",
+      "helpPaid": "the expense written in the cash will be voided with it.",
+      "reason": "Reason",
+      "confirm": "Cancel the line",
+      "done": "Line cancelled."
     }
   }
 }

@@ -59,7 +59,8 @@
     "studentCards": "Ba carte ya kelasi",
     "statistics": "Mibalo",
     "promotions": "Kokende kalasi mosusu",
-    "cash": "Kaisi"
+    "cash": "Kaisi",
+    "payroll": "Mosolo ya basali"
   },
   "home": {
     "hero_section": {
@@ -3109,6 +3110,76 @@
       "back": "Zonga",
       "confirm": "Kolongola",
       "done": "Mosolo olongolami."
+    }
+  },
+  "payroll": {
+    "title": "Mosolo ya basali",
+    "subtitle": "Mosolo ya moteyi mokomoko mpe ya mosali mokomoko, sanza na sanza. Fungola sanza, bongisa ligne (mbongo ya liboso, kokata), sima futa yango : mosolo ekomami mpe na mosolo oyo ebimi ya kaisi.",
+    "month": {
+      "previous": "Sanza eleki",
+      "next": "Sanza ekoya",
+      "current": "Sanza oyo"
+    },
+    "open": {
+      "button": "Kofungola sanza",
+      "done": "Bandeko {{count}} bakomami.",
+      "nothing": "Eloko ya kobakisa ezali te : moto na moto azali na ligne na ye."
+    },
+    "empty": "Ligne ezali te mpo na sanza oyo. Fungola sanza mpo na koma ligne mpo na moto na moto, na mosolo oyo ekomami na fisye na ye.",
+    "loadFailed": "Mosolo ya basali ezwami te.",
+    "summary": {
+      "net": "Motango ya sanza",
+      "paid": "Bafutami yambo",
+      "pending": "Etikali ya kofuta"
+    },
+    "columns": {
+      "person": "Moto",
+      "base": "Mosolo ya moboko",
+      "bonus": "Mbongo ya liboso",
+      "deduction": "Kokata",
+      "net": "Oyo ekofutama",
+      "status": "Ezalela"
+    },
+    "status": {
+      "PENDING": "Ezali kozela",
+      "PAID": "Efutami",
+      "CANCELLED": "Elongolami"
+    },
+    "kinds": {
+      "teacher": "Moteyi",
+      "worker": "Mosali"
+    },
+    "noSalary": "mosolo ekomami te",
+    "cancelledFor": "Elongolami : {{reason}}",
+    "actions": {
+      "edit": "Bongisa",
+      "pay": "Futa",
+      "cancel": "Longola"
+    },
+    "back": "Zonga",
+    "edit": {
+      "title": "Bongisa ligne",
+      "note": "Note (soki olingi)",
+      "notePlaceholder": "Ndakisa : bangonga ya kobakisa, avance ya sanza",
+      "negative": "Bokati eleki oyo esengeli kofutama.",
+      "save": "Kobomba",
+      "done": "Ligne ebongisami."
+    },
+    "pay": {
+      "title": "Futa ligne oyo",
+      "help": "Mosolo ekomami mpe na mosolo oyo ebimi ya kaisi.",
+      "method": "Lolenge ya kofuta",
+      "date": "Mokolo ya kofuta",
+      "confirm": "Futa",
+      "done": "Mosolo efutami."
+    },
+    "cancel": {
+      "title": "Longola ligne oyo",
+      "helpWaiting": "ekofutama te na sanza oyo.",
+      "helpPaid": "mosolo oyo ebimi ekomami na kaisi ekolongolama elongo na yango.",
+      "reason": "Ntina",
+      "confirm": "Longola ligne",
+      "done": "Ligne elongolami."
     }
   }
 }

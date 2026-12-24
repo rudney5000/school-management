@@ -138,6 +138,15 @@ describe('the payroll', () => {
       expect((await line('worker')).baseAmount).toBe(0);
     });
 
+    it('says the currency of the school', async () => {
+      const res = await request(app)
+        .get('/api/payroll?month=2026-12')
+        .set('Authorization', director)
+        .expect(200);
+
+      expect(typeof res.body.data.currency).toBe('string');
+    });
+
     it('refuses a month that is not one', async () => {
       await generate('2026-13').expect(400);
       await generate('12/2026').expect(400);

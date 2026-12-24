@@ -126,7 +126,8 @@
     "studentCards": "Cartes scolaires",
     "statistics": "Statistiques",
     "promotions": "Passage de classe",
-    "cash": "Caisse"
+    "cash": "Caisse",
+    "payroll": "Paie"
   },
   "header": {
     "search": "Rechercher...",
@@ -3093,6 +3094,76 @@
       "back": "Retour",
       "confirm": "Annuler la dépense",
       "done": "Dépense annulée."
+    }
+  },
+  "payroll": {
+    "title": "Paie du personnel",
+    "subtitle": "Le salaire de chaque enseignant et de chaque membre du personnel, mois par mois. On ouvre le mois, on ajuste une ligne (prime, retenue), puis on la paie : le salaire s'écrit aussi dans les dépenses de la caisse.",
+    "month": {
+      "previous": "Mois précédent",
+      "next": "Mois suivant",
+      "current": "Ce mois-ci"
+    },
+    "open": {
+      "button": "Ouvrir le mois",
+      "done": "{{count}} ligne(s) ajoutée(s).",
+      "nothing": "Rien à ajouter : chacun a déjà sa ligne."
+    },
+    "empty": "Aucune ligne pour ce mois. Ouvrez le mois pour écrire une ligne par personne, au salaire noté sur sa fiche.",
+    "loadFailed": "Impossible de charger la paie.",
+    "summary": {
+      "net": "Total du mois",
+      "paid": "Déjà payé",
+      "pending": "Reste à payer"
+    },
+    "columns": {
+      "person": "Personne",
+      "base": "Base",
+      "bonus": "Prime",
+      "deduction": "Retenue",
+      "net": "Net",
+      "status": "Statut"
+    },
+    "status": {
+      "PENDING": "En attente",
+      "PAID": "Payée",
+      "CANCELLED": "Annulée"
+    },
+    "kinds": {
+      "teacher": "Enseignant",
+      "worker": "Personnel"
+    },
+    "noSalary": "salaire non renseigné",
+    "cancelledFor": "Annulée : {{reason}}",
+    "actions": {
+      "edit": "Ajuster",
+      "pay": "Payer",
+      "cancel": "Annuler"
+    },
+    "back": "Retour",
+    "edit": {
+      "title": "Ajuster la ligne",
+      "note": "Note (facultatif)",
+      "notePlaceholder": "Ex. : heures en plus, avance du mois",
+      "negative": "Les retenues dépassent ce qui est dû.",
+      "save": "Enregistrer",
+      "done": "Ligne mise à jour."
+    },
+    "pay": {
+      "title": "Payer cette ligne",
+      "help": "Le salaire sera aussi noté dans les dépenses de la caisse.",
+      "method": "Mode de paiement",
+      "date": "Jour du paiement",
+      "confirm": "Payer",
+      "done": "Salaire payé."
+    },
+    "cancel": {
+      "title": "Annuler cette ligne",
+      "helpWaiting": "elle ne sera plus payée ce mois-ci.",
+      "helpPaid": "la dépense écrite dans la caisse sera annulée avec elle.",
+      "reason": "Motif",
+      "confirm": "Annuler la ligne",
+      "done": "Ligne annulée."
     }
   }
 }
