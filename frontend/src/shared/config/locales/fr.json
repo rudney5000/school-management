@@ -2668,7 +2668,11 @@
       "add": "Ajouter",
       "frequency": "Fréquence",
       "monthly": "Chaque mois",
-      "yearly": "Une fois par an"
+      "yearly": "Une fois par an",
+      "audience": "Demandé à",
+      "audienceALL": "Tous les élèves",
+      "audienceNEW": "Nouveaux élèves",
+      "audienceRETURNING": "Élèves réinscrits"
     },
     "collect": {
       "title": "Enregistrer un paiement",

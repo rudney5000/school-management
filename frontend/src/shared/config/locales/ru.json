@@ -2733,7 +2733,11 @@
       "add": "Добавить",
       "frequency": "Периодичность",
       "monthly": "Каждый месяц",
-      "yearly": "Раз в год"
+      "yearly": "Раз в год",
+      "audience": "С кого взимается",
+      "audienceALL": "Со всех учеников",
+      "audienceNEW": "Новые ученики",
+      "audienceRETURNING": "Вернувшиеся ученики"
     },
     "collect": {
       "title": "Записать платёж",

@@ -31,6 +31,12 @@ export const payrollStatusEnum = pgEnum('payroll_status', ['PENDING', 'PAID', 'C
 /** A fee is due every month of the school year, or once for the whole year (registration…). */
 export const feeFrequencyEnum = pgEnum('fee_frequency', ['MONTHLY', 'YEARLY']);
 
+/**
+ * Whom a fee line is asked from: every student of the class, those enrolled for the first time
+ * (registration), or those who come back from an earlier year (re-registration).
+ */
+export const feeAudienceEnum = pgEnum('fee_audience', ['ALL', 'NEW', 'RETURNING']);
+
 /** How the money reached the school: written by hand, nothing is collected through a provider. */
 export const paymentMethodEnum = pgEnum('payment_method', [
   'CASH',

@@ -421,6 +421,13 @@
       "when": 1798038462655,
       "tag": "0059_payment_fee_year",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798095263455,
+      "tag": "0060_fee_audience",
+      "breakpoints": true
     }
   ]
 }

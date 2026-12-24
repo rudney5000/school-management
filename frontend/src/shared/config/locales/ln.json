@@ -2684,7 +2684,11 @@
       "add": "Bakisa",
       "frequency": "Mbala boni",
       "monthly": "Sanza nyonso",
-      "yearly": "Mbala moko na mobu"
+      "yearly": "Mbala moko na mobu",
+      "audience": "Epesami na",
+      "audienceALL": "Bana nyonso",
+      "audienceNEW": "Bana ya sika",
+      "audienceRETURNING": "Bana bazongi"
     },
     "collect": {
       "title": "Koloba paiement",

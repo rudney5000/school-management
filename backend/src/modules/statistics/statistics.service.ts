@@ -13,6 +13,7 @@ import {
   teachers,
 } from '@/db/schema';
 import { classesByTeacher } from '@/modules/classes/class-links';
+import { hasEarlierEnrollment } from '@/modules/fees/fee-audience';
 import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import {
   FeesService,
@@ -560,17 +561,20 @@ export class StatisticsService {
         .select({
           classId: classFees.classId,
           frequency: classFees.frequency,
+          audience: classFees.audience,
           total: sql<string>`sum(${classFees.amount})`,
         })
         .from(classFees)
         .where(eq(classFees.subSchoolId, subSchoolId))
-        .groupBy(classFees.classId, classFees.frequency),
+        .groupBy(classFees.classId, classFees.frequency, classFees.audience),
       db
         .select({
           studentId: enrollments.studentId,
           classId: classes.id,
           name: classes.name,
           gradeLevel: classes.gradeLevel,
+          // Back from an earlier year: asked the re-registration, not the registration.
+          returning: sql<boolean>`${hasEarlierEnrollment}`,
         })
         .from(classes)
         .innerJoin(
@@ -584,10 +588,13 @@ export class StatisticsService {
         .where(eq(classes.subSchoolId, subSchoolId)),
     ]);
 
-    const perStudent = new Map<string, number>();
+    // What a class asks, by whom it is asked from: everyone, the new students, those coming back.
+    const perAudience = new Map<string, Record<'ALL' | 'NEW' | 'RETURNING', number>>();
     for (const line of lines) {
       const amount = Number(line.total) * (line.frequency === 'MONTHLY' ? months.length : 1);
-      perStudent.set(line.classId, (perStudent.get(line.classId) ?? 0) + amount);
+      const asked = perAudience.get(line.classId) ?? { ALL: 0, NEW: 0, RETURNING: 0 };
+      asked[line.audience] += amount;
+      perAudience.set(line.classId, asked);
     }
 
     const received = new Map<string, number>();
@@ -612,7 +619,8 @@ export class StatisticsService {
     const totals = noFees();
     const classesOf = new Map<string, ClassFees>();
     for (const row of enrolled) {
-      const due = perStudent.get(row.classId) ?? 0;
+      const asked = perAudience.get(row.classId);
+      const due = asked ? asked.ALL + (row.returning ? asked.RETURNING : asked.NEW) : 0;
       // A class without fee lines owes nothing: its students are not part of the collection.
       if (due === 0) continue;
       const paid = received.get(row.studentId) ?? 0;

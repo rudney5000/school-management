@@ -13,6 +13,7 @@ import {
 import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import { AppError } from '@/shared/errors/app-error';
 import type { CollectPaymentDto, CreateFeeItemDto, UpdateFeeItemDto } from './fees.schema';
+import { feeAppliesToStudent } from './fee-audience';
 import { schoolYearMonths, YEAR } from './school-year';
 import { schoolYearOf } from '@/shared/utils/school-year';
 
@@ -136,7 +137,9 @@ export class FeesService {
       })
       .from(enrollments)
       .innerJoin(classFees, eq(classFees.classId, enrollments.classId))
-      .where(and(inArray(enrollments.studentId, studentIds), isCurrentEnrollment()))
+      .where(
+        and(inArray(enrollments.studentId, studentIds), isCurrentEnrollment(), feeAppliesToStudent),
+      )
       .groupBy(enrollments.studentId, classFees.frequency);
     for (const row of owed) {
       const position = positions.get(row.studentId)!;
@@ -230,6 +233,7 @@ export class FeesService {
         label: input.label,
         amount: input.amount.toFixed(2),
         frequency: input.frequency,
+        audience: input.audience,
         academicPeriodId: input.academicPeriodId ?? null,
       })
       .returning();
@@ -255,6 +259,7 @@ export class FeesService {
         ...(input.label !== undefined && { label: input.label }),
         ...(input.amount !== undefined && { amount: input.amount.toFixed(2) }),
         ...(input.frequency !== undefined && { frequency: input.frequency }),
+        ...(input.audience !== undefined && { audience: input.audience }),
         ...(input.academicPeriodId !== undefined && { academicPeriodId: input.academicPeriodId }),
         updatedAt: new Date(),
       })
@@ -326,7 +331,7 @@ export class FeesService {
       .from(enrollments)
       .innerJoin(classFees, eq(classFees.classId, enrollments.classId))
       .innerJoin(classes, eq(classes.id, enrollments.classId))
-      .where(and(eq(enrollments.studentId, studentId), isCurrentEnrollment()))
+      .where(and(eq(enrollments.studentId, studentId), isCurrentEnrollment(), feeAppliesToStudent))
       .orderBy(asc(classFees.createdAt));
 
     const rows = await db

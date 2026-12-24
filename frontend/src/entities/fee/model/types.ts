@@ -6,6 +6,10 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 /** A fee is due every month of the school year, or once for the whole year. */
 export type FeeFrequency = 'MONTHLY' | 'YEARLY';
 
+/** Whom a fee is asked from: everyone, the new students, or those who come back. */
+export const FEE_AUDIENCES = ['ALL', 'NEW', 'RETURNING'] as const;
+export type FeeAudience = (typeof FEE_AUDIENCES)[number];
+
 /** What a payment pays besides the months: the fees of the whole year (registration…). */
 export const YEAR = 'YEAR';
 
@@ -16,6 +20,7 @@ export interface FeeItem {
   label: string;
   amount: number;
   frequency: FeeFrequency;
+  audience: FeeAudience;
   academicPeriodId: string | null;
 }
 
@@ -87,6 +92,7 @@ export interface AddFeeItemDto {
   label: string;
   amount: number;
   frequency: FeeFrequency;
+  audience?: FeeAudience;
   academicPeriodId?: string;
 }
 

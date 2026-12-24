@@ -17,6 +17,8 @@ import {
   formatMoney,
   useAddFeeItem,
   useRemoveFeeItem,
+  FEE_AUDIENCES,
+  type FeeAudience,
   type FeeFrequency,
   type FeeItem,
 } from '@entities/fee';
@@ -39,6 +41,7 @@ export function FeeItemsCard({
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState<FeeFrequency>('MONTHLY');
+  const [audience, setAudience] = useState<FeeAudience>('ALL');
   const [toRemove, setToRemove] = useState<FeeItem | null>(null);
 
   const value = Number(amount);
@@ -48,7 +51,7 @@ export function FeeItemsCard({
     event.preventDefault();
     if (!valid) return;
     add.mutate(
-      { label: label.trim(), amount: value, frequency },
+      { label: label.trim(), amount: value, frequency, audience },
       {
         onSuccess: () => {
           setLabel('');
@@ -74,6 +77,7 @@ export function FeeItemsCard({
                 <span className="text-sm text-muted-foreground">
                   {' · '}
                   {t(`fees.items.${item.frequency === 'MONTHLY' ? 'monthly' : 'yearly'}`)}
+                  {item.audience !== 'ALL' && ` · ${t(`fees.items.audience${item.audience}`)}`}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
@@ -100,7 +104,7 @@ export function FeeItemsCard({
       {canManage && (
         <form
           onSubmit={submit}
-          className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_11rem_auto] sm:items-end"
+          className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_11rem_13rem_auto] sm:items-end"
         >
           <div className="space-y-1.5">
             <Label htmlFor="fee-label">{t('fees.items.label')}</Label>
@@ -136,6 +140,21 @@ export function FeeItemsCard({
               <SelectContent>
                 <SelectItem value="MONTHLY">{t('fees.items.monthly')}</SelectItem>
                 <SelectItem value="YEARLY">{t('fees.items.yearly')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t('fees.items.audience')}</Label>
+            <Select value={audience} onValueChange={(v) => setAudience(v as FeeAudience)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FEE_AUDIENCES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`fees.items.audience${value}`)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
