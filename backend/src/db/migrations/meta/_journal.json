@@ -428,6 +428,13 @@
       "when": 1798095263455,
       "tag": "0060_fee_audience",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798103533162,
+      "tag": "0061_expenses",
+      "breakpoints": true
     }
   ]
 }

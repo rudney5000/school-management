@@ -1,0 +1,38 @@
+import { Router } from 'express';
+import { authenticate } from '@/middleware/authenticate';
+import { authorize } from '@/middleware/authorize';
+import { validate } from '@/shared/utils/validate';
+import { CashController } from './cash.controller';
+import {
+  createExpenseSchema,
+  expenseParamsSchema,
+  expenseQuerySchema,
+  journalQuerySchema,
+  voidExpenseSchema,
+} from './cash.schema';
+
+const router = Router();
+const controller = new CashController();
+
+/** Who follows the cash and writes down what is spent, and who may cancel a line. */
+const keepers = authorize('admin', 'director', 'secretary');
+const managers = authorize('admin', 'director');
+
+router.use(authenticate);
+
+router.post(
+  '/expenses',
+  keepers,
+  validate({ body: createExpenseSchema }),
+  controller.createExpense,
+);
+router.get('/expenses', keepers, validate({ query: expenseQuerySchema }), controller.listExpenses);
+router.post(
+  '/expenses/:id/void',
+  managers,
+  validate({ params: expenseParamsSchema, body: voidExpenseSchema }),
+  controller.voidExpense,
+);
+router.get('/journal', keepers, validate({ query: journalQuerySchema }), controller.journal);
+
+export { router as cashRouter };
