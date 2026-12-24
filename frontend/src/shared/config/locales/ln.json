@@ -486,7 +486,10 @@
       "fields": {
         "name": "Nkombo",
         "gradeLevel": "Etando",
-        "capacity": "Bonsomi ya bato"
+        "capacity": "Bonsomi ya bato",
+        "cycle": "Etape",
+        "series": "Serie",
+        "seriesPlaceholder": "Ndakisa : C, D, TI, G (lycée)"
       },
       "columns": {
         "name": "Nkombo"
@@ -508,6 +511,13 @@
         "copyButton": "Kokopi",
         "copied": "Makambo {{added}} ebakisami, coefficient {{filled}} ekomami, {{kept}} etikali ndenge ezalaki.",
         "copiedLocked": "{{count}} etikali : tango ekangami esili kotanga yango."
+      },
+      "cycles": {
+        "none": "Elobami te",
+        "preschool": "Maternelle",
+        "primary": "Primaire",
+        "lower_secondary": "Collège (etape ya liboso ya secondaire)",
+        "upper_secondary": "Lycée (etape ya mibale ya secondaire)"
       }
     },
     "courses": {

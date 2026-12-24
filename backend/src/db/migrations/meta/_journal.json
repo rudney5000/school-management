@@ -456,6 +456,13 @@
       "when": 1798114109112,
       "tag": "0064_class_course_coefficient",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798116277627,
+      "tag": "0065_class_series_cycle",
+      "breakpoints": true
     }
   ]
 }

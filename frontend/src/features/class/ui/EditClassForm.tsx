@@ -5,6 +5,11 @@ import { useParams } from '@tanstack/react-router';
 import {
   Button,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Form,
   FormControl,
   FormField,
@@ -13,6 +18,7 @@ import {
   FormMessage,
 } from '@shared/ui';
 import {
+  CLASS_CYCLES,
   updateClassSchema,
   type UpdateClassDto,
   type Class,
@@ -20,6 +26,9 @@ import {
 } from '@entities/class';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
+
+/** The value of the choice for a class that belongs to no cycle yet. */
+const NO_CYCLE = 'none';
 
 type Props = {
   classItem: Class;
@@ -45,6 +54,8 @@ export const EditClassForm: React.FC<Props> = ({
     defaultValues: {
       name: classItem.name,
       gradeLevel: classItem.gradeLevel,
+      series: classItem.series ?? '',
+      cycle: classItem.cycle ?? null,
       capacity: classItem.capacity,
     },
   });
@@ -93,6 +104,54 @@ export const EditClassForm: React.FC<Props> = ({
                 <FormLabel>{t('dashboard.classes.fields.gradeLevel')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="cycle"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.classes.fields.cycle')}</FormLabel>
+                <Select
+                  value={field.value ?? NO_CYCLE}
+                  onValueChange={(value) => field.onChange(value === NO_CYCLE ? null : value)}
+                >
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value={NO_CYCLE}>{t('dashboard.classes.cycles.none')}</SelectItem>
+                    {CLASS_CYCLES.map((cycle) => (
+                      <SelectItem key={cycle} value={cycle}>
+                        {t(`dashboard.classes.cycles.${cycle}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="series"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.classes.fields.series')}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    value={field.value ?? ''}
+                    maxLength={20}
+                    placeholder={t('dashboard.classes.fields.seriesPlaceholder')}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

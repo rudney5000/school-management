@@ -497,7 +497,10 @@
       "fields": {
         "name": "Название",
         "gradeLevel": "Уровень",
-        "capacity": "Вместимость"
+        "capacity": "Вместимость",
+        "cycle": "Ступень",
+        "series": "Профиль",
+        "seriesPlaceholder": "Напр.: C, D, TI, G (старшая школа)"
       },
       "columns": {
         "name": "Название"
@@ -519,6 +522,13 @@
         "copyButton": "Копировать",
         "copied": "Добавлено предметов: {{added}}, заполнено коэффициентов: {{filled}}, без изменений: {{kept}}.",
         "copiedLocked": "Не тронуто: {{count}} — закрытый период их уже учёл."
+      },
+      "cycles": {
+        "none": "Не указано",
+        "preschool": "Дошкольная",
+        "primary": "Начальная",
+        "lower_secondary": "Основная школа",
+        "upper_secondary": "Старшая школа"
       }
     },
     "courses": {

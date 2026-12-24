@@ -60,7 +60,7 @@ export function getClassColumns({
       ),
       cell: ({ row }) => (
         <Badge variant="secondary" className="font-normal bg-muted text-muted-foreground">
-          {row.getValue('gradeLevel')}
+          {[row.original.gradeLevel, row.original.series].filter(Boolean).join(' · ')}
         </Badge>
       ),
     },

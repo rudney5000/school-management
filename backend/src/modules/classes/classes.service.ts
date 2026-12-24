@@ -53,6 +53,8 @@ export class ClassesService {
       .values({
         name: input.name,
         gradeLevel: input.gradeLevel,
+        series: input.series ?? null,
+        cycle: input.cycle ?? null,
         capacity: input.capacity,
         subSchoolId: input.subSchoolId,
       })

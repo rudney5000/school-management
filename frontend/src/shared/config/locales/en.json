@@ -476,7 +476,10 @@
       "fields": {
         "name": "Name",
         "gradeLevel": "Grade level",
-        "capacity": "Capacity"
+        "capacity": "Capacity",
+        "cycle": "Cycle",
+        "series": "Series",
+        "seriesPlaceholder": "E.g. C, D, TI, G (upper secondary)"
       },
       "columns": {
         "name": "Name"
@@ -498,6 +501,13 @@
         "copyButton": "Copy",
         "copied": "{{added}} subject(s) added, {{filled}} coefficient(s) filled in, {{kept}} left as they were.",
         "copiedLocked": "{{count}} left untouched: a closed period already counted them."
+      },
+      "cycles": {
+        "none": "Not set",
+        "preschool": "Preschool",
+        "primary": "Primary",
+        "lower_secondary": "Lower secondary",
+        "upper_secondary": "Upper secondary"
       }
     },
     "courses": {

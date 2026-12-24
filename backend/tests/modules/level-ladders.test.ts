@@ -99,3 +99,73 @@ describe('the class that follows a class', () => {
     expect(nextClassOf('COG', classes[6]!, classes)).toBeNull();
   });
 });
+
+describe('the class that follows a class, when classes have a series', () => {
+  // The names say nothing of the series: only the series field can tell them apart.
+  const lycee = [
+    { id: 'p-c', name: '1ère Maths', gradeLevel: '1ère', series: 'C' },
+    { id: 'p-d', name: '1ère Sciences', gradeLevel: '1ère', series: 'D' },
+    { id: 't-c', name: 'Terminale Maths', gradeLevel: 'Terminale', series: 'C' },
+    { id: 't-d', name: 'Terminale Sciences', gradeLevel: 'Terminale', series: 'D' },
+    { id: 't-a', name: 'Terminale Lettres', gradeLevel: 'Terminale', series: 'A' },
+  ];
+
+  it('goes to the class of the same series', () => {
+    expect(nextClassOf('COG', lycee[0]!, lycee)?.id).toBe('t-c');
+    expect(nextClassOf('COG', lycee[1]!, lycee)?.id).toBe('t-d');
+  });
+
+  it('reads a series however it was written', () => {
+    const spaced = { id: 'x', name: '1ère Maths', gradeLevel: '1ère', series: ' sm ' };
+    const wrong = { id: 'w', name: 'Terminale Lettres', gradeLevel: 'Terminale', series: 'A' };
+    const next = { id: 'y', name: 'Terminale Maths', gradeLevel: 'Terminale', series: 'SM' };
+
+    expect(nextClassOf('COG', spaced, [spaced, wrong, next])?.id).toBe('y');
+  });
+
+  it('proposes nothing when the only class of the next level is of another series', () => {
+    const only = [lycee[0]!, lycee[3]!];
+
+    expect(nextClassOf('COG', only[0]!, only)).toBeNull();
+  });
+
+  it('still proposes the only class of the next level when it has no series', () => {
+    const open = { id: 'o', name: 'Terminale', gradeLevel: 'Terminale', series: null };
+
+    expect(nextClassOf('COG', lycee[0]!, [lycee[0]!, open])?.id).toBe('o');
+  });
+
+  it('keeps the section within a series that has several classes', () => {
+    const several = [
+      { id: 'a', name: '1ère Maths A', gradeLevel: '1ère', series: 'C' },
+      { id: 'b', name: '1ère Maths B', gradeLevel: '1ère', series: 'C' },
+      { id: 'x', name: 'Terminale Maths A', gradeLevel: 'Terminale', series: 'C' },
+      { id: 'y', name: 'Terminale Maths B', gradeLevel: 'Terminale', series: 'C' },
+      { id: 'z', name: 'Terminale Sciences A', gradeLevel: 'Terminale', series: 'D' },
+    ];
+
+    expect(nextClassOf('COG', several[0]!, several)?.id).toBe('x');
+    expect(nextClassOf('COG', several[1]!, several)?.id).toBe('y');
+  });
+
+  it('proposes nothing when a series has several classes and the section cannot be told', () => {
+    const several = [
+      { id: 'a', name: '1ère Maths', gradeLevel: '1ère', series: 'C' },
+      { id: 'x', name: 'Terminale Maths 1', gradeLevel: 'Terminale', series: 'C' },
+      { id: 'y', name: 'Terminale Maths 2', gradeLevel: 'Terminale', series: 'C' },
+    ];
+
+    expect(nextClassOf('COG', several[0]!, several)).toBeNull();
+  });
+
+  it('is unchanged for a class with no series', () => {
+    const plain = [
+      { id: 'a1', name: '1ère A', gradeLevel: '1ère' },
+      { id: 'b1', name: '1ère B', gradeLevel: '1ère' },
+      { id: 'a2', name: 'Terminale A', gradeLevel: 'Terminale' },
+      { id: 'b2', name: 'Terminale B', gradeLevel: 'Terminale' },
+    ];
+
+    expect(nextClassOf('COG', plain[0]!, plain)?.id).toBe('a2');
+  });
+});

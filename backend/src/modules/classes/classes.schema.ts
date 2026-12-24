@@ -4,9 +4,22 @@ export const subSchoolQuerySchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });
 
+export const CLASS_CYCLES = ['preschool', 'primary', 'lower_secondary', 'upper_secondary'] as const;
+
+/** The series as it was written, trimmed; an empty one reads as none. */
+const series = z
+  .string()
+  .trim()
+  .max(20)
+  .nullable()
+  .optional()
+  .transform((value) => (value ? value : value === undefined ? undefined : null));
+
 export const createClassSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   gradeLevel: z.string().max(50).optional(),
+  series,
+  cycle: z.enum(CLASS_CYCLES).nullable().optional(),
   capacity: z.number().int().positive().optional().default(30),
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });

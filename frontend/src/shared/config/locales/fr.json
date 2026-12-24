@@ -471,7 +471,10 @@
       "fields": {
         "name": "Nom",
         "gradeLevel": "Niveau",
-        "capacity": "Capacité"
+        "capacity": "Capacité",
+        "cycle": "Cycle",
+        "series": "Série",
+        "seriesPlaceholder": "Ex. : C, D, TI, G (lycée)"
       },
       "columns": {
         "name": "Nom"
@@ -493,6 +496,13 @@
         "copyButton": "Copier",
         "copied": "{{added}} matière(s) ajoutée(s), {{filled}} coefficient(s) repris, {{kept}} inchangée(s).",
         "copiedLocked": "{{count}} laissée(s) telle(s) quelle(s) : une période clôturée les a déjà comptées."
+      },
+      "cycles": {
+        "none": "Non précisé",
+        "preschool": "Maternelle",
+        "primary": "Primaire",
+        "lower_secondary": "Collège (1er cycle du secondaire)",
+        "upper_secondary": "Lycée (2e cycle du secondaire)"
       }
     },
     "courses": {

@@ -12,6 +12,7 @@ import {
 import { relations, sql } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { courses } from '@/db/schema/courses';
+import { classCycleEnum } from '@/db/schema/enums';
 
 export const classes = pgTable(
   'classes',
@@ -19,6 +20,10 @@ export const classes = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     name: varchar('name', { length: 100 }).notNull(), // ex: "6ème A", "Terminale S2"
     gradeLevel: varchar('grade_level', { length: 50 }), // ex: "6ème", "1ère", "CP"
+    /** The branch of the upper secondary school (A, C, D, TI, G…); none before it. */
+    series: varchar('series', { length: 20 }),
+    /** Preschool, primary, lower or upper secondary: what the school calls it is up to the school. */
+    cycle: classCycleEnum('cycle'),
     capacity: integer('capacity').default(30), // Nombre max d'élèves (optionnel)
     subSchoolId: uuid('sub_school_id')
       .notNull()

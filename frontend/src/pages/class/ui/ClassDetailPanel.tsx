@@ -6,8 +6,10 @@ import {
   type OverviewQuickAction,
 } from '@shared/ui/data-table/panels/EntityOverviewPanel';
 import { Edit, Eye } from 'lucide-react';
+import { useTranslation } from '@shared/lib';
 
 export const ClassDetailPanel = ({ classItem }: { classItem: Class }) => {
+  const { t } = useTranslation();
   const badge: OverviewBadge | undefined =
     classItem.isActive !== undefined
       ? {
@@ -18,6 +20,11 @@ export const ClassDetailPanel = ({ classItem }: { classItem: Class }) => {
 
   const details: OverviewDetailItem[] = [
     { label: 'Niveau', value: classItem.gradeLevel || '-' },
+    {
+      label: t('dashboard.classes.fields.cycle'),
+      value: classItem.cycle ? t(`dashboard.classes.cycles.${classItem.cycle}`) : '-',
+    },
+    { label: t('dashboard.classes.fields.series'), value: classItem.series || '-' },
     { label: 'Capacité', value: classItem.capacity.toString() },
     { label: 'Effectif', value: classItem.studentsCount?.toString() || '0' },
     {
