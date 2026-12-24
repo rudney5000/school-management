@@ -45,6 +45,18 @@ export const paymentMethodEnum = pgEnum('payment_method', [
   'OTHER',
 ]);
 
+/** What a school spends money on. Salaries are here too, until the payroll writes its own. */
+export const expenseCategoryEnum = pgEnum('expense_category', [
+  'SUPPLIES',
+  'MAINTENANCE',
+  'UTILITIES',
+  'SALARIES',
+  'TRANSPORT',
+  'EVENTS',
+  'TAXES',
+  'OTHER',
+]);
+
 export const paymentTypeEnum = pgEnum('payment_type', [
   'TUITION',
   'CANTEEN',
