@@ -12,7 +12,11 @@ import {
   ForwardMessageInput,
   ContactableStaffQuery,
 } from './chat.schema';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class ChatController {
   private readonly service = new ChatService();
@@ -29,11 +33,11 @@ export class ChatController {
   });
 
   createConversation = asyncHandler(async (req: Request, res: Response) => {
-    const data = await this.service.create(
-      req.body as CreateConversationInput,
-      req.user!.id,
-      req.user!.role,
-    );
+    const body = req.body as CreateConversationInput;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, { classId: body.classId, courseId: body.courseId });
+    await this.service.assertMembersInSchool(body.memberIds, req.user!.schoolId, req.user!.role);
+    const data = await this.service.create(body, req.user!.id, req.user!.role);
     respond(res, data, 201);
   });
 
@@ -47,7 +51,9 @@ export class ChatController {
   });
 
   addMembers = asyncHandler(async (req: Request, res: Response) => {
-    await this.service.addMembers(req.params.id, req.user!.id, req.body as AddMembersInput);
+    const body = req.body as AddMembersInput;
+    await this.service.assertMembersInSchool(body.memberIds, req.user!.schoolId, req.user!.role);
+    await this.service.addMembers(req.params.id, req.user!.id, body);
     respond(res, { success: true });
   });
 

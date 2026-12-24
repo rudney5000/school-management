@@ -50,7 +50,10 @@ export class TeachersController {
   });
 
   assign = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.assignToSchool(req.params.id, req.body as AssignTeacherDto);
+    const body = req.body as AssignTeacherDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    await this.service.assertWorksInSchoolOf(req.params.id, body.subSchoolId);
+    const data = await this.service.assignToSchool(req.params.id, body);
     respond(res, data, 201);
   });
 

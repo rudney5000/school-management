@@ -9,6 +9,7 @@ import {
   CreateExamInput,
   UpdateExamInput,
 } from '@/modules/exams/exams.schema';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import { AppError } from '@/shared/errors/app-error';
 import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
@@ -49,8 +50,10 @@ export class ExamsController {
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
+    const body = req.body as CreateExamInput;
+    await assertInCampus(subSchoolId, body);
     const data = await this.service.create({
-      ...(req.body as CreateExamInput),
+      ...body,
       subSchoolId,
       createdBy: req.user!.id,
     });
@@ -59,7 +62,9 @@ export class ExamsController {
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(req.params.id, subSchoolId, req.body as UpdateExamInput);
+    const body = req.body as UpdateExamInput;
+    await assertInCampus(subSchoolId, body);
+    const data = await this.service.update(req.params.id, subSchoolId, body);
     respond(res, data);
   });
 

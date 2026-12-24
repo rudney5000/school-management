@@ -3,6 +3,7 @@ import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
 import type { CreateScheduleDto, UpdateScheduleDto } from '@/modules/schedules/schedules.schema';
 import { SchedulesService } from '@/modules/schedules/schedules.service';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import { AppError } from '@/shared/errors/app-error';
 import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
 import {
@@ -41,17 +42,16 @@ export class SchedulesController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const body = req.body as CreateScheduleDto;
     await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, body);
     const data = await this.service.create(body);
     respond(res, data, 201);
   });
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(
-      req.params.id,
-      subSchoolId,
-      req.body as UpdateScheduleDto,
-    );
+    const body = req.body as UpdateScheduleDto;
+    await assertInCampus(subSchoolId, body);
+    const data = await this.service.update(req.params.id, subSchoolId, body);
     respond(res, data);
   });
 
