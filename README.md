@@ -6,7 +6,7 @@
 
 **School management, built for Africa.**
 
-One platform for administrators, teachers, parents and students — on the web, on Windows, macOS and Linux.
+One platform for administrators, teachers, parents and students — on the web, on Windows, macOS and Linux, and installable on a phone's home screen.
 
 [![CI](https://github.com/rudney5000/school-management/actions/workflows/ci.yml/badge.svg)](https://github.com/rudney5000/school-management/actions/workflows/ci.yml)
 [![Desktop release](https://github.com/rudney5000/school-management/actions/workflows/release-desktop.yml/badge.svg)](https://github.com/rudney5000/school-management/actions/workflows/release-desktop.yml)
@@ -25,6 +25,7 @@ Most school software assumes stable internet and card payments. Schools across A
 
 - **Campus isolation** — a school group can hold several campuses (sub-schools), each with its data strictly isolated from the others. An account works in one campus; there is no group-wide account yet.
 - **Log in with what people actually have** — an email, a phone number or a username. Students and staff without an email address are first-class users.
+- **Works when the connection drops** — a campus can run its own school server on a PC of the school, so the desktop app keeps working without the internet and sends its changes back later. It is built, but not yet tested on a real school PC.
 - **Local languages** — the interface is available in French, English, Lingala and Russian.
 - **Official documents that can be trusted** — report cards and certificates are issued with a number, a QR code anyone can scan to verify them, and an audit trail.
 
@@ -44,19 +45,31 @@ Most school software assumes stable internet and card payments. Schools across A
 
 ### School administration
 
-- **School groups and campuses** — schools, sub-schools, departments, cities and districts.
-- **People** — students, teachers, parents and staff, with profiles, contact details and parent–child links.
-- **Enrollment** — classes, academic periods (trimesters) and student enrollment, including document uploads.
+- **School groups and campuses** — schools, sub-schools, departments, cities and districts. The country of the school sets its ministry, its currency and its levels.
+- **People** — students, teachers, parents and staff, with profiles, contact details, photos and parent–child links.
+- **Enrollment** — classes, academic periods (trimesters) and student enrollment, including document uploads. A student who comes back is not asked for the pieces again, and students can be imported from an Excel file.
+- **Year-end promotion** — the director places each student in a class for next year, in one step. The next class is proposed from the school system of the country (Congo-Brazzaville, DR Congo and Guinea so far) and the series of the class, and what became of each student (moved up, repeated, graduated, left) is kept.
+- **School year** — fees, classes, cards and payments follow the current year, and an enrollment made in advance does not count before the new year starts.
+- **Student cards** — printed per class, with a QR code.
 - **Timetables and events** — class schedules and a school calendar of events.
+- **Announcements** — teachers write to the classes they teach, and the direction to any class or the whole school. Students and parents are notified.
 
 ### Teaching and learning
 
-- **Courses** — a course catalogue per school, linked to classes.
+- **Courses and classes** — a course catalogue per school. Each class has its subjects with **one coefficient set once for the class**, a level, a series and a cycle, and the subjects of a class can be copied to another one.
+- **One teacher per subject and per class** — two teachers can share a subject, each in their own classes, and only the teacher of a class enters its grades.
 - **Curricula** — the director uploads the national curriculum and the school's own programmes (PDF, images, Word) for each class. Once published, teachers can read them from home, and parents and students see the ones for their own classes.
 - **Exams and grades** — exam planning and grade entry, with class averages on the dashboard.
-- **Report cards** — generated as PDFs from the grades, then signed electronically by the school.
+- **Report cards** — generated as PDFs from the grades, with the decision of the class council, then signed electronically by the school. Closing a period freezes its report cards, and reopening it needs a reason.
 - **Attendance** — separate attendance tracking for students, teachers and staff.
 - **Live classes and video calls** — built-in video sessions powered by LiveKit.
+
+### Money
+
+- **School fees** — fee lines per class, monthly or for the whole year, and asked of everyone, of new students only or of those who come back. Receipts, family accounts and balances follow the school year.
+- **Cash and expenses** — expenses by category, voided with a reason rather than deleted, and a cash journal over any period that can be exported to a spreadsheet.
+- **Payroll** — the pay of the month for teachers and staff, adjusted with bonuses and deductions. Paying a line writes it into the cash, and a payslip is issued as a PDF.
+- **Statistics** — headcount, attendance, results, teachers and fees by class and level, each with a spreadsheet export.
 
 ### Communication
 
@@ -66,10 +79,10 @@ Most school software assumes stable internet and card payments. Schools across A
 
 ### Official documents
 
-- **Template editor** — schools design their own certificates, attestations, receipts and report cards from blocks (header, grades table, signatures, QR code…), with versioned templates.
+- **Template editor** — schools design their own certificates, attestations, receipts, report cards, enrollment sheets, teacher contracts and payslips from blocks (header, grades table, signatures, QR code…), with versioned templates.
 - **Issuing** — documents are numbered, frozen at issue time and stored with a fingerprint.
 - **Verification** — the QR code printed on each document opens a public page confirming it is genuine.
-- **Policies** — rules such as "only the director can issue" or "only a super admin can revoke" are configured per document type.
+- **Policies** — rules such as "only the director can issue" or "only a super admin can revoke" are configured per document type. A payslip can only be read by the director and the administrators.
 
 ### Security
 
@@ -89,7 +102,7 @@ Installers for every platform are attached to each [GitHub release](https://gith
 | **Fedora / RHEL**                   | `.rpm`                                   | `sudo dnf install ./EcoLinga-x.y.z-1.x86_64.rpm`                                                                           |
 | **Any Linux**                       | `.AppImage`                              | `chmod +x EcoLinga_x.y.z_amd64.AppImage` then run it.                                                                      |
 
-The desktop app and the web app share the same server: same accounts, same schools, same data. An internet connection is required for now (see the [roadmap](#roadmap)).
+The desktop app and the web app share the same server: same accounts, same schools, same data. The desktop app needs an internet connection, unless the campus runs its own school server (see the [roadmap](#roadmap)).
 
 ## Tech stack
 
@@ -101,7 +114,7 @@ The desktop app and the web app share the same server: same accounts, same schoo
 | **Data**      | PostgreSQL 16, Redis 7, S3-compatible object storage (SeaweedFS)                                                                                                                   |
 | **Documents** | React-PDF, inside the `@school-hub/documents` engine                                                                                                                               |
 | **Video**     | LiveKit                                                                                                                                                                            |
-| **Quality**   | Vitest, ESLint, Prettier, Husky, GitHub Actions                                                                                                                                    |
+| **Quality**   | Vitest (backend, frontend and documents), ESLint, Prettier, Husky, GitHub Actions                                                                                                  |
 | **Hosting**   | Render (API), Vercel (web app), GitHub Releases (desktop installers)                                                                                                               |
 
 ## Architecture
@@ -181,6 +194,7 @@ pnpm tauri dev
 ```bash
 pnpm --filter @school/backend test        # API tests (needs PostgreSQL and Redis from pnpm dev:up)
 pnpm --filter @school-hub/documents test  # document engine tests
+pnpm --filter @school/frontend test       # frontend logic tests
 pnpm lint && pnpm typecheck && pnpm format:check
 ```
 
@@ -201,7 +215,8 @@ The same checks run on every pull request.
 
 ## Roadmap
 
-- [ ] **Offline mode** — keep working without a connection and sync back later ([ADR-003](docs/ADR.md))
+- [ ] **Offline mode** — the school server of a campus is built and syncs back to the cloud; what is left is installing and testing it on a real school PC under Windows ([ADR-003, ADR-010, ADR-015](docs/ADR.md))
+- [ ] **Working across the campuses of a group** — an administrator who works inside any campus of the group, not only in their own
 - [ ] **SMS notifications and login by SMS code**, through each school's own Android SMS gateway ([ADR-005 to ADR-007](docs/ADR.md))
 - [ ] **Mobile Money payments** (Airtel Money, M-Pesa, Orange Money)
 - [ ] **Android app**, once the interface is fully responsive
@@ -213,6 +228,7 @@ The same checks run on every pull request.
 - [Product requirements (PRD)](docs/PRD.md)
 - [Architecture decision records](docs/ADR.md)
 - [Domain vocabulary](CONTEXT.md)
+- [Project structure](STRUCTURE.md)
 - [C4 architecture model](Arch/README.md)
 - [Dev container](.devcontainer/README.md)
 
