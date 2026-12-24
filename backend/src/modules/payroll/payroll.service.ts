@@ -163,16 +163,38 @@ export class PayrollService {
       throw new AppError('INVALID_STATE', 'Les retenues dépassent ce qui est dû', 422);
     }
 
-    await db
-      .update(payrolls)
-      .set({
-        baseAmount: fixed(baseAmount),
-        bonus: fixed(bonus),
-        deduction: fixed(deduction),
-        amount: fixed(net),
-        ...(input.note !== undefined && { note: input.note || null }),
-      })
-      .where(and(eq(payrolls.id, id), eq(payrolls.status, 'PENDING')));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(payrolls)
+        .set({
+          baseAmount: fixed(baseAmount),
+          bonus: fixed(bonus),
+          deduction: fixed(deduction),
+          amount: fixed(net),
+          ...(input.note !== undefined && { note: input.note || null }),
+        })
+        .where(and(eq(payrolls.id, id), eq(payrolls.status, 'PENDING')));
+
+      // The base of a month is for that month, unless it is kept as the salary of the person.
+      if (input.saveAsSalary) {
+        if (line.workerId) {
+          await tx
+            .update(workers)
+            .set({ salary: fixed(baseAmount) })
+            .where(and(eq(workers.id, line.workerId), eq(workers.subSchoolId, subSchoolId)));
+        } else if (line.teacherId) {
+          await tx
+            .update(teacherSchools)
+            .set({ salary: fixed(baseAmount) })
+            .where(
+              and(
+                eq(teacherSchools.teacherId, line.teacherId),
+                eq(teacherSchools.subSchoolId, subSchoolId),
+              ),
+            );
+        }
+      }
+    });
     return view(await this.rowOf(id, subSchoolId));
   }
 
