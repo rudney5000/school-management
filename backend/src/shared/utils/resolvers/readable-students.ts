@@ -7,6 +7,7 @@ import { courses } from '@/db/schema/courses';
 import { classCourses } from '@/db/schema/classes';
 import { schedules } from '@/db/schema/schedule';
 import { currentClassIdsOf } from '@/modules/classes/class-links';
+import { effectiveTeacherId } from '@/modules/classes/class-course-teacher';
 
 /**
  * The students whose records this account may read: a student reads their own, a parent
@@ -61,13 +62,14 @@ export async function readableClassIds(user: {
 }
 
 /**
- * What a teacher teaches: their courses, and the classes those courses are given to (by the
- * curriculum or by a timetable slot of theirs). `null` for every other role.
+ * What a teacher teaches: the classes where they teach a subject (named for it by the class, or
+ * teacher of the subject where the class names none) or have a timetable slot. `teacherId` is
+ * `null` for a teacher account with no profile; the whole result is `null` for every other role.
  */
 export async function teacherScope(user: {
   id: string;
   role: string;
-}): Promise<{ courseIds: string[]; classIds: string[] } | null> {
+}): Promise<{ teacherId: string | null; classIds: string[] } | null> {
   if (user.role !== 'teacher') return null;
 
   const [account] = await db
@@ -75,21 +77,14 @@ export async function teacherScope(user: {
     .from(users)
     .where(eq(users.id, user.id))
     .limit(1);
-  if (!account?.teacherId) return { courseIds: [], classIds: [] };
-
-  const taught = await db
-    .select({ id: courses.id })
-    .from(courses)
-    .where(eq(courses.teacherId, account.teacherId));
-  const courseIds = taught.map((c) => c.id);
+  if (!account?.teacherId) return { teacherId: null, classIds: [] };
 
   const [byCurriculum, bySlot] = await Promise.all([
-    courseIds.length === 0
-      ? []
-      : db
-          .select({ classId: classCourses.classId })
-          .from(classCourses)
-          .where(inArray(classCourses.courseId, courseIds)),
+    db
+      .select({ classId: classCourses.classId })
+      .from(classCourses)
+      .innerJoin(courses, eq(courses.id, classCourses.courseId))
+      .where(eq(effectiveTeacherId, account.teacherId)),
     db
       .select({ classId: schedules.classId })
       .from(schedules)
@@ -97,7 +92,7 @@ export async function teacherScope(user: {
   ]);
 
   return {
-    courseIds,
+    teacherId: account.teacherId,
     classIds: [...new Set([...byCurriculum, ...bySlot].map((r) => r.classId))],
   };
 }

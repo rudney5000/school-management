@@ -10,7 +10,14 @@ import { AppError } from '@/shared/errors/app-error';
 import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from './grades.schema';
 import { academicPeriods } from '@/db/schema/academicPeriod';
 import { ClassesService } from '@/modules/classes/classes.service';
-import { enrollments, isActiveEnrollment, isEnrollmentOfYear } from '@/db/schema';
+import {
+  classCourses,
+  courses,
+  enrollments,
+  isActiveEnrollment,
+  isEnrollmentOfYear,
+} from '@/db/schema';
+import { effectiveTeacherId } from '@/modules/classes/class-course-teacher';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { chosenScaleOf } from '@/modules/grading/grading.service';
 import { coefficientOfClassCourse } from '@/modules/grading/class-course-coefficient';
@@ -31,14 +38,22 @@ export class GradesService {
     },
     /** When set, only the grades of these students: what a student or a parent may read. */
     onlyStudentIds?: string[],
-    /** When set, only the grades of these courses: what a teacher may read. */
-    onlyCourseIds?: string[],
+    /**
+     * Only the grades of the subjects this teacher teaches in each class: what a teacher may
+     * read. `null` is a teacher account with no profile, who reads none.
+     */
+    onlyTaughtBy?: string | null,
   ): Promise<GradeRecord[]> {
-    if (onlyStudentIds?.length === 0 || onlyCourseIds?.length === 0) return [];
+    if (onlyStudentIds?.length === 0 || onlyTaughtBy === null) return [];
     return db
       .select()
       .from(grades)
       .innerJoin(academicPeriods, eq(grades.academicPeriodId, academicPeriods.id))
+      .innerJoin(courses, eq(courses.id, grades.courseId))
+      .leftJoin(
+        classCourses,
+        and(eq(classCourses.courseId, grades.courseId), eq(classCourses.classId, grades.classId)),
+      )
       .where(
         and(
           eq(academicPeriods.subSchoolId, subSchoolId),
@@ -49,7 +64,7 @@ export class GradesService {
             : undefined,
           filters?.studentId ? eq(grades.studentId, filters.studentId) : undefined,
           onlyStudentIds ? inArray(grades.studentId, onlyStudentIds) : undefined,
-          onlyCourseIds ? inArray(grades.courseId, onlyCourseIds) : undefined,
+          onlyTaughtBy ? eq(effectiveTeacherId, onlyTaughtBy) : undefined,
         ),
       )
       .then((rows) => rows.map((r) => r.grades));

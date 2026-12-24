@@ -36,8 +36,14 @@ function useSubjectMutation<TInput, TOutput>(
 export const useSetClassSubject = (classId: string) =>
   useSubjectMutation(
     classId,
-    async ({ courseId, coefficient }: { courseId: string; coefficient?: number | null }) =>
-      unwrap<ClassSubjects>(await classApi.setSubject(classId, courseId, coefficient)),
+    async ({
+      courseId,
+      ...changes
+    }: {
+      courseId: string;
+      coefficient?: number | null;
+      teacherId?: string | null;
+    }) => unwrap<ClassSubjects>(await classApi.setSubject(classId, courseId, changes)),
   );
 
 export const useRemoveClassSubject = (classId: string) =>

@@ -15,6 +15,7 @@ import {
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { AppError } from '@/shared/errors/app-error';
 import { assertMayEnterResults } from './exams.service';
+import { teacherOfClassCourse } from '@/modules/classes/class-course-teacher';
 import { normalizeSheetCode, readSheet, sheetCode, type SheetStudent } from './exam-sheet';
 
 type Who = { userId: string; role: string; subSchoolId: string };
@@ -45,7 +46,13 @@ export class ExamSheetService {
         );
       }
     } else {
-      await assertMayEnterResults(exam.courseId, who.subSchoolId, who.userId, who.role);
+      await assertMayEnterResults(
+        exam.courseId,
+        exam.classId,
+        who.subSchoolId,
+        who.userId,
+        who.role,
+      );
     }
     return exam;
   }
@@ -98,9 +105,10 @@ export class ExamSheetService {
     const exam = await this.examOf(examId, who);
     const list = await this.studentsOf(exam.classId, exam.examDate);
     const [course] = await db
-      .select({ name: courses.name, teacherId: courses.teacherId })
+      .select({ name: courses.name })
       .from(courses)
       .where(eq(courses.id, exam.courseId));
+    const teacherId = await teacherOfClassCourse(exam.classId, exam.courseId);
     const [klass] = await db
       .select({ name: classes.name })
       .from(classes)
@@ -115,11 +123,11 @@ export class ExamSheetService {
           .from(academicPeriods)
           .where(eq(academicPeriods.id, exam.academicPeriodId))
       : [];
-    const [teacher] = course?.teacherId
+    const [teacher] = teacherId
       ? await db
           .select({ firstName: teachers.firstName, lastName: teachers.lastName })
           .from(teachers)
-          .where(eq(teachers.id, course.teacherId))
+          .where(eq(teachers.id, teacherId))
       : [];
 
     const chosen = LOCALES.includes(locale as PdfLocale) ? (locale as PdfLocale) : 'fr';

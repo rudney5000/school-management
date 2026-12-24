@@ -13,6 +13,7 @@ import { relations, sql } from 'drizzle-orm';
 import { subSchools } from './subSchool';
 import { courses } from '@/db/schema/courses';
 import { classCycleEnum } from '@/db/schema/enums';
+import { teachers } from '@/db/schema/teacher';
 
 export const classes = pgTable(
   'classes',
@@ -52,6 +53,12 @@ export const classCourses = pgTable(
      * the school sets it: the report card then falls back on the coefficient of the grades.
      */
     coefficient: numeric('coefficient', { precision: 4, scale: 2 }),
+    /**
+     * Who teaches this subject in this class. Empty until the school names one: the subject's own
+     * teacher (`courses.teacherId`) then teaches it, as before. Naming one lets two teachers
+     * share a subject, each in their own classes.
+     */
+    teacherId: uuid('teacher_id').references(() => teachers.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => ({
@@ -63,6 +70,7 @@ export const classCourses = pgTable(
       table.classId,
       table.courseId,
     ),
+    idx_class_courses_teacher: index('idx_class_courses_teacher').on(table.teacherId),
   }),
 );
 

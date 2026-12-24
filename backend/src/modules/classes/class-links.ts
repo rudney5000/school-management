@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { effectiveTeacherId } from './class-course-teacher';
 import { db } from '@/db';
 import {
   classCourses,
@@ -28,11 +29,11 @@ const classTeacherLinks = async (subSchoolId: string): Promise<ClassTeacherLink[
       .from(schedules)
       .where(eq(schedules.subSchoolId, subSchoolId)),
     db
-      .select({ classId: classCourses.classId, teacherId: courses.teacherId })
+      .select({ classId: classCourses.classId, teacherId: effectiveTeacherId })
       .from(classCourses)
       .innerJoin(classes, eq(classCourses.classId, classes.id))
       .innerJoin(courses, eq(classCourses.courseId, courses.id))
-      .where(and(eq(classes.subSchoolId, subSchoolId), isNotNull(courses.teacherId))),
+      .where(and(eq(classes.subSchoolId, subSchoolId), isNotNull(effectiveTeacherId))),
   ]);
 
   const seen = new Set<string>();

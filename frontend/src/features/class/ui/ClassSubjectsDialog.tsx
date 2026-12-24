@@ -17,6 +17,7 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared/ui';
+import { useTeachers, type Teacher } from '@entities/teacher';
 import {
   useClassSubjects,
   useCopyClassSubjects,
@@ -26,15 +27,20 @@ import {
   type ClassSubject,
 } from '@entities/class';
 
+/** The choice that leaves the teacher of the subject itself to teach it in this class. */
+const OWN_TEACHER = 'own';
+
 /** One subject: whether the class has it, and the coefficient it gives it in the average. */
 function SubjectRow({
   classId,
   subject,
   canEdit,
+  teachers,
 }: {
   classId: string;
   subject: ClassSubject;
   canEdit: boolean;
+  teachers: Teacher[];
 }) {
   const { t } = useTranslation();
   const set = useSetClassSubject(classId);
@@ -67,35 +73,84 @@ function SubjectRow({
     );
   };
 
+  const saveTeacher = (value: string) => {
+    const wanted = value === OWN_TEACHER ? null : value;
+    if (wanted === subject.teacherId) return;
+    set.mutate(
+      { courseId: subject.courseId, teacherId: wanted },
+      { onSuccess: () => toast.success(t('dashboard.classes.subjects.teacherSaved')) },
+    );
+  };
+  const ownTeacher = subject.courseTeacherName
+    ? t('dashboard.classes.subjects.teacherOfSubject', { name: subject.courseTeacherName })
+    : t('dashboard.classes.subjects.teacherNone');
+
   return (
-    <li className="flex items-center gap-3 py-2.5">
-      <Checkbox
-        id={`subject-${subject.courseId}`}
-        checked={subject.linked}
-        disabled={!canEdit || busy}
-        onCheckedChange={(checked) => toggle(checked === true)}
-        aria-label={subject.name}
-      />
-      <label htmlFor={`subject-${subject.courseId}`} className="min-w-0 flex-1 text-sm">
-        <span className="font-medium">{subject.name}</span>
-        <span className="text-muted-foreground"> · {subject.code}</span>
-      </label>
-      {subject.linked && (
-        <Input
-          type="number"
-          inputMode="decimal"
-          min={0}
-          step="any"
-          className="h-9 w-24 text-right"
-          value={draft}
-          placeholder={t('dashboard.classes.subjects.noCoefficient')}
-          aria-label={`${t('dashboard.classes.subjects.coefficient')} — ${subject.name}`}
+    <li className="min-w-0 space-y-2 py-2.5">
+      <div className="flex items-center gap-3">
+        <Checkbox
+          id={`subject-${subject.courseId}`}
+          checked={subject.linked}
           disabled={!canEdit || busy}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={saveCoefficient}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          onCheckedChange={(checked) => toggle(checked === true)}
+          aria-label={subject.name}
         />
-      )}
+        <label htmlFor={`subject-${subject.courseId}`} className="min-w-0 flex-1 text-sm">
+          <span className="font-medium">{subject.name}</span>
+          <span className="text-muted-foreground"> · {subject.code}</span>
+        </label>
+        {subject.linked && (
+          <Input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            className="h-9 w-24 text-right"
+            value={draft}
+            placeholder={t('dashboard.classes.subjects.noCoefficient')}
+            aria-label={`${t('dashboard.classes.subjects.coefficient')} — ${subject.name}`}
+            disabled={!canEdit || busy}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={saveCoefficient}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        )}
+      </div>
+      {subject.linked &&
+        (canEdit ? (
+          <div className="flex min-w-0 items-center gap-2 pl-7">
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {t('dashboard.classes.subjects.teacher')}
+            </span>
+            <Select
+              value={subject.teacherId ?? OWN_TEACHER}
+              onValueChange={saveTeacher}
+              disabled={busy}
+            >
+              <SelectTrigger
+                className="h-9 w-full min-w-0 [&>span]:truncate"
+                aria-label={`${t('dashboard.classes.subjects.teacher')} — ${subject.name}`}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={OWN_TEACHER}>{ownTeacher}</SelectItem>
+                {teachers.map((teacher) => (
+                  <SelectItem key={teacher.id} value={teacher.id}>
+                    {teacher.firstName} {teacher.lastName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : (
+          <p className="pl-7 text-xs text-muted-foreground">
+            {t('dashboard.classes.subjects.teacher')} :{' '}
+            {subject.teacherName ??
+              subject.courseTeacherName ??
+              t('dashboard.classes.subjects.teacherNone')}
+          </p>
+        ))}
     </li>
   );
 }
@@ -174,6 +229,8 @@ export function ClassSubjectsDialog({
 }) {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useClassSubjects(classItem?.id);
+  // Only the direction names a teacher, so only it needs the list.
+  const { data: teachers = [] } = useTeachers(canEdit ? classItem?.subSchoolId : undefined);
 
   return (
     <Dialog open={!!classItem} onOpenChange={(open) => !open && onClose()}>
@@ -204,7 +261,7 @@ export function ClassSubjectsDialog({
         ) : (
           <>
             {canEdit && <CopyFrom key={classItem.id} classItem={classItem} classes={classes} />}
-            <ul className="divide-y">
+            <ul className="min-w-0 divide-y">
               {data.courses.map((subject) => (
                 <SubjectRow
                   // The field starts from what the class holds: it is made again when that changes
@@ -213,6 +270,7 @@ export function ClassSubjectsDialog({
                   classId={classItem.id}
                   subject={subject}
                   canEdit={canEdit}
+                  teachers={teachers}
                 />
               ))}
             </ul>
