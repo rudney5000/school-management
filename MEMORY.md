@@ -48,6 +48,8 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [x] Le cloud n'écrit plus les données d'un campus qui a son serveur (garde dans la base, migration 0037) ; seule exception : la date de dernière connexion
 - [x] Chat temps réel (Socket.IO) et visio (LiveKit), dans le cloud uniquement
 - [x] **Serveur d'école** (ADR-010 à 015) : activation par code, premier chargement, synchronisation dans les deux sens (notes, présences, élèves, documents et PDF, demandes), demandes de modification, historique et avertissements, bandeau d'état, sauvegardes, paquet Windows (non testé sur Windows)
+- [x] **Passage de fin d'année** (page `/promotions`, admin et directeur) : choisir pour chaque élève la classe de l'an prochain, redoublement, diplômé ou parti ; la décision est notée sur l'inscription qui se termine ; la classe suivante est proposée par pays (Congo-Brazzaville, RDC, Guinée) ; la liste montre le résultat de l'année et la décision du conseil (ADR-016)
+- [x] **L'année d'une inscription** : trois façons de lire les inscriptions selon la question (maintenant, pour une période, historique) ; frais et paiements suivent l'année ; un élève réinscrit ne redonne pas ses pièces et se voit demander les frais de réinscription, pas ceux d'inscription (ADR-016)
 - [x] **Tests automatisés** : Vitest + Supertest côté backend (55 fichiers, environ 500 tests) et dans `packages/documents` ; la CI les exécute
 
 ## Ce qui N'est PAS encore fait
@@ -55,7 +57,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [ ] Intégration Mobile Money (Airtel/M-Pesa/Orange) — le module `payments` reste un CRUD simple
 - [ ] SMS (ADR-005, ADR-007) — seules les notifications dans l'application existent
 - [ ] i18n swahili (fr/en/ru/ln présents)
-- [ ] Tests du frontend (aucun)
+- [ ] Tests du frontend : un premier outil (Vitest) ne couvre que la logique de la page de passage de fin d'année ; aucun test de rendu, aucune page vérifiée dans un navigateur
 - [ ] Application de bureau qui met en place le serveur d'école, écran de contrôle, mises à jour, signature du code, test sur un vrai PC Windows (ADR-015)
 - [ ] Feuille de notes imprimable remplie à la main puis importée (ADR-010 D5)
 - [ ] Réserver le bulletin officiel aux périodes clôturées (non décidé)
@@ -67,6 +69,12 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 
 <!-- Ajouter ici après chaque session -->
 <!-- Format : ### [DATE] — Ce qui a été fait / décidé -->
+
+### 2026-12-24 — Passage de fin d'année et année des inscriptions
+
+- Le passage de fin d'année (PR #159 à #185) : décisions, classe suivante par pays, résultats, et surtout **l'année d'une inscription** (ADR-016). Une inscription faite à l'avance comptait partout comme présente : frais doublés, élève dans deux classes.
+- Décidé avec le propriétaire du projet : à la réinscription on ne redemande **que les frais de réinscription**, pas les pièces (déjà connues).
+- À faire relire : les échelles de niveaux de `level-ladders.ts`. À vérifier sur de vraies données : la migration 0059 (paiements annuels). Non traités : la saisie des notes et la mise à jour d'un élève, qui lisent encore toutes les inscriptions actives. La page de promotion n'a jamais été ouverte dans un navigateur.
 
 ### 2026-09-12 — Audit complet du projet (via Claude/Cowork)
 Constat : le projet était bien plus avancé que ce fichier ne le laissait penser (schéma, auth, 27 modules déjà faits) — ce fichier n'avait pas été mis à jour depuis le démarrage. Correction de ce fichier + `claude.md` + `STRUCTURE.md` + `.claude/handoff/README.md` + `.claude/commands/new-endpoint.md` pour refléter l'état réel. Bilan détaillé : `docs/BILAN.md`. Gaps confirmés à trancher : offline-first, Mobile Money, notifications SMS, tests automatisés.

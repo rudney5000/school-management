@@ -15,7 +15,7 @@ Multi-école, offline-first, mobile-first, multi-devises (CDF/USD/XAF).
 > Se fier à cette section et à `MEMORY.md` avant de redémarrer une feature : beaucoup a été construit depuis septembre.
 - ✅ Fait : schéma (70 tables), auth JWT + 8 rôles, 40 modules backend, FSD frontend, moteur de documents (modèles, règles, signature, PDF figés, demandes des familles), notifications dans l'application, chat + visio (cloud uniquement), tests backend (Vitest + Supertest, la CI les exécute).
 - ✅ Hors-ligne : **serveur local par école** avec synchronisation dans les deux sens, demandes de modification, historique, bandeau d'état, sauvegardes, paquet Windows (ADR-010 à 015). Le mode « IndexedDB dans le navigateur » d'ADR-003 n'est plus prévu.
-- ❌ Pas encore fait : Mobile Money, SMS, i18n swahili, tests du frontend, application de bureau qui installe le serveur (et son test sur Windows), clôture des périodes de notes, changement de mot de passe, déploiement du backend (secret Render manquant). Liste complète : `MEMORY.md`.
+- ❌ Pas encore fait : Mobile Money, SMS, i18n swahili, tests du frontend (seule la logique de la page de passage de fin d'année en a), application de bureau qui installe le serveur (et son test sur Windows), clôture des périodes de notes, changement de mot de passe, déploiement du backend (secret Render manquant). Liste complète : `MEMORY.md`.
 - Bilan détaillé : @docs/BILAN.md
 
 ## Structure
