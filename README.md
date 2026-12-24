@@ -23,7 +23,7 @@ One platform for administrators, teachers, parents and students — on the web, 
 
 Most school software assumes stable internet and card payments. Schools across Africa work differently: connections drop, families pay by Mobile Money, and one school group often runs several campuses. EcoLinga is designed around those realities:
 
-- **Campus isolation** — a school group can hold several campuses (sub-schools), each with its data strictly isolated from the others. An account works in one campus; there is no group-wide account yet.
+- **Campus isolation** — a school group can hold several campuses (sub-schools), each with its data strictly isolated from the others. An account works in one campus; the administrator of a group can read all of them in an overview, but not yet work inside another campus.
 - **Log in with what people actually have** — an email, a phone number or a username. Students and staff without an email address are first-class users.
 - **Works when the connection drops** — a campus can run its own school server on a PC of the school, so the desktop app keeps working without the internet and sends its changes back later. It is built, but not yet tested on a real school PC.
 - **Local languages** — the interface is available in French, English, Lingala and Russian.
@@ -46,6 +46,7 @@ Most school software assumes stable internet and card payments. Schools across A
 ### School administration
 
 - **School groups and campuses** — schools, sub-schools, departments, cities and districts. The country of the school sets its ministry, its currency and its levels.
+- **Group overview** — the administrator of a group reads its campuses side by side over a school year: students, classes, teachers, presence, results and the fees received out of what is due.
 - **People** — students, teachers, parents and staff, with profiles, contact details, photos and parent–child links.
 - **Enrollment** — classes, academic periods (trimesters) and student enrollment, including document uploads. A student who comes back is not asked for the pieces again, and students can be imported from an Excel file.
 - **Year-end promotion** — the director places each student in a class for next year, in one step. The next class is proposed from the school system of the country (Congo-Brazzaville, DR Congo and Guinea so far) and the series of the class, and what became of each student (moved up, repeated, graduated, left) is kept.
