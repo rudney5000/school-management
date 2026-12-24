@@ -37,6 +37,8 @@ export interface UpdatePayrollDto {
   bonus?: number;
   deduction?: number;
   note?: string;
+  /** Keep the base as the monthly salary of this person, for the months to come. */
+  saveAsSalary?: boolean;
 }
 
 export interface PayPayrollDto {

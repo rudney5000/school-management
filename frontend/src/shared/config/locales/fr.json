@@ -3147,7 +3147,8 @@
       "notePlaceholder": "Ex. : heures en plus, avance du mois",
       "negative": "Les retenues dépassent ce qui est dû.",
       "save": "Enregistrer",
-      "done": "Ligne mise à jour."
+      "done": "Ligne mise à jour.",
+      "keep": "Garder cette base comme salaire mensuel de la personne, pour les mois suivants"
     },
     "pay": {
       "title": "Payer cette ligne",
