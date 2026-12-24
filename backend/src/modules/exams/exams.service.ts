@@ -17,12 +17,13 @@ import { GradesService } from '@/modules/grades/grades.service';
 import {
   courses,
   enrollments,
-  isActiveEnrollment,
+  isEnrollmentOfYear,
   parentStudents,
   teachers,
   users,
   workers,
 } from '@/db/schema';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
 import { currentClassIdsOf } from '@/modules/classes/class-links';
 
@@ -325,7 +326,7 @@ export class ExamResultsService {
         .returning(),
     );
 
-    await this.syncExamCompletionStatus(exam.id, exam.classId, exam.status);
+    await this.syncExamCompletionStatus(exam.id, exam.classId, exam.examDate, exam.status);
     await this.syncToGrades(exam, input.results, subSchoolId, gradedBy, correction);
 
     return results;
@@ -374,6 +375,7 @@ export class ExamResultsService {
   private async syncExamCompletionStatus(
     examId: string,
     classId: string,
+    examDate: Date,
     currentStatus: ExamStatusValue,
   ): Promise<void> {
     if (currentStatus === 'cancelled') {
@@ -383,7 +385,7 @@ export class ExamResultsService {
     const [{ studentCount }] = await db
       .select({ studentCount: sql<number>`count(*)::int` })
       .from(enrollments)
-      .where(and(eq(enrollments.classId, classId), isActiveEnrollment()));
+      .where(and(eq(enrollments.classId, classId), isEnrollmentOfYear(schoolYearOf(examDate))));
 
     const [{ gradedCount }] = await db
       .select({ gradedCount: sql<number>`count(*)::int` })
