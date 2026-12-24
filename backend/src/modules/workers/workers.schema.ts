@@ -11,6 +11,14 @@ export const createWorkerSchema = z.object({
   email: z.string().email('Invalid email address'),
   phone: z.string().max(20).optional(),
   jobTitle: z.string().max(100).optional(),
+  /** What the school pays them each month; null takes it away. */
+  salary: z
+    .number()
+    .min(0)
+    .max(1_000_000_000)
+    .refine((value) => Math.round(value * 100) === value * 100, 'At most two decimals')
+    .nullable()
+    .optional(),
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });
 

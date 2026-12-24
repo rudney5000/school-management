@@ -12,6 +12,7 @@ import {
   assertSubSchoolAllowed,
   resolveSubSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import { salaryFor } from '@/shared/utils/salary-visibility';
 
 export class WorkersController {
   private readonly service = new WorkersService();
@@ -19,13 +20,16 @@ export class WorkersController {
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findAll(subSchoolId);
-    respond(res, data);
+    respond(
+      res,
+      data.map((record) => salaryFor(req.user?.role, record)),
+    );
   });
 
   getById = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findById(req.params.id, subSchoolId);
-    respond(res, data);
+    respond(res, salaryFor(req.user?.role, data));
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {

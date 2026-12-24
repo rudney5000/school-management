@@ -59,6 +59,7 @@ export class WorkersService {
         email: input.email,
         phone: input.phone,
         jobTitle: input.jobTitle,
+        salary: input.salary?.toFixed(2),
         subSchoolId: input.subSchoolId,
       })
       .returning();
@@ -68,11 +69,13 @@ export class WorkersService {
 
   async update(id: string, subSchoolId: string, input: UpdateWorkerDto): Promise<WorkerRecord> {
     await this.findById(id, subSchoolId);
+    const { salary, ...fields } = input;
 
     const [worker] = await db
       .update(workers)
       .set({
-        ...input,
+        ...fields,
+        ...(salary !== undefined && { salary: salary === null ? null : salary.toFixed(2) }),
       })
       .where(and(eq(workers.id, id), eq(workers.subSchoolId, subSchoolId)))
       .returning();

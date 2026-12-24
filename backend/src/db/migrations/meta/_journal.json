@@ -435,6 +435,13 @@
       "when": 1798103533162,
       "tag": "0061_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798106193227,
+      "tag": "0062_payroll",
+      "breakpoints": true
     }
   ]
 }
