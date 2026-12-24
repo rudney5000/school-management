@@ -594,3 +594,37 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
      Fait côté serveur : l'API les fait elle-même (`BACKUP_DIR`, `pg_dump` du paquet), chaque nuit à 2 h ou au démarrage si le PC était éteint, et avant les migrations d'une mise à jour, qui ne tournent pas sans elle. Les fichiers inchangés sont des liens vers la sauvegarde précédente. `GET` et `POST /api/backups` pour l'écran de contrôle. Restent la clé USB et la restauration guidée, avec cet écran.
   5. Les mises à jour de D9.
   6. Un test réel avec une personne non technique sur une machine de 4 Go (ADR-010 D10).
+
+
+---
+
+## ADR-016 — L'année scolaire d'une inscription
+
+**Date** : 2026-12-24  
+**Statut** : ✅ Construit. Deux lectures restent à traiter (voir les conséquences).
+
+**Contexte** : une classe dure d'année en année, ses élèves non : l'inscription porte son année (`enrollments.school_year`, `2026-2027`, la rentrée en août). Le passage de fin d'année inscrit les élèves **à l'avance**, pour l'année suivante. Or presque toutes les lectures prenaient chaque inscription active, quelle que soit son année : un élève promu était dans deux classes à la fois et devait les frais des deux (700 au lieu de 200 sur trois classes à 100, 200 et 400), et les années passées s'accumulaient de la même façon.
+
+**Décision** :
+- **Trois façons de lire les inscriptions, selon la question** (`backend/src/db/schema/enrollments.ts`) :
+  1. *Où est l'élève maintenant ?* `isCurrentEnrollment()` : pour chaque élève, les inscriptions de la dernière année qui ne dépasse pas l'année en cours. Frais, effectifs de classe, classe courante, emplois du temps, cours, examens et programmes des familles, élèves d'un enseignant, groupes de discussion, classe d'un document.
+  2. *Qui était dans la classe pour cette période ?* `isEnrollmentOfYear(année)` : la dernière inscription de l'année de la période (ou de la date de l'examen) ou d'avant ; à défaut, la plus ancienne, pour les données saisies après coup. Conseil de classe, feuille et statut d'un examen, vérification pour un bulletin.
+  3. *L'historique.* `isActiveEnrollment()` seul : le module des inscriptions, la mise à jour d'un élève.
+- **Un élève pas encore réinscrit garde sa dernière classe.** Rien ne disparaît tant que la promotion n'est pas faite.
+- **Un élève « revient »** s'il a une inscription active d'une année antérieure. Il n'a pas à fournir de nouveau les pièces de l'inscription, et une ligne de frais a un public (`class_fees.audience` : `ALL`, `NEW` pour l'inscription, `RETURNING` pour la réinscription).
+- **Ce qui a été payé suit l'année.** `payments.fee_year` dit pour quelle année est un paiement de l'année entière ; un mois porte déjà la sienne. Le « payé » ne compte que d'août à juillet de l'année en cours et les paiements de cette année. Un paiement sans année est lu par l'année de sa date.
+- **La décision de fin d'année est écrite sur l'inscription qui se termine** (`enrollments.outcome` : passé, redoublé, diplômé, parti), et non sur l'élève.
+- **La classe suivante est proposée par pays** (`level-ladders.ts` : Congo-Brazzaville, RDC, Guinée) : le champ `gradeLevel` est du texte libre, il n'y a pas d'ordre à déduire sans connaître le système. Une classe qui n'est pas dans l'échelle, un dernier niveau, un pays sans échelle : aucune proposition plutôt qu'une supposition.
+
+**Raisons** :
+- Une inscription faite à l'avance ne doit rien changer à l'année en cours, et une année passée doit garder ses élèves.
+- Filtrer strictement sur « l'année du jour » aurait fait disparaître d'un coup tous les élèves pas encore promus, et ceux dont les données ont été saisies après coup. La dernière inscription connue, avec un repli sur la plus ancienne, ne cache personne.
+- Les trois migrations s'appliquent sans rien demander : 0058 (`outcome`, vide), 0059 (`fee_year`, qui reprend les paiements annuels existants par l'année de leur date) et 0060 (`audience`, `ALL` par défaut).
+
+**Conséquences** :
+- Toute nouvelle lecture des inscriptions doit choisir l'une des trois façons ; `isActiveEnrollment` seul n'est plus la réponse à « où est l'élève ».
+- **Restent à traiter** : la saisie des notes et la mise à jour d'un élève lisent encore toutes les inscriptions actives.
+- À la rentrée, une classe garde ses anciens élèves tant que la promotion n'est pas faite : les effectifs et les frais ne se vident pas tout seuls.
+- **Les échelles de niveaux ont été écrites de mémoire** : à faire relire par quelqu'un qui connaît chaque système, la RDC et la Guinée surtout. Un autre pays demande une liste de plus.
+- Un paiement de l'année entière saisi avec une date passée est compté pour l'année du jour quand il passe par les frais ; seuls les paiements génériques sont lus par leur date.
+- Les paiements ne sont pas synchronisés (ADR-011) : `fee_year` n'a rien à y changer. `enrollments.outcome` suit la ligne entière, avec les triggers existants.
