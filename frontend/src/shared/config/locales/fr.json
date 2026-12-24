@@ -128,7 +128,8 @@
     "promotions": "Passage de classe",
     "cash": "Caisse",
     "payroll": "Paie",
-    "announcements": "Annonces"
+    "announcements": "Annonces",
+    "groupOverview": "Vue du groupe"
   },
   "header": {
     "search": "Rechercher...",
@@ -3229,6 +3230,34 @@
       "noClass": "Aucune classe à choisir.",
       "cancel": "Annuler",
       "publish": "Publier"
+    }
+  },
+  "group": {
+    "title": "Vue du groupe",
+    "subtitle": "Les campus du groupe côte à côte.",
+    "subtitleOf": "Les campus de {{name}} côte à côte, sur l'année choisie.",
+    "schoolYear": "Année scolaire",
+    "loadFailed": "Impossible de charger la vue du groupe.",
+    "empty": "Ce groupe n'a pas encore de campus.",
+    "totals": {
+      "campuses": "Campus",
+      "students": "Élèves",
+      "classesDetail": "{{count}} classe(s)",
+      "teachers": "Enseignants",
+      "presence": "Présence",
+      "resultsDetail": "Résultat moyen : {{value}} %",
+      "fees": "Frais de scolarité encaissés / dus",
+      "collected": "{{value}} encaissé"
+    },
+    "columns": {
+      "campus": "Campus",
+      "students": "Élèves",
+      "classes": "Classes",
+      "teachers": "Enseignants",
+      "presence": "Présence",
+      "results": "Résultat moyen",
+      "fees": "Frais encaissés / dus",
+      "collection": "Taux d'encaissement"
     }
   }
 }

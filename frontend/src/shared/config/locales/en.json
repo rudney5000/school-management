@@ -132,7 +132,8 @@
     "promotions": "Year-end promotion",
     "cash": "Cash",
     "payroll": "Payroll",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "groupOverview": "Group overview"
   },
   "header": {
     "search": "Search...",
@@ -3235,6 +3236,34 @@
       "noClass": "No class to choose from.",
       "cancel": "Cancel",
       "publish": "Publish"
+    }
+  },
+  "group": {
+    "title": "Group overview",
+    "subtitle": "The campuses of the group side by side.",
+    "subtitleOf": "The campuses of {{name}} side by side, over the chosen year.",
+    "schoolYear": "School year",
+    "loadFailed": "Could not load the group overview.",
+    "empty": "This group has no campus yet.",
+    "totals": {
+      "campuses": "Campuses",
+      "students": "Students",
+      "classesDetail": "{{count}} class(es)",
+      "teachers": "Teachers",
+      "presence": "Presence",
+      "resultsDetail": "Mean result: {{value}} %",
+      "fees": "School fees received / due",
+      "collected": "{{value}} collected"
+    },
+    "columns": {
+      "campus": "Campus",
+      "students": "Students",
+      "classes": "Classes",
+      "teachers": "Teachers",
+      "presence": "Presence",
+      "results": "Mean result",
+      "fees": "Fees received / due",
+      "collection": "Collection rate"
     }
   }
 }

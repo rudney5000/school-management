@@ -335,6 +335,12 @@ const cashRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/cash/CashPage')),
 });
 
+const groupRoute = createRoute({
+  getParentRoute: () => subSchoolRoute,
+  path: 'group',
+  component: lazyRouteComponent(() => import('@/pages/group/GroupPage')),
+});
+
 const announcementsRoute = createRoute({
   getParentRoute: () => subSchoolRoute,
   path: 'announcements',
@@ -426,6 +432,7 @@ const routeTree = rootRoute.addChildren([
         feesRoute,
         cashRoute,
         announcementsRoute,
+        groupRoute,
         payrollRoute,
         statisticsRoute,
         promotionsRoute,
