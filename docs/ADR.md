@@ -609,8 +609,9 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 - **Trois façons de lire les inscriptions, selon la question** (`backend/src/db/schema/enrollments.ts`) :
   1. *Où est l'élève maintenant ?* `isCurrentEnrollment()` : pour chaque élève, les inscriptions de la dernière année qui ne dépasse pas l'année en cours. Frais, effectifs de classe, classe courante, emplois du temps, cours, examens et programmes des familles, élèves d'un enseignant, groupes de discussion, classe d'un document.
   2. *Qui était dans la classe pour cette période ?* `isEnrollmentOfYear(année)` : la dernière inscription de l'année de la période (ou de la date de l'examen) ou d'avant ; à défaut, la plus ancienne, pour les données saisies après coup. Conseil de classe, feuille et statut d'un examen, vérification pour un bulletin.
-  3. *L'historique.* `isActiveEnrollment()` seul : le module des inscriptions, la mise à jour d'un élève.
+  3. *L'historique ou une inscription précise.* `isActiveEnrollment()` seul : le module des inscriptions, une pièce rattachée à une inscription, et ce qui filtre déjà par année (statistiques, passage de fin d'année).
 - **Un élève pas encore réinscrit garde sa dernière classe.** Rien ne disparaît tant que la promotion n'est pas faite.
+- **Changer la classe d'un élève** (sa fiche) agit sur l'inscription de l'année en cours : les années d'avant et d'après, c'est-à-dire l'historique et la promotion, ne sont pas touchées. Un élève seulement inscrit l'an passé est inscrit dans la nouvelle classe. Les cartes d'élève suivent la classe de leur année.
 - **Un élève « revient »** s'il a une inscription active d'une année antérieure. Il n'a pas à fournir de nouveau les pièces de l'inscription, et une ligne de frais a un public (`class_fees.audience` : `ALL`, `NEW` pour l'inscription, `RETURNING` pour la réinscription).
 - **Ce qui a été payé suit l'année.** `payments.fee_year` dit pour quelle année est un paiement de l'année entière ; un mois porte déjà la sienne. Le « payé » ne compte que d'août à juillet de l'année en cours et les paiements de cette année. Un paiement sans année est lu par l'année de sa date.
 - **La décision de fin d'année est écrite sur l'inscription qui se termine** (`enrollments.outcome` : passé, redoublé, diplômé, parti), et non sur l'élève.
@@ -623,7 +624,7 @@ Le worker Redis Streams tourne **in-process** avec l'API au démarrage du pilote
 
 **Conséquences** :
 - Toute nouvelle lecture des inscriptions doit choisir l'une des trois façons ; `isActiveEnrollment` seul n'est plus la réponse à « où est l'élève ».
-- **Restent à traiter** : la saisie des notes et la mise à jour d'un élève lisent encore toutes les inscriptions actives.
+- Au 2026-12-24, aucune lecture connue ne prend encore toutes les inscriptions actives pour répondre à « où est l'élève » ; celles qui restent sont l'historique, une inscription précise, ou déjà filtrées par année.
 - À la rentrée, une classe garde ses anciens élèves tant que la promotion n'est pas faite : les effectifs et les frais ne se vident pas tout seuls.
 - **Les échelles de niveaux ont été écrites de mémoire** : à faire relire par quelqu'un qui connaît chaque système, la RDC et la Guinée surtout. Un autre pays demande une liste de plus.
 - Un paiement de l'année entière saisi avec une date passée est compté pour l'année du jour quand il passe par les frais ; seuls les paiements génériques sont lus par leur date.

@@ -5,6 +5,8 @@ import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createApp } from '@/app';
+import { nextSchoolYear } from '@/modules/promotions/promotions.service';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { db } from '@/db';
 import { attachments, enrollments, studentCards, students } from '@/db/schema';
 import { storage } from '@/config/storage';
@@ -91,6 +93,25 @@ describe('school cards', () => {
 
       expect(data.students.map((s: { studentId: string }) => s.studentId)).toEqual([student.id]);
     });
+
+    it('does not list a student who comes into the class only next year, nor one who has left it', async () => {
+      const NOW = schoolYearOf(new Date());
+      const coming = await createStudent(tenant.subSchoolId);
+      const before = await createClass(tenant.subSchoolId);
+      await db.insert(enrollments).values([
+        { studentId: coming.id, classId: before.id, schoolYear: NOW },
+        { studentId: coming.id, classId: klass.id, schoolYear: nextSchoolYear(NOW) },
+      ]);
+      const moved = await createStudent(tenant.subSchoolId);
+      await db.insert(enrollments).values([
+        { studentId: moved.id, classId: klass.id, schoolYear: '2020-2021' },
+        { studentId: moved.id, classId: before.id, schoolYear: NOW },
+      ]);
+
+      const data = await ofClass();
+
+      expect(data.students.map((s: { studentId: string }) => s.studentId)).toEqual([student.id]);
+    });
   });
 
   describe('printing', () => {
@@ -119,6 +140,20 @@ describe('school cards', () => {
         );
       }
       expect(await db.select().from(studentCards)).toHaveLength(2);
+    });
+
+    it('prints the class of this year, not the one of next year', async () => {
+      const NOW = schoolYearOf(new Date());
+      const coming = await createStudent(tenant.subSchoolId);
+      const nextClass = await createClass(tenant.subSchoolId);
+      await db.insert(enrollments).values([
+        { studentId: coming.id, classId: klass.id, schoolYear: NOW },
+        { studentId: coming.id, classId: nextClass.id, schoolYear: nextSchoolYear(NOW) },
+      ]);
+
+      const res = await issue(secretary, [coming.id]).expect(200);
+
+      expect(res.body.data.cards[0].className).toBe(klass.name);
     });
 
     it('prints the same card again, however often it is asked for', async () => {
