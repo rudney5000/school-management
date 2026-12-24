@@ -54,7 +54,7 @@ school-management/
 │   │   │   ├── schedule-builder/
 │   │   │   ├── payment-tracking/
 │   │   │   └── offline-sync/    ← (prévu, pas encore créé)
-│   │   ├── entities/           ← Modèles & API calls (FSD layer) — 18 entités au 2026-09
+│   │   ├── entities/           ← Modèles & API calls (FSD layer) — 41 entités au 2026-12
 │   │   │   ├── student/
 │   │   │   ├── teacher/
 │   │   │   ├── class/
@@ -89,7 +89,7 @@ school-management/
     │   │   │   └── index.ts
     │   │   ├── migrations/
     │   │   └── index.ts        ← Drizzle client
-    │   ├── modules/            ← 1 dossier par domaine métier — 27 modules au 2026-09
+    │   ├── modules/            ← 1 dossier par domaine métier — 45 modules au 2026-12
     │   │   ├── auth/
     │   │   │   ├── auth.router.ts
     │   │   │   ├── auth.controller.ts
