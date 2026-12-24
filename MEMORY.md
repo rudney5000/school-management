@@ -74,7 +74,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 
 - Le passage de fin d'année (PR #159 à #185) : décisions, classe suivante par pays, résultats, et surtout **l'année d'une inscription** (ADR-016). Une inscription faite à l'avance comptait partout comme présente : frais doublés, élève dans deux classes.
 - Décidé avec le propriétaire du projet : à la réinscription on ne redemande **que les frais de réinscription**, pas les pièces (déjà connues).
-- À faire relire : les échelles de niveaux de `level-ladders.ts`. À vérifier sur de vraies données : la migration 0059 (paiements annuels). Non traités : la saisie des notes et la mise à jour d'un élève, qui lisent encore toutes les inscriptions actives. La page de promotion n'a jamais été ouverte dans un navigateur.
+- À faire relire : les échelles de niveaux de `level-ladders.ts`. À vérifier sur de vraies données : la migration 0059 (paiements annuels). La page de promotion n'a jamais été ouverte dans un navigateur.
 
 ### 2026-09-12 — Audit complet du projet (via Claude/Cowork)
 Constat : le projet était bien plus avancé que ce fichier ne le laissait penser (schéma, auth, 27 modules déjà faits) — ce fichier n'avait pas été mis à jour depuis le démarrage. Correction de ce fichier + `claude.md` + `STRUCTURE.md` + `.claude/handoff/README.md` + `.claude/commands/new-endpoint.md` pour refléter l'état réel. Bilan détaillé : `docs/BILAN.md`. Gaps confirmés à trancher : offline-first, Mobile Money, notifications SMS, tests automatisés.

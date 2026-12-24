@@ -4,7 +4,8 @@ import { db } from '@/db';
 import {
   classes,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
+  isEnrollmentOfYear,
   studentCards,
   students,
   subSchools,
@@ -54,7 +55,7 @@ export class CardsService {
       .where(
         and(
           eq(enrollments.classId, classId),
-          isActiveEnrollment(),
+          isCurrentEnrollment(),
           isNull(students.deletedAt),
           eq(students.isActive, true),
         ),
@@ -169,7 +170,7 @@ export class CardsService {
           .select({ studentId: enrollments.studentId, name: classes.name })
           .from(enrollments)
           .innerJoin(classes, eq(classes.id, enrollments.classId))
-          .where(and(inArray(enrollments.studentId, wanted), isActiveEnrollment()))
+          .where(and(inArray(enrollments.studentId, wanted), isCurrentEnrollment()))
       ).map((row) => [row.studentId, row.name]),
     );
     const photos = await this.photos.dataUrls(wanted);
@@ -237,7 +238,7 @@ export class CardsService {
       .select({ name: classes.name })
       .from(enrollments)
       .innerJoin(classes, eq(classes.id, enrollments.classId))
-      .where(and(eq(enrollments.studentId, row.studentId), isActiveEnrollment()))
+      .where(and(eq(enrollments.studentId, row.studentId), isEnrollmentOfYear(row.schoolYear)))
       .limit(1);
 
     const status: CardStatus =

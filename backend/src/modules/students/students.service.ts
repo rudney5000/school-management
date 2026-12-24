@@ -3,12 +3,13 @@ import { db } from '@/db';
 import {
   classes,
   enrollments,
-  isActiveEnrollment,
+  isCurrentEnrollment,
   parentStudents,
   students,
   users,
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import { currentClassByStudent } from '@/modules/classes/class-links';
 import { StudentPhotoService } from '@/modules/students/photo/student-photo.service';
 import type { CreateStudentDto, UpdateStudentDto } from './students.schema';
@@ -146,9 +147,11 @@ export class StudentsService {
   }
 
   /**
-   * Puts the student in one class, or in none when `classId` is null. An
-   * enrollment already in effect is moved rather than replaced, so the
-   * documents attached to it stay; the others are archived (ADR-011).
+   * Puts the student in one class for this school year, or in none when `classId` is null. The
+   * enrollment of this year is moved rather than replaced, so the documents attached to it stay;
+   * the other ones of this year are archived (ADR-011). The years before and after are the
+   * history and the year-end promotion: they are left as they are. A student who was only in a
+   * class of an earlier year is enrolled in the new one.
    */
   private async moveToClass(
     tx: Tx,
@@ -167,16 +170,25 @@ export class StudentsService {
       }
     }
 
-    // Newest first: the first one is the student's current class.
-    const active = await tx
-      .select({ id: enrollments.id, classId: enrollments.classId })
+    // What counts now: the enrollments of this year, or the last year's while there is none.
+    const current = await tx
+      .select({
+        id: enrollments.id,
+        classId: enrollments.classId,
+        schoolYear: enrollments.schoolYear,
+      })
       .from(enrollments)
-      .where(and(eq(enrollments.studentId, studentId), isActiveEnrollment()))
+      .where(and(eq(enrollments.studentId, studentId), isCurrentEnrollment()))
       .orderBy(desc(enrollments.enrollmentDate));
 
-    const keep = classId ? (active.find((e) => e.classId === classId) ?? active[0]) : undefined;
+    const thisYear = schoolYearOf(new Date());
+    const ofThisYear = current.filter((e) => e.schoolYear === thisYear);
+    const keep = classId
+      ? (ofThisYear.find((e) => e.classId === classId) ?? ofThisYear[0])
+      : undefined;
 
-    for (const enrollment of active) {
+    // To take the student out of every class, the last year's one they are kept in goes as well.
+    for (const enrollment of classId ? ofThisYear : current) {
       if (enrollment.id === keep?.id) continue;
       await tx
         .update(enrollments)
