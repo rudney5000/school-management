@@ -264,4 +264,36 @@ describe('cash and expenses', () => {
       await journal('?from=2026-12-01').expect(400);
     });
   });
+  describe('the export to a spreadsheet', () => {
+    const download = (query: string, token = secretary) =>
+      request(app)
+        .get(`/api/cash/journal/export${query}`)
+        .set('Authorization', token)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+
+    it('gives the journal and the expenses as a workbook', async () => {
+      await receive('100000.00', '2026-12-10', 'CASH');
+      await spend(secretary, { expenseDate: '2026-12-10', amount: 25000 }).expect(201);
+
+      const res = await download('?from=2026-12-01&to=2026-12-31&locale=en').expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain('caisse-2026-12-01_2026-12-31.xlsx');
+      expect(res.body.subarray(0, 2).toString()).toBe('PK');
+    });
+
+    it('is for those who follow the cash, and refuses a bad period or language', async () => {
+      await download('?from=2026-12-01&to=2026-12-31', await tokenFor(tenant, 'teacher')).expect(
+        403,
+      );
+      await download('?from=2026-12-01&to=2026-12-31&locale=xx').expect(400);
+      await download('?from=2026-12-31&to=2026-12-01').expect(400);
+      await download('').expect(400);
+    });
+  });
 });

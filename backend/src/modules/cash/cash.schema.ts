@@ -56,14 +56,23 @@ export const expenseParamsSchema = z.object({ id: z.string().uuid() });
 
 export const voidExpenseSchema = z.object({ reason: z.string().trim().min(3).max(200) });
 
-export const journalQuerySchema = z
-  .object({ from: day, to: day })
-  .refine((q) => q.from <= q.to, { message: 'The period ends before it starts' })
-  .refine(
-    (q) => (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) / 86_400_000 < 366,
-    { message: 'A journal covers one year at most' },
-  );
+const periodRules = <T extends z.ZodTypeAny>(schema: T) =>
+  schema
+    .refine((q: { from: string; to: string }) => q.from <= q.to, {
+      message: 'The period ends before it starts',
+    })
+    .refine(
+      (q: { from: string; to: string }) =>
+        (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) / 86_400_000 < 366,
+      { message: 'A journal covers one year at most' },
+    );
+
+export const journalQuerySchema = periodRules(z.object({ from: day, to: day }));
+
+export const journalExportQuerySchema = periodRules(
+  z.object({ from: day, to: day, locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr') }),
+);
 
 export type CreateExpenseDto = z.infer<typeof createExpenseSchema>;
 export type ExpenseQuery = z.infer<typeof expenseQuerySchema>;
-export type JournalQuery = z.infer<typeof journalQuerySchema>;
+export type JournalQuery = { from: string; to: string };

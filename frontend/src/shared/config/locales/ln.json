@@ -58,7 +58,8 @@
     "fees": "Mbongo ya kelasi",
     "studentCards": "Ba carte ya kelasi",
     "statistics": "Mibalo",
-    "promotions": "Kokende kalasi mosusu"
+    "promotions": "Kokende kalasi mosusu",
+    "cash": "Kaisi"
   },
   "home": {
     "hero_section": {
@@ -3045,5 +3046,69 @@
     "submit": "Kondima mpo na {{year}}",
     "done": "Bana {{created}} bakomisami mpo na {{year}}, bato {{departed}} bakei.",
     "failed": "Makanisi ekomami te."
+  },
+  "cash": {
+    "title": "Kaisi mpe mosolo oyo ebimi",
+    "subtitle": "Oyo ezwami (bafuti oyo bamemi) mpe oyo ebimi (mosolo oyo esalemi) na tango moko, mokolo na mokolo. Mosolo oyo ebimi elongolami te : tolongoli yango na ntina.",
+    "period": {
+      "from": "Uta",
+      "to": "Tii",
+      "today": "Lelo",
+      "month": "Sanza oyo"
+    },
+    "invalidPeriod": "Pona tango ya malamu, ekoleka mobu moko te.",
+    "loadFailed": "Kaisi ezwami te.",
+    "exportFailed": "Fisyé ezwami te.",
+    "export": "Kozwa na tableur",
+    "summary": {
+      "opening": "Etikali ya ebandeli",
+      "receipts": "Oyo ezwami",
+      "expenses": "Oyo ebimi",
+      "closing": "Etikali ya suka",
+      "cash": "Mbongo na kaisi"
+    },
+    "form": {
+      "title": "Koma mosolo oyo ebimi",
+      "date": "Mokolo",
+      "category": "Lolenge",
+      "label": "Ndimbola",
+      "labelPlaceholder": "Ndakisa : mabanga ya kokoma mpe mikanda",
+      "amount": "Motango",
+      "method": "Lolenge ya kofuta",
+      "payee": "Afutami na (soki olingi)",
+      "add": "Kobomba",
+      "added": "Mosolo oyo ebimi ebombami."
+    },
+    "list": {
+      "title": "Mosolo oyo ebimi na tango oyo",
+      "empty": "Mosolo ebimi te na tango oyo."
+    },
+    "days": {
+      "title": "Mokolo na mokolo",
+      "empty": "Eloko ezali te na tango oyo.",
+      "balance": "Etikali ya mokolo"
+    },
+    "byMethod": "Oyo ezwami na lolenge ya kofuta",
+    "byCategory": "Oyo ebimi na lolenge",
+    "unspecified": "Lolenge elobami te",
+    "categories": {
+      "SUPPLIES": "Biloko ya kosalela",
+      "MAINTENANCE": "Kobongisa",
+      "UTILITIES": "Mai, mwinda, internet",
+      "SALARIES": "Mosolo ya basali",
+      "TRANSPORT": "Mobembo",
+      "EVENTS": "Makambo ya kelasi",
+      "TAXES": "Mpako",
+      "OTHER": "Makambo mosusu"
+    },
+    "void": {
+      "action": "Kolongola mosolo oyo ebimi",
+      "title": "Kolongola mosolo oyo",
+      "help": "ekotangama lisusu na kaisi te, kasi ligne ekotikala.",
+      "reason": "Ntina",
+      "back": "Zonga",
+      "confirm": "Kolongola",
+      "done": "Mosolo olongolami."
+    }
   }
 }

@@ -9,6 +9,7 @@ import {
   GraduationCap,
   UserCheck,
   Settings,
+  Banknote,
   BarChart3,
   ClipboardList,
   MessageSquare,
@@ -107,6 +108,12 @@ export const adminNav: NavGroup[] = [
         labelKey: 'nav.fees',
         icon: Wallet,
         path: '/sub-schools/$subSchoolId/fees',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.cash',
+        icon: Banknote,
+        path: '/sub-schools/$subSchoolId/cash',
       },
       {
         requires: 'cards',
@@ -304,6 +311,12 @@ export const directorNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/fees',
       },
       {
+        requires: 'fees',
+        labelKey: 'nav.cash',
+        icon: Banknote,
+        path: '/sub-schools/$subSchoolId/cash',
+      },
+      {
         requires: 'cards',
         labelKey: 'nav.studentCards',
         icon: Contact,
@@ -485,6 +498,12 @@ export const secretaryNav: NavGroup[] = [
         labelKey: 'nav.fees',
         icon: Wallet,
         path: '/sub-schools/$subSchoolId/fees',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.cash',
+        icon: Banknote,
+        path: '/sub-schools/$subSchoolId/cash',
       },
       {
         requires: 'cards',

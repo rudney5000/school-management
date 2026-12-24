@@ -125,7 +125,8 @@
     "fees": "Frais de scolarité",
     "studentCards": "Cartes scolaires",
     "statistics": "Statistiques",
-    "promotions": "Passage de classe"
+    "promotions": "Passage de classe",
+    "cash": "Caisse"
   },
   "header": {
     "search": "Rechercher...",
@@ -3029,5 +3030,69 @@
     "submit": "Valider pour {{year}}",
     "done": "{{created}} élève(s) inscrit(s) pour {{year}}, {{departed}} sortie(s) notée(s).",
     "failed": "Impossible d'enregistrer les décisions."
+  },
+  "cash": {
+    "title": "Caisse et dépenses",
+    "subtitle": "Ce qui est entré (les paiements reçus) et ce qui est sorti (les dépenses) sur une période, jour par jour. Une dépense ne se supprime pas : on l'annule avec un motif.",
+    "period": {
+      "from": "Du",
+      "to": "Au",
+      "today": "Aujourd'hui",
+      "month": "Ce mois-ci"
+    },
+    "invalidPeriod": "Choisissez une période valide, d'un an au plus.",
+    "loadFailed": "Impossible de charger la caisse.",
+    "exportFailed": "Impossible de télécharger le fichier.",
+    "export": "Exporter en tableur",
+    "summary": {
+      "opening": "Solde d'ouverture",
+      "receipts": "Recettes",
+      "expenses": "Dépenses",
+      "closing": "Solde de clôture",
+      "cash": "Espèces en caisse"
+    },
+    "form": {
+      "title": "Noter une dépense",
+      "date": "Date",
+      "category": "Catégorie",
+      "label": "Libellé",
+      "labelPlaceholder": "Ex. : craies et cahiers",
+      "amount": "Montant",
+      "method": "Mode de paiement",
+      "payee": "Payé à (facultatif)",
+      "add": "Enregistrer la dépense",
+      "added": "Dépense enregistrée."
+    },
+    "list": {
+      "title": "Dépenses de la période",
+      "empty": "Aucune dépense sur cette période."
+    },
+    "days": {
+      "title": "Jour par jour",
+      "empty": "Rien sur cette période.",
+      "balance": "Solde du jour"
+    },
+    "byMethod": "Recettes par mode de paiement",
+    "byCategory": "Dépenses par catégorie",
+    "unspecified": "Mode non précisé",
+    "categories": {
+      "SUPPLIES": "Fournitures",
+      "MAINTENANCE": "Entretien et réparations",
+      "UTILITIES": "Eau, électricité, internet",
+      "SALARIES": "Salaires",
+      "TRANSPORT": "Transport",
+      "EVENTS": "Événements et activités",
+      "TAXES": "Impôts et taxes",
+      "OTHER": "Autres"
+    },
+    "void": {
+      "action": "Annuler la dépense",
+      "title": "Annuler cette dépense",
+      "help": "elle ne comptera plus dans la caisse, mais la ligne reste.",
+      "reason": "Motif",
+      "back": "Retour",
+      "confirm": "Annuler la dépense",
+      "done": "Dépense annulée."
+    }
   }
 }

@@ -129,7 +129,8 @@
     "fees": "School fees",
     "studentCards": "School cards",
     "statistics": "Statistics",
-    "promotions": "Year-end promotion"
+    "promotions": "Year-end promotion",
+    "cash": "Cash"
   },
   "header": {
     "search": "Search...",
@@ -3035,5 +3036,69 @@
     "submit": "Confirm for {{year}}",
     "done": "{{created}} student(s) enrolled for {{year}}, {{departed}} departure(s) recorded.",
     "failed": "The decisions could not be saved."
+  },
+  "cash": {
+    "title": "Cash and expenses",
+    "subtitle": "What came in (payments received) and what went out (expenses) over a period, day by day. An expense is never deleted: it is voided with a reason.",
+    "period": {
+      "from": "From",
+      "to": "To",
+      "today": "Today",
+      "month": "This month"
+    },
+    "invalidPeriod": "Choose a valid period of one year at most.",
+    "loadFailed": "The cash could not be loaded.",
+    "exportFailed": "The file could not be downloaded.",
+    "export": "Export to spreadsheet",
+    "summary": {
+      "opening": "Opening balance",
+      "receipts": "Receipts",
+      "expenses": "Expenses",
+      "closing": "Closing balance",
+      "cash": "Cash in hand"
+    },
+    "form": {
+      "title": "Write down an expense",
+      "date": "Date",
+      "category": "Category",
+      "label": "Description",
+      "labelPlaceholder": "E.g. chalk and notebooks",
+      "amount": "Amount",
+      "method": "Payment method",
+      "payee": "Paid to (optional)",
+      "add": "Save the expense",
+      "added": "Expense saved."
+    },
+    "list": {
+      "title": "Expenses of the period",
+      "empty": "No expense in this period."
+    },
+    "days": {
+      "title": "Day by day",
+      "empty": "Nothing in this period.",
+      "balance": "Balance of the day"
+    },
+    "byMethod": "Receipts by payment method",
+    "byCategory": "Expenses by category",
+    "unspecified": "Method not specified",
+    "categories": {
+      "SUPPLIES": "Supplies",
+      "MAINTENANCE": "Maintenance and repairs",
+      "UTILITIES": "Water, electricity, internet",
+      "SALARIES": "Salaries",
+      "TRANSPORT": "Transport",
+      "EVENTS": "Events and activities",
+      "TAXES": "Taxes and duties",
+      "OTHER": "Other"
+    },
+    "void": {
+      "action": "Void the expense",
+      "title": "Void this expense",
+      "help": "it will no longer count in the cash, but the line stays.",
+      "reason": "Reason",
+      "back": "Back",
+      "confirm": "Void the expense",
+      "done": "Expense voided."
+    }
   }
 }
