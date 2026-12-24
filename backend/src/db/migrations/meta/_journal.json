@@ -442,6 +442,13 @@
       "when": 1798106193227,
       "tag": "0062_payroll",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798109978909,
+      "tag": "0063_payslip_document",
+      "breakpoints": true
     }
   ]
 }

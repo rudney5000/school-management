@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Ban, Banknote, ChevronLeft, ChevronRight, HandCoins, Pencil } from 'lucide-react';
+import { useParams } from '@tanstack/react-router';
+import {
+  Ban,
+  Banknote,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  HandCoins,
+  Pencil,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
@@ -15,6 +24,11 @@ import {
 } from '@/shared/ui';
 import { CancelPayrollDialog, EditPayrollDialog, PayPayrollDialog } from '@features/payroll-manage';
 import { formatMoney } from '@entities/fee';
+import {
+  downloadIssuedDocument,
+  useIssuedDocuments,
+  useIssuePayslip,
+} from '@entities/issued-document';
 import { useOpenMonth, usePayroll, type PayrollLine, type PayrollStatus } from '@entities/payroll';
 
 const STATUS_VARIANT = { PENDING: 'blue', PAID: 'success', CANCELLED: 'muted' } as const;
@@ -46,6 +60,7 @@ function StatusBadge({ status }: { status: PayrollStatus }) {
 
 export default function PayrollPage() {
   const { t, locale } = useTranslation();
+  const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   const [month, setMonth] = useState(currentMonth());
   const payroll = usePayroll(month);
   const open = useOpenMonth();
@@ -53,6 +68,28 @@ export default function PayrollPage() {
   const [editing, setEditing] = useState<PayrollLine | null>(null);
   const [paying, setPaying] = useState<PayrollLine | null>(null);
   const [cancelling, setCancelling] = useState<PayrollLine | null>(null);
+
+  // The payslips already issued: one is given again rather than numbered twice.
+  const payslips = useIssuedDocuments(subSchoolId, { documentType: 'payslip' });
+  const issuePayslip = useIssuePayslip();
+  const [workingOn, setWorkingOn] = useState<string | null>(null);
+  const payslipOf = (line: PayrollLine) =>
+    (payslips.data ?? []).find((doc) => doc.subjectId === line.id && doc.status === 'issued');
+  const giveEmployeePayslip = async (line: PayrollLine) => {
+    if (!subSchoolId) return;
+    setWorkingOn(line.id);
+    try {
+      const doc =
+        payslipOf(line) ?? (await issuePayslip.mutateAsync({ subSchoolId, payrollId: line.id }));
+      await downloadIssuedDocument(doc);
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message ? error.message : t('payroll.payslip.failed'),
+      );
+    } finally {
+      setWorkingOn(null);
+    }
+  };
 
   const data = payroll.data;
   const currency = data?.currency ?? '';
@@ -235,6 +272,22 @@ export default function PayrollPage() {
                                   <Banknote className="size-4" />
                                 </Button>
                               </>
+                            )}
+                            {line.status === 'PAID' && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-8 text-muted-foreground hover:text-primary"
+                                title={t('payroll.actions.payslip')}
+                                disabled={workingOn === line.id}
+                                onClick={() => void giveEmployeePayslip(line)}
+                              >
+                                {workingOn === line.id ? (
+                                  <Spinner />
+                                ) : (
+                                  <FileText className="size-4" />
+                                )}
+                              </Button>
                             )}
                             {line.status !== 'CANCELLED' && (
                               <Button

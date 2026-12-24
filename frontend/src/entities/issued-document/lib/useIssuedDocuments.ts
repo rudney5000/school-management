@@ -6,6 +6,7 @@ import type {
   IssueContext,
   IssueBulletinDto,
   IssueEnrollmentDto,
+  IssuePayslipDto,
   IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentFilters,
@@ -81,6 +82,18 @@ export const useIssueTeacherContract = () => {
   return useMutation<IssuedDocument, Error, IssueTeacherContractDto>({
     mutationFn: async (dto) => {
       const response = await issuedDocumentApi.issueTeacherContract(dto);
+      return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+  });
+};
+
+/** The payslip of one paid line of the payroll: it takes a number and is stored. */
+export const useIssuePayslip = () => {
+  const queryClient = useQueryClient();
+  return useMutation<IssuedDocument, Error, IssuePayslipDto>({
+    mutationFn: async (dto) => {
+      const response = await issuedDocumentApi.issuePayslip(dto);
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),

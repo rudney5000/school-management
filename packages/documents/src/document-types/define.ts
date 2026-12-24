@@ -8,11 +8,12 @@ export type DocumentTypeKey =
   | 'diploma'
   | 'enrollment'
   | 'teacher_contract'
+  | 'payslip'
   | 'reenrollment'
   | 'supplies'
   | 'free';
 
-export type SubjectType = 'student' | 'payment' | 'class' | 'level' | 'teacher';
+export type SubjectType = 'student' | 'payment' | 'class' | 'level' | 'teacher' | 'payroll';
 
 /** How issued documents are numbered: SJG-BUL-2025-2026-000045. */
 export interface NumberingRule {

@@ -32,6 +32,7 @@ export const documentTypeEnum = pgEnum('document_type', [
   'supplies',
   'free',
   'teacher_contract',
+  'payslip',
 ]);
 export const subjectTypeEnum = pgEnum('document_subject_type', [
   'student',
@@ -39,6 +40,7 @@ export const subjectTypeEnum = pgEnum('document_subject_type', [
   'class',
   'level',
   'teacher',
+  'payroll',
 ]);
 export const issuedStatusEnum = pgEnum('issued_document_status', ['issued', 'revoked']);
 export const assetKindEnum = pgEnum('template_asset_kind', [
