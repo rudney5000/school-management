@@ -25,6 +25,7 @@ import {
   Wallet,
   Contact,
   Megaphone,
+  Network,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -68,6 +69,12 @@ export const adminNav: NavGroup[] = [
         path: '/sub-schools/$subSchoolId/dashboard',
       },
       { labelKey: 'nav.schools', icon: Building2, path: '/sub-schools/$subSchoolId/schools' },
+      {
+        requires: 'fees',
+        labelKey: 'nav.groupOverview',
+        icon: Network,
+        path: '/sub-schools/$subSchoolId/group',
+      },
       { labelKey: 'nav.classes', icon: DoorOpen, path: '/sub-schools/$subSchoolId/classes' },
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
@@ -599,7 +606,11 @@ export const secretaryNav: NavGroup[] = [
 
 export const navByRole: Record<UserRole, NavGroup[]> = {
   admin: adminNav,
-  super_admin: adminNav,
+  // The platform account belongs to no group: it has no overview of one.
+  super_admin: adminNav.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.labelKey !== 'nav.groupOverview'),
+  })),
   teacher: teacherNav,
   student: studentNav,
   director: directorNav,

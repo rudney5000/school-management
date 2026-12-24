@@ -61,7 +61,8 @@
     "promotions": "Kokende kalasi mosusu",
     "cash": "Kaisi",
     "payroll": "Mosolo ya basali",
-    "announcements": "Basango"
+    "announcements": "Basango",
+    "groupOverview": "Bokono ya lisanga"
   },
   "home": {
     "hero_section": {
@@ -3245,6 +3246,34 @@
       "noClass": "Kilasi moko te ya kopona.",
       "cancel": "Kolongola",
       "publish": "Kopesa"
+    }
+  },
+  "group": {
+    "title": "Bokono ya lisanga",
+    "subtitle": "Bakampi ya lisanga na ndenge moko.",
+    "subtitleOf": "Bakampi ya {{name}} na ndenge moko, na mobu oponami.",
+    "schoolYear": "Mobu ya kelasi",
+    "loadFailed": "Tokoki te kofungola bokono ya lisanga.",
+    "empty": "Lisanga oyo ezali naino na kampi te.",
+    "totals": {
+      "campuses": "Bakampi",
+      "students": "Bana",
+      "classesDetail": "bakilasi {{count}}",
+      "teachers": "Bateyi",
+      "presence": "Bozali",
+      "resultsDetail": "Mbano ya katikati : {{value}} %",
+      "fees": "Mbongo ya kelasi ezwami / esengeli",
+      "collected": "{{value}} ezwami"
+    },
+    "columns": {
+      "campus": "Kampi",
+      "students": "Bana",
+      "classes": "Bakilasi",
+      "teachers": "Bateyi",
+      "presence": "Bozali",
+      "results": "Mbano ya katikati",
+      "fees": "Mbongo ezwami / esengeli",
+      "collection": "Pasenti ezwami"
     }
   }
 }
