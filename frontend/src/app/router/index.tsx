@@ -7,6 +7,7 @@ import {
   redirect,
   RouterProvider,
 } from '@tanstack/react-router';
+import { queryClient } from '@shared/api/query-client';
 import { HomeLayout } from '@app/router/layouts/HomeLayout';
 import { HomePage } from '@/pages/home/HomePage';
 import { NotFoundPage } from '@/pages/404/NotFoundPage';
@@ -165,9 +166,20 @@ const loginRoute = createRoute({
   component: LoginPage,
 });
 
+/** The campus the administrator was last working in, to know when it changes. */
+let workedCampus: string | null = null;
+
 export const subSchoolRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: 'sub-schools/$subSchoolId',
+  // What was read in one campus is not what the next one holds: many reads are kept under a key
+  // that does not name the campus, so a change of campus starts from an empty cache.
+  beforeLoad: ({ params }) => {
+    if (localStorage.getItem('role') === 'admin') {
+      if (workedCampus !== null && workedCampus !== params.subSchoolId) queryClient.clear();
+      workedCampus = params.subSchoolId;
+    }
+  },
   component: LocaleOutlet,
 });
 

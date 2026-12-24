@@ -5,7 +5,10 @@ import type { CreateScheduleDto, UpdateScheduleDto } from '@/modules/schedules/s
 import { SchedulesService } from '@/modules/schedules/schedules.service';
 import { AppError } from '@/shared/errors/app-error';
 import { readableClassIds } from '@/shared/utils/resolvers/readable-students';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class SchedulesController {
   private readonly service = new SchedulesService();
@@ -36,7 +39,9 @@ export class SchedulesController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateScheduleDto);
+    const body = req.body as CreateScheduleDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 

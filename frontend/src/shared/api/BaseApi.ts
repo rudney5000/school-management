@@ -5,6 +5,8 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
+import { campusHeaderFor } from './campus';
+
 export type RefreshedTokens = { accessToken: string; refreshToken: string };
 
 const REFRESH_TOKEN_KEY = 'refreshToken';
@@ -124,6 +126,10 @@ export class BaseApi {
       (config: InternalAxiosRequestConfig) => {
         const token = localStorage.getItem('accessToken');
         if (token) config.headers.Authorization = `Bearer ${token}`;
+        // The campus on screen, for the administrator of a group (see ./campus).
+        Object.entries(
+          campusHeaderFor(localStorage.getItem('role'), window.location.pathname),
+        ).forEach(([name, value]) => config.headers.set(name, value));
         // Which session sent it, so a reply that arrives after a change of
         // account is never replayed under the new one.
         (config as SessionConfig)._session = localStorage.getItem(SESSION_KEY);

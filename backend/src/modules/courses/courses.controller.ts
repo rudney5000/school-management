@@ -8,7 +8,10 @@ import type {
 } from '@/modules/courses/courses.schema';
 import { CoursesService } from '@/modules/courses/courses.service';
 import { AppError } from '@/shared/errors/app-error';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class CoursesController {
   private readonly service = new CoursesService();
@@ -40,7 +43,9 @@ export class CoursesController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateCourseDto);
+    const body = req.body as CreateCourseDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 

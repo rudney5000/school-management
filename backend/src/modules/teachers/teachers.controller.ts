@@ -8,7 +8,10 @@ import type {
   UpdateTeacherDto,
 } from '@/modules/teachers/teachers.schema';
 import { TeachersService } from '@/modules/teachers/teachers.service';
-import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
+import {
+  assertSubSchoolAllowed,
+  resolveSubSchoolId,
+} from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { salaryFor } from '@/shared/utils/salary-visibility';
 
 export class TeachersController {
@@ -30,7 +33,9 @@ export class TeachersController {
   });
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.create(req.body as CreateTeacherWithAssignmentDto);
+    const body = req.body as CreateTeacherWithAssignmentDto;
+    await assertSubSchoolAllowed(req, body.subSchoolId);
+    const data = await this.service.create(body);
     respond(res, data, 201);
   });
 
