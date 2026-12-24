@@ -47,13 +47,14 @@ school-management/
 │   │   │   ├── grades/
 │   │   │   ├── payments/
 │   │   │   └── settings/
-│   │   ├── features/           ← Logique métier (FSD layer)
+│   │   ├── features/           ← Logique métier (FSD layer) — 38 features au 2026-12
 │   │   │   ├── auth/
-│   │   │   ├── student-management/
-│   │   │   ├── grade-entry/
-│   │   │   ├── schedule-builder/
-│   │   │   ├── payment-tracking/
-│   │   │   └── offline-sync/    ← (prévu, pas encore créé)
+│   │   │   ├── enrollment/
+│   │   │   ├── student-import/
+│   │   │   ├── fees-manage/
+│   │   │   ├── period-closing/
+│   │   │   ├── school-server-manage/   ← le serveur local de l'école (ADR-010)
+│   │   │   └── ... (change-request-ask, council-decision, template-editor, etc.)
 │   │   ├── entities/           ← Modèles & API calls (FSD layer) — 41 entités au 2026-12
 │   │   │   ├── student/
 │   │   │   ├── teacher/
