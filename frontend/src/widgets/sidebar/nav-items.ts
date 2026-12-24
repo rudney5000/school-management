@@ -10,6 +10,7 @@ import {
   UserCheck,
   Settings,
   Banknote,
+  HandCoins,
   BarChart3,
   ClipboardList,
   MessageSquare,
@@ -114,6 +115,12 @@ export const adminNav: NavGroup[] = [
         labelKey: 'nav.cash',
         icon: Banknote,
         path: '/sub-schools/$subSchoolId/cash',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.payroll',
+        icon: HandCoins,
+        path: '/sub-schools/$subSchoolId/payroll',
       },
       {
         requires: 'cards',
@@ -315,6 +322,12 @@ export const directorNav: NavGroup[] = [
         labelKey: 'nav.cash',
         icon: Banknote,
         path: '/sub-schools/$subSchoolId/cash',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.payroll',
+        icon: HandCoins,
+        path: '/sub-schools/$subSchoolId/payroll',
       },
       {
         requires: 'cards',

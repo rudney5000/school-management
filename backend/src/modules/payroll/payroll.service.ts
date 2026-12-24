@@ -1,6 +1,7 @@
 import { and, eq, gte, isNull, lte, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { expenses, payrolls, teachers, teacherSchools, workers } from '@/db/schema';
+import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import { AppError } from '@/shared/errors/app-error';
 import type { UpdatePayrollDto, PayPayrollDto } from './payroll.schema';
 
@@ -85,7 +86,13 @@ export class PayrollService {
       if (line.status === 'PAID') paid += cents(line.amount);
       else pending += cents(line.amount);
     }
-    return { month, lines, totals: { net: net / 100, paid: paid / 100, pending: pending / 100 } };
+    const identity = await schoolIdentity(subSchoolId);
+    return {
+      month,
+      currency: identity?.currency ?? '',
+      lines,
+      totals: { net: net / 100, paid: paid / 100, pending: pending / 100 },
+    };
   }
 
   /**
