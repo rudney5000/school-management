@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { attachments, teachers, teacherSchools } from '@/db/schema';
+import { attachments, subSchools, teachers, teacherSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { classesByTeacher, type ClassRef } from '@/modules/classes/class-links';
 import { AccountPhotoService } from '@/modules/accounts/account-photo.service';
@@ -189,6 +189,28 @@ export class TeachersService {
       .where(and(eq(teacherSchools.teacherId, id), eq(teacherSchools.subSchoolId, subSchoolId)));
 
     return this.findById(id, subSchoolId);
+  }
+
+  /**
+   * A teacher is given to another campus of the school they already work in, never to one of
+   * another school: their profile (contact, contract, salary) is not another school's to read.
+   */
+  async assertWorksInSchoolOf(teacherId: string, subSchoolId: string): Promise<void> {
+    const [target] = await db
+      .select({ schoolId: subSchools.schoolId })
+      .from(subSchools)
+      .where(eq(subSchools.id, subSchoolId));
+    const [row] = target
+      ? await db
+          .select({ id: teacherSchools.id })
+          .from(teacherSchools)
+          .innerJoin(subSchools, eq(subSchools.id, teacherSchools.subSchoolId))
+          .where(
+            and(eq(teacherSchools.teacherId, teacherId), eq(subSchools.schoolId, target.schoolId)),
+          )
+          .limit(1)
+      : [];
+    if (!row) throw new AppError('NOT_FOUND', 'Enseignant introuvable', 404);
   }
 
   async assignToSchool(teacherId: string, input: AssignTeacherDto) {

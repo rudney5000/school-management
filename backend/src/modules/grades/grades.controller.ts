@@ -7,6 +7,7 @@ import type { CreateGradeInput, UpdateGradeInput, BulkCreateGradesInput } from '
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { resolveEntryTeacher } from '@/shared/utils/resolvers/entry-teacher.resolver';
 import { readableStudentIds, teacherScope } from '@/shared/utils/resolvers/readable-students';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import { AppError } from '@/shared/errors/app-error';
 import { assertMayEnterResults } from '@/modules/exams/exams.service';
 import { teacherOfClassCourse } from '@/modules/classes/class-course-teacher';
@@ -45,6 +46,7 @@ export class GradesController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as CreateGradeInput;
+    await assertInCampus(subSchoolId, { ...body, studentIds: [body.studentId] });
     await assertMayEnterResults(
       body.courseId,
       body.classId,
@@ -63,6 +65,10 @@ export class GradesController {
   bulkCreate = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as BulkCreateGradesInput;
+    await assertInCampus(subSchoolId, {
+      ...body,
+      studentIds: body.results.map((result) => result.studentId),
+    });
     await assertMayEnterResults(
       body.courseId,
       body.classId,

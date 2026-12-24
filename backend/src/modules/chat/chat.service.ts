@@ -161,6 +161,23 @@ export class ChatService {
     return updated;
   }
 
+  /**
+   * Whoever is put in a conversation must belong to the school of the one who puts them there:
+   * a conversation is not a way to reach an account of another school. The platform account
+   * belongs to no school and may reach anyone.
+   */
+  async assertMembersInSchool(memberIds: string[], schoolId: string, role: string): Promise<void> {
+    if (role === 'super_admin') return;
+    const ids = [...new Set(memberIds)];
+    if (ids.length === 0) return;
+    const rows = await db.select().from(users).where(inArray(users.id, ids));
+    const auth = new AuthService();
+    const contexts = await Promise.all(rows.map((row) => auth.resolveContext(row)));
+    if (rows.length !== ids.length || contexts.some((context) => context.schoolId !== schoolId)) {
+      throw new AppError('NOT_FOUND', 'Utilisateur introuvable', 404);
+    }
+  }
+
   async addMembers(id: string, userId: string, input: AddMembersInput) {
     await this.assertAdmin(id, userId);
 
