@@ -31,12 +31,12 @@
 
 Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `teacher`, `worker`, `parent`, `student`. Le directeur fait autorité dans son école ; `super_admin` et `admin` agissent sur le cloud et par demande (ADR-010 D3).
 
-## Ce qui est fait (mis à jour 2026-12-14)
+## Ce qui est fait (mis à jour 2026-12-24)
 
-- [x] Schéma Drizzle : 70 tables, 37 migrations
+- [x] Base de données : 79 tables (dont 70 déclarées dans le schéma Drizzle, les autres créées par des migrations en SQL, comme la file de synchronisation), 61 migrations
 - [x] Monorepo pnpm (frontend, backend, `packages/documents`)
 - [x] Auth JWT multi-rôle (8 rôles), identifiants e-mail / téléphone / nom d'utilisateur
-- [x] 40 modules backend ; 35 entités, 27 features, 23 pages côté frontend (FSD)
+- [x] 45 modules backend ; 41 entités, 38 features, 34 pages côté frontend (FSD)
 - [x] Moteur de documents : modèles versionnés, règles, émission avec PDF figé, signature, vérification publique, délégation de signature, demandes des familles
 - [x] Fiche d'inscription : type de modèle dédié, émise par le moteur de documents (numérotée, QR de vérification, PDF figé) et visible par la famille
 - [x] Contrat d'enseignant : type de modèle dédié `teacher_contract`, rempli depuis la fiche et l'affectation de l'enseignant, émis par le moteur (numéro CTR, QR, PDF figé), réservé à la direction
@@ -50,14 +50,14 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 - [x] **Serveur d'école** (ADR-010 à 015) : activation par code, premier chargement, synchronisation dans les deux sens (notes, présences, élèves, documents et PDF, demandes), demandes de modification, historique et avertissements, bandeau d'état, sauvegardes, paquet Windows (non testé sur Windows)
 - [x] **Passage de fin d'année** (page `/promotions`, admin et directeur) : choisir pour chaque élève la classe de l'an prochain, redoublement, diplômé ou parti ; la décision est notée sur l'inscription qui se termine ; la classe suivante est proposée par pays (Congo-Brazzaville, RDC, Guinée) ; la liste montre le résultat de l'année et la décision du conseil (ADR-016)
 - [x] **L'année d'une inscription** : trois façons de lire les inscriptions selon la question (maintenant, pour une période, historique) ; frais et paiements suivent l'année ; un élève réinscrit ne redonne pas ses pièces et se voit demander les frais de réinscription, pas ceux d'inscription (ADR-016)
-- [x] **Tests automatisés** : Vitest + Supertest côté backend (55 fichiers, environ 500 tests) et dans `packages/documents` ; la CI les exécute
+- [x] **Tests automatisés** : Vitest + Supertest côté backend (90 fichiers, environ 1 000 tests), dans `packages/documents` (12 fichiers, 113 tests) et un premier test côté frontend (la logique de la page de passage de fin d'année, 16 tests) ; la CI les exécute
 
 ## Ce qui N'est PAS encore fait
 
 - [ ] Intégration Mobile Money (Airtel/M-Pesa/Orange) — le module `payments` reste un CRUD simple
 - [ ] SMS (ADR-005, ADR-007) — seules les notifications dans l'application existent
 - [ ] i18n swahili (fr/en/ru/ln présents)
-- [ ] Tests du frontend : un premier outil (Vitest) ne couvre que la logique de la page de passage de fin d'année ; aucun test de rendu, aucune page vérifiée dans un navigateur
+- [ ] Tests du frontend : un premier outil (Vitest) ne couvre que la logique de la page de passage de fin d'année ; aucun test de rendu automatisé
 - [ ] Application de bureau qui met en place le serveur d'école, écran de contrôle, mises à jour, signature du code, test sur un vrai PC Windows (ADR-015)
 - [ ] Feuille de notes imprimable remplie à la main puis importée (ADR-010 D5)
 - [ ] Réserver le bulletin officiel aux périodes clôturées (non décidé)
@@ -74,7 +74,7 @@ Huit rôles (`roleEnum`) : `super_admin`, `admin`, `director`, `secretary`, `tea
 
 - Le passage de fin d'année (PR #159 à #185) : décisions, classe suivante par pays, résultats, et surtout **l'année d'une inscription** (ADR-016). Une inscription faite à l'avance comptait partout comme présente : frais doublés, élève dans deux classes.
 - Décidé avec le propriétaire du projet : à la réinscription on ne redemande **que les frais de réinscription**, pas les pièces (déjà connues).
-- À faire relire : les échelles de niveaux de `level-ladders.ts`. À vérifier sur de vraies données : la migration 0059 (paiements annuels). La page de promotion n'a jamais été ouverte dans un navigateur.
+- À faire relire : les échelles de niveaux de `level-ladders.ts`. À vérifier sur de vraies données : la migration 0059 (paiements annuels). La page de promotion a été vérifiée à la main dans un navigateur le 2026-12-24 (ordinateur et téléphone, sur les données de démo), ce qui a fait corriger son affichage sur téléphone ; la colonne de résultat n'y a montré aucun pourcentage, aucune période de démo n'étant clôturée.
 
 ### 2026-09-12 — Audit complet du projet (via Claude/Cowork)
 Constat : le projet était bien plus avancé que ce fichier ne le laissait penser (schéma, auth, 27 modules déjà faits) — ce fichier n'avait pas été mis à jour depuis le démarrage. Correction de ce fichier + `claude.md` + `STRUCTURE.md` + `.claude/handoff/README.md` + `.claude/commands/new-endpoint.md` pour refléter l'état réel. Bilan détaillé : `docs/BILAN.md`. Gaps confirmés à trancher : offline-first, Mobile Money, notifications SMS, tests automatisés.
