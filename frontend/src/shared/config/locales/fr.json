@@ -475,6 +475,18 @@
       },
       "columns": {
         "name": "Nom"
+      },
+      "subjects": {
+        "menu": "Matières et coefficients",
+        "title": "Matières et coefficients",
+        "help": "Cochez les matières de la classe et donnez le coefficient de chacune dans la moyenne. Il vaut pour toutes les notes de la classe, quelle que soit la personne qui les saisit.",
+        "readOnly": "Les matières de la classe et leur coefficient dans la moyenne.",
+        "coefficient": "Coefficient",
+        "noCoefficient": "Coef.",
+        "saved": "Coefficient enregistré.",
+        "invalid": "Le coefficient doit être positif et inférieur à 100.",
+        "loadFailed": "Impossible de charger les matières.",
+        "empty": "Aucune matière n'existe encore dans l'école."
       }
     },
     "courses": {
@@ -2417,7 +2429,9 @@
     "cloudOnly": "Cette action n'existe que dans le cloud, pas sur le serveur de l'école.",
     "atSchool": "Cette école a son propre serveur : faites cette modification depuis ce serveur.",
     "payment": "Le paiement n'est pas encore confirmé.",
-    "liveUnavailable": "Cette séance n'est pas disponible : elle est terminée ou n'a pas commencé."
+    "liveUnavailable": "Cette séance n'est pas disponible : elle est terminée ou n'a pas commencé.",
+    "coefficientLocked": "Ce coefficient a déjà servi à une période clôturée : rouvrez-la (avec un motif) avant de le changer.",
+    "subjectHasGrades": "Des notes ont été données dans cette matière pour cette classe : elle ne peut plus être retirée."
   },
   "common": {
     "add": "Ajouter",

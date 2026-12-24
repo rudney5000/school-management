@@ -3,7 +3,14 @@ import { useParams } from '@tanstack/react-router';
 import { Building2, GraduationCap, Presentation, Users } from 'lucide-react';
 import { Button } from '@shared/ui';
 import { type Class, useClasses } from '@entities/class';
-import { AddClassForm, EditClassForm, DeleteClassAlert } from '@features/class';
+import {
+  AddClassForm,
+  EditClassForm,
+  DeleteClassAlert,
+  ClassSubjectsDialog,
+} from '@features/class';
+import { useAppSelector } from '@shared/store/hooks';
+import { selectRole } from '@features/auth/model/selectors';
 import { useTranslation } from '@shared/lib';
 import { ClassDetailPanel, EmptyDetailPanel } from '@/pages/class/ui';
 import { getClassColumns } from '@/pages/class/ui/ClassColumns';
@@ -15,6 +22,8 @@ const ClassesPage = () => {
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [subjectsOf, setSubjectsOf] = useState<Class | null>(null);
+  const role = useAppSelector(selectRole);
 
   const { t } = useTranslation();
   const { subSchoolId } = useParams({ strict: false });
@@ -65,6 +74,7 @@ const ClassesPage = () => {
           setSelectedClass(classItem);
           setIsDeleteAlertOpen(true);
         },
+        onSubjects: setSubjectsOf,
       }),
     [t],
   );
@@ -130,6 +140,12 @@ const ClassesPage = () => {
           handleSuccess={handleEditSuccess}
         />
       )}
+
+      <ClassSubjectsDialog
+        classItem={subjectsOf}
+        canEdit={role === 'admin' || role === 'director' || role === 'super_admin'}
+        onClose={() => setSubjectsOf(null)}
+      />
 
       {selectedClass && (
         <DeleteClassAlert

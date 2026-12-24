@@ -1,27 +1,18 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
-import type {
-  ClassCourseQueryDto,
-  CreateClassCourseDto,
-  CreateClassDto,
-  UpdateClassDto,
-} from '@/modules/classes/classes.schema';
+import type { CreateClassDto, UpdateClassDto } from '@/modules/classes/classes.schema';
 import { ClassesService } from '@/modules/classes/classes.service';
+import { ClassCoursesService } from '@/modules/classes/class-courses.service';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
 export class ClassesController {
   private readonly service = new ClassesService();
+  private readonly classCourses = new ClassCoursesService();
 
   getAll = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const data = await this.service.findAll(subSchoolId);
-    respond(res, data);
-  });
-
-  getByClass = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const { classId } = req.query as ClassCourseQueryDto;
-    const data = await this.service.findByClass(classId);
     respond(res, data);
   });
 
@@ -33,11 +24,6 @@ export class ClassesController {
 
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const data = await this.service.create(req.body as CreateClassDto);
-    respond(res, data, 201);
-  });
-
-  createClassCourse = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const data = await this.service.createClassCourse(req.body as CreateClassCourseDto);
     respond(res, data, 201);
   });
 
@@ -53,8 +39,21 @@ export class ClassesController {
     res.status(204).send();
   });
 
-  removeClassCourse = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    await this.service.removeClassCourse(req.params.id);
+  courseList = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    respond(res, await this.classCourses.list(req.params.id!, subSchoolId));
+  });
+
+  courseSet = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    const { coefficient } = req.body as { coefficient?: number | null };
+    await this.classCourses.set(req.params.id!, req.params.courseId!, subSchoolId, coefficient);
+    respond(res, await this.classCourses.list(req.params.id!, subSchoolId));
+  });
+
+  courseRemove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const subSchoolId = await resolveSubSchoolId(req);
+    await this.classCourses.unlink(req.params.id!, req.params.courseId!, subSchoolId);
     res.status(204).send();
   });
 }

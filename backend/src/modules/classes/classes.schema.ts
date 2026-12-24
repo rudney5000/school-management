@@ -11,17 +11,23 @@ export const createClassSchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });
 
-export const createClassCourseSchema = z.object({
-  classId: z.string().uuid('Invalid class ID'),
-  courseId: z.string().uuid('Invalid course ID'),
+/**
+ * A coefficient: positive, under 100, with at most two decimals. `null` takes it away, and none
+ * leaves the one in place (a new subject then starts with none).
+ */
+export const setClassCourseSchema = z.object({
+  coefficient: z
+    .number()
+    .positive()
+    .lt(100)
+    .refine((value) => Math.round(value * 100) === value * 100, 'At most two decimals')
+    .nullable()
+    .optional(),
 });
 
 export const classCourseParamsSchema = z.object({
-  id: z.string().uuid('Invalid class-course ID'),
-});
-
-export const classCourseQuerySchema = z.object({
-  classId: z.string().uuid('Invalid class ID'),
+  id: z.string().uuid('Invalid class ID'),
+  courseId: z.string().uuid('Invalid course ID'),
 });
 
 export const updateClassSchema = createClassSchema.partial().omit({ subSchoolId: true });
@@ -30,9 +36,6 @@ export const classParamsSchema = z.object({
   id: z.string().uuid('Invalid class ID'),
 });
 
-export type CreateClassCourseDto = z.infer<typeof createClassCourseSchema>;
-export type ClassCourseParamsDto = z.infer<typeof classCourseParamsSchema>;
-export type ClassCourseQueryDto = z.infer<typeof classCourseQuerySchema>;
 export type SubSchoolQueryDto = z.infer<typeof subSchoolQuerySchema>;
 export type CreateClassDto = z.infer<typeof createClassSchema>;
 export type UpdateClassDto = z.infer<typeof updateClassSchema>;

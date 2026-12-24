@@ -480,6 +480,18 @@
       },
       "columns": {
         "name": "Name"
+      },
+      "subjects": {
+        "menu": "Subjects and coefficients",
+        "title": "Subjects and coefficients",
+        "help": "Tick the subjects of the class and give the coefficient of each in the average. It holds for every grade of the class, whoever enters it.",
+        "readOnly": "The subjects of the class and their coefficient in the average.",
+        "coefficient": "Coefficient",
+        "noCoefficient": "Coef.",
+        "saved": "Coefficient saved.",
+        "invalid": "The coefficient must be positive and under 100.",
+        "loadFailed": "The subjects could not be loaded.",
+        "empty": "The school has no subject yet."
       }
     },
     "courses": {
@@ -2423,7 +2435,9 @@
     "cloudOnly": "This action only exists in the cloud, not on the school's server.",
     "atSchool": "This school has its own server: make this change from that server.",
     "payment": "The payment is not confirmed yet.",
-    "liveUnavailable": "This session is not available: it has ended or has not started."
+    "liveUnavailable": "This session is not available: it has ended or has not started.",
+    "coefficientLocked": "This coefficient was already used by a closed period: reopen it (with a reason) before changing it.",
+    "subjectHasGrades": "Grades were given in this subject for this class: it can no longer be removed."
   },
   "common": {
     "add": "Add",

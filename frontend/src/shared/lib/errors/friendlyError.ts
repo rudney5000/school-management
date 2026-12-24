@@ -59,6 +59,8 @@ const KEY_OF_CODE: Record<string, string> = {
   CURRICULUM_NOT_CONFIGURED: 'curriculum',
   PERIOD_OPEN: 'periodOpen',
   PERIOD_CLOSED: 'periodClosed',
+  COEFFICIENT_LOCKED: 'coefficientLocked',
+  SUBJECT_HAS_GRADES: 'subjectHasGrades',
   REASON_REQUIRED: 'reasonRequired',
   SHEET_OUTDATED: 'sheetOutdated',
   // Accounts and codes

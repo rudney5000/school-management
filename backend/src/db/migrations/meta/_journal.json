@@ -449,6 +449,13 @@
       "when": 1798109978909,
       "tag": "0063_payslip_document",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798114109112,
+      "tag": "0064_class_course_coefficient",
+      "breakpoints": true
     }
   ]
 }

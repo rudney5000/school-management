@@ -1,8 +1,15 @@
-import { and, eq, inArray, isNotNull, max, sum } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sum } from 'drizzle-orm';
 import { db } from '@/db';
-import { academicPeriods, enrollments, grades, isActiveEnrollment } from '@/db/schema';
+import {
+  academicPeriods,
+  classCourses,
+  enrollments,
+  grades,
+  isActiveEnrollment,
+} from '@/db/schema';
 import { ClassesService } from '@/modules/classes/classes.service';
 import { schoolYearOf } from '@/shared/utils/school-year';
+import { classCourseOfGrade, subjectCoefficient } from './class-course-coefficient';
 import { percentOf } from './grading';
 
 const classesService = new ClassesService();
@@ -84,9 +91,10 @@ export async function yearPercentages(
       studentId: grades.studentId,
       score: sum(grades.score),
       max: sum(grades.maxScore),
-      coefficient: max(grades.coefficient),
+      coefficient: subjectCoefficient,
     })
     .from(grades)
+    .leftJoin(classCourses, classCourseOfGrade)
     .where(
       and(
         eq(grades.classId, classId),

@@ -1,0 +1,2 @@
+ALTER TABLE "class_courses" ADD COLUMN "coefficient" numeric(4, 2);--> statement-breakpoint
+ALTER TABLE "class_courses" ADD CONSTRAINT "ck_class_courses_coefficient" CHECK ("class_courses"."coefficient" IS NULL OR ("class_courses"."coefficient" > 0 AND "class_courses"."coefficient" < 100));

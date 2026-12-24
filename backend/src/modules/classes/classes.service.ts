@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { classCourses, classes } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
-import type { CreateClassCourseDto, CreateClassDto, UpdateClassDto } from './classes.schema';
+import type { CreateClassDto, UpdateClassDto } from './classes.schema';
 import { studentCountByClass, teachersByClass } from './class-links';
 
 export type ClassRecord = typeof classes.$inferSelect;
@@ -61,15 +61,6 @@ export class ClassesService {
     return classRecord;
   }
 
-  async createClassCourse(input: CreateClassCourseDto): Promise<ClassCourseRecord> {
-    const [record] = await db
-      .insert(classCourses)
-      .values({ classId: input.classId, courseId: input.courseId })
-      .returning();
-
-    return record;
-  }
-
   async update(id: string, subSchoolId: string, input: UpdateClassDto): Promise<ClassRecord> {
     await this.findById(id, subSchoolId);
 
@@ -88,15 +79,6 @@ export class ClassesService {
   async remove(id: string, subSchoolId: string): Promise<void> {
     await this.findById(id, subSchoolId);
     await db.delete(classes).where(and(eq(classes.id, id), eq(classes.subSchoolId, subSchoolId)));
-  }
-
-  async removeClassCourse(id: string): Promise<void> {
-    const [existing] = await db.select().from(classCourses).where(eq(classCourses.id, id));
-    if (!existing) {
-      throw new AppError('NOT_FOUND', 'Association classe-cours introuvable', 404);
-    }
-
-    await db.delete(classCourses).where(eq(classCourses.id, id));
   }
 
   async getExpectedCourseIds(classId: string): Promise<string[]> {

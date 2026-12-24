@@ -2,6 +2,7 @@ import { ApiWrapper } from '@shared/api/ApiWrapper';
 import { baseApi } from '@shared/api/instance';
 import type { ClassParamsDto, ClassListQueryDto } from '@entities/class/model/dto';
 import type { CreateClassDto, Class, UpdateClassDto } from '@entities/class';
+import type { ClassSubjects } from '@entities/class/model/subjects';
 
 export class ClassApi extends ApiWrapper {
   constructor() {
@@ -33,6 +34,32 @@ export class ClassApi extends ApiWrapper {
     return this.handleRequest<Class>(
       this._baseApi.patch(`/classes/${id}`, payload, { subSchoolId }),
       (raw) => raw as Class,
+    );
+  }
+
+  /** Every subject of the school, with whether the class has it and its coefficient there. */
+  subjects(classId: string) {
+    return this.handleRequest<ClassSubjects>(
+      this._baseApi.get(`/classes/${encodeURIComponent(classId)}/courses`),
+    );
+  }
+
+  /** Gives the subject to the class, or changes its coefficient (`null` takes it away). */
+  setSubject(classId: string, courseId: string, coefficient?: number | null) {
+    return this.handleRequest<ClassSubjects>(
+      this._baseApi.put(
+        `/classes/${encodeURIComponent(classId)}/courses/${encodeURIComponent(courseId)}`,
+        coefficient === undefined ? {} : { coefficient },
+      ),
+    );
+  }
+
+  removeSubject(classId: string, courseId: string) {
+    return this.handleRequest<void>(
+      this._baseApi.delete(
+        `/classes/${encodeURIComponent(classId)}/courses/${encodeURIComponent(courseId)}`,
+      ),
+      undefined,
     );
   }
 
