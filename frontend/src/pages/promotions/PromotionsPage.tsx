@@ -19,18 +19,17 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { useClasses } from '@entities/class';
-import { formatResult, usePromote, useRoster } from '@entities/promotion';
+import {
+  fillAll,
+  formatResult,
+  GRADUATED,
+  LEFT,
+  planPromotion,
+  UNDECIDED,
+  usePromote,
+  useRoster,
+} from '@entities/promotion';
 import { recentSchoolYears } from '@entities/statistics';
-
-/** Nothing is decided for the student yet: they are not in the request. */
-const UNDECIDED = 'undecided';
-/** The other choices than a class: the student does not continue. */
-const GRADUATED = 'graduated';
-const LEFT = 'left';
-
-/** A student already placed for next year, or already recorded as gone, is settled. */
-const settled = (s: { next: unknown; outcome: string | null }) =>
-  Boolean(s.next) || s.outcome === 'graduated' || s.outcome === 'left';
 
 export default function PromotionsPage() {
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
@@ -45,33 +44,17 @@ export default function PromotionsPage() {
   const { data: roster, isLoading, isError } = useRoster(classId, year);
   const promote = usePromote();
 
-  // What the director chose for each student. Nothing chosen means the class proposed for the
-  // next level, graduating at the last level, or else nothing decided yet.
+  // What the director chose for each student; the rest starts from the proposal.
   const [choices, setChoices] = useState<Record<string, string>>({});
-  const suggestedId = roster?.suggestedClass?.id;
-  const fallback = suggestedId ?? (roster?.lastLevel ? GRADUATED : UNDECIDED);
-  const choiceOf = (studentId: string) => choices[studentId] ?? fallback;
+  const { open, decided, choiceOf, moves, departures } = useMemo(
+    () => planPromotion(roster, choices),
+    [roster, choices],
+  );
   const choose = (studentId: string, value: string) =>
     setChoices((current) => ({ ...current, [studentId]: value }));
 
-  const open = useMemo(() => (roster?.students ?? []).filter((s) => !settled(s)), [roster]);
-  const decided = open.filter((s) => choiceOf(s.studentId) !== UNDECIDED);
-  const departures = decided
-    .filter((s) => choiceOf(s.studentId) === GRADUATED || choiceOf(s.studentId) === LEFT)
-    .map((s) => ({
-      studentId: s.studentId,
-      outcome: choiceOf(s.studentId) as 'graduated' | 'left',
-    }));
-  const moves = decided
-    .filter((s) => choiceOf(s.studentId) !== GRADUATED && choiceOf(s.studentId) !== LEFT)
-    .map((s) => ({ studentId: s.studentId, toClassId: choiceOf(s.studentId) }));
-
-  /** Puts everyone who is not placed yet in the same class (the whole class moves up together). */
-  const fillAll = (toClassId: string) =>
-    setChoices((current) => ({
-      ...current,
-      ...Object.fromEntries(open.map((s) => [s.studentId, toClassId])),
-    }));
+  const fillWith = (toClassId: string) =>
+    setChoices((current) => fillAll(current, open, toClassId));
 
   const submit = () => {
     if (!classId || decided.length === 0) return;
@@ -178,7 +161,7 @@ export default function PromotionsPage() {
                     {t('promotions.table.title', { year: roster.nextSchoolYear })}
                   </h2>
                   {open.length > 0 && (
-                    <Select value="" onValueChange={fillAll}>
+                    <Select value="" onValueChange={fillWith}>
                       <SelectTrigger
                         className="w-full bg-background sm:w-64"
                         aria-label={t('promotions.fillAll')}
