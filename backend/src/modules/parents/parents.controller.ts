@@ -8,6 +8,8 @@ import {
   resolveSubSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+
 export class ParentsController {
   private readonly service = new ParentsService();
 
@@ -26,13 +28,16 @@ export class ParentsController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const body = req.body as CreateParentDto;
     await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, { studentIds: body.studentIds });
     const data = await this.service.create(body);
     respond(res, data, 201);
   });
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(req.params.id, subSchoolId, req.body as UpdateParentDto);
+    const body = req.body as UpdateParentDto;
+    await assertInCampus(subSchoolId, { studentIds: body.studentIds });
+    const data = await this.service.update(req.params.id, subSchoolId, body);
     respond(res, data);
   });
 

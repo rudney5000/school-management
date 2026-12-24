@@ -5,6 +5,8 @@ import { CreateLiveSessionDto } from '@/modules/liveSessions/liveSessions.schema
 import { LiveSessionsService } from '@/modules/liveSessions/liveSessions.service';
 import { resolveSubSchoolId } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+
 export class LiveSessionsController {
   private readonly service = new LiveSessionsService();
 
@@ -23,12 +25,10 @@ export class LiveSessionsController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const teacherId = req.user!.id;
+    const body = req.body as CreateLiveSessionDto;
+    await assertInCampus(subSchoolId, body);
 
-    const data = await this.service.create(
-      req.body as CreateLiveSessionDto,
-      subSchoolId,
-      teacherId,
-    );
+    const data = await this.service.create(body, subSchoolId, teacherId);
     respond(res, data, 201);
   });
 

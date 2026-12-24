@@ -26,6 +26,8 @@ import {
   resolveEntryTeachers,
 } from '@/shared/utils/resolvers/entry-teacher.resolver';
 
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+
 export class StudentAttendanceController {
   private readonly service = new StudentAttendanceService();
 
@@ -61,6 +63,7 @@ export class StudentAttendanceController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const body = req.body as CreateStudentAttendanceDto;
     await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, body);
     const teacherId = await resolveEntryTeacher(req, body.subSchoolId, body.teacherId);
     const data = await this.service.create(
       { ...body, teacherId: teacherId ?? undefined },
@@ -72,6 +75,11 @@ export class StudentAttendanceController {
   bulkUpsert = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const body = req.body as BulkUpsertStudentAttendanceDto;
     await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, {
+      classIds: body.records.map((record) => record.classId),
+      courseIds: body.records.map((record) => record.courseId),
+      teacherIds: body.records.map((record) => record.teacherId),
+    });
     const teacherIds = await resolveEntryTeachers(
       req,
       body.subSchoolId,

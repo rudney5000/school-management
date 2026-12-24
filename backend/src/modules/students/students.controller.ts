@@ -16,6 +16,8 @@ import {
   resolveSubSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+
 export class StudentsController {
   private readonly service = new StudentsService();
   private readonly importer = new StudentsImportService();
@@ -96,6 +98,7 @@ export class StudentsController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const input = req.body as CreateStudentDto;
     await assertSubSchoolAllowed(req, input.subSchoolId);
+    await assertInCampus(input.subSchoolId, { classId: input.classId, parentId: input.parentId });
     const data = await this.service.create(input);
     respond(res, data, 201);
   });
