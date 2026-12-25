@@ -25,7 +25,10 @@ export type CampusOverview = {
   /** Mean of the graded students' year result, in percent; null when none is graded. */
   averagePercent: number | null;
   passRate: number | null;
+  /** The collection in the currency of the campus. */
   fees: CampusFees;
+  /** The same for each other currency the campus bills in; never added to the one above. */
+  otherFees: CampusFees[];
 };
 
 export type GroupOverview = {
@@ -91,12 +94,18 @@ export class GroupService {
           this.statistics.fees(row.id, schoolYear),
           this.statistics.teachers(row.id, schoolYear),
         ]);
-        return { row, enrollment, attendance, results, fees, teachers };
+        // What a campus bills in another currency is read for that currency, apart.
+        const others = await Promise.all(
+          fees.currencies
+            .filter((entry) => entry.id !== fees.currencyId)
+            .map((entry) => this.statistics.fees(row.id, schoolYear, entry.id ?? undefined)),
+        );
+        return { row, enrollment, attendance, results, fees, others, teachers };
       }),
     );
 
     const campuses: CampusOverview[] = read.map(
-      ({ row, enrollment, attendance, results, fees, teachers }) => ({
+      ({ row, enrollment, attendance, results, fees, others, teachers }) => ({
         id: row.id,
         name: row.name,
         code: row.code,
@@ -113,6 +122,13 @@ export class GroupService {
           balance: fees.totals.balance,
           collectionRate: fees.totals.collectionRate,
         },
+        otherFees: others.map((other) => ({
+          currency: other.currency,
+          due: other.totals.due,
+          received: other.totals.received,
+          balance: other.totals.balance,
+          collectionRate: other.totals.collectionRate,
+        })),
       }),
     );
 
@@ -135,18 +151,20 @@ export class GroupService {
     );
 
     const byCurrency = new Map<string, CampusFees>();
-    for (const { fees } of read) {
-      const line = byCurrency.get(fees.currency) ?? {
-        currency: fees.currency,
-        due: 0,
-        received: 0,
-        balance: 0,
-        collectionRate: null,
-      };
-      line.due += fees.totals.due;
-      line.received += fees.totals.received;
-      line.balance += fees.totals.balance;
-      byCurrency.set(fees.currency, line);
+    for (const { fees, others } of read) {
+      for (const each of [fees, ...others]) {
+        const line = byCurrency.get(each.currency) ?? {
+          currency: each.currency,
+          due: 0,
+          received: 0,
+          balance: 0,
+          collectionRate: null,
+        };
+        line.due += each.totals.due;
+        line.received += each.totals.received;
+        line.balance += each.totals.balance;
+        byCurrency.set(each.currency, line);
+      }
     }
     const feeLines = [...byCurrency.values()]
       .map((line) => ({ ...line, collectionRate: rateOf(line.received, line.due) }))

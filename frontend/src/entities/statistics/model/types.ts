@@ -1,3 +1,5 @@
+import type { CurrencyRef } from '@entities/currency/model/types';
+
 export interface GenderCount {
   male: number;
   female: number;
@@ -140,7 +142,11 @@ export interface ClassFees extends FeeCollection {
 /** What the classes owe in school fees over a school year, and what was received. */
 export interface FeeStatistics {
   schoolYear: string;
+  /** The currency the collection is read in, as it is written. */
   currency: string;
+  currencyId: string | null;
+  /** The currencies the campus bills in: a collection is read for each. */
+  currencies: CurrencyRef[];
   totals: FeeCollection;
   byClass: ClassFees[];
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
@@ -11,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui';
+import { CurrencySwitch } from '@entities/currency';
 import { formatMoney } from '@entities/fee';
 import { useDownloadFeesSheet, useFeeStatistics } from '@entities/statistics';
 
@@ -19,10 +21,15 @@ const cell = 'text-right tabular-nums';
 /** What the classes owe in school fees over the school year, and what was received. */
 export function FeesSection({ year }: { year: string }) {
   const { t, locale } = useTranslation();
-  const { data, isLoading, isError } = useFeeStatistics(year);
+  // A collection is read in one currency: money of two currencies is never added up.
+  const [currencyId, setCurrencyId] = useState<string>();
+  const { data, isLoading, isError } = useFeeStatistics(year, currencyId);
   const download = useDownloadFeesSheet();
   const exportSheet = () =>
-    download.mutate({ year, locale }, { onError: () => toast.error(t('statistics.exportFailed')) });
+    download.mutate(
+      { year, locale, currencyId },
+      { onError: () => toast.error(t('statistics.exportFailed')) },
+    );
 
   const money = (amount: number) => formatMoney(amount, data?.currency ?? '', locale);
   const rate = (value: number | null) => (value === null ? '–' : `${value} %`);
@@ -43,6 +50,14 @@ export function FeesSection({ year }: { year: string }) {
           {t('statistics.export')}
         </Button>
       </div>
+
+      {data && (
+        <CurrencySwitch
+          currencies={data.currencies}
+          value={data.currencyId}
+          onChange={setCurrencyId}
+        />
+      )}
 
       {isLoading ? (
         <div className="py-10 text-center">

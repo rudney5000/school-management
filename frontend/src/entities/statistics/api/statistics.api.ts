@@ -31,9 +31,12 @@ export class StatisticsApi extends ApiWrapper {
     );
   }
 
-  fees(year?: string) {
+  fees(year?: string, currencyId?: string) {
     return this.handleRequest<FeeStatistics>(
-      this._baseApi.get('/statistics/fees', year ? { year } : undefined),
+      this._baseApi.get('/statistics/fees', {
+        ...(year && { year }),
+        ...(currencyId && { currencyId }),
+      }),
     );
   }
 
@@ -53,9 +56,9 @@ export class StatisticsApi extends ApiWrapper {
   }
 
   /** The school fees as a spreadsheet, with headings in the language given. */
-  async feesSheet(year: string, locale: string): Promise<Blob> {
+  async feesSheet(year: string, locale: string, currencyId?: string): Promise<Blob> {
     const response = await this._baseApi.axiosInstance.get('/statistics/fees/export', {
-      params: { year, locale },
+      params: { year, locale, ...(currencyId && { currencyId }) },
       responseType: 'blob',
     });
     return response.data as Blob;

@@ -13,7 +13,8 @@ export const statisticsKeys = {
   enrollment: (year?: string) => ['statistics', 'enrollment', year ?? null] as const,
   attendance: (year?: string) => ['statistics', 'attendance', year ?? null] as const,
   results: (year?: string) => ['statistics', 'results', year ?? null] as const,
-  fees: (year?: string) => ['statistics', 'fees', year ?? null] as const,
+  fees: (year?: string, currencyId?: string) =>
+    ['statistics', 'fees', year ?? null, currencyId ?? null] as const,
   teachers: (year?: string) => ['statistics', 'teachers', year ?? null] as const,
 };
 
@@ -51,11 +52,11 @@ export const useResultStatistics = (year?: string) =>
   });
 
 /** What the classes owe in school fees over a school year, and what was received. */
-export const useFeeStatistics = (year?: string) =>
+export const useFeeStatistics = (year?: string, currencyId?: string) =>
   useQuery<FeeStatistics, Error>({
-    queryKey: statisticsKeys.fees(year),
+    queryKey: statisticsKeys.fees(year, currencyId),
     queryFn: async () => {
-      const response = await statisticsApi.fees(year);
+      const response = await statisticsApi.fees(year, currencyId);
       if (response.IsSuccess) return response.result as FeeStatistics;
       throw new Error((response.result as CommonError).Message);
     },
@@ -112,7 +113,7 @@ export const useDownloadTeachersSheet = () =>
 
 /** Downloads what the classes owe and paid in school fees over a school year as a spreadsheet. */
 export const useDownloadFeesSheet = () =>
-  useMutation<void, Error, { year: string; locale: string }>({
-    mutationFn: async ({ year, locale }) =>
-      saveFile(await statisticsApi.feesSheet(year, locale), `frais-${year}.xlsx`),
+  useMutation<void, Error, { year: string; locale: string; currencyId?: string }>({
+    mutationFn: async ({ year, locale, currencyId }) =>
+      saveFile(await statisticsApi.feesSheet(year, locale, currencyId), `frais-${year}.xlsx`),
   });
