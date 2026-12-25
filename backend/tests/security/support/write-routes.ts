@@ -2,6 +2,7 @@ import type { Application } from 'express';
 import type { ZodTypeAny } from 'zod';
 
 const WRITES = new Set(['post', 'put', 'patch', 'delete']);
+const METHODS = new Set([...WRITES, 'get']);
 
 /** A body field that names another record: what a client could point at the wrong school. */
 export interface ReferenceField {
@@ -14,7 +15,10 @@ export interface ReferenceField {
 type Layer = {
   name?: string;
   method?: string;
-  handle: { stack?: Layer[]; schemas?: { body?: ZodTypeAny } } & ((...args: never[]) => unknown);
+  handle: {
+    stack?: Layer[];
+    schemas?: { body?: ZodTypeAny; params?: ZodTypeAny; query?: ZodTypeAny };
+  } & ((...args: never[]) => unknown);
   route?: { path: string; methods: Record<string, boolean>; stack: Layer[] };
   regexp?: RegExp;
 };
@@ -118,5 +122,45 @@ export function referenceFieldsOf(app: Application): ReferenceField[] {
   walk(router.stack, '');
   return [...found.values()].sort((a, b) =>
     `${a.route} ${a.field}`.localeCompare(`${b.route} ${b.field}`),
+  );
+}
+
+/** An id read from the address or the query string of any route, reads included. */
+export interface AddressedId {
+  /** "GET /api/students/:id" */
+  route: string;
+  where: 'params' | 'query';
+  field: string;
+}
+
+export function addressedIdsOf(app: Application): AddressedId[] {
+  const found = new Map<string, AddressedId>();
+
+  const walk = (stack: Layer[], prefix: string): void => {
+    for (const layer of stack) {
+      if (layer.route) {
+        for (const method of Object.keys(layer.route.methods).filter((m) => METHODS.has(m))) {
+          const route = `${method.toUpperCase()} ${prefix}${layer.route.path}`;
+          for (const handler of layer.route.stack) {
+            if (handler.method && handler.method !== method) continue;
+            for (const where of ['params', 'query'] as const) {
+              const schema = handler.handle.schemas?.[where];
+              if (!schema) continue;
+              for (const field of referencesIn(schema)) {
+                found.set(`${route} ${where} ${field}`, { route, where, field });
+              }
+            }
+          }
+        }
+      } else if (layer.name === 'router' && layer.handle.stack) {
+        walk(layer.handle.stack, prefix + mountPathOf(layer));
+      }
+    }
+  };
+
+  const router = (app as unknown as { _router: { stack: Layer[] } })._router;
+  walk(router.stack, '');
+  return [...found.values()].sort((a, b) =>
+    `${a.route} ${a.where} ${a.field}`.localeCompare(`${b.route} ${b.where} ${b.field}`),
   );
 }

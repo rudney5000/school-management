@@ -313,7 +313,18 @@ export class ChatService {
     return deleted;
   }
 
+  /** What a member does to a message — read it, react to it, keep it — is done in their own conversations. */
+  private async assertMemberOfMessage(messageId: string, userId: string): Promise<void> {
+    const message = await this.findMessageOrFail(messageId);
+    await this.assertMember(message.conversationId, userId);
+  }
+
   async markAsRead(conversationId: string, userId: string, messageId: string) {
+    await this.assertMember(conversationId, userId);
+    const message = await this.findMessageOrFail(messageId);
+    if (message.conversationId !== conversationId) {
+      throw new AppError('NOT_FOUND', 'Message introuvable', 404);
+    }
     await db.insert(messageReadReceipts).values({ messageId, userId }).onConflictDoNothing();
 
     await db
@@ -328,6 +339,7 @@ export class ChatService {
   }
 
   async addReaction(messageId: string, userId: string, input: AddReactionInput) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db
       .insert(messageReactions)
       .values({ messageId, userId, emoji: input.emoji })
@@ -335,6 +347,7 @@ export class ChatService {
   }
 
   async removeReaction(messageId: string, userId: string, emoji: string) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db
       .delete(messageReactions)
       .where(
@@ -347,20 +360,24 @@ export class ChatService {
   }
 
   async starMessage(messageId: string, userId: string) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db.insert(messageStars).values({ messageId, userId }).onConflictDoNothing();
   }
 
   async unstarMessage(messageId: string, userId: string) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db
       .delete(messageStars)
       .where(and(eq(messageStars.messageId, messageId), eq(messageStars.userId, userId)));
   }
 
   async archiveMessage(messageId: string, userId: string) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db.insert(messageArchives).values({ messageId, userId }).onConflictDoNothing();
   }
 
   async unarchiveMessage(messageId: string, userId: string) {
+    await this.assertMemberOfMessage(messageId, userId);
     await db
       .delete(messageArchives)
       .where(and(eq(messageArchives.messageId, messageId), eq(messageArchives.userId, userId)));
