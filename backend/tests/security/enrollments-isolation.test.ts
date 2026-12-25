@@ -93,4 +93,20 @@ describe('enrollments isolation', () => {
 
     expect(response.body.data.studentId).toBe(ourStudent.id);
   });
+
+  it('says so, rather than failing, when the student is already in the class this year', async () => {
+    const ourStudent = await createStudent(schoolA.subSchoolId);
+    const ourClass = await createClass(schoolA.subSchoolId);
+    const enrol = () =>
+      request(app)
+        .post('/api/enrollments')
+        .set('Authorization', adminOf(schoolA))
+        .send({ studentId: ourStudent.id, classId: ourClass.id });
+
+    await enrol().expect(201);
+    const again = await enrol();
+
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('CONFLICT');
+  });
 });
