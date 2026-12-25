@@ -21,8 +21,13 @@ function formatZodIssues(error: ZodError): Record<string, string[]> {
   return fieldErrors;
 }
 
-export function validate(schemas: ValidationSchemas) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
+/** A validation middleware keeps its schemas, so a test can read what a route accepts. */
+export type Validator = ((req: Request, res: Response, next: NextFunction) => void) & {
+  schemas: ValidationSchemas;
+};
+
+export function validate(schemas: ValidationSchemas): Validator {
+  const middleware = (req: Request, _res: Response, next: NextFunction): void => {
     try {
       if (schemas.body) {
         req.body = schemas.body.parse(req.body);
@@ -44,4 +49,6 @@ export function validate(schemas: ValidationSchemas) {
       next(error);
     }
   };
+
+  return Object.assign(middleware, { schemas });
 }
