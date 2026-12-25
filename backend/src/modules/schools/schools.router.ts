@@ -30,7 +30,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('super_admin', 'admin'),
+  authorize('super_admin'),
   validate({ body: createSchoolSchema }),
   controller.create,
 );
@@ -47,7 +47,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorize('super_admin', 'admin'),
+  authorize('super_admin'),
   validate({ params: schoolParamsSchema }),
   controller.remove,
 );

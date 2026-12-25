@@ -133,11 +133,14 @@ export function registerChatHandlers(io: Server, socket: Socket, redis: Redis | 
   // The typing flag in Redis is best effort, and skipped without Redis: the
   // event is relayed either way.
   socket.on('typing:start', (conversationId: string) => {
+    // Only from a room the socket has joined, which needs being a member.
+    if (!socket.rooms.has(conversationId)) return;
     redis?.set(`typing:${conversationId}:${userId}`, '1', 'EX', 5).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: true });
   });
 
   socket.on('typing:stop', (conversationId: string) => {
+    if (!socket.rooms.has(conversationId)) return;
     redis?.del(`typing:${conversationId}:${userId}`).catch(() => {});
     socket.to(conversationId).emit('user:typing', { userId, conversationId, isTyping: false });
   });
