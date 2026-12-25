@@ -8,6 +8,7 @@ import type {
 } from '@/modules/courses/courses.schema';
 import { CoursesService } from '@/modules/courses/courses.service';
 import { AppError } from '@/shared/errors/app-error';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import {
   assertSubSchoolAllowed,
   resolveSubSchoolId,
@@ -45,6 +46,7 @@ export class CoursesController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const body = req.body as CreateCourseDto;
     await assertSubSchoolAllowed(req, body.subSchoolId);
+    await assertInCampus(body.subSchoolId, { teacherId: body.teacherId });
     const data = await this.service.create(body);
     respond(res, data, 201);
   });
@@ -64,7 +66,9 @@ export class CoursesController {
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(req.params.id, subSchoolId, req.body as UpdateCourseDto);
+    const changes = req.body as UpdateCourseDto;
+    await assertInCampus(subSchoolId, { teacherId: changes.teacherId });
+    const data = await this.service.update(req.params.id, subSchoolId, changes);
     respond(res, data);
   });
 

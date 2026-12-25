@@ -8,6 +8,7 @@ import {
   parents,
   parentStudents,
   students,
+  users,
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateParentDto, UpdateParentDto } from './parents.schema';
@@ -85,10 +86,35 @@ export class ParentsService {
     return { ...parent, children: rows, hasPhoto };
   }
 
+  /**
+   * The account a parent signs in with: a parent account, free or already linked to a parent of
+   * this campus. Anything else would put another school's account into the chats of this one.
+   */
+  private async assertParentAccount(userId: string, subSchoolId: string): Promise<void> {
+    const [account] = await db
+      .select({ role: users.role, parentId: users.parentId })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    const linked = account?.parentId
+      ? await db
+          .select({ id: parents.id })
+          .from(parents)
+          .where(and(eq(parents.id, account.parentId), eq(parents.subSchoolId, subSchoolId)))
+          .limit(1)
+      : [];
+
+    if (account?.role !== 'parent' || (account.parentId && linked.length === 0)) {
+      throw new AppError('NOT_FOUND', 'Compte introuvable', 404);
+    }
+  }
+
   async create(input: CreateParentDto): Promise<ParentRecord & { children: ChildSummary[] }> {
     if (!input.userId) {
       throw new AppError('BAD_REQUEST', 'userId requis pour créer un parent', 400);
     }
+    await this.assertParentAccount(input.userId, input.subSchoolId);
 
     const result = await db.transaction(async (tx) => {
       const [parent] = await tx
@@ -149,6 +175,7 @@ export class ParentsService {
 
   async update(id: string, subSchoolId: string, input: UpdateParentDto): Promise<ParentRecord> {
     await this.findById(id, subSchoolId);
+    if (input.userId) await this.assertParentAccount(input.userId, subSchoolId);
 
     const [parent] = await db
       .update(parents)

@@ -245,6 +245,13 @@ export class ChatService {
       throw new AppError('FORBIDDEN', 'Ce canal est en lecture seule', 403);
     }
 
+    if (input.replyToId) {
+      const replied = await this.findMessageOrFail(input.replyToId);
+      if (replied.conversationId !== conversationId) {
+        throw new AppError('NOT_FOUND', 'Message introuvable', 404);
+      }
+    }
+
     const [message] = await db
       .insert(messages)
       .values({
@@ -366,6 +373,8 @@ export class ChatService {
     senderRole: string,
   ) {
     const original = await this.findMessageOrFail(messageId);
+    // What is forwarded is read: only from a conversation the sender belongs to.
+    await this.assertMember(original.conversationId, senderId);
     const targetConversation = await this.assertMemberAndGetConversation(
       targetConversationId,
       senderId,

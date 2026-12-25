@@ -90,6 +90,7 @@ export class GradesController {
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { teacherId: requested, ...changes } = req.body as UpdateGradeInput;
+    await assertInCampus(subSchoolId, changes);
     const grade = await this.service.findById(req.params.id, subSchoolId);
     await assertMayEnterResults(
       grade.courseId,

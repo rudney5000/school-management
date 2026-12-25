@@ -93,6 +93,7 @@ export class StudentAttendanceController {
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const { teacherId: requested, ...changes } = req.body as UpdateStudentAttendanceDto;
+    await assertInCampus(subSchoolId, changes);
     // Only a teacher, or a delegate naming one, changes whom it is recorded for.
     const teacherId =
       req.user!.role === 'teacher' || requested

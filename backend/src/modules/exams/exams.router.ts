@@ -8,11 +8,12 @@ import {
   examParamsSchema,
   examResultsParamsSchema,
   studentResultsParamsSchema,
+  updateExamSchema,
 } from '@/modules/exams/exams.schema';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { validate } from '@/shared/utils/validate';
-import { subSchoolQuerySchema, updateStudentSchema } from '@/modules/students/students.schema';
+import { subSchoolQuerySchema } from '@/modules/students/students.schema';
 import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
 
 const examsController = new ExamsController();
@@ -98,7 +99,7 @@ router.patch(
   validate({
     params: examParamsSchema,
     query: subSchoolQuerySchema,
-    body: updateStudentSchema,
+    body: updateExamSchema,
   }),
   examsController.update,
 );

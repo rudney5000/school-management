@@ -105,11 +105,9 @@ export class StudentsController {
 
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const data = await this.service.update(
-      req.params.id,
-      subSchoolId,
-      req.body as UpdateStudentDto,
-    );
+    const changes = req.body as UpdateStudentDto;
+    await assertInCampus(subSchoolId, { parentId: changes.parentId });
+    const data = await this.service.update(req.params.id, subSchoolId, changes);
     respond(res, data);
   });
 

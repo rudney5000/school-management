@@ -25,6 +25,7 @@ import {
   workers,
 } from '@/db/schema';
 import { schoolYearOf } from '@/shared/utils/school-year';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import { teacherOfAccount } from '@/shared/utils/resolvers/entry-teacher.resolver';
 import { currentClassIdsOf } from '@/modules/classes/class-links';
 import { effectiveTeacherId, teacherOfClassCourse } from '@/modules/classes/class-course-teacher';
@@ -277,6 +278,10 @@ export class ExamResultsService {
     if (!exam) {
       throw new AppError('NOT_FOUND', 'Examen introuvable', 404);
     }
+
+    await assertInCampus(subSchoolId, {
+      studentIds: input.results.map((result) => result.studentId),
+    });
 
     const isRetake = exam.retakeOfExamId !== null;
     const staffRoles = ['admin', 'director', 'worker', 'secretary', 'super_admin'];

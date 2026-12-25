@@ -51,7 +51,7 @@ export class ExamsController {
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as CreateExamInput;
-    await assertInCampus(subSchoolId, body);
+    await assertInCampus(subSchoolId, { ...body, examId: body.retakeOfExamId });
     const data = await this.service.create({
       ...body,
       subSchoolId,
@@ -63,7 +63,7 @@ export class ExamsController {
   update = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const subSchoolId = await resolveSubSchoolId(req);
     const body = req.body as UpdateExamInput;
-    await assertInCampus(subSchoolId, body);
+    await assertInCampus(subSchoolId, { ...body, examId: body.retakeOfExamId });
     const data = await this.service.update(req.params.id, subSchoolId, body);
     respond(res, data);
   });
