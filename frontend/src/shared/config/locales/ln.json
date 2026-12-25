@@ -1650,7 +1650,13 @@
       "saved": "Mbongo ebongolami.",
       "removed": "Mbongo elongolami.",
       "empty": "Mbongo ezali te.",
-      "loadFailed": "Tokoki te kozwa mbongo."
+      "loadFailed": "Tokoki te kozwa mbongo.",
+      "countriesTitle": "Mbongo ya ebandeli ya bikolo",
+      "countriesHelp": "Mbongo oyo ba eteyelo ya ekolo ebengaka tii ligne ya frais elobi mosusu. Soki ezali te, eteyelo ekoki kosala na mbongo ya ba documents na yango.",
+      "noCountry": "Ekolo ezali naino te.",
+      "defaultFor": "Mbongo ya ebandeli ya",
+      "noDefault": "Moko te",
+      "countrySaved": "Mbongo ya ekolo ebombami."
     }
   },
   "apiErrors": {

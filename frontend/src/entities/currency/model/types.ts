@@ -9,6 +9,15 @@ export interface Currency {
   isActive: boolean;
 }
 
+/** A country and the currency its schools bill in by default (none: the platform has not said). */
+export interface CountryCurrency {
+  id: string;
+  name: string;
+  /** ISO 3166-1 alpha-3. */
+  code: string;
+  currencyId: string | null;
+}
+
 export interface CreateCurrencyInput {
   code: string;
   name: string;

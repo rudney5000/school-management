@@ -12,14 +12,6 @@ import {
 } from '@/db/schema';
 import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 
-/**
- * The currency of a country, by its ISO 3166-1 alpha-3 code, for the countries the platform
- * serves. It is where a school starts from; the migration that gave the first fee lines their
- * currency (0069) uses the same pairs. A country that is not here has none: its school writes
- * its amounts in the currency of its documents, as before.
- */
-const COUNTRY_CURRENCY: Record<string, string> = { COD: 'CDF', COG: 'XAF', GIN: 'GNF' };
-
 /** A currency as an amount shows it. `id` is null for a school that has no catalogue currency. */
 export interface CurrencyRef {
   id: string | null;
@@ -39,10 +31,14 @@ export async function catalogueById(): Promise<Map<string, typeof currencies.$in
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-/** The currency a campus bills in unless a fee line says another. */
+/**
+ * The currency a campus bills in unless a fee line says another: the one the platform gave to
+ * its country. A country with none keeps no currency, and its school writes the currency of its
+ * documents, as before.
+ */
 export async function defaultCurrencyOf(subSchoolId: string): Promise<CurrencyRef> {
   const [country] = await db
-    .select({ code: countries.code })
+    .select({ currencyId: countries.currencyId })
     .from(subSchools)
     .innerJoin(schools, eq(schools.id, subSchools.schoolId))
     .innerJoin(districts, eq(districts.id, schools.districtId))
@@ -50,11 +46,8 @@ export async function defaultCurrencyOf(subSchoolId: string): Promise<CurrencyRe
     .innerJoin(departments, eq(departments.id, cities.departmentId))
     .innerJoin(countries, eq(countries.id, departments.countryId))
     .where(eq(subSchools.id, subSchoolId));
-  const code = COUNTRY_CURRENCY[country?.code ?? ''];
-  if (code) {
-    const [row] = await db.select().from(currencies).where(eq(currencies.code, code));
-    if (row) return toRef(row);
-  }
+  const row = country?.currencyId ? (await catalogueById()).get(country.currencyId) : undefined;
+  if (row) return toRef(row);
   return { id: null, code: '', symbol: (await schoolIdentity(subSchoolId))?.currency ?? '' };
 }
 
