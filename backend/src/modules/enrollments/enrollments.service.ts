@@ -2,6 +2,7 @@ import { eq, and, getTableColumns, lt, SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { attachments, classes, enrollments, isActiveEnrollment, students } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
+import { schoolYearOf } from '@/shared/utils/school-year';
 import type { CreateEnrollmentDto } from './enrollments.schema';
 
 const REQUIRED_ENROLLMENT_CATEGORIES = [
@@ -83,15 +84,39 @@ export class EnrollmentsService {
       throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
     }
 
-    const [enrollment] = await db
-      .insert(enrollments)
-      .values({
-        studentId: input.studentId,
-        classId: input.classId,
-      })
-      .returning();
+    // One active enrollment per student, class and school year (idx_enrollment_unique): saying so
+    // is clearer than the database's refusal, which is also kept for two requests at once.
+    const alreadyIn = () =>
+      new AppError('CONFLICT', 'Cet élève est déjà inscrit dans cette classe cette année', 409);
+    const [existing] = await db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.studentId, input.studentId),
+          eq(enrollments.classId, input.classId),
+          eq(enrollments.schoolYear, schoolYearOf(new Date())),
+          isActiveEnrollment(),
+        ),
+      )
+      .limit(1);
+    if (existing) throw alreadyIn();
 
-    return enrollment;
+    try {
+      const [enrollment] = await db
+        .insert(enrollments)
+        .values({
+          studentId: input.studentId,
+          classId: input.classId,
+        })
+        .returning();
+
+      return enrollment;
+    } catch (error) {
+      const found = error as { code?: string; cause?: { code?: string } };
+      if (found.code === '23505' || found.cause?.code === '23505') throw alreadyIn();
+      throw error;
+    }
   }
 
   /** Archives the enrollment rather than deleting it (ADR-011): the student keeps their history. */
