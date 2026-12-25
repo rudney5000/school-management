@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -17,6 +19,7 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared/ui';
+import { courseApi } from '@entities/courses';
 import { useTeachers, type Teacher } from '@entities/teacher';
 import {
   useClassSubjects,
@@ -155,6 +158,117 @@ function SubjectRow({
   );
 }
 
+/** A code for a subject written without one: its first letters, in capitals. */
+const codeOf = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, 6);
+
+/**
+ * Makes a subject of the school and gives it to this class in one go, so that a school is not
+ * held to a list it did not write: the subjects are the ones it names.
+ */
+function CreateSubject({ classItem }: { classItem: Class }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const set = useSetClassSubject(classItem.id);
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [coefficient, setCoefficient] = useState('');
+  const [creating, setCreating] = useState(false);
+
+  const wanted = coefficient.trim() === '' ? null : Number(coefficient);
+  const validCoefficient =
+    wanted === null || (Number.isFinite(wanted) && wanted > 0 && wanted < 100);
+  const finalCode = code.trim() || codeOf(name);
+  const valid = name.trim() !== '' && finalCode !== '' && validCoefficient && !creating;
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!valid) return;
+    setCreating(true);
+    try {
+      const made = await courseApi.create({
+        name: name.trim(),
+        code: finalCode,
+        credits: 0,
+        subSchoolId: classItem.subSchoolId,
+      });
+      if (!made.IsSuccess) {
+        toast.error((made.result as { Message: string }).Message);
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ['courses'] });
+      await set.mutateAsync({
+        courseId: (made.result as { id: string }).id,
+        ...(wanted !== null ? { coefficient: wanted } : {}),
+      });
+      toast.success(t('dashboard.classes.subjects.created'));
+      setName('');
+      setCode('');
+      setCoefficient('');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-2 rounded-lg bg-muted/40 p-3">
+      <p className="text-sm font-medium">{t('dashboard.classes.subjects.createTitle')}</p>
+      <p className="text-xs text-muted-foreground">{t('dashboard.classes.subjects.createHelp')}</p>
+      <div className="grid gap-2 sm:grid-cols-[1fr_6rem_5rem]">
+        <div className="space-y-1">
+          <Label htmlFor="new-subject-name" className="text-xs">
+            {t('dashboard.classes.subjects.createName')}
+          </Label>
+          <Input
+            id="new-subject-name"
+            value={name}
+            maxLength={100}
+            className="bg-background"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="new-subject-code" className="text-xs">
+            {t('dashboard.classes.subjects.createCode')}
+          </Label>
+          <Input
+            id="new-subject-code"
+            value={code}
+            maxLength={20}
+            placeholder={codeOf(name)}
+            className="bg-background"
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="new-subject-coef" className="text-xs">
+            {t('dashboard.classes.subjects.noCoefficient')}
+          </Label>
+          <Input
+            id="new-subject-coef"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={coefficient}
+            className="bg-background text-right"
+            onChange={(e) => setCoefficient(e.target.value)}
+          />
+        </div>
+      </div>
+      <Button type="submit" size="sm" disabled={!valid}>
+        {creating && <Spinner />}
+        {t('dashboard.classes.subjects.createButton')}
+      </Button>
+    </form>
+  );
+}
+
 /** Completes the class with the subjects and coefficients of another one of the school. */
 function CopyFrom({ classItem, classes }: { classItem: Class; classes: Class[] }) {
   const { t } = useTranslation();
@@ -254,13 +368,21 @@ export function ClassSubjectsDialog({
           <p className="py-6 text-center text-sm text-destructive">
             {t('dashboard.classes.subjects.loadFailed')}
           </p>
-        ) : data.courses.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            {t('dashboard.classes.subjects.empty')}
-          </p>
         ) : (
           <>
-            {canEdit && <CopyFrom key={classItem.id} classItem={classItem} classes={classes} />}
+            {canEdit && <CreateSubject key={`create-${classItem.id}`} classItem={classItem} />}
+            {canEdit && data.courses.length > 0 && (
+              <CopyFrom key={classItem.id} classItem={classItem} classes={classes} />
+            )}
+            {data.courses.length === 0 && (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t(
+                  canEdit
+                    ? 'dashboard.classes.subjects.emptyCanCreate'
+                    : 'dashboard.classes.subjects.empty',
+                )}
+              </p>
+            )}
             <ul className="min-w-0 divide-y">
               {data.courses.map((subject) => (
                 <SubjectRow

@@ -46,7 +46,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'secretary', 'super_admin'),
   validate({
     body: createCourseSchema,
   }),
@@ -56,7 +56,7 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'secretary', 'super_admin'),
   validate({
     params: courseParamsSchema,
     query: subSchoolQuerySchema,
@@ -68,7 +68,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin'),
+  authorize('admin', 'director', 'secretary', 'super_admin'),
   validate({
     params: courseParamsSchema,
     query: subSchoolQuerySchema,

@@ -574,6 +574,7 @@ export const secretaryNav: NavGroup[] = [
   {
     groupKey: 'nav.group.people',
     items: [
+      { labelKey: 'nav.courses', icon: BookOpen, path: '/sub-schools/$subSchoolId/courses' },
       { labelKey: 'nav.teachers', icon: Users, path: '/sub-schools/$subSchoolId/teachers' },
       { labelKey: 'nav.parents', icon: UserCheck, path: '/sub-schools/$subSchoolId/parents' },
       { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },

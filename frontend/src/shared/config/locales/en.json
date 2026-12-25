@@ -506,7 +506,14 @@
         "teacher": "Teacher",
         "teacherSaved": "Teacher saved.",
         "teacherOfSubject": "{{name}} (teacher of the subject)",
-        "teacherNone": "No teacher named"
+        "teacherNone": "No teacher named",
+        "createTitle": "Create a subject",
+        "createHelp": "A subject the school writes itself: it is added to the school and to this class. The code is optional.",
+        "createName": "Name",
+        "createCode": "Code",
+        "createButton": "Create and add to the class",
+        "created": "Subject created and added to the class.",
+        "emptyCanCreate": "This class has no subject yet: create the first one above."
       },
       "cycles": {
         "none": "Not set",
