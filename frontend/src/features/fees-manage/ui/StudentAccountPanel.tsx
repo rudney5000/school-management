@@ -22,7 +22,7 @@ import {
   type FeeStatus,
   type StudentAccount,
 } from '@entities/fee';
-import { CurrencySwitch } from './CurrencySwitch';
+import { CurrencySwitch } from '@entities/currency';
 import { FeeStatusBadge } from './FeeStatusBadge';
 
 /**

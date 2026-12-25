@@ -491,6 +491,13 @@
       "when": 1798200428393,
       "tag": "0069_fee_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1798202391417,
+      "tag": "0070_cash_currency",
+      "breakpoints": true
     }
   ]
 }

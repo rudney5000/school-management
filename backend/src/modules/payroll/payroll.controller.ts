@@ -10,8 +10,8 @@ export class PayrollController {
 
   list = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { month } = req.query as { month: string };
-    respond(res, await this.service.list(subSchoolId, month));
+    const { month, currencyId } = req.query as { month: string; currencyId?: string };
+    respond(res, await this.service.list(subSchoolId, month, currencyId));
   });
 
   generate = asyncHandler(async (req: Request, res: Response) => {

@@ -25,6 +25,7 @@ import {
   type Expense,
   type ReceiptMethod,
 } from '@entities/cash';
+import { CurrencySwitch } from '@entities/currency';
 import { formatMoney } from '@entities/fee';
 
 const MANAGERS = ['admin', 'director'];
@@ -84,8 +85,10 @@ export default function CashPage() {
   const [to, setTo] = useState(today());
   const valid = from !== '' && to !== '' && from <= to && daysBetween(from, to) < 366;
 
-  const journal = useJournal(valid ? from : undefined, valid ? to : undefined);
-  const expenses = useExpenses(valid ? from : undefined, valid ? to : undefined);
+  // A journal is kept in one currency: money of two currencies is never added up.
+  const [currencyId, setCurrencyId] = useState<string>();
+  const journal = useJournal(valid ? from : undefined, valid ? to : undefined, currencyId);
+  const expenses = useExpenses(valid ? from : undefined, valid ? to : undefined, currencyId);
   const download = useDownloadJournalSheet();
   const [toVoid, setToVoid] = useState<Expense | null>(null);
 
@@ -93,7 +96,10 @@ export default function CashPage() {
   const currency = data?.currency ?? '';
   const money = (amount: number) => formatMoney(amount, currency, locale);
   const exportSheet = () =>
-    download.mutate({ from, to, locale }, { onError: () => toast.error(t('cash.exportFailed')) });
+    download.mutate(
+      { from, to, locale, currencyId },
+      { onError: () => toast.error(t('cash.exportFailed')) },
+    );
 
   return (
     <div className="min-h-screen bg-secondary/40">
@@ -159,6 +165,14 @@ export default function CashPage() {
           </Button>
         </div>
 
+        {data && (
+          <CurrencySwitch
+            currencies={data.currencies}
+            value={data.currencyId}
+            onChange={setCurrencyId}
+          />
+        )}
+
         {!valid ? (
           <p className="py-10 text-center text-sm text-destructive">{t('cash.invalidPeriod')}</p>
         ) : journal.isLoading ? (
@@ -179,7 +193,7 @@ export default function CashPage() {
           </>
         )}
 
-        <ExpenseForm currency={currency} />
+        <ExpenseForm currency={currency} currencyId={data?.currencyId ?? undefined} />
 
         {valid && (
           <section className="rounded-xl border bg-card">

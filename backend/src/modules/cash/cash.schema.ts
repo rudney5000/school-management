@@ -40,12 +40,16 @@ export const createExpenseSchema = z.object({
   amount,
   method: z.enum(METHODS).default('CASH'),
   payee: z.string().trim().min(1).max(150).optional(),
+  /** What it is in, from the catalogue; the currency of the school when omitted. */
+  currencyId: z.string().uuid().optional(),
 });
 
 export const expenseQuerySchema = z.object({
   from: day.optional(),
   to: day.optional(),
   category: z.enum(EXPENSE_CATEGORIES).optional(),
+  /** The currency the list is read in; the school's own when omitted. */
+  currencyId: z.string().uuid().optional(),
   includeVoided: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
@@ -67,12 +71,19 @@ const periodRules = <T extends z.ZodTypeAny>(schema: T) =>
       { message: 'A journal covers one year at most' },
     );
 
-export const journalQuerySchema = periodRules(z.object({ from: day, to: day }));
+export const journalQuerySchema = periodRules(
+  z.object({ from: day, to: day, currencyId: z.string().uuid().optional() }),
+);
 
 export const journalExportQuerySchema = periodRules(
-  z.object({ from: day, to: day, locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr') }),
+  z.object({
+    from: day,
+    to: day,
+    currencyId: z.string().uuid().optional(),
+    locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr'),
+  }),
 );
 
 export type CreateExpenseDto = z.infer<typeof createExpenseSchema>;
 export type ExpenseQuery = z.infer<typeof expenseQuerySchema>;
-export type JournalQuery = { from: string; to: string };
+export type JournalQuery = { from: string; to: string; currencyId?: string };

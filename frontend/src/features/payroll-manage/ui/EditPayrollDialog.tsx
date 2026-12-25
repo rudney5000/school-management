@@ -12,8 +12,14 @@ import {
   DialogTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
 } from '@/shared/ui';
+import { useCurrencies } from '@entities/currency';
 import { formatMoney } from '@entities/fee';
 import { useUpdateLine, type PayrollLine } from '@entities/payroll';
 
@@ -21,11 +27,13 @@ const cents = (value: string) => Math.round(Number(value || 0) * 100);
 
 function EditForm({
   line,
-  currency,
+  currency: lineCurrency,
+  ownCurrencyId,
   onClose,
 }: {
   line: PayrollLine;
   currency: string;
+  ownCurrencyId: string | null;
   onClose: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -35,6 +43,13 @@ function EditForm({
   const [deduction, setDeduction] = useState(String(line.deduction));
   const [note, setNote] = useState(line.note ?? '');
   const [keep, setKeep] = useState(false);
+  // What the line is paid in: the one it has, unless another of the catalogue is chosen.
+  const { data: offered = [] } = useCurrencies();
+  const [currencyId, setCurrencyId] = useState(line.currencyId);
+  const chosen = offered.find((entry) => entry.id === currencyId);
+  const currency = currencyId === line.currencyId ? lineCurrency : (chosen?.symbol ?? lineCurrency);
+  // The salary on file has no currency: it is only kept from the school's own.
+  const canKeep = currencyId === ownCurrencyId;
 
   const fields = [base, bonus, deduction].map(cents);
   const wellFormed = [base, bonus, deduction].every(
@@ -54,7 +69,8 @@ function EditForm({
           bonus: Number(bonus),
           deduction: Number(deduction),
           note: note.trim(),
-          ...(keep ? { saveAsSalary: true } : {}),
+          ...(currencyId && currencyId !== line.currencyId ? { currencyId } : {}),
+          ...(keep && canKeep ? { saveAsSalary: true } : {}),
         },
       },
       {
@@ -95,6 +111,23 @@ function EditForm({
         {amountField('payroll-bonus', t('payroll.columns.bonus'), bonus, setBonus)}
         {amountField('payroll-deduction', t('payroll.columns.deduction'), deduction, setDeduction)}
       </div>
+      {offered.length > 1 && (
+        <div className="space-y-1.5">
+          <Label>{t('fees.currency.label')}</Label>
+          <Select value={currencyId ?? undefined} onValueChange={setCurrencyId}>
+            <SelectTrigger className="w-full sm:w-56">
+              <SelectValue placeholder={lineCurrency} />
+            </SelectTrigger>
+            <SelectContent>
+              {offered.map((entry) => (
+                <SelectItem key={entry.id} value={entry.id}>
+                  {entry.code} ({entry.symbol})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor="payroll-note">{t('payroll.edit.note')}</Label>
         <Input
@@ -108,7 +141,8 @@ function EditForm({
       <div className="flex items-start gap-2">
         <Checkbox
           id="payroll-keep"
-          checked={keep}
+          checked={keep && canKeep}
+          disabled={!canKeep}
           onCheckedChange={(checked) => setKeep(checked === true)}
         />
         <Label htmlFor="payroll-keep" className="font-normal leading-snug">
@@ -137,16 +171,27 @@ function EditForm({
 export function EditPayrollDialog({
   line,
   currency,
+  ownCurrencyId,
   onClose,
 }: {
   line: PayrollLine | null;
   currency: string;
+  /** The school's own currency, the only one a salary on file can be kept from. */
+  ownCurrencyId: string | null;
   onClose: () => void;
 }) {
   return (
     <Dialog open={!!line} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        {line && <EditForm key={line.id} line={line} currency={currency} onClose={onClose} />}
+        {line && (
+          <EditForm
+            key={line.id}
+            line={line}
+            currency={currency}
+            ownCurrencyId={ownCurrencyId}
+            onClose={onClose}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

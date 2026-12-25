@@ -22,3 +22,10 @@ export interface UpdateCurrencyInput {
   symbol?: string;
   isActive?: boolean;
 }
+
+/** A currency as an amount shows it; `id` is null for a school that has none in the catalogue. */
+export interface CurrencyRef {
+  id: string | null;
+  code: string;
+  symbol: string;
+}

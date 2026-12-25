@@ -9,12 +9,16 @@ export class CashApi extends ApiWrapper {
     super(baseApi);
   }
 
-  journal(from: string, to: string) {
-    return this.handleRequest<Journal>(this._baseApi.get('/cash/journal', { from, to }));
+  journal(from: string, to: string, currencyId?: string) {
+    return this.handleRequest<Journal>(
+      this._baseApi.get('/cash/journal', { from, to, ...(currencyId && { currencyId }) }),
+    );
   }
 
-  expenses(from: string, to: string) {
-    return this.handleRequest<Expense[]>(this._baseApi.get('/cash/expenses', { from, to }));
+  expenses(from: string, to: string, currencyId?: string) {
+    return this.handleRequest<Expense[]>(
+      this._baseApi.get('/cash/expenses', { from, to, ...(currencyId && { currencyId }) }),
+    );
   }
 
   createExpense(dto: CreateExpenseDto) {
@@ -29,9 +33,9 @@ export class CashApi extends ApiWrapper {
   }
 
   /** The journal and the expenses of a period as a spreadsheet, headed in the language given. */
-  async journalSheet(from: string, to: string, locale: string): Promise<Blob> {
+  async journalSheet(from: string, to: string, locale: string, currencyId?: string): Promise<Blob> {
     const response = await this._baseApi.axiosInstance.get('/cash/journal/export', {
-      params: { from, to, locale },
+      params: { from, to, locale, ...(currencyId && { currencyId }) },
       responseType: 'blob',
     });
     return response.data as Blob;

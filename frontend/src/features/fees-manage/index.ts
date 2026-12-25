@@ -1,7 +1,6 @@
 export * from './lib/receipt';
 export * from './lib/useReceiptPrinter';
 export * from './ui/CollectPaymentDialog';
-export * from './ui/CurrencySwitch';
 export * from './ui/FeeItemsCard';
 export * from './ui/FeeStatusBadge';
 export * from './ui/StudentAccountDialog';

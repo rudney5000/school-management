@@ -12,23 +12,25 @@ function unwrap<T>(response: { IsSuccess: boolean; result: unknown }): T {
 
 const keys = {
   all: ['cash'] as const,
-  journal: (from?: string, to?: string) => ['cash', 'journal', from, to] as const,
-  expenses: (from?: string, to?: string) => ['cash', 'expenses', from, to] as const,
+  journal: (from?: string, to?: string, currencyId?: string) =>
+    ['cash', 'journal', from, to, currencyId ?? null] as const,
+  expenses: (from?: string, to?: string, currencyId?: string) =>
+    ['cash', 'expenses', from, to, currencyId ?? null] as const,
 };
 
 /** The journal of a period; nothing is asked while the period is not a valid one. */
-export const useJournal = (from?: string, to?: string) =>
+export const useJournal = (from?: string, to?: string, currencyId?: string) =>
   useQuery<Journal, Error>({
-    queryKey: keys.journal(from, to),
+    queryKey: keys.journal(from, to, currencyId),
     enabled: !!from && !!to,
-    queryFn: async () => unwrap(await cashApi.journal(from!, to!)),
+    queryFn: async () => unwrap(await cashApi.journal(from!, to!, currencyId)),
   });
 
-export const useExpenses = (from?: string, to?: string) =>
+export const useExpenses = (from?: string, to?: string, currencyId?: string) =>
   useQuery<Expense[], Error>({
-    queryKey: keys.expenses(from, to),
+    queryKey: keys.expenses(from, to, currencyId),
     enabled: !!from && !!to,
-    queryFn: async () => unwrap(await cashApi.expenses(from!, to!)),
+    queryFn: async () => unwrap(await cashApi.expenses(from!, to!, currencyId)),
   });
 
 /** Every change of an expense changes the journal: both are read again. */
@@ -63,7 +65,10 @@ const saveFile = (blob: Blob, filename: string) => {
 
 /** Downloads the journal and the expenses of a period as a spreadsheet. */
 export const useDownloadJournalSheet = () =>
-  useMutation<void, Error, { from: string; to: string; locale: string }>({
-    mutationFn: async ({ from, to, locale }) =>
-      saveFile(await cashApi.journalSheet(from, to, locale), `caisse-${from}_${to}.xlsx`),
+  useMutation<void, Error, { from: string; to: string; locale: string; currencyId?: string }>({
+    mutationFn: async ({ from, to, locale, currencyId }) =>
+      saveFile(
+        await cashApi.journalSheet(from, to, locale, currencyId),
+        `caisse-${from}_${to}.xlsx`,
+      ),
   });

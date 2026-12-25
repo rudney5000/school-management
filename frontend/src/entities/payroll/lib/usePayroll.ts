@@ -17,15 +17,15 @@ function unwrap<T>(response: { IsSuccess: boolean; result: unknown }): T {
 
 const keys = {
   all: ['payroll'] as const,
-  month: (month?: string) => ['payroll', month] as const,
+  month: (month?: string, currencyId?: string) => ['payroll', month, currencyId ?? null] as const,
 };
 
 /** The pay of a month: its lines and what they add up to. */
-export const usePayroll = (month?: string) =>
+export const usePayroll = (month?: string, currencyId?: string) =>
   useQuery<Payroll, Error>({
-    queryKey: keys.month(month),
+    queryKey: keys.month(month, currencyId),
     enabled: !!month,
-    queryFn: async () => unwrap(await payrollApi.month(month!)),
+    queryFn: async () => unwrap(await payrollApi.month(month!, currencyId)),
   });
 
 /** Every change of a line moves the totals, and a payment the cash too: all is read again. */

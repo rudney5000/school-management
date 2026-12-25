@@ -84,6 +84,8 @@ export const payrolls = pgTable(
     note: text('note'),
     /** The net: base plus bonus less deduction. What is paid. */
     amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+    /** What the amounts of the line are in; see `class_fees.currency_id`. */
+    currencyId: uuid('currency_id').references(() => currencies.id, { onDelete: 'restrict' }),
     periodStart: timestamp('period_start').notNull(),
     periodEnd: timestamp('period_end').notNull(),
     status: payrollStatusEnum('status').notNull().default('PENDING'),

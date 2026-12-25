@@ -1,8 +1,14 @@
 import { and, desc, eq, gte, isNull, lt, lte, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { expenses, payments, students } from '@/db/schema';
-import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
-import { defaultCurrencyOf, inCurrency } from '@/modules/currencies/school-currency';
+import {
+  assertCurrencyOffered,
+  chooseCurrency,
+  currencyListOf,
+  currencyRefOf,
+  defaultCurrencyOf,
+  inCurrency,
+} from '@/modules/currencies/school-currency';
 import { AppError } from '@/shared/errors/app-error';
 import {
   EXPENSE_CATEGORIES,
@@ -31,6 +37,8 @@ const view = (row: typeof expenses.$inferSelect) => ({
 
 export class CashService {
   async createExpense(subSchoolId: string, userId: string, input: CreateExpenseDto) {
+    if (input.currencyId) await assertCurrencyOffered(input.currencyId);
+    const currencyId = input.currencyId ?? (await defaultCurrencyOf(subSchoolId)).id;
     const [row] = await db
       .insert(expenses)
       .values({
@@ -39,21 +47,27 @@ export class CashService {
         category: input.category,
         label: input.label,
         amount: input.amount.toFixed(2),
+        currencyId,
         method: input.method,
         payee: input.payee ?? null,
         recordedBy: userId,
       })
       .returning();
-    return view(row!);
+    return { ...view(row!), currency: (await currencyRefOf(currencyId, subSchoolId)).symbol };
   }
 
+  /** The expenses of one currency: the school's own unless another is asked for. */
   async listExpenses(subSchoolId: string, query: ExpenseQuery) {
+    const currency = query.currencyId
+      ? await currencyRefOf(query.currencyId, subSchoolId)
+      : await defaultCurrencyOf(subSchoolId);
     const rows = await db
       .select()
       .from(expenses)
       .where(
         and(
           eq(expenses.subSchoolId, subSchoolId),
+          inCurrency(expenses.currencyId, currency.id),
           query.includeVoided ? undefined : isNull(expenses.voidedAt),
           query.from ? gte(expenses.expenseDate, query.from) : undefined,
           query.to ? lte(expenses.expenseDate, query.to) : undefined,
@@ -61,7 +75,7 @@ export class CashService {
         ),
       )
       .orderBy(desc(expenses.expenseDate), desc(expenses.createdAt));
-    return rows.map(view);
+    return rows.map((row) => ({ ...view(row), currency: currency.symbol }));
   }
 
   /** An expense is never deleted: it is voided, with its reason, and stays in the list on request. */
@@ -81,11 +95,31 @@ export class CashService {
     return view(row!);
   }
 
+  /** The currencies something was received or spent in, the school's own among them. */
+  private async currenciesOf(subSchoolId: string) {
+    const [received, spentIn] = await Promise.all([
+      db
+        .selectDistinct({ id: payments.currencyId })
+        .from(payments)
+        .innerJoin(students, eq(students.id, payments.studentId))
+        .where(and(eq(students.subSchoolId, subSchoolId), eq(payments.status, 'PAID'))),
+      db
+        .selectDistinct({ id: expenses.currencyId })
+        .from(expenses)
+        .where(and(eq(expenses.subSchoolId, subSchoolId), isNull(expenses.voidedAt))),
+    ]);
+    return currencyListOf(
+      [...received, ...spentIn].map((row) => row.id),
+      subSchoolId,
+    );
+  }
+
   /** What came in (payments received) and went out (expenses) over a period, day by day. */
-  async journal(subSchoolId: string, { from, to }: JournalQuery) {
-    // The journal is kept in the school's own currency. What was received in another one is on
-    // the account of the student, and is not added here: it is not the same money.
-    const own = await defaultCurrencyOf(subSchoolId);
+  async journal(subSchoolId: string, { from, to, currencyId }: JournalQuery) {
+    // A journal is kept in one currency: money of two currencies is never added up. It is read in
+    // the one asked for, else the school's own.
+    const available = await this.currenciesOf(subSchoolId);
+    const own = await chooseCurrency(currencyId, available, subSchoolId);
     const received = (extra: ReturnType<typeof and>) =>
       db
         .select({
@@ -113,17 +147,23 @@ export class CashService {
           total: sql<string>`sum(${expenses.amount})`,
         })
         .from(expenses)
-        .where(and(eq(expenses.subSchoolId, subSchoolId), isNull(expenses.voidedAt), extra))
+        .where(
+          and(
+            eq(expenses.subSchoolId, subSchoolId),
+            isNull(expenses.voidedAt),
+            inCurrency(expenses.currencyId, own.id),
+            extra,
+          ),
+        )
         .groupBy(expenses.category, expenses.method, expenses.expenseDate);
 
-    const [inPeriod, before, outPeriod, outBefore, identity] = await Promise.all([
+    const [inPeriod, before, outPeriod, outBefore] = await Promise.all([
       received(
         and(gte(payments.paymentDate, startOf(from)), lt(payments.paymentDate, dayAfter(to))),
       ),
       received(lt(payments.paymentDate, startOf(from))),
       spent(and(gte(expenses.expenseDate, from), lte(expenses.expenseDate, to))),
       spent(lt(expenses.expenseDate, from)),
-      schoolIdentity(subSchoolId),
     ]);
 
     const byMethod = Object.fromEntries(
@@ -171,7 +211,9 @@ export class CashService {
     return {
       from,
       to,
-      currency: identity?.currency ?? '',
+      currency: own.symbol,
+      currencyId: own.id,
+      currencies: available,
       receipts: { total: receiptsTotal, byMethod },
       expenses: { total: expensesTotal, byCategory },
       balance,

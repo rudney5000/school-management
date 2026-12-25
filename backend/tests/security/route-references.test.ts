@@ -24,6 +24,8 @@ const CHECKS = {
 type Check = keyof typeof CHECKS;
 
 const REVIEWED: [route: string, fields: string[], check: Check][] = [
+  ['POST /api/cash/expenses', ['currencyId'], 'reference-data'],
+  ['PATCH /api/payroll/:id', ['currencyId'], 'reference-data'],
   ['POST /api/fees/classes/:classId/items', ['currencyId'], 'reference-data'],
   ['PATCH /api/fees/items/:id', ['currencyId'], 'reference-data'],
   ['POST /api/fees/students/:studentId/payments', ['currencyId'], 'reference-data'],

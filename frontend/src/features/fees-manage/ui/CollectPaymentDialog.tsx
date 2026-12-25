@@ -18,7 +18,7 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared/ui';
-import { CurrencySwitch } from './CurrencySwitch';
+import { CurrencySwitch } from '@entities/currency';
 import {
   formatMoney,
   formatMonth,

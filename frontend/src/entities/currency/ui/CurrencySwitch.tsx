@@ -1,6 +1,6 @@
 import { useTranslation } from '@shared/lib';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui';
-import type { CurrencyRef } from '@entities/fee';
+import type { CurrencyRef } from '@entities/currency/model/types';
 
 /** The key of a currency in a switch: a school without a catalogue currency has the id null. */
 export const currencyKey = (currency: { id: string | null }) => currency.id ?? 'own';

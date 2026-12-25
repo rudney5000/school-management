@@ -1,9 +1,6 @@
-/** A currency as an amount shows it; `id` is null for a school that has none in the catalogue. */
-export interface CurrencyRef {
-  id: string | null;
-  code: string;
-  symbol: string;
-}
+import type { CurrencyRef } from '@entities/currency/model/types';
+
+export type { CurrencyRef };
 
 export type FeeStatus = 'paid' | 'partial' | 'unpaid';
 
