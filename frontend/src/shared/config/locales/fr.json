@@ -501,7 +501,14 @@
         "teacher": "Enseignant",
         "teacherSaved": "Enseignant enregistré.",
         "teacherOfSubject": "{{name}} (enseignant de la matière)",
-        "teacherNone": "Aucun enseignant désigné"
+        "teacherNone": "Aucun enseignant désigné",
+        "createTitle": "Créer une matière",
+        "createHelp": "Une matière que l'école écrit elle-même : elle est ajoutée à l'école et à cette classe. Le code est facultatif.",
+        "createName": "Nom",
+        "createCode": "Code",
+        "createButton": "Créer et ajouter à la classe",
+        "created": "Matière créée et ajoutée à la classe.",
+        "emptyCanCreate": "Cette classe n'a pas encore de matière : créez la première ci-dessus."
       },
       "cycles": {
         "none": "Non précisé",

@@ -20,6 +20,8 @@ import { ListRow } from '@/pages/courses/ui';
 import i18n from '@app/i18n/i18n';
 import { useAppSelector } from '@shared/store/hooks';
 
+const MANAGERS = ['admin', 'director', 'secretary', 'super_admin'];
+
 export default function CoursesPage() {
   const { t } = useTranslation();
   const { subSchoolId } = useParams({ strict: false });
@@ -31,7 +33,8 @@ export default function CoursesPage() {
   const [deleteCourse, setDeleteCourse] = useState<Course | null>(null);
 
   const role = useAppSelector((s) => s.auth.role);
-  const isParent = role === 'parent';
+  // The school's subjects are written by the direction and the secretariat; the others read them.
+  const readOnly = !(role && MANAGERS.includes(role));
 
   const { data: courses = [], isLoading } = useCoursesList(subSchoolId);
 
@@ -129,7 +132,7 @@ export default function CoursesPage() {
               <List size={15} />
             </Button>
           </div>
-          {!isParent && (
+          {!readOnly && (
             <Button className="h-10 gap-2 rounded-xl px-4 max-sm:flex-1" onClick={handleOpenCreate}>
               <Plus size={15} />
               {t('dashboard.courses.add')}
@@ -167,9 +170,9 @@ export default function CoursesPage() {
             <CourseCard
               key={course.id}
               course={course}
-              onEdit={isParent ? undefined : handleEdit}
+              onEdit={readOnly ? undefined : handleEdit}
               onDelete={
-                isParent
+                readOnly
                   ? undefined
                   : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
               }
@@ -182,9 +185,9 @@ export default function CoursesPage() {
             <ListRow
               key={course.id}
               course={course}
-              onEdit={isParent ? undefined : handleEdit}
+              onEdit={readOnly ? undefined : handleEdit}
               onDelete={
-                isParent
+                readOnly
                   ? undefined
                   : (id) => setDeleteCourse(courses.find((c) => c.id === id) ?? null)
               }
@@ -193,7 +196,7 @@ export default function CoursesPage() {
         </div>
       )}
 
-      {!isParent && (
+      {!readOnly && (
         <AddCourseForm
           isOpen={addModalOpen}
           handleOpen={() => setAddModalOpen(false)}
@@ -201,7 +204,7 @@ export default function CoursesPage() {
         />
       )}
 
-      {!isParent && editCourse && (
+      {!readOnly && editCourse && (
         <EditCourseForm
           course={editCourse}
           isOpen={!!editCourse}
@@ -210,7 +213,7 @@ export default function CoursesPage() {
         />
       )}
 
-      {!isParent && deleteCourse && (
+      {!readOnly && deleteCourse && (
         <DeleteCourseAlert
           course={deleteCourse}
           isOpen={!!deleteCourse}

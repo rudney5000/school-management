@@ -516,7 +516,14 @@
         "teacher": "Molakisi",
         "teacherSaved": "Molakisi akomami.",
         "teacherOfSubject": "{{name}} (molakisi ya matiere)",
-        "teacherNone": "Molakisi moko te"
+        "teacherNone": "Molakisi moko te",
+        "createTitle": "Kobuta matière",
+        "createHelp": "Matière oyo eteyelo ekoki komiyekolela: ekobakisama na eteyelo mpe na classe oyo. Code esengeli te.",
+        "createName": "Nkombo",
+        "createCode": "Code",
+        "createButton": "Kobuta mpe kobakisa na classe",
+        "created": "Matière ebutami mpe ebakisami na classe.",
+        "emptyCanCreate": "Classe oyo ezali naino na matière te: buta ya liboso na likolo."
       },
       "cycles": {
         "none": "Elobami te",
