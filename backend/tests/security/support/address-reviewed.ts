@@ -14,7 +14,7 @@ export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
     ['GET', 'PATCH', 'DELETE'].map((method) => [
       `${method} /api/${name}/:id`,
       'reference-data',
-      'shared geography, not the data of a school',
+      'shared platform data (geography, currencies), not the data of a school',
     ]),
   ),
   ['GET /api/cities/', 'reference-data', 'shared geography'],

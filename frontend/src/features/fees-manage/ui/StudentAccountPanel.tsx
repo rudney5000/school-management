@@ -22,6 +22,7 @@ import {
   type FeeStatus,
   type StudentAccount,
 } from '@entities/fee';
+import { CurrencySwitch } from './CurrencySwitch';
 import { FeeStatusBadge } from './FeeStatusBadge';
 
 /**
@@ -34,6 +35,7 @@ export function StudentAccountPanel({
   canManage,
   onCollect,
   onReceipt,
+  onCurrency,
 }: {
   account: StudentAccount;
   canCollect: boolean;
@@ -41,6 +43,8 @@ export function StudentAccountPanel({
   /** Asked to take a payment, for these months (none: the first that is owed). */
   onCollect: (months: string[]) => void;
   onReceipt: (receipt: FeeReceipt) => void;
+  /** Asked to read the account in another currency, when the student has more than one. */
+  onCurrency?: (currencyId: string | undefined) => void;
 }) {
   const { t, locale } = useTranslation();
   const cancel = useCancelPayment();
@@ -86,6 +90,13 @@ export function StudentAccountPanel({
 
   return (
     <div className="space-y-5">
+      {onCurrency && (
+        <CurrencySwitch
+          currencies={account.currencies}
+          value={account.currencyId}
+          onChange={onCurrency}
+        />
+      )}
       <div className="grid grid-cols-3 gap-3 text-center">
         {(
           [

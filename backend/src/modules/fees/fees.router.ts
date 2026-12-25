@@ -5,6 +5,7 @@ import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
 import { validate } from '@/shared/utils/validate';
 import { FeesController } from './fees.controller';
 import {
+  accountQuerySchema,
   classParamsSchema,
   classQuerySchema,
   collectPaymentSchema,
@@ -55,7 +56,7 @@ router.delete(
 router.get(
   '/students/:studentId',
   authorize('admin', 'director', 'secretary', 'parent', 'student'),
-  validate({ params: studentParamsSchema }),
+  validate({ params: studentParamsSchema, query: accountQuerySchema }),
   restrictToOwnStudent('studentId'),
   controller.studentAccount,
 );

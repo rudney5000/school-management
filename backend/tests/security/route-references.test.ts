@@ -16,7 +16,7 @@ const CHECKS = {
   membership: 'the caller must be a member of the conversation it points at',
   overridden: 'the server replaces it with the campus of the account',
   resolver: 'resolved through the attachment resolvers, which scope it to the account',
-  'reference-data': 'shared geography, not the data of a school',
+  'reference-data': 'shared platform data (geography, currencies), not the data of a school',
   sync: 'a batch of a school server, checked against its campus by receiveSync',
   unused: 'accepted but never read: nothing follows it',
 } as const;
@@ -24,6 +24,9 @@ const CHECKS = {
 type Check = keyof typeof CHECKS;
 
 const REVIEWED: [route: string, fields: string[], check: Check][] = [
+  ['POST /api/fees/classes/:classId/items', ['currencyId'], 'reference-data'],
+  ['PATCH /api/fees/items/:id', ['currencyId'], 'reference-data'],
+  ['POST /api/fees/students/:studentId/payments', ['currencyId'], 'reference-data'],
   ['PATCH /api/attendances/students/:id', ['classId', 'courseId', 'teacherId'], 'campus'],
   ['PATCH /api/cities/:id', ['departmentId'], 'reference-data'],
   ['PATCH /api/courses/:id', ['teacherId'], 'campus'],

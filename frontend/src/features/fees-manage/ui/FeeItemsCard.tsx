@@ -13,6 +13,7 @@ import {
   Spinner,
 } from '@/shared/ui';
 import { DeleteAlert } from '@shared/ui/deleteAlert';
+import { useCurrencies } from '@entities/currency';
 import {
   formatMoney,
   useAddFeeItem,
@@ -20,19 +21,23 @@ import {
   FEE_AUDIENCES,
   type FeeAudience,
   type FeeFrequency,
+  type CurrencyRef,
   type FeeItem,
 } from '@entities/fee';
+
+const OWN = 'own';
 
 /** The fees of a class: one line each. Only those who set the fees can change them. */
 export function FeeItemsCard({
   classId,
   items,
-  currency,
+  ownCurrency,
   canManage,
 }: {
   classId: string;
   items: FeeItem[];
-  currency: string;
+  /** The school's own currency, which a new line is in unless another is chosen. */
+  ownCurrency?: CurrencyRef;
   canManage: boolean;
 }) {
   const { t, locale } = useTranslation();
@@ -42,6 +47,14 @@ export function FeeItemsCard({
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState<FeeFrequency>('MONTHLY');
   const [audience, setAudience] = useState<FeeAudience>('ALL');
+  // The currencies the platform offers; a school without one of its own keeps its own as before.
+  const { data: offered = [] } = useCurrencies();
+  const [chosenCurrency, setChosenCurrency] = useState<string>();
+  const currencyKey = chosenCurrency ?? ownCurrency?.id ?? OWN;
+  const currency =
+    currencyKey === OWN
+      ? (ownCurrency?.symbol ?? '')
+      : (offered.find((entry) => entry.id === currencyKey)?.symbol ?? ownCurrency?.symbol ?? '');
   const [toRemove, setToRemove] = useState<FeeItem | null>(null);
 
   const value = Number(amount);
@@ -51,7 +64,13 @@ export function FeeItemsCard({
     event.preventDefault();
     if (!valid) return;
     add.mutate(
-      { label: label.trim(), amount: value, frequency, audience },
+      {
+        label: label.trim(),
+        amount: value,
+        frequency,
+        audience,
+        ...(currencyKey === OWN ? {} : { currencyId: currencyKey }),
+      },
       {
         onSuccess: () => {
           setLabel('');
@@ -82,7 +101,7 @@ export function FeeItemsCard({
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <span className="font-medium tabular-nums">
-                  {formatMoney(item.amount, currency, locale)}
+                  {formatMoney(item.amount, item.currency, locale)}
                 </span>
                 {canManage && (
                   <Button
@@ -104,7 +123,7 @@ export function FeeItemsCard({
       {canManage && (
         <form
           onSubmit={submit}
-          className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_11rem_13rem_auto] sm:items-end"
+          className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_9rem_11rem_13rem_auto] sm:items-end"
         >
           <div className="space-y-1.5">
             <Label htmlFor="fee-label">{t('fees.items.label')}</Label>
@@ -130,6 +149,27 @@ export function FeeItemsCard({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t('fees.currency.label')}</Label>
+            <Select value={currencyKey} onValueChange={setChosenCurrency}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {/* A school with no currency of the catalogue keeps writing its own. */}
+                {!ownCurrency?.id && ownCurrency && (
+                  <SelectItem value={OWN}>
+                    {ownCurrency.symbol || t('fees.currency.own')}
+                  </SelectItem>
+                )}
+                {offered.map((entry) => (
+                  <SelectItem key={entry.id} value={entry.id}>
+                    {entry.code} ({entry.symbol})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label>{t('fees.items.frequency')}</Label>

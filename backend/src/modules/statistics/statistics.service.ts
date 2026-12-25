@@ -13,6 +13,7 @@ import {
   teachers,
 } from '@/db/schema';
 import { classesByTeacher } from '@/modules/classes/class-links';
+import { defaultCurrencyOf, inCurrency } from '@/modules/currencies/school-currency';
 import { hasEarlierEnrollment } from '@/modules/fees/fee-audience';
 import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import {
@@ -554,6 +555,8 @@ export class StatisticsService {
     const schoolYear = year ?? schoolYearOf(new Date());
     const first = Number(schoolYear.slice(0, 4));
 
+    // The collection is read in the school's own currency; another one is on the accounts.
+    const own = await defaultCurrencyOf(subSchoolId);
     const [months, identity, lines, enrolled] = await Promise.all([
       new FeesService().monthsOf(subSchoolId, new Date(Date.UTC(first, 8, 1))),
       schoolIdentity(subSchoolId),
@@ -565,7 +568,9 @@ export class StatisticsService {
           total: sql<string>`sum(${classFees.amount})`,
         })
         .from(classFees)
-        .where(eq(classFees.subSchoolId, subSchoolId))
+        .where(
+          and(eq(classFees.subSchoolId, subSchoolId), inCurrency(classFees.currencyId, own.id)),
+        )
         .groupBy(classFees.classId, classFees.frequency, classFees.audience),
       db
         .select({
@@ -610,6 +615,7 @@ export class StatisticsService {
             ),
             isFeePayment,
             paidInYear(schoolYear),
+            inCurrency(payments.currencyId, own.id),
           ),
         )
         .groupBy(payments.studentId);

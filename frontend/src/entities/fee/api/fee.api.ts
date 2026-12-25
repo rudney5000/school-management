@@ -18,9 +18,12 @@ export class FeeApi extends ApiWrapper {
   }
 
   /** A class with what each student owes: for one month (`YYYY-MM`), or the whole year. */
-  classFees(classId: string, month?: string) {
+  classFees(classId: string, month?: string, currencyId?: string) {
     return this.handleRequest<ClassFees>(
-      this._baseApi.get(`/fees/classes/${id(classId)}`, month ? { month } : undefined),
+      this._baseApi.get(`/fees/classes/${id(classId)}`, {
+        ...(month && { month }),
+        ...(currencyId && { currencyId }),
+      }),
     );
   }
 
@@ -38,8 +41,11 @@ export class FeeApi extends ApiWrapper {
     return this.handleRequest<void>(this._baseApi.delete(`/fees/items/${id(itemId)}`));
   }
 
-  account(studentId: string) {
-    return this.handleRequest<StudentAccount>(this._baseApi.get(`/fees/students/${id(studentId)}`));
+  /** A student's account, read in one currency: the school's own, or the one named. */
+  account(studentId: string, currencyId?: string) {
+    return this.handleRequest<StudentAccount>(
+      this._baseApi.get(`/fees/students/${id(studentId)}`, currencyId ? { currencyId } : undefined),
+    );
   }
 
   collect(studentId: string, dto: CollectPaymentDto) {

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from '@shared/lib';
 import {
   Dialog,
@@ -23,11 +24,13 @@ export function StudentAccountDialog({
   canCollect: boolean;
   canManage: boolean;
   onClose: () => void;
-  onCollect: (months: string[]) => void;
+  /** The currency the account was read in goes with it: money is taken in that one. */
+  onCollect: (months: string[], currencyId?: string) => void;
   onReceipt: (account: StudentAccount, receipt: FeeReceipt) => void;
 }) {
   const { t } = useTranslation();
-  const { data: account, isLoading, isError } = useStudentAccount(studentId);
+  const [currencyId, setCurrencyId] = useState<string>();
+  const { data: account, isLoading, isError } = useStudentAccount(studentId, currencyId);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -52,8 +55,9 @@ export function StudentAccountDialog({
             account={account}
             canCollect={canCollect}
             canManage={canManage}
-            onCollect={onCollect}
+            onCollect={(months) => onCollect(months, account.currencyId ?? undefined)}
             onReceipt={(receipt) => onReceipt(account, receipt)}
+            onCurrency={setCurrencyId}
           />
         )}
       </DialogContent>

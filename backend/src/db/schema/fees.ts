@@ -3,6 +3,7 @@ import { feeAudienceEnum, feeFrequencyEnum } from './enums';
 import { sql } from 'drizzle-orm';
 import { academicPeriods } from './academicPeriod';
 import { classes } from './classes';
+import { currencies } from './currencies';
 import { subSchools } from './subSchool';
 
 /**
@@ -28,6 +29,11 @@ export const classFees = pgTable(
     /** Whom the line is asked from: everyone, the new students, or the ones coming back. */
     audience: feeAudienceEnum('audience').notNull().default('ALL'),
     amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+    /**
+     * What the amount is in. None only for a school whose country has no currency of its own in
+     * the catalogue: its amounts are then in the currency its documents write (`country-profile`).
+     */
+    currencyId: uuid('currency_id').references(() => currencies.id, { onDelete: 'restrict' }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },

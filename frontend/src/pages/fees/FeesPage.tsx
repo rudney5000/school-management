@@ -22,6 +22,7 @@ import {
 import { selectRole } from '@features/auth/model/selectors';
 import {
   CollectPaymentDialog,
+  CurrencySwitch,
   FeeItemsCard,
   FeeStatusBadge,
   StudentAccountDialog,
@@ -41,7 +42,7 @@ const COLLECTORS = ['admin', 'director', 'secretary'];
 const MANAGERS = ['admin', 'director'];
 const ALL = 'all';
 
-type Collecting = { studentId: string; months?: string[] };
+type Collecting = { studentId: string; months?: string[]; currencyId?: string };
 
 export default function FeesPage() {
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
@@ -56,11 +57,18 @@ export default function FeesPage() {
   const classId = chosenClass ?? classes[0]?.id;
 
   // The year gives the fee lines and the months; the month chosen gives each student's situation.
-  const year = useClassFees(classId);
+  // A class may bill in several currencies: its list is read in one at a time.
+  const [currencyId, setCurrencyId] = useState<string>();
+  const year = useClassFees(classId, undefined, true, currencyId);
   const months = year.data?.months;
   const [chosenMonth, setChosenMonth] = useState<string>();
   const month = chosenMonth ?? (months?.includes(currentMonth()) ? currentMonth() : ALL);
-  const monthData = useClassFees(classId, month === ALL ? undefined : month, month !== ALL);
+  const monthData = useClassFees(
+    classId,
+    month === ALL ? undefined : month,
+    month !== ALL,
+    currencyId,
+  );
   const data = month === ALL ? year.data : (monthData.data ?? year.data);
   const isLoading = year.isLoading;
   const isError = year.isError;
@@ -106,7 +114,13 @@ export default function FeesPage() {
         ) : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Select value={classId} onValueChange={setChosenClass}>
+              <Select
+                value={classId}
+                onValueChange={(id) => {
+                  setChosenClass(id);
+                  setCurrencyId(undefined);
+                }}
+              >
                 <SelectTrigger
                   className="w-full bg-background sm:w-72"
                   aria-label={t('fees.class')}
@@ -160,10 +174,16 @@ export default function FeesPage() {
                   ))}
                 </div>
 
+                <CurrencySwitch
+                  currencies={data.currencies}
+                  value={data.currencyId}
+                  onChange={setCurrencyId}
+                />
+
                 <FeeItemsCard
                   classId={data.class.id}
                   items={year.data?.items ?? data.items}
-                  currency={currency}
+                  ownCurrency={data.currencies[0]}
                   canManage={canManage}
                 />
 
@@ -227,6 +247,7 @@ export default function FeesPage() {
                                     setCollecting({
                                       studentId: student.studentId,
                                       months: month === ALL ? undefined : [month],
+                                      currencyId: data.currencyId ?? undefined,
                                     })
                                   }
                                 >
@@ -283,6 +304,7 @@ export default function FeesPage() {
                                         setCollecting({
                                           studentId: student.studentId,
                                           months: month === ALL ? undefined : [month],
+                                          currencyId: data.currencyId ?? undefined,
                                         });
                                       }}
                                     >
@@ -310,7 +332,9 @@ export default function FeesPage() {
           canCollect={canCollect}
           canManage={canManage}
           onClose={() => setAccountOf(null)}
-          onCollect={(months) => setCollecting({ studentId: accountOf, months })}
+          onCollect={(months, currencyId) =>
+            setCollecting({ studentId: accountOf, months, currencyId })
+          }
           onReceipt={(account, receipt) => printReceipt(account, receipt)}
         />
       )}
@@ -319,6 +343,7 @@ export default function FeesPage() {
         <CollectPaymentDialog
           studentId={collecting.studentId}
           initialMonths={collecting.months}
+          initialCurrencyId={collecting.currencyId}
           onClose={() => setCollecting(null)}
           onCollected={(result, account) => {
             setCollecting(null);

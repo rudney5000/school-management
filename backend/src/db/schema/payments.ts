@@ -13,6 +13,7 @@ import { sql } from 'drizzle-orm';
 import { relations } from 'drizzle-orm';
 import { students } from './students';
 import { paymentMethodEnum, paymentStatusEnum, paymentTypeEnum, payrollStatusEnum } from './enums';
+import { currencies } from './currencies';
 import { expenses } from './expenses';
 import { subSchools } from './subSchool';
 import { users } from './users';
@@ -27,6 +28,8 @@ export const payments = pgTable(
       .notNull()
       .references(() => students.id, { onDelete: 'restrict' }),
     amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+    /** What the amount is in: the currency of the fee it pays; see `class_fees.currency_id`. */
+    currencyId: uuid('currency_id').references(() => currencies.id, { onDelete: 'restrict' }),
     type: paymentTypeEnum('payment_type').notNull(),
     status: paymentStatusEnum('status').notNull().default('PENDING'),
     paymentDate: timestamp('payment_date').notNull().defaultNow(),

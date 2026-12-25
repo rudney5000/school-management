@@ -26,7 +26,12 @@ export default function MyFeesPage() {
   const { data: students = [], isLoading } = useStudentsList(subSchoolId);
   const [chosen, setChosen] = useState<string>();
   const studentId = chosen ?? students[0]?.id;
-  const { data: account, isLoading: loadingAccount, isError } = useStudentAccount(studentId);
+  const [currencyId, setCurrencyId] = useState<string>();
+  const {
+    data: account,
+    isLoading: loadingAccount,
+    isError,
+  } = useStudentAccount(studentId, currencyId);
 
   return (
     <div className="min-h-screen bg-secondary/40">
@@ -49,7 +54,13 @@ export default function MyFeesPage() {
         ) : (
           <>
             {students.length > 1 && (
-              <Select value={studentId} onValueChange={setChosen}>
+              <Select
+                value={studentId}
+                onValueChange={(id) => {
+                  setChosen(id);
+                  setCurrencyId(undefined);
+                }}
+              >
                 <SelectTrigger
                   className="w-full bg-background sm:w-72"
                   aria-label={t('myFees.child')}
@@ -83,6 +94,7 @@ export default function MyFeesPage() {
                   canManage={false}
                   onCollect={() => undefined}
                   onReceipt={(receipt) => printReceipt(account, receipt)}
+                  onCurrency={setCurrencyId}
                 />
               </section>
             )}
