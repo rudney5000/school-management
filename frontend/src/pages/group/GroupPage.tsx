@@ -68,11 +68,13 @@ function CampusCard({ campus }: { campus: GroupCampus }) {
           </div>
         ))}
       </dl>
-      {campus.fees.due > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t('group.columns.fees')} : <FeesLine fees={campus.fees} />
-        </p>
-      )}
+      {[campus.fees, ...campus.otherFees]
+        .filter((line) => line.due > 0)
+        .map((line) => (
+          <p key={line.currency} className="text-sm text-muted-foreground">
+            {t('group.columns.fees')} : <FeesLine fees={line} />
+          </p>
+        ))}
     </li>
   );
 }
@@ -195,7 +197,15 @@ export default function GroupPage() {
                           <TableCell className={cell}>{rate(campus.presenceRate)}</TableCell>
                           <TableCell className={cell}>{rate(campus.averagePercent)}</TableCell>
                           <TableCell className={cell}>
-                            {campus.fees.due > 0 ? <FeesLine fees={campus.fees} /> : '–'}
+                            {[campus.fees, ...campus.otherFees].some((line) => line.due > 0)
+                              ? [campus.fees, ...campus.otherFees]
+                                  .filter((line) => line.due > 0)
+                                  .map((line) => (
+                                    <div key={line.currency}>
+                                      <FeesLine fees={line} />
+                                    </div>
+                                  ))
+                              : '–'}
                           </TableCell>
                           <TableCell className={cell}>{rate(campus.fees.collectionRate)}</TableCell>
                         </TableRow>

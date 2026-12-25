@@ -32,8 +32,8 @@ export class StatisticsController {
 
   fees = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { year } = req.query as { year?: string };
-    respond(res, await this.service.fees(subSchoolId, year));
+    const { year, currencyId } = req.query as { year?: string; currencyId?: string };
+    respond(res, await this.service.fees(subSchoolId, year, currencyId));
   });
 
   teachers = asyncHandler(async (req: Request, res: Response) => {
@@ -72,8 +72,12 @@ export class StatisticsController {
 
   feesExport = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { year, locale } = req.query as { year?: string; locale?: string };
-    const stats = await this.service.fees(subSchoolId, year);
+    const { year, locale, currencyId } = req.query as {
+      year?: string;
+      locale?: string;
+      currencyId?: string;
+    };
+    const stats = await this.service.fees(subSchoolId, year, currencyId);
     const bytes = await feesWorkbook(stats, exportLocaleOf(locale));
     res.set({
       'Content-Type': XLSX_MIME,

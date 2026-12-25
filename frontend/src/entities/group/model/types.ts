@@ -20,7 +20,10 @@ export interface GroupCampus {
   /** Mean year result of the graded students, in percent. */
   averagePercent: number | null;
   passRate: number | null;
+  /** The collection in the currency of the campus. */
   fees: GroupFees;
+  /** The same for each other currency the campus bills in; never added to the one above. */
+  otherFees: GroupFees[];
 }
 
 export interface GroupOverview {

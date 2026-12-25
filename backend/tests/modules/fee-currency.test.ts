@@ -165,4 +165,39 @@ describe('fees in several currencies', () => {
     const fees = await get('/api/statistics/fees');
     expect(fees.totals).toMatchObject({ due: 100000, received: 100000 });
   });
+
+  it('reads the collection of the fees for each currency, and the group with them', async () => {
+    await addFee({ label: 'Scolarité', amount: 100000 });
+    await addFee({ label: 'Inscription', amount: 20, currencyId: usd.id });
+    await collect({ amount: 20, currencyId: usd.id });
+    await collect({ amount: 40000, currencyId: cdf.id });
+
+    const francs = await get('/api/statistics/fees');
+    expect(francs).toMatchObject({ currency: 'FC', currencyId: cdf.id });
+    expect(francs.currencies.map((c: { code: string }) => c.code)).toEqual(['CDF', 'USD']);
+    expect(francs.totals).toMatchObject({ due: 100000, received: 40000 });
+
+    const dollars = await get(`/api/statistics/fees?currencyId=${usd.id}`);
+    expect(dollars).toMatchObject({ currency: '$', currencyId: usd.id });
+    expect(dollars.totals).toMatchObject({ due: 20, received: 20, balance: 0 });
+
+    const admin = bearer({
+      id: (await createUser('admin')).id,
+      role: 'admin',
+      schoolId: tenant.schoolId,
+      subSchoolId: tenant.subSchoolId,
+    });
+    const overview = (
+      await request(app).get('/api/group/overview').set('Authorization', admin).expect(200)
+    ).body.data;
+    const mine = overview.campuses[0];
+    expect(mine.fees).toMatchObject({ currency: 'FC', due: 100000, received: 40000 });
+    expect(mine.otherFees).toEqual([
+      expect.objectContaining({ currency: '$', due: 20, received: 20 }),
+    ]);
+    expect(overview.totals.fees.map((line: { currency: string }) => line.currency).sort()).toEqual([
+      '$',
+      'FC',
+    ]);
+  });
 });

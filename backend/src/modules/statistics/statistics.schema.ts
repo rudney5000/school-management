@@ -16,7 +16,13 @@ export const attendanceQuerySchema = enrollmentQuerySchema;
 
 /** The results are read over a school year, as the headcount is. */
 export const resultsQuerySchema = enrollmentQuerySchema;
-export const feesQuerySchema = enrollmentQuerySchema;
+/** The collection is read in one currency: the school's own when none is named. */
+export const feesQuerySchema = enrollmentQuerySchema.extend({
+  currencyId: z.string().uuid().optional(),
+});
+export const feesExportQuerySchema = feesQuerySchema.extend({
+  locale: z.enum(['fr', 'en', 'ru', 'ln']).default('fr'),
+});
 
 /** The staff is read as it is today; its attendance over a school year. */
 export const teachersQuerySchema = enrollmentQuerySchema;

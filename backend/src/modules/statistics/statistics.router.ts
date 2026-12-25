@@ -7,6 +7,7 @@ import {
   attendanceQuerySchema,
   enrollmentExportQuerySchema,
   enrollmentQuerySchema,
+  feesExportQuerySchema,
   feesQuerySchema,
   resultsQuerySchema,
   teachersQuerySchema,
@@ -38,7 +39,7 @@ router.get('/fees', validate({ query: feesQuerySchema }), controller.fees);
 
 router.get('/teachers', validate({ query: teachersQuerySchema }), controller.teachers);
 
-router.get('/fees/export', validate({ query: enrollmentExportQuerySchema }), controller.feesExport);
+router.get('/fees/export', validate({ query: feesExportQuerySchema }), controller.feesExport);
 
 router.get(
   '/teachers/export',

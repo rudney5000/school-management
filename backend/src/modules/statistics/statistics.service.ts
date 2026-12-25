@@ -13,9 +13,13 @@ import {
   teachers,
 } from '@/db/schema';
 import { classesByTeacher } from '@/modules/classes/class-links';
-import { defaultCurrencyOf, inCurrency } from '@/modules/currencies/school-currency';
+import {
+  chooseCurrency,
+  currencyListOf,
+  inCurrency,
+  type CurrencyRef,
+} from '@/modules/currencies/school-currency';
 import { hasEarlierEnrollment } from '@/modules/fees/fee-audience';
-import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import {
   FeesService,
   isFeePayment,
@@ -197,7 +201,11 @@ export type ClassFees = FeeCollection & {
 
 export type FeeStatistics = {
   schoolYear: string;
+  /** The currency the collection is read in, as it is written. */
   currency: string;
+  currencyId: string | null;
+  /** The currencies the campus bills in: a collection is read for each. */
+  currencies: CurrencyRef[];
   totals: FeeCollection;
   byClass: ClassFees[];
 };
@@ -551,15 +559,23 @@ export class StatisticsService {
    * the fee lines of the class they were enrolled in that year: each monthly line for every month
    * of the year, each yearly line once. What they paid is counted the way the fees screen counts it.
    */
-  async fees(subSchoolId: string, year?: string): Promise<FeeStatistics> {
+  async fees(subSchoolId: string, year?: string, currencyId?: string): Promise<FeeStatistics> {
     const schoolYear = year ?? schoolYearOf(new Date());
     const first = Number(schoolYear.slice(0, 4));
 
-    // The collection is read in the school's own currency; another one is on the accounts.
-    const own = await defaultCurrencyOf(subSchoolId);
-    const [months, identity, lines, enrolled] = await Promise.all([
+    // A collection is read in one currency: the one asked for, else the school's own. Amounts
+    // of two currencies are never added up.
+    const billed = await db
+      .selectDistinct({ id: classFees.currencyId })
+      .from(classFees)
+      .where(eq(classFees.subSchoolId, subSchoolId));
+    const currencies = await currencyListOf(
+      billed.map((row) => row.id),
+      subSchoolId,
+    );
+    const own = await chooseCurrency(currencyId, currencies, subSchoolId);
+    const [months, lines, enrolled] = await Promise.all([
       new FeesService().monthsOf(subSchoolId, new Date(Date.UTC(first, 8, 1))),
-      schoolIdentity(subSchoolId),
       db
         .select({
           classId: classFees.classId,
@@ -649,7 +665,9 @@ export class StatisticsService {
 
     return {
       schoolYear,
-      currency: identity?.currency ?? '',
+      currency: own.symbol,
+      currencyId: own.id,
+      currencies,
       totals: closeFees(totals),
       byClass: [...classesOf.values()]
         .map((row) => ({ ...row, ...closeFees(row) }))

@@ -11,6 +11,16 @@ const GEOGRAPHY = ['cities', 'countries', 'departments', 'districts'];
 
 export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
   [
+    'GET /api/statistics/fees',
+    'read',
+    'the campus of the account; the currency is shared platform data',
+  ],
+  [
+    'GET /api/statistics/fees/export',
+    'read',
+    'the campus of the account; the currency is shared platform data',
+  ],
+  [
     'GET /api/cash/expenses',
     'read',
     'the campus of the account; the currency is shared platform data',
