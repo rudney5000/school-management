@@ -2959,7 +2959,7 @@
   },
   "statistics": {
     "title": "Statistiques",
-    "subtitle": "Les effectifs, les résultats et les présences de l'établissement pour une année scolaire, par niveau et par classe.",
+    "subtitle": "Les effectifs, les résultats, les présences, les frais de scolarité et les enseignants de l'établissement pour une année scolaire, par niveau et par classe.",
     "schoolYear": "Année scolaire",
     "export": "Exporter en Excel",
     "exportFailed": "Impossible d'exporter le fichier.",
