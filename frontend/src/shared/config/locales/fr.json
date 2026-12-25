@@ -2366,7 +2366,7 @@
     "placeAdd": "Ajouter « {{name}} »"
   },
   "platform": {
-    "brand": "Plateforme · Demandes d'ouverture",
+    "brand": "Plateforme",
     "title": "Demandes d'ouverture d'école",
     "loadFailed": "Impossible de charger les demandes.",
     "requester": "Demandeur",
@@ -2413,6 +2413,30 @@
       "expires": "Valable jusqu'au",
       "once": "Ce code n'est affiché qu'ici : fermé, il est perdu. Vous pourrez en demander un nouveau tant que le directeur n'a pas choisi son mot de passe.",
       "done": "J'ai transmis le code"
+    },
+    "nav": {
+      "signups": "Demandes d'ouverture",
+      "currencies": "Monnaies"
+    },
+    "currencies": {
+      "title": "Monnaies",
+      "explain": "Les monnaies dans lesquelles une école peut facturer. Ajouter une monnaie ici la rend disponible aux écoles, sans mise à jour du logiciel.",
+      "add": "Ajouter une monnaie",
+      "edit": "Modifier la monnaie",
+      "remove": "Supprimer la monnaie",
+      "code": "Code",
+      "name": "Nom",
+      "symbol": "Symbole",
+      "offered": "Proposée aux écoles",
+      "off": "Désactivée",
+      "codeHint": "Trois lettres, selon la norme ISO 4217 (CDF, USD, XAF…).",
+      "codeFixed": "Le code ne change pas : ce qui a été facturé en dépend.",
+      "save": "Enregistrer",
+      "created": "Monnaie ajoutée.",
+      "saved": "Monnaie modifiée.",
+      "removed": "Monnaie supprimée.",
+      "empty": "Aucune monnaie.",
+      "loadFailed": "Impossible de charger les monnaies."
     }
   },
   "apiErrors": {
@@ -2454,7 +2478,9 @@
     "payment": "Le paiement n'est pas encore confirmé.",
     "liveUnavailable": "Cette séance n'est pas disponible : elle est terminée ou n'a pas commencé.",
     "coefficientLocked": "Ce coefficient a déjà servi à une période clôturée : rouvrez-la (avec un motif) avant de le changer.",
-    "subjectHasGrades": "Des notes ont été données dans cette matière pour cette classe : elle ne peut plus être retirée."
+    "subjectHasGrades": "Des notes ont été données dans cette matière pour cette classe : elle ne peut plus être retirée.",
+    "currencyCodeTaken": "Une monnaie porte déjà ce code.",
+    "currencyInUse": "Cette monnaie est déjà utilisée par des frais : désactivez-la plutôt que de la supprimer."
   },
   "common": {
     "add": "Ajouter",

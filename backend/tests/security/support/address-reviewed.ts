@@ -38,6 +38,8 @@ export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
   ],
   ['GET /api/reports/track/:token', 'public', 'the secret token of an anonymous report'],
 
+  ['PATCH /api/currencies/:id', 'platform', 'super_admin only'],
+  ['DELETE /api/currencies/:id', 'platform', 'super_admin only'],
   ['GET /api/school-signups/:id', 'platform', 'super_admin only'],
   ['POST /api/school-signups/:id/accept', 'platform', 'super_admin only'],
   ['POST /api/school-signups/:id/access-code', 'platform', 'super_admin only'],

@@ -7,6 +7,7 @@ import { allowedOrigins } from '@/config/cors';
 import { env } from '@/config/env';
 import { studentsRouter } from '@/modules/students/students.router';
 import { countriesRouter } from '@/modules/countries/countries.router';
+import { currenciesRouter } from '@/modules/currencies/currencies.router';
 import { departmentsRouter } from '@/modules/departments/departments.router';
 import { citiesRouter } from '@/modules/cities/cities.router';
 import { districtsRouter } from '@/modules/districts/districts.router';
@@ -87,6 +88,7 @@ export function createApp(): express.Application {
   app.use('/api/auth', authRouter);
   app.use('/api/students', studentsRouter);
   app.use('/api/countries', countriesRouter);
+  app.use('/api/currencies', currenciesRouter);
   app.use('/api/departments', departmentsRouter);
   app.use('/api/cities', citiesRouter);
   app.use('/api/districts', districtsRouter);

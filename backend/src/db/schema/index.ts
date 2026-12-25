@@ -47,3 +47,4 @@ export * from './dataHistory';
 export * from './passwordResets';
 export * from './academicPeriodEvents';
 export * from './schoolSignups';
+export * from './currencies';

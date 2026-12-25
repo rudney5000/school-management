@@ -2372,7 +2372,7 @@
     "placeAdd": "Add “{{name}}”"
   },
   "platform": {
-    "brand": "Platform · Opening requests",
+    "brand": "Platform",
     "title": "School opening requests",
     "loadFailed": "The requests could not be loaded.",
     "requester": "Requester",
@@ -2419,6 +2419,30 @@
       "expires": "Valid until",
       "once": "This code is shown here only: once closed, it is lost. You can ask for a new one until the director has chosen a password.",
       "done": "I handed over the code"
+    },
+    "nav": {
+      "signups": "Opening requests",
+      "currencies": "Currencies"
+    },
+    "currencies": {
+      "title": "Currencies",
+      "explain": "The currencies a school can bill in. Adding one here makes it available to schools, with no software update.",
+      "add": "Add a currency",
+      "edit": "Edit currency",
+      "remove": "Delete currency",
+      "code": "Code",
+      "name": "Name",
+      "symbol": "Symbol",
+      "offered": "Offered to schools",
+      "off": "Off",
+      "codeHint": "Three letters, as in ISO 4217 (CDF, USD, XAF…).",
+      "codeFixed": "The code does not change: what was billed depends on it.",
+      "save": "Save",
+      "created": "Currency added.",
+      "saved": "Currency updated.",
+      "removed": "Currency deleted.",
+      "empty": "No currency.",
+      "loadFailed": "Could not load the currencies."
     }
   },
   "apiErrors": {
@@ -2460,7 +2484,9 @@
     "payment": "The payment is not confirmed yet.",
     "liveUnavailable": "This session is not available: it has ended or has not started.",
     "coefficientLocked": "This coefficient was already used by a closed period: reopen it (with a reason) before changing it.",
-    "subjectHasGrades": "Grades were given in this subject for this class: it can no longer be removed."
+    "subjectHasGrades": "Grades were given in this subject for this class: it can no longer be removed.",
+    "currencyCodeTaken": "A currency already has this code.",
+    "currencyInUse": "This currency is already used by fees: turn it off instead of deleting it."
   },
   "common": {
     "add": "Add",

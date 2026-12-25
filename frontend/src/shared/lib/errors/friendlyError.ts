@@ -67,6 +67,9 @@ const KEY_OF_CODE: Record<string, string> = {
   OTP_INVALID: 'otpInvalid',
   OTP_EXPIRED: 'otpExpired',
   ACTIVATION_CODE_INVALID: 'activationCode',
+  // The platform's catalogue
+  CURRENCY_CODE_TAKEN: 'currencyCodeTaken',
+  CURRENCY_IN_USE: 'currencyInUse',
   // Where the action can be done
   USE_CHANGE_REQUEST: 'useChangeRequest',
   CLOUD_ONLY: 'cloudOnly',
