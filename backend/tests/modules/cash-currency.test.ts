@@ -52,8 +52,6 @@ describe('cash and payroll in several currencies', () => {
 
   beforeEach(async () => {
     tenant = await createTenant();
-    const [country] = await db.select().from(countries);
-    await db.update(countries).set({ code: 'COD' }).where(eq(countries.id, country!.id));
     [cdf, usd] = await db
       .insert(currencies)
       .values([
@@ -61,6 +59,8 @@ describe('cash and payroll in several currencies', () => {
         { code: 'USD', name: 'Dollar américain', symbol: '$' },
       ])
       .returning();
+    // The platform has given the country its currency.
+    await db.update(countries).set({ currencyId: cdf.id });
     treasurer = bearer({
       id: (await createUser('director')).id,
       role: 'director',

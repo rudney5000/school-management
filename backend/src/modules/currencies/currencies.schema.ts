@@ -35,5 +35,12 @@ export const currencyListQuerySchema = z.object({
     .optional(),
 });
 
+export const countryParamsSchema = z.object({ countryId: z.string().uuid('Invalid country ID') });
+
+/** The currency a country's schools bill in by default; null takes it away. */
+export const countryCurrencySchema = z
+  .object({ currencyId: z.string().uuid().nullable() })
+  .strict();
+
 export type CreateCurrencyDto = z.infer<typeof createCurrencySchema>;
 export type UpdateCurrencyDto = z.infer<typeof updateCurrencySchema>;

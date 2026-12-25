@@ -2449,7 +2449,13 @@
       "saved": "Currency updated.",
       "removed": "Currency deleted.",
       "empty": "No currency.",
-      "loadFailed": "Could not load the currencies."
+      "loadFailed": "Could not load the currencies.",
+      "countriesTitle": "Default currency of countries",
+      "countriesHelp": "The currency the schools of a country bill in until a fee line says another. With none, the school writes the currency of its documents.",
+      "noCountry": "No country yet.",
+      "defaultFor": "Default currency of",
+      "noDefault": "None",
+      "countrySaved": "Currency of the country saved."
     }
   },
   "apiErrors": {

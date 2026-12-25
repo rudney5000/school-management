@@ -15,6 +15,11 @@ import {
   DialogTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Switch,
   Table,
@@ -25,9 +30,11 @@ import {
   TableRow,
 } from '@/shared/ui';
 import {
+  useCountryCurrencies,
   useCreateCurrency,
   useCurrencies,
   useRemoveCurrency,
+  useSetCountryCurrency,
   useUpdateCurrency,
   type Currency,
 } from '@entities/currency';
@@ -127,6 +134,8 @@ export function CurrencyManager() {
         </Card>
       )}
 
+      <CountryCurrencies currencies={currencies} />
+
       {editing && (
         <CurrencyDialog
           // A new key per currency, so that the fields start from its values.
@@ -155,6 +164,70 @@ export function CurrencyManager() {
         }
       />
     </div>
+  );
+}
+
+/** The currency a school of each country bills in until a fee line says another. */
+const NONE = 'none';
+
+function CountryCurrencies({ currencies }: { currencies: Currency[] }) {
+  const { t } = useTranslation();
+  const { data: countries = [], isLoading } = useCountryCurrencies();
+  const set = useSetCountryCurrency();
+  const offered = currencies.filter((currency) => currency.isActive);
+
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="font-semibold">{t('platform.currencies.countriesTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('platform.currencies.countriesHelp')}</p>
+      </div>
+      {isLoading ? (
+        <Spinner />
+      ) : countries.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('platform.currencies.noCountry')}</p>
+      ) : (
+        <Card>
+          <CardContent className="divide-y p-0">
+            {countries.map((country) => (
+              <div key={country.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <span className="min-w-0 truncate text-sm">
+                  {country.name} <span className="text-muted-foreground">· {country.code}</span>
+                </span>
+                <Select
+                  value={country.currencyId ?? NONE}
+                  disabled={set.isPending}
+                  onValueChange={(value) =>
+                    set.mutate(
+                      { countryId: country.id, currencyId: value === NONE ? null : value },
+                      {
+                        onSuccess: () => toast.success(t('platform.currencies.countrySaved')),
+                        onError: (error) => toast.error(error.message),
+                      },
+                    )
+                  }
+                >
+                  <SelectTrigger
+                    className="w-52"
+                    aria-label={`${t('platform.currencies.defaultFor')} ${country.name}`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>{t('platform.currencies.noDefault')}</SelectItem>
+                    {offered.map((currency) => (
+                      <SelectItem key={currency.id} value={currency.id}>
+                        {currency.code} ({currency.symbol})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </section>
   );
 }
 

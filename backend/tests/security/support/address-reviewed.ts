@@ -10,6 +10,7 @@ export type Reviewed = 'reference-data' | 'public' | 'platform' | 'own' | 'elsew
 const GEOGRAPHY = ['cities', 'countries', 'departments', 'districts'];
 
 export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
+  ['PUT /api/currencies/countries/:countryId', 'platform', 'super_admin only'],
   ['GET /api/statistics/fees', 'elsewhere', 'foreign-addressed-ids-money.test.ts'],
   ['GET /api/statistics/fees/export', 'elsewhere', 'foreign-addressed-ids-money.test.ts'],
   ['GET /api/cash/expenses', 'elsewhere', 'foreign-addressed-ids-money.test.ts'],

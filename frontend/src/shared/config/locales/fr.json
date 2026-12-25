@@ -2443,7 +2443,13 @@
       "saved": "Monnaie modifiée.",
       "removed": "Monnaie supprimée.",
       "empty": "Aucune monnaie.",
-      "loadFailed": "Impossible de charger les monnaies."
+      "loadFailed": "Impossible de charger les monnaies.",
+      "countriesTitle": "Monnaie par défaut des pays",
+      "countriesHelp": "La monnaie dans laquelle les écoles d'un pays facturent tant qu'une ligne de frais n'en dit pas une autre. Sans choix, l'école écrit la monnaie de ses documents.",
+      "noCountry": "Aucun pays pour le moment.",
+      "defaultFor": "Monnaie par défaut de",
+      "noDefault": "Aucune",
+      "countrySaved": "Monnaie du pays enregistrée."
     }
   },
   "apiErrors": {

@@ -49,9 +49,6 @@ describe('fees in several currencies', () => {
 
   beforeEach(async () => {
     tenant = await createTenant();
-    // A country the platform knows the currency of.
-    const [country] = await db.select().from(countries);
-    await db.update(countries).set({ code: 'COD' }).where(eq(countries.id, country!.id));
     [cdf, usd] = await db
       .insert(currencies)
       .values([
@@ -59,6 +56,8 @@ describe('fees in several currencies', () => {
         { code: 'USD', name: 'Dollar américain', symbol: '$' },
       ])
       .returning();
+    // The platform has given the country its currency.
+    await db.update(countries).set({ currencyId: cdf.id });
     director = await as('director');
     klass = await createClass(tenant.subSchoolId);
     student = await createStudent(tenant.subSchoolId);
@@ -139,8 +138,8 @@ describe('fees in several currencies', () => {
   });
 
   it('keeps a campus without a known currency as it was', async () => {
-    // Another country: its school has no currency of the catalogue, and none on its lines.
-    await db.update(countries).set({ code: 'ZZZ' });
+    // A country the platform has not given a currency: its school has none of the catalogue.
+    await db.update(countries).set({ currencyId: null });
     const line = await addFee({ label: 'Scolarité', amount: 5000 });
     expect(line.body.data.currencyId).toBeNull();
 

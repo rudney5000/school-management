@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { currencies } from '@/db/schema';
+import { countries, currencies } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreateCurrencyDto, UpdateCurrencyDto } from './currencies.schema';
 
@@ -45,6 +45,33 @@ export class CurrenciesService {
       .where(eq(currencies.id, id))
       .returning();
     return row!;
+  }
+
+  /** The countries of the platform with the currency their schools bill in by default. */
+  async countries() {
+    return db
+      .select({
+        id: countries.id,
+        name: countries.name,
+        code: countries.code,
+        currencyId: countries.currencyId,
+      })
+      .from(countries)
+      .orderBy(asc(countries.name));
+  }
+
+  async setCountryCurrency(countryId: string, currencyId: string | null) {
+    const [country] = await db.select().from(countries).where(eq(countries.id, countryId));
+    if (!country) throw new AppError('NOT_FOUND', 'Pays introuvable', 404);
+    if (currencyId) {
+      const currency = await this.findById(currencyId);
+      if (!currency.isActive) throw new AppError('BAD_REQUEST', 'Monnaie inconnue', 400);
+    }
+    await db
+      .update(countries)
+      .set({ currencyId, updatedAt: new Date() })
+      .where(eq(countries.id, countryId));
+    return { id: country.id, name: country.name, code: country.code, currencyId };
   }
 
   /** Removed only while nothing refers to it; otherwise it is turned off. */

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CommonError } from '@shared/helperClass/CommonError';
 import { currencyApi } from '@entities/currency/api/currency.api';
 import type {
+  CountryCurrency,
   CreateCurrencyInput,
   Currency,
   UpdateCurrencyInput,
@@ -35,6 +36,18 @@ export const useCreateCurrency = () =>
 export const useUpdateCurrency = () =>
   useChange<{ id: string; input: UpdateCurrencyInput }, Currency>(({ id, input }) =>
     currencyApi.update(id, input),
+  );
+
+/** The countries with the currency their schools bill in by default (the platform's). */
+export const useCountryCurrencies = () =>
+  useQuery<CountryCurrency[], Error>({
+    queryKey: [KEY, 'countries'],
+    queryFn: async () => unwrap(await currencyApi.countries()),
+  });
+
+export const useSetCountryCurrency = () =>
+  useChange<{ countryId: string; currencyId: string | null }, CountryCurrency>(
+    ({ countryId, currencyId }) => currencyApi.setCountryCurrency(countryId, currencyId),
   );
 
 export const useRemoveCurrency = () => useChange<string, void>((id) => currencyApi.remove(id));
