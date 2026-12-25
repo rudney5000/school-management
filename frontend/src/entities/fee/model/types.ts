@@ -1,3 +1,10 @@
+/** A currency as an amount shows it; `id` is null for a school that has none in the catalogue. */
+export interface CurrencyRef {
+  id: string | null;
+  code: string;
+  symbol: string;
+}
+
 export type FeeStatus = 'paid' | 'partial' | 'unpaid';
 
 export const PAYMENT_METHODS = ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'OTHER'] as const;
@@ -22,6 +29,10 @@ export interface FeeItem {
   frequency: FeeFrequency;
   audience: FeeAudience;
   academicPeriodId: string | null;
+  /** What the amount is in; null for a school without a currency of the catalogue. */
+  currencyId: string | null;
+  /** How the currency is written (FC, $…). */
+  currency: string;
 }
 
 /** What a student owes, has paid and still owes. */
@@ -37,8 +48,11 @@ export interface StudentFee {
 
 export interface ClassFees {
   class: { id: string; name: string };
-  /** The school's currency as it is written (FCFA, FC…); empty when its country is not known. */
+  /** The currency the list is read in, as it is written (FCFA, FC, $…). */
   currency: string;
+  currencyId: string | null;
+  /** The currencies the fees of the class are in: one list is read in one of them. */
+  currencies: CurrencyRef[];
   /** The months of the school year, `YYYY-MM`, oldest first. */
   months: string[];
   /** The month the students are read for; null for the whole year. */
@@ -70,7 +84,11 @@ export interface FeeReceipt {
 
 export interface StudentAccount {
   student: { id: string; firstName: string; lastName: string };
+  /** The currency the account is read in, as it is written. */
   currency: string;
+  currencyId: string | null;
+  /** The currencies the student owes or paid in: amounts of two of them are never added. */
+  currencies: CurrencyRef[];
   months: MonthFee[];
   /** What is due once a year, or null when there is none. */
   yearly: { due: number; paid: number; status: FeeStatus } | null;
@@ -94,6 +112,8 @@ export interface AddFeeItemDto {
   frequency: FeeFrequency;
   audience?: FeeAudience;
   academicPeriodId?: string;
+  /** From the catalogue; the school's own when omitted. */
+  currencyId?: string;
 }
 
 export interface CollectPaymentDto {
@@ -104,11 +124,15 @@ export interface CollectPaymentDto {
   paymentDate?: string;
   method?: PaymentMethod;
   description?: string;
+  /** The currency it is paid in; the student's only one when omitted. */
+  currencyId?: string;
 }
 
 /** The payment just taken, and what is left once it is counted. */
 export interface CollectedPayment {
   receiptId: string;
+  currency: string;
+  currencyId: string | null;
   amount: number;
   months: string[];
   paymentDate: string;

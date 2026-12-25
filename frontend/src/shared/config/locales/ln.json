@@ -2815,6 +2815,10 @@
     "month": {
       "label": "Sanza",
       "all": "Mobu mobimba"
+    },
+    "currency": {
+      "label": "Mbongo",
+      "own": "Mbongo ya eteyelo"
     }
   },
   "myFees": {

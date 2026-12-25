@@ -23,6 +23,8 @@ export const createFeeItemSchema = z.object({
   academicPeriodId: uuid.optional(),
   /** Whom it is asked from: everyone, the new students, or those who come back. */
   audience: z.enum(['ALL', 'NEW', 'RETURNING']).default('ALL'),
+  /** What it is in, from the catalogue; the currency of the school when omitted. */
+  currencyId: uuid.optional(),
 });
 
 export const updateFeeItemSchema = z.object({
@@ -31,6 +33,8 @@ export const updateFeeItemSchema = z.object({
   frequency: z.enum(['MONTHLY', 'YEARLY']).optional(),
   academicPeriodId: uuid.nullable().optional(),
   audience: z.enum(['ALL', 'NEW', 'RETURNING']).optional(),
+  /** Only to say what it already is: a line keeps its currency once it exists. */
+  currencyId: uuid.optional(),
 });
 
 export const collectPaymentSchema = z.object({
@@ -47,6 +51,8 @@ export const collectPaymentSchema = z.object({
     .optional(),
   method: z.enum(['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'OTHER']).optional(),
   description: z.string().trim().max(300).optional(),
+  /** The currency it is paid in: the one of the fees it pays. Their only one when omitted. */
+  currencyId: uuid.optional(),
 });
 
 export const classQuerySchema = z.object({
@@ -56,6 +62,13 @@ export const classQuerySchema = z.object({
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
     .optional(),
   subSchoolId: uuid.optional(),
+  /** The currency the list is read in; the school's own when omitted. */
+  currencyId: uuid.optional(),
+});
+export const accountQuerySchema = z.object({
+  subSchoolId: uuid.optional(),
+  /** The currency the account is read in; the school's own, or their only one, when omitted. */
+  currencyId: uuid.optional(),
 });
 export const searchQuerySchema = z.object({
   q: z.string().trim().max(80).default(''),

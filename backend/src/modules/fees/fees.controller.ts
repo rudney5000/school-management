@@ -10,8 +10,11 @@ export class FeesController {
 
   classSummary = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { month } = req.query as { month?: string };
-    respond(res, await this.service.classSummary(req.params.classId!, subSchoolId, month));
+    const { month, currencyId } = req.query as { month?: string; currencyId?: string };
+    respond(
+      res,
+      await this.service.classSummary(req.params.classId!, subSchoolId, month, currencyId),
+    );
   });
 
   createItem = asyncHandler(async (req: Request, res: Response) => {
@@ -45,7 +48,8 @@ export class FeesController {
 
   studentAccount = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    respond(res, await this.service.studentAccount(req.params.studentId!, subSchoolId));
+    const { currencyId } = req.query as { currencyId?: string };
+    respond(res, await this.service.studentAccount(req.params.studentId!, subSchoolId, currencyId));
   });
 
   collect = asyncHandler(async (req: Request, res: Response) => {

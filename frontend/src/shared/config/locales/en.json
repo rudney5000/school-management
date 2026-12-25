@@ -2805,6 +2805,10 @@
     "month": {
       "label": "Month",
       "all": "Whole year"
+    },
+    "currency": {
+      "label": "Currency",
+      "own": "School currency"
     }
   },
   "myFees": {

@@ -18,6 +18,7 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared/ui';
+import { CurrencySwitch } from './CurrencySwitch';
 import {
   formatMoney,
   formatMonth,
@@ -53,17 +54,21 @@ function buckets(account: StudentAccount) {
 export function CollectPaymentDialog({
   studentId,
   initialMonths,
+  initialCurrencyId,
   onClose,
   onCollected,
 }: {
   studentId: string;
   /** The months to start with; the first one not settled when none is given. */
   initialMonths?: string[];
+  /** The currency to take the money in; the school's own, or the student's only one, if none. */
+  initialCurrencyId?: string;
   onClose: () => void;
   onCollected: (result: CollectedPayment, account: StudentAccount) => void;
 }) {
   const { t, locale } = useTranslation();
-  const { data: account, isLoading } = useStudentAccount(studentId);
+  const [currencyId, setCurrencyId] = useState(initialCurrencyId);
+  const { data: account, isLoading } = useStudentAccount(studentId, currencyId);
   const collect = useCollectPayment();
   const [chosen, setChosen] = useState<string[] | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
@@ -98,6 +103,7 @@ export function CollectPaymentDialog({
           months: selected,
           paymentDate: date,
           method,
+          ...(account.currencyId ? { currencyId: account.currencyId } : {}),
           ...(note.trim() ? { description: note.trim() } : {}),
         },
       },
@@ -124,6 +130,16 @@ export function CollectPaymentDialog({
             </div>
           ) : (
             <>
+              {/* Money is taken in one currency: the months and the amount are those of it. */}
+              <CurrencySwitch
+                currencies={account.currencies}
+                value={account.currencyId}
+                onChange={(id) => {
+                  setCurrencyId(id);
+                  setChosen(null);
+                  setTyped(null);
+                }}
+              />
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">{t('fees.collect.months')}</legend>
                 <div className="grid max-h-60 gap-0.5 overflow-y-auto rounded-lg border p-1.5">

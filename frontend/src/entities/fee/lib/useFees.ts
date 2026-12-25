@@ -19,18 +19,24 @@ function unwrap<T>(response: { IsSuccess: boolean; result: unknown }): T {
 
 const keys = {
   all: ['fees'] as const,
-  classFees: (classId?: string, month?: string) =>
-    ['fees', 'class', classId, month ?? null] as const,
+  classFees: (classId?: string, month?: string, currencyId?: string) =>
+    ['fees', 'class', classId, month ?? null, currencyId ?? null] as const,
   search: (query: string) => ['fees', 'search', query] as const,
-  account: (studentId?: string) => ['fees', 'student', studentId] as const,
+  account: (studentId?: string, currencyId?: string) =>
+    ['fees', 'student', studentId, currencyId ?? null] as const,
 };
 
 /** A class and what each student owes; for one month when `month` is given, else for the year. */
-export const useClassFees = (classId?: string, month?: string, enabled = true) =>
+export const useClassFees = (
+  classId?: string,
+  month?: string,
+  enabled = true,
+  currencyId?: string,
+) =>
   useQuery<ClassFees, Error>({
-    queryKey: keys.classFees(classId, month),
+    queryKey: keys.classFees(classId, month, currencyId),
     enabled: !!classId && enabled,
-    queryFn: async () => unwrap(await feeApi.classFees(classId!, month)),
+    queryFn: async () => unwrap(await feeApi.classFees(classId!, month, currencyId)),
   });
 
 /** Students of the campus whose name starts like what was typed; nothing under two letters. */
@@ -42,11 +48,11 @@ export const useStudentSearch = (query: string) =>
     staleTime: 15_000,
   });
 
-export const useStudentAccount = (studentId?: string) =>
+export const useStudentAccount = (studentId?: string, currencyId?: string) =>
   useQuery<StudentAccount, Error>({
-    queryKey: keys.account(studentId),
+    queryKey: keys.account(studentId, currencyId),
     enabled: !!studentId,
-    queryFn: async () => unwrap(await feeApi.account(studentId!)),
+    queryFn: async () => unwrap(await feeApi.account(studentId!, currencyId)),
   });
 
 /** Every mutation here changes what someone owes: the balances are read again. */

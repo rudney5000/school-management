@@ -2,6 +2,7 @@ import { and, desc, eq, gte, isNull, lt, lte, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { expenses, payments, students } from '@/db/schema';
 import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
+import { defaultCurrencyOf, inCurrency } from '@/modules/currencies/school-currency';
 import { AppError } from '@/shared/errors/app-error';
 import {
   EXPENSE_CATEGORIES,
@@ -82,6 +83,9 @@ export class CashService {
 
   /** What came in (payments received) and went out (expenses) over a period, day by day. */
   async journal(subSchoolId: string, { from, to }: JournalQuery) {
+    // The journal is kept in the school's own currency. What was received in another one is on
+    // the account of the student, and is not added here: it is not the same money.
+    const own = await defaultCurrencyOf(subSchoolId);
     const received = (extra: ReturnType<typeof and>) =>
       db
         .select({
@@ -91,7 +95,14 @@ export class CashService {
         })
         .from(payments)
         .innerJoin(students, eq(students.id, payments.studentId))
-        .where(and(eq(students.subSchoolId, subSchoolId), eq(payments.status, 'PAID'), extra))
+        .where(
+          and(
+            eq(students.subSchoolId, subSchoolId),
+            eq(payments.status, 'PAID'),
+            inCurrency(payments.currencyId, own.id),
+            extra,
+          ),
+        )
         .groupBy(payments.method, sql`to_char(${payments.paymentDate}, 'YYYY-MM-DD')`);
     const spent = (extra: ReturnType<typeof and>) =>
       db

@@ -1,6 +1,7 @@
 import { and, eq, getTableColumns } from 'drizzle-orm';
 import { db } from '@/db';
 import { parentStudents, payments, students } from '@/db/schema';
+import { defaultCurrencyOf } from '@/modules/currencies/school-currency';
 import { AppError } from '@/shared/errors/app-error';
 import type { CreatePaymentDto, UpdatePaymentDto } from './payments.schema';
 
@@ -57,11 +58,13 @@ export class PaymentsService {
 
   async create(input: CreatePaymentDto, subSchoolId: string): Promise<PaymentRecord> {
     await this.assertStudentInSubSchool(input.studentId, subSchoolId);
+    const currency = await defaultCurrencyOf(subSchoolId);
 
     const [payment] = await db
       .insert(payments)
       .values({
         studentId: input.studentId,
+        currencyId: currency.id,
         amount: input.amount.toString(),
         type: input.type,
         status: input.status,
