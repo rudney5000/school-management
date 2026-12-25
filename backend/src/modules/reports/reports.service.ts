@@ -9,7 +9,8 @@ import {
   UpdateReportStatusDto,
 } from '@/modules/reports/reports.schema';
 import { emitToReportRoom, emitToUserRoom } from '@/socket/middleware/reports.socket';
-import { parentStudents, users } from '@/db/schema';
+import { parentStudents, subSchools, users, workers } from '@/db/schema';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
 import { notify, reportHandlersOf } from '@/modules/notifications/notifications.service';
 
 export type ReportRecord = typeof reports.$inferSelect;
@@ -28,6 +29,8 @@ export class ReportsService {
       if (!isOwnChild) {
         throw new AppError('FORBIDDEN', 'Élève non lié à ce compte parent', 403);
       }
+    } else if (input.relatedStudentId) {
+      await assertInCampus(ctx.subSchoolId, { studentId: input.relatedStudentId });
     }
 
     const [report] = await db
@@ -161,6 +164,8 @@ export class ReportsService {
   async assign(id: string, input: AssignReportDto, subSchoolId: string): Promise<ReportRecord> {
     await this.findById(id, subSchoolId);
 
+    await this.assertMayHandle(input.assignedToId, subSchoolId);
+
     const [updated] = await db
       .update(reports)
       .set({ assignedToId: input.assignedToId, updatedAt: new Date() })
@@ -173,6 +178,31 @@ export class ReportsService {
     });
 
     return updated;
+  }
+
+  /** Whoever handles the reports of the campus: its direction, or an administrator of the group. */
+  private async assertMayHandle(userId: string, subSchoolId: string): Promise<void> {
+    if ((await reportHandlersOf(subSchoolId)).includes(userId)) return;
+
+    const [campus] = await db
+      .select({ schoolId: subSchools.schoolId })
+      .from(subSchools)
+      .where(eq(subSchools.id, subSchoolId));
+    const [admin] = campus
+      ? await db
+          .select({ id: users.id })
+          .from(users)
+          .innerJoin(workers, eq(workers.id, users.workerId))
+          .innerJoin(subSchools, eq(subSchools.id, workers.subSchoolId))
+          .where(
+            and(
+              eq(users.id, userId),
+              eq(users.role, 'admin'),
+              eq(subSchools.schoolId, campus.schoolId),
+            ),
+          )
+      : [];
+    if (!admin) throw new AppError('NOT_FOUND', 'Responsable introuvable', 404);
   }
 
   private async isParentOfStudent(authUserId: string, studentId: string): Promise<boolean> {
