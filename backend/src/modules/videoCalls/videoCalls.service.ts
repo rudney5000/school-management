@@ -3,6 +3,8 @@ import { randomUUID } from 'crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import { db } from '@/db';
 import { AppError } from '@/shared/errors/app-error';
+import { assertInCampus } from '@/shared/utils/campus-ownership';
+import { conversationMembers } from '@/db/schema';
 import { requireLivekit } from '@/lib/livekit';
 import type { CreateSessionDto } from './videoCalls.schema';
 import { videoCallParticipants, videoCallSessions } from '@/db/schema/videoCallSessions';
@@ -17,18 +19,38 @@ export type JoinSessionResult = {
 };
 
 export class VideoCallsService {
-  async findActiveByConversation(conversationId: string): Promise<VideoCallSessionRecord | null> {
+  async findActiveByConversation(
+    conversationId: string,
+    subSchoolId: string,
+  ): Promise<VideoCallSessionRecord | null> {
     const [session] = await db
       .select()
       .from(videoCallSessions)
       .where(
         and(
           eq(videoCallSessions.conversationId, conversationId),
+          eq(videoCallSessions.subSchoolId, subSchoolId),
           eq(videoCallSessions.status, 'active'),
         ),
       );
 
     return session ?? null;
+  }
+
+  /** A call held on a conversation belongs to its members. */
+  private async assertMember(conversationId: string, userId: string): Promise<void> {
+    const [member] = await db
+      .select({ userId: conversationMembers.userId })
+      .from(conversationMembers)
+      .where(
+        and(
+          eq(conversationMembers.conversationId, conversationId),
+          eq(conversationMembers.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    if (!member) throw new AppError('FORBIDDEN', 'Accès refusé', 403);
   }
 
   async findById(sessionId: string, subSchoolId: string): Promise<VideoCallSessionRecord> {
@@ -51,7 +73,9 @@ export class VideoCallsService {
     requireLivekit();
 
     if (input.conversationId) {
-      const existing = await this.findActiveByConversation(input.conversationId);
+      await assertInCampus(subSchoolId, { conversationId: input.conversationId });
+      await this.assertMember(input.conversationId, initiatedBy);
+      const existing = await this.findActiveByConversation(input.conversationId, subSchoolId);
       if (existing) return existing;
     }
 
@@ -83,6 +107,8 @@ export class VideoCallsService {
     if (session.status !== 'active') {
       throw new AppError('CALL_ENDED', 'Cet appel est terminé', 400);
     }
+
+    if (session.conversationId) await this.assertMember(session.conversationId, userId);
 
     const [existingParticipant] = await db
       .select()
