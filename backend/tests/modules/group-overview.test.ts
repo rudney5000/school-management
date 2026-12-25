@@ -2,9 +2,11 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { db } from '@/db';
-import { enrollments, studentAttendances } from '@/db/schema';
+import { enrollments, studentAttendances, subSchools } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { bearer } from '../setup/auth';
+import { xlsxContent } from '../setup/xlsx';
 import {
   createClass,
   createEnrollment,
@@ -248,6 +250,53 @@ describe('the overview of a group of campuses', () => {
       const group = data.totals.fees;
       expect(group).toHaveLength(1);
       expect(group[0]).toMatchObject({ due: 500, received: 60, balance: 440 });
+    });
+  });
+
+  describe('as a spreadsheet', () => {
+    const download = (query = '', token = admin) =>
+      request(app)
+        .get(`/api/group/overview/export${query}`)
+        .set('Authorization', token)
+        .buffer(true)
+        .parse((response, done) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+
+    it('lists the campuses and the fees of each currency, in the language asked for', async () => {
+      const a = await enrolled(tenant.subSchoolId, 1);
+      await enrolled(second, 1);
+      const director = await session('director');
+      await request(app)
+        .post(`/api/fees/classes/${a.klass.id}/items`)
+        .set('Authorization', director)
+        .send({ label: 'Scolarité', amount: 100, frequency: 'YEARLY' })
+        .expect(201);
+
+      const res = await download('?locale=en').expect(200);
+
+      expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
+      expect(res.headers['content-disposition']).toContain(
+        `groupe-${schoolYearOf(new Date())}.xlsx`,
+      );
+      const { texts, numbers, sheets } = xlsxContent(res.body as Buffer);
+      expect(sheets).toEqual(['Campuses', 'Fees']);
+      expect(texts).toEqual(expect.arrayContaining(['Campus', 'Students', 'Collected', 'Group']));
+      // Both campuses are named, and what the first one is owed is in the fees sheet.
+      const names = await db
+        .select()
+        .from(subSchools)
+        .where(eq(subSchools.schoolId, tenant.schoolId));
+      for (const campus of names) expect(texts).toContain(campus.name);
+      expect(numbers).toContain(100);
+    });
+
+    it('is for the administrator of the group only, and refuses an unknown language', async () => {
+      await download('', await session('director')).expect(403);
+      await download('?locale=xx').expect(400);
+      await request(app).get('/api/group/overview/export').expect(401);
     });
   });
 });

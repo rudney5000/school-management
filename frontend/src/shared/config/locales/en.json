@@ -3307,6 +3307,8 @@
       "results": "Mean result",
       "fees": "Fees received / due",
       "collection": "Collection rate"
-    }
+    },
+    "export": "Export to spreadsheet",
+    "exportFailed": "Could not export the group overview."
   }
 }

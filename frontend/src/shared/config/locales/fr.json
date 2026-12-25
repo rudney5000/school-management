@@ -3301,6 +3301,8 @@
       "results": "Résultat moyen",
       "fees": "Frais encaissés / dus",
       "collection": "Taux d'encaissement"
-    }
+    },
+    "export": "Exporter en tableur",
+    "exportFailed": "Impossible d'exporter la vue du groupe."
   }
 }

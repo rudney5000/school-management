@@ -3,7 +3,7 @@ import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { validate } from '@/shared/utils/validate';
 import { GroupController } from './group.controller';
-import { groupOverviewQuerySchema } from './group.schema';
+import { groupExportQuerySchema, groupOverviewQuerySchema } from './group.schema';
 
 const router = Router();
 const controller = new GroupController();
@@ -15,5 +15,10 @@ const controller = new GroupController();
 router.use(authenticate, authorize('admin'));
 
 router.get('/overview', validate({ query: groupOverviewQuerySchema }), controller.overview);
+router.get(
+  '/overview/export',
+  validate({ query: groupExportQuerySchema }),
+  controller.overviewExport,
+);
 
 export { router as groupRouter };
