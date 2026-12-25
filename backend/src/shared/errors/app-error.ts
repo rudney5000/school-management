@@ -31,7 +31,9 @@ export type ErrorCode =
   | 'SHEET_OUTDATED'
   | 'PERIOD_OPEN'
   | 'COEFFICIENT_LOCKED'
-  | 'SUBJECT_HAS_GRADES';
+  | 'SUBJECT_HAS_GRADES'
+  | 'CURRENCY_CODE_TAKEN'
+  | 'CURRENCY_IN_USE';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

@@ -477,6 +477,13 @@
       "when": 1798120122667,
       "tag": "0067_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798199214649,
+      "tag": "0068_currencies",
+      "breakpoints": true
     }
   ]
 }

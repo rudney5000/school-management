@@ -124,6 +124,12 @@ const platformSignupsRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/platform/PlatformSignupsPage')),
 });
 
+const platformCurrenciesRoute = createRoute({
+  getParentRoute: () => platformLayoutRoute,
+  path: 'currencies',
+  component: lazyRouteComponent(() => import('@/pages/platform/PlatformCurrenciesPage')),
+});
+
 const homeRoute = createRoute({
   getParentRoute: () => homeLayoutRoute,
   path: '/',
@@ -416,7 +422,7 @@ const routeTree = rootRoute.addChildren([
       registerSchoolRoute,
     ]),
     authLayoutRoute.addChildren([loginRoute, resetPasswordRoute]),
-    platformLayoutRoute.addChildren([platformSignupsRoute]),
+    platformLayoutRoute.addChildren([platformSignupsRoute, platformCurrenciesRoute]),
     dashboardLayoutRoute.addChildren([
       subSchoolRoute.addChildren([
         dashboardRoute,

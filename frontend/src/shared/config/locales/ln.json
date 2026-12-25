@@ -1573,7 +1573,7 @@
     "placeAdd": "Bakisa « {{name}} »"
   },
   "platform": {
-    "brand": "Plateforme · Bobondeli ya kobanda",
+    "brand": "Plateforme",
     "title": "Bobondeli ya kofungola eteyelo",
     "loadFailed": "Tokoki te kozwa bobondeli.",
     "requester": "Moto abondeli",
@@ -1620,6 +1620,30 @@
       "expires": "Ekosala tii",
       "once": "Kode oyo emonani awa kaka: soki ofungi, ekobungana. Okoki kosenga ya sika tii director aponi mot de passe.",
       "done": "Napesi kode"
+    },
+    "nav": {
+      "signups": "Bobondeli ya kobanda",
+      "currencies": "Mbongo"
+    },
+    "currencies": {
+      "title": "Mbongo",
+      "explain": "Mbongo oyo eteyelo ekoki kobenga. Soki ozali kobakisa moko awa, eteyelo ekoki kosalela yango, mpe esengeli te kobongisa logiciel.",
+      "add": "Bakisa mbongo",
+      "edit": "Bongola mbongo",
+      "remove": "Longola mbongo",
+      "code": "Code",
+      "name": "Nkombo",
+      "symbol": "Elembo",
+      "offered": "Epesami na ba eteyelo",
+      "off": "Efandi te",
+      "codeHint": "Mikanda misato, lokola na ISO 4217 (CDF, USD, XAF…).",
+      "codeFixed": "Code ebongwanaka te: oyo ebengami ezali na yango.",
+      "save": "Bomba",
+      "created": "Mbongo ebakisami.",
+      "saved": "Mbongo ebongolami.",
+      "removed": "Mbongo elongolami.",
+      "empty": "Mbongo ezali te.",
+      "loadFailed": "Tokoki te kozwa mbongo."
     }
   },
   "apiErrors": {
@@ -1661,7 +1685,9 @@
     "payment": "Kofuta ekondimami naino te.",
     "liveUnavailable": "Séance oyo ezali te : esili to ebandi naino te.",
     "coefficientLocked": "Coefficient oyo esili esalelami na tango ekangami : fungola yango lisusu (na ntina) liboso ya kobongola yango.",
-    "subjectHasGrades": "Mikanda epesami na likambo oyo mpo na kalasi oyo : ekoki lisusu kolongolama te."
+    "subjectHasGrades": "Mikanda epesami na likambo oyo mpo na kalasi oyo : ekoki lisusu kolongolama te.",
+    "currencyCodeTaken": "Mbongo mosusu ezali na code oyo.",
+    "currencyInUse": "Mbongo oyo esalelami na frais: kolongola yango te, tika yango efanda te."
   },
   "common": {
     "add": "Kobakisa",
