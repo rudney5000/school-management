@@ -14,8 +14,10 @@ export class PayrollApi extends ApiWrapper {
     super(baseApi);
   }
 
-  month(month: string) {
-    return this.handleRequest<Payroll>(this._baseApi.get('/payroll', { month }));
+  month(month: string, currencyId?: string) {
+    return this.handleRequest<Payroll>(
+      this._baseApi.get('/payroll', { month, ...(currencyId && { currencyId }) }),
+    );
   }
 
   /** Writes a line for each person who has none yet; the ones who have one are left alone. */

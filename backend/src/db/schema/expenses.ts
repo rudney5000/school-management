@@ -10,6 +10,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { currencies } from './currencies';
 import { expenseCategoryEnum, paymentMethodEnum } from './enums';
 import { subSchools } from './subSchool';
 import { users } from './users';
@@ -30,6 +31,8 @@ export const expenses = pgTable(
     category: expenseCategoryEnum('category').notNull(),
     label: varchar('label', { length: 200 }).notNull(),
     amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+    /** What the amount is in; see `class_fees.currency_id`. */
+    currencyId: uuid('currency_id').references(() => currencies.id, { onDelete: 'restrict' }),
     /** How it was paid out; the cash on hand only follows the cash. */
     method: paymentMethodEnum('method').notNull().default('CASH'),
     payee: varchar('payee', { length: 150 }),

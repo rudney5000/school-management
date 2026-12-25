@@ -4,6 +4,7 @@ import { db } from '@/db';
 import { expenses, payrolls, teachers, workers } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
+import { currencyRefOf } from '@/modules/currencies/school-currency';
 import { schoolIdentity } from './school-identity';
 
 interface PayslipParams {
@@ -67,8 +68,11 @@ export class PayslipCollector implements Collector<PayslipParams, PayslipPayload
       ? { ...row.teacher!, position: 'Enseignant(e)' }
       : { ...row.worker!, position: row.worker!.jobTitle ?? 'Personnel' };
 
+    // The pay is printed in the currency it was paid in, not the one the country is read as.
+    const currency = await currencyRefOf(line.currencyId, ctx.subSchoolId);
+
     return {
-      school: { ...school, headName: null },
+      school: { ...school, headName: null, currency: currency.symbol },
       employee: {
         id: person.id,
         fullName: `${person.firstName} ${person.lastName}`,

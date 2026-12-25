@@ -19,10 +19,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui';
+import { CurrencySwitch } from '@entities/currency';
 import { selectRole } from '@features/auth/model/selectors';
 import {
   CollectPaymentDialog,
-  CurrencySwitch,
   FeeItemsCard,
   FeeStatusBadge,
   StudentAccountDialog,

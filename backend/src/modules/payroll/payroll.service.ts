@@ -1,7 +1,12 @@
 import { and, eq, gte, isNull, lte, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { expenses, payrolls, teachers, teacherSchools, workers } from '@/db/schema';
-import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
+import {
+  assertCurrencyOffered,
+  chooseCurrency,
+  currencyListOf,
+  defaultCurrencyOf,
+} from '@/modules/currencies/school-currency';
 import { AppError } from '@/shared/errors/app-error';
 import type { UpdatePayrollDto, PayPayrollDto } from './payroll.schema';
 
@@ -37,6 +42,7 @@ const view = ({ line, teacherFirst, teacherLast, workerFirst, workerLast, jobTit
   bonus: money(line.bonus),
   deduction: money(line.deduction),
   amount: money(line.amount),
+  currencyId: line.currencyId,
   note: line.note,
   status: line.status,
   method: line.method,
@@ -68,11 +74,20 @@ export class PayrollService {
       .where(where);
   }
 
-  /** The lines of a month, and what they add up to (a cancelled line is not counted). */
-  async list(subSchoolId: string, month: string) {
-    const rows = await this.rows(
+  /**
+   * The lines of a month in one currency (the school's own unless another is asked for), and what
+   * they add up to (a cancelled line is not counted): pay of two currencies is never added.
+   */
+  async list(subSchoolId: string, month: string, currencyId?: string) {
+    const all = await this.rows(
       and(eq(payrolls.subSchoolId, subSchoolId), eq(payrolls.month, month)),
     );
+    const available = await currencyListOf(
+      all.map((row) => row.line.currencyId),
+      subSchoolId,
+    );
+    const currency = await chooseCurrency(currencyId, available, subSchoolId);
+    const rows = all.filter((row) => (row.line.currencyId ?? null) === currency.id);
     const lines = rows
       .map(view)
       .sort((a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind));
@@ -86,10 +101,11 @@ export class PayrollService {
       if (line.status === 'PAID') paid += cents(line.amount);
       else pending += cents(line.amount);
     }
-    const identity = await schoolIdentity(subSchoolId);
     return {
       month,
-      currency: identity?.currency ?? '',
+      currency: currency.symbol,
+      currencyId: currency.id,
+      currencies: available,
       lines,
       totals: { net: net / 100, paid: paid / 100, pending: pending / 100 },
     };
@@ -118,9 +134,11 @@ export class PayrollService {
       .from(workers)
       .where(eq(workers.subSchoolId, subSchoolId));
 
+    // The salaries on file are in the currency of the school; a line can be put in another after.
+    const { id: currencyId } = await defaultCurrencyOf(subSchoolId);
     const periodStart = new Date(`${first}T00:00:00Z`);
     const periodEnd = new Date(`${last}T23:59:59Z`);
-    const base = { subSchoolId, month, periodStart, periodEnd };
+    const base = { subSchoolId, month, periodStart, periodEnd, currencyId };
     const values = [
       ...teachersAtWork.map((t) => ({
         ...base,
@@ -153,6 +171,16 @@ export class PayrollService {
       throw new AppError('CONFLICT', 'Seule une ligne en attente se modifie', 409);
     }
 
+    if (input.currencyId) await assertCurrencyOffered(input.currencyId);
+    const currencyId = input.currencyId ?? line.currencyId;
+    // The salary on file has no currency: it is the school's own, so it is only kept from there.
+    if (input.saveAsSalary && currencyId !== (await defaultCurrencyOf(subSchoolId)).id) {
+      throw new AppError(
+        'BAD_REQUEST',
+        'Le salaire de référence se note dans la monnaie de l’école',
+        400,
+      );
+    }
     const baseAmount =
       input.baseAmount !== undefined ? cents(input.baseAmount) : cents(line.baseAmount);
     const bonus = input.bonus !== undefined ? cents(input.bonus) : cents(line.bonus);
@@ -171,6 +199,7 @@ export class PayrollService {
           bonus: fixed(bonus),
           deduction: fixed(deduction),
           amount: fixed(net),
+          currencyId,
           ...(input.note !== undefined && { note: input.note || null }),
         })
         .where(and(eq(payrolls.id, id), eq(payrolls.status, 'PENDING')));
@@ -226,6 +255,7 @@ export class PayrollService {
           category: 'SALARIES',
           label: `Salaire ${line.month} — ${name}`,
           amount: line.amount,
+          currencyId: line.currencyId,
           method: input.method,
           payee: name,
           recordedBy: userId,

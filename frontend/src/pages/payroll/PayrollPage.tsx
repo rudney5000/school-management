@@ -29,6 +29,7 @@ import {
   useIssuedDocuments,
   useIssuePayslip,
 } from '@entities/issued-document';
+import { CurrencySwitch } from '@entities/currency';
 import { useOpenMonth, usePayroll, type PayrollLine, type PayrollStatus } from '@entities/payroll';
 
 const STATUS_VARIANT = { PENDING: 'blue', PAID: 'success', CANCELLED: 'muted' } as const;
@@ -62,7 +63,9 @@ export default function PayrollPage() {
   const { t, locale } = useTranslation();
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   const [month, setMonth] = useState(currentMonth());
-  const payroll = usePayroll(month);
+  // The pay of a month is read in one currency at a time.
+  const [currencyId, setCurrencyId] = useState<string>();
+  const payroll = usePayroll(month, currencyId);
   const open = useOpenMonth();
 
   const [editing, setEditing] = useState<PayrollLine | null>(null);
@@ -150,6 +153,14 @@ export default function PayrollPage() {
             {t('payroll.open.button')}
           </Button>
         </div>
+
+        {data && (
+          <CurrencySwitch
+            currencies={data.currencies}
+            value={data.currencyId}
+            onChange={setCurrencyId}
+          />
+        )}
 
         {payroll.isLoading ? (
           <div className="py-16 text-center">
@@ -312,7 +323,12 @@ export default function PayrollPage() {
         )}
       </main>
 
-      <EditPayrollDialog line={editing} currency={currency} onClose={() => setEditing(null)} />
+      <EditPayrollDialog
+        line={editing}
+        currency={currency}
+        ownCurrencyId={data?.currencies[0]?.id ?? null}
+        onClose={() => setEditing(null)}
+      />
       <PayPayrollDialog line={paying} currency={currency} onClose={() => setPaying(null)} />
       <CancelPayrollDialog line={cancelling} onClose={() => setCancelling(null)} />
     </div>

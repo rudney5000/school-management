@@ -41,10 +41,12 @@ export class CashController {
 
   journalExport = asyncHandler(async (req: Request, res: Response) => {
     const subSchoolId = await resolveSubSchoolId(req);
-    const { from, to, locale } = req.query as unknown as JournalQuery & { locale: ExportLocale };
+    const { from, to, currencyId, locale } = req.query as unknown as JournalQuery & {
+      locale: ExportLocale;
+    };
     const [journal, expenses] = await Promise.all([
-      this.service.journal(subSchoolId, { from, to }),
-      this.service.listExpenses(subSchoolId, { from, to }),
+      this.service.journal(subSchoolId, { from, to, currencyId }),
+      this.service.listExpenses(subSchoolId, { from, to, currencyId }),
     ]);
     const bytes = await journalWorkbook(journal, expenses, locale);
     res.set({

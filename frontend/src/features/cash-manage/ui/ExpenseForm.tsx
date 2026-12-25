@@ -19,7 +19,14 @@ import { PAYMENT_METHODS, type PaymentMethod } from '@entities/fee';
 const today = () => new Date().toLocaleDateString('en-CA');
 
 /** Writes down what the school has just spent. */
-export function ExpenseForm({ currency }: { currency: string }) {
+export function ExpenseForm({
+  currency,
+  currencyId,
+}: {
+  /** How the currency of the journal in view is written: what is spent is written in it. */
+  currency: string;
+  currencyId?: string;
+}) {
   const { t } = useTranslation();
   const create = useCreateExpense();
   const [date, setDate] = useState(today());
@@ -44,6 +51,7 @@ export function ExpenseForm({ currency }: { currency: string }) {
         amount: value,
         method,
         ...(payee.trim() ? { payee: payee.trim() } : {}),
+        ...(currencyId ? { currencyId } : {}),
       },
       {
         onSuccess: () => {

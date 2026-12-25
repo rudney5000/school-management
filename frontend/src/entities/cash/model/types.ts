@@ -1,3 +1,4 @@
+import type { CurrencyRef } from '@entities/currency/model/types';
 import type { PaymentMethod } from '@entities/fee';
 
 /** What a school spends money on. */
@@ -23,6 +24,9 @@ export interface Expense {
   category: ExpenseCategory;
   label: string;
   amount: number;
+  /** What the amount is in, as it is written (FC, $…). */
+  currency: string;
+  currencyId: string | null;
   method: PaymentMethod;
   payee: string | null;
   createdAt: string;
@@ -37,14 +41,19 @@ export interface CreateExpenseDto {
   amount: number;
   method?: PaymentMethod;
   payee?: string;
+  /** From the catalogue; the school's own when omitted. */
+  currencyId?: string;
 }
 
 /** What came in and went out over a period, day by day, with the cash on its own. */
 export interface Journal {
   from: string;
   to: string;
-  /** The currency of the school as it is written; empty when its country is not known. */
+  /** The currency the journal is kept in, as it is written (FC, $…). */
   currency: string;
+  currencyId: string | null;
+  /** The currencies something was received or spent in: a journal is kept for each. */
+  currencies: CurrencyRef[];
   receipts: { total: number; byMethod: Record<ReceiptMethod, number> };
   expenses: { total: number; byCategory: Record<ExpenseCategory, number> };
   balance: number;

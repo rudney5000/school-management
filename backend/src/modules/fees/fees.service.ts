@@ -10,12 +10,13 @@ import {
   payments,
   students,
 } from '@/db/schema';
-import { schoolIdentity } from '@/modules/documents/collectors/school-identity';
 import {
-  catalogueById,
+  assertCurrencyOffered,
+  chooseCurrency,
+  currencyListOf,
+  currencyRefOf,
   defaultCurrencyOf,
   inCurrency,
-  toRef,
   type CurrencyRef,
 } from '@/modules/currencies/school-currency';
 import { AppError } from '@/shared/errors/app-error';
@@ -78,16 +79,6 @@ interface Position {
  * through the class or the student.
  */
 export class FeesService {
-  /** A currency of the catalogue as an amount shows it; none is the one the school writes. */
-  private async refOf(currencyId: string | null, subSchoolId: string): Promise<CurrencyRef> {
-    if (currencyId === null) {
-      return { id: null, code: '', symbol: (await schoolIdentity(subSchoolId))?.currency ?? '' };
-    }
-    const row = (await catalogueById()).get(currencyId);
-    if (!row) throw new AppError('BAD_REQUEST', 'Monnaie inconnue', 400);
-    return toRef(row);
-  }
-
   /** The currencies these students owe in or have paid in, at least the school's own. */
   private async currenciesOf(studentIds: string[], subSchoolId: string): Promise<CurrencyRef[]> {
     const [owed, paid] = await Promise.all([
@@ -109,37 +100,7 @@ export class FeesService {
     ]);
     const ids = new Map<string | null, true>();
     for (const row of [...owed, ...paid]) ids.set(row.id, true);
-    return this.listOf([...ids.keys()], subSchoolId);
-  }
-
-  /** The school's own currency first, then the others by code; the school's own is always there. */
-  private async listOf(ids: (string | null)[], subSchoolId: string): Promise<CurrencyRef[]> {
-    const own = await defaultCurrencyOf(subSchoolId);
-    const wanted = new Set<string | null>([own.id, ...ids]);
-    const refs = await Promise.all([...wanted].map((id) => this.refOf(id, subSchoolId)));
-    return refs.sort((a, b) =>
-      a.id === own.id ? -1 : b.id === own.id ? 1 : a.code.localeCompare(b.code),
-    );
-  }
-
-  /**
-   * The currency a screen is read in: the one asked for, else the school's own when the student
-   * has it, else the one they have.
-   */
-  private async chooseCurrency(
-    requested: string | undefined,
-    available: CurrencyRef[],
-    subSchoolId: string,
-  ): Promise<CurrencyRef> {
-    if (requested) return this.refOf(requested, subSchoolId);
-    const own = await defaultCurrencyOf(subSchoolId);
-    return available.find((ref) => ref.id === own.id) ?? available[0] ?? own;
-  }
-
-  /** A line is billed in a currency the platform offers, and keeps it. */
-  private async assertOffered(currencyId: string): Promise<void> {
-    const row = (await catalogueById()).get(currencyId);
-    if (!row || !row.isActive) throw new AppError('BAD_REQUEST', 'Monnaie inconnue', 400);
+    return currencyListOf([...ids.keys()], subSchoolId);
   }
 
   /** The months of the school year the campus follows fees over. */
@@ -268,11 +229,11 @@ export class FeesService {
       .orderBy(asc(students.lastName), asc(students.firstName));
 
     // The lines of a class may be in several currencies: the list is read in one at a time.
-    const available = await this.listOf(
+    const available = await currencyListOf(
       items.map((item) => item.currencyId),
       subSchoolId,
     );
-    const currency = await this.chooseCurrency(currencyId, available, subSchoolId);
+    const currency = await chooseCurrency(currencyId, available, subSchoolId);
     const positions = await this.positionsOf(
       enrolled.map((student) => student.id),
       currency.id,
@@ -305,7 +266,7 @@ export class FeesService {
         items.map(async (item) => ({
           ...item,
           amount: money(item.amount),
-          currency: (await this.refOf(item.currencyId, subSchoolId)).symbol,
+          currency: (await currencyRefOf(item.currencyId, subSchoolId)).symbol,
         })),
       ),
       students: rows,
@@ -320,7 +281,7 @@ export class FeesService {
   async createItem(classId: string, subSchoolId: string, input: CreateFeeItemDto) {
     await this.classOf(classId, subSchoolId);
     if (input.academicPeriodId) await this.assertPeriodOf(input.academicPeriodId, subSchoolId);
-    if (input.currencyId) await this.assertOffered(input.currencyId);
+    if (input.currencyId) await assertCurrencyOffered(input.currencyId);
     const currencyId = input.currencyId ?? (await defaultCurrencyOf(subSchoolId)).id;
 
     const [item] = await db
@@ -339,7 +300,7 @@ export class FeesService {
     return {
       ...item!,
       amount: money(item!.amount),
-      currency: (await this.refOf(item!.currencyId, subSchoolId)).symbol,
+      currency: (await currencyRefOf(item!.currencyId, subSchoolId)).symbol,
     };
   }
 
@@ -375,7 +336,7 @@ export class FeesService {
     return {
       ...item!,
       amount: money(item!.amount),
-      currency: (await this.refOf(item!.currencyId, subSchoolId)).symbol,
+      currency: (await currencyRefOf(item!.currencyId, subSchoolId)).symbol,
     };
   }
 
@@ -431,7 +392,7 @@ export class FeesService {
     const months = await this.monthsOf(subSchoolId);
     // The account is read in one currency at a time: amounts of two currencies are never added.
     const available = await this.currenciesOf([studentId], subSchoolId);
-    const currency = await this.chooseCurrency(currencyId, available, subSchoolId);
+    const currency = await chooseCurrency(currencyId, available, subSchoolId);
     const position = (await this.positionsOf([studentId], currency.id)).get(studentId)!;
 
     const lines = await db
@@ -556,7 +517,7 @@ export class FeesService {
     await this.studentOf(studentId, subSchoolId);
     // Money is taken in the currency of what it pays; the student's only one when none is named.
     const available = await this.currenciesOf([studentId], subSchoolId);
-    const currency = await this.chooseCurrency(input.currencyId, available, subSchoolId);
+    const currency = await chooseCurrency(input.currencyId, available, subSchoolId);
     const position = (await this.positionsOf([studentId], currency.id)).get(studentId)!;
 
     // The fees of the year first, then the months from the oldest.

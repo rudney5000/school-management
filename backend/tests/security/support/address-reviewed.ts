@@ -10,6 +10,22 @@ export type Reviewed = 'reference-data' | 'public' | 'platform' | 'own' | 'elsew
 const GEOGRAPHY = ['cities', 'countries', 'departments', 'districts'];
 
 export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
+  [
+    'GET /api/cash/expenses',
+    'read',
+    'the campus of the account; the currency is shared platform data',
+  ],
+  [
+    'GET /api/cash/journal',
+    'read',
+    'the campus of the account; the currency is shared platform data',
+  ],
+  [
+    'GET /api/cash/journal/export',
+    'read',
+    'the campus of the account; the currency is shared platform data',
+  ],
+  ['GET /api/payroll', 'read', 'the campus of the account; the currency is shared platform data'],
   ...GEOGRAPHY.flatMap((name): [string, Reviewed, string][] =>
     ['GET', 'PATCH', 'DELETE'].map((method) => [
       `${method} /api/${name}/:id`,

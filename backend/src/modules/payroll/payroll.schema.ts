@@ -22,7 +22,11 @@ const amount = z
   .max(1_000_000_000, 'Amount is too large')
   .refine((value) => Math.round(value * 100) === value * 100, 'At most two decimals');
 
-export const monthQuerySchema = z.object({ month });
+export const monthQuerySchema = z.object({
+  month,
+  /** The currency the month is read in; the school's own when omitted. */
+  currencyId: z.string().uuid().optional(),
+});
 export const generateSchema = z.object({ month });
 export const payrollParamsSchema = z.object({ id: z.string().uuid() });
 
@@ -32,6 +36,8 @@ export const updatePayrollSchema = z
     bonus: amount.optional(),
     deduction: amount.optional(),
     note: z.string().trim().max(300).optional(),
+    /** What the line is paid in, from the catalogue; it can change while the line waits. */
+    currencyId: z.string().uuid().optional(),
     /** Keep the base as the monthly salary of this person, for the months to come. */
     saveAsSalary: z.boolean().optional(),
   })
