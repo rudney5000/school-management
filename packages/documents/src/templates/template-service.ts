@@ -3,6 +3,7 @@ import type { DocumentTypeKey } from '../document-types/define';
 import type { AssetFile } from '../blocks/context';
 import {
   blockAssets,
+  pageAssets,
   assetIdOf,
   LAYOUT_FORMAT,
   SCHOOL_LOGO,
@@ -36,9 +37,10 @@ export async function loadLayoutAssets(
   /** The campus issuing the document: the one whose logo a header may print. */
   subSchoolId?: string | null,
 ) {
-  const parsed = layout as { blocks?: unknown };
+  const parsed = layout as { blocks?: unknown; page?: { background?: string } };
   if (!Array.isArray(parsed?.blocks)) return new Map();
   const ids = new Set<string>();
+  for (const { ref } of pageAssets(parsed)) ids.add(assetIdOf(ref));
   for (const block of parsed.blocks) {
     try {
       for (const { ref } of blockAssets(block)) ids.add(assetIdOf(ref));

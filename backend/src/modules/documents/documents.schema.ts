@@ -120,11 +120,11 @@ export const listOutboxQuerySchema = z.object({
 });
 
 export const assetKindQuerySchema = z.object({
-  kind: z.enum(['logo', 'stamp', 'signature', 'image']).optional(),
+  kind: z.enum(['logo', 'stamp', 'signature', 'image', 'background']).optional(),
   subSchoolId: z.string().uuid().optional(),
 });
 
 export const uploadAssetQuerySchema = z.object({
-  kind: z.enum(['logo', 'stamp', 'signature', 'image']),
+  kind: z.enum(['logo', 'stamp', 'signature', 'image', 'background']),
   subSchoolId: z.string().uuid().optional(),
 });

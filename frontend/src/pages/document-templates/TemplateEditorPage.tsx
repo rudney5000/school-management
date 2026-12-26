@@ -21,6 +21,7 @@ import {
   LayoutTemplate,
   Loader2,
   Palette,
+  PanelTop,
   Redo2,
   Save,
   Settings2,
@@ -77,6 +78,7 @@ import {
 import {
   DEFAULT_MARGINS,
   DEFAULT_THEME,
+  decorOf,
   fieldKeyFor,
   fromEditorDoc,
   LAYOUT_BLOCK,
@@ -86,6 +88,7 @@ import {
   type Font,
   type LayoutBlock,
   type Orientation,
+  type PageDecor,
   type PageSize,
   type TemplateField,
   type TemplateLayout,
@@ -98,6 +101,11 @@ import {
 } from '@features/template-editor/model/blocks';
 import type { VariableInfo } from '@features/template-editor/model/variables';
 import { BlockDialog, hasSettings } from '@features/template-editor/ui/BlockDialog';
+import { PageDecorDialog } from '@features/template-editor/ui/PageDecorDialog';
+import {
+  PageBackdropPreview,
+  PageFooterPreview,
+} from '@features/template-editor/ui/PageDecorPreview';
 import { PreviewContext, type PreviewSettings } from '@features/template-editor/ui/BlockPreview';
 import { FieldDialog, type FieldDraft } from '@features/template-editor/ui/FieldDialog';
 import { FieldNode, FieldsContext } from '@features/template-editor/ui/FieldNode';
@@ -255,6 +263,7 @@ function Toolbar({
   variables,
   onInsertVariable,
   onInsertField,
+  onPageDecor,
 }: {
   editor: Editor;
   font: Font;
@@ -272,6 +281,7 @@ function Toolbar({
   onInsertVariable: (path: string) => void;
   /** Absent for the types filled from the modules (bulletin): they take no typed fields. */
   onInsertField?: () => void;
+  onPageDecor: () => void;
 }) {
   const { t } = useTranslation();
   const state = useEditorState({
@@ -353,6 +363,16 @@ function Toolbar({
         </SelectContent>
       </Select>
       <ColorsMenu colors={colors} onChange={onColors} schoolColor={schoolColor} />
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-8 gap-1.5"
+        title={t('templateEditor.pageDecor.title')}
+        onClick={onPageDecor}
+      >
+        <PanelTop className="size-4" />
+        <span className="hidden sm:inline">{t('templateEditor.pageDecor.button')}</span>
+      </Button>
       <Divider />
       <ToolButton
         label={t('templateEditor.toolbar.bold')}
@@ -525,6 +545,8 @@ export default function TemplateEditorPage() {
     /** Just inserted: a block that cannot stand without its settings is dropped if they are left. */
     fresh?: boolean;
   } | null>(null);
+  const [decor, setDecor] = useState<PageDecor>({});
+  const [decorOpen, setDecorOpen] = useState(false);
   const [menu, setMenu] = useState<MenuTarget>({ kind: 'text' });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -570,8 +592,8 @@ export default function TemplateEditorPage() {
 
   const [size, orientation] = format.split('-') as [PageSize, Orientation];
   const settings = useMemo(
-    () => ({ font, size, orientation, colors }),
-    [font, size, orientation, colors],
+    () => ({ font, size, orientation, colors, decor }),
+    [font, size, orientation, colors, decor],
   );
 
   // Loads the draft once per template, then the editor owns the page.
@@ -589,10 +611,12 @@ export default function TemplateEditorPage() {
         accent: base.theme?.accent ?? DEFAULT_THEME.accent,
         schoolColor: base.theme?.schoolColor === true,
       },
+      decor: decorOf(base),
     };
     setFields(loadedFields);
     setFont(loaded.font);
     setColors(loaded.colors);
+    setDecor(loaded.decor);
     setFormat(`${loaded.size}-${loaded.orientation}`);
     // The draft as the editor writes it back, so opening a template is not a change.
     setSavedJson(JSON.stringify(fromEditorDoc(base, editor.getJSON(), loadedFields, loaded)));
@@ -1005,6 +1029,7 @@ export default function TemplateEditorPage() {
                 variables={variables}
                 onInsertVariable={insertVariable}
                 onInsertField={takesFields ? () => setFieldDialog({ edit: null }) : undefined}
+                onPageDecor={() => setDecorOpen(true)}
               />
             </PreviewContext.Provider>
           </div>
@@ -1044,13 +1069,17 @@ export default function TemplateEditorPage() {
                     fontSize: `${preview.fontSize}pt`,
                   }}
                   className={cn(
-                    'light-surface mx-auto bg-card leading-[1.7] text-neutral-900 shadow-lg',
+                    'light-surface relative mx-auto bg-card leading-[1.7] text-neutral-900 shadow-lg',
                     font === 'NotoSerif'
                       ? "font-['Noto_Serif',Georgia,'Times_New_Roman',serif]"
                       : "font-['Noto_Sans',Arial,sans-serif]",
                   )}
                 >
-                  <EditorContent editor={editor} />
+                  <PageBackdropPreview decor={decor} height={page.height} />
+                  <div className="relative">
+                    <EditorContent editor={editor} />
+                  </div>
+                  <PageFooterPreview decor={decor} height={page.height} margins={margins} />
                 </div>
               </ContextMenuTrigger>
               <ContextMenuContent>
@@ -1147,6 +1176,16 @@ export default function TemplateEditorPage() {
             </ContextMenu>
           </FieldsContext.Provider>
 
+          {decorOpen && (
+            <PageDecorDialog
+              decor={decor}
+              onClose={() => setDecorOpen(false)}
+              onSubmit={(next) => {
+                setDecor(next);
+                setDecorOpen(false);
+              }}
+            />
+          )}
           {blockDialog && (
             <BlockDialog
               block={blockDialog.block}

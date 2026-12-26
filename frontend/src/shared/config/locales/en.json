@@ -1831,11 +1831,38 @@
       "delete": "Delete this image",
       "deleted": "Image deleted",
       "wrongType": "Choose a PNG, JPEG or WebP image.",
-      "tooLarge": "This image is over 4 MB.",
+      "tooLarge": "This image is over 10 MB.",
       "uploadFailed": "Could not send the image",
       "deleteFailed": "Could not delete the image",
       "alt": "School image",
       "scanHint": "The white background of a scan becomes transparent."
+    },
+    "pageDecor": {
+      "title": "Background, frame and footer",
+      "help": "What dresses the page itself, on every page of the PDF.",
+      "background": "Background image",
+      "backgroundHelp": "An image that covers the whole page, behind the text: a diploma, letterhead paper. A tall image in the page format looks best.",
+      "border": "Frame around the page",
+      "borderColor": "Colour",
+      "borderStyle": "Line",
+      "borderWidth": "Thickness (mm)",
+      "borderInset": "Distance from the edge (mm)",
+      "single": "Single",
+      "double": "Double",
+      "colors": {
+        "primary": "Main colour",
+        "accent": "Accent colour",
+        "text": "Black",
+        "muted": "Grey"
+      },
+      "footer": "Footer",
+      "footerHelp": "A line at the bottom of every page. Write {{page}} and {{pages}} for the page number, or a value: \"Printed on {{document.issuedAt|date}}\".",
+      "left": "Left",
+      "center": "Centre",
+      "right": "Right",
+      "footerLine": "Line above",
+      "footerSize": "Size",
+      "button": "Page"
     }
   },
   "issuePage": {

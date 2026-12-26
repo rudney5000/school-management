@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { Header, ImageBlock, InfoGrid, Spacer, TextBlock, Title, Watermark } from '../blocks/basic';
 import { createContext, mm, type AssetFile, type RenderContext } from '../blocks/context';
 import { GradesTable } from '../blocks/GradesTable';
+import { PageBackdrop, PageFooter } from '../blocks/PageDecor';
 import { QrVerify } from '../blocks/QrVerify';
 import { RichText } from '../blocks/RichText';
 import { Signatures } from '../blocks/Signatures';
@@ -79,9 +80,11 @@ function DocumentView({
           color: ctx.colors.text,
         }}
       >
+        <PageBackdrop ctx={ctx} />
         {blocks.map((block, i) => (
           <BlockView key={i} block={block} ctx={ctx} />
         ))}
+        <PageFooter ctx={ctx} />
         {draft && <Watermark text="BROUILLON" opacity={0.12} ctx={ctx} />}
       </Page>
     </Document>

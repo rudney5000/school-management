@@ -2389,11 +2389,38 @@
       "delete": "Longola elilingi oyo",
       "deleted": "Elilingi elongolami",
       "wrongType": "Poná elilingi ya PNG, JPEG to WebP.",
-      "tooLarge": "Elilingi oyo eleki 4 Mo.",
+      "tooLarge": "Elilingi oyo eleki 10 Mo.",
       "uploadFailed": "Tindi ekokaki te",
       "deleteFailed": "Kolongola ekokaki te",
       "alt": "Elilingi ya kelasi",
       "scanHint": "Mbɛlɛ ya scan ekobongwana polele."
+    },
+    "pageDecor": {
+      "title": "Elilingi ya sima, bokɛngɛli mpe nse ya lokasa",
+      "help": "Oyo ebongisaka lokasa moko moko ya PDF.",
+      "background": "Elilingi ya sima",
+      "backgroundHelp": "Elilingi oyo ezipaka lokasa mobimba, sima ya makomi: diplôme, papier ya en-tête. Elilingi molai na format ya lokasa ezali malamu koleka.",
+      "border": "Bokɛngɛli zingazinga ya lokasa",
+      "borderColor": "Langi",
+      "borderStyle": "Milɔngɔ",
+      "borderWidth": "Bonene (mm)",
+      "borderInset": "Ndambo na ngámbo (mm)",
+      "single": "Moko",
+      "double": "Mibale",
+      "colors": {
+        "primary": "Langi monene",
+        "accent": "Langi ya kopesa nguya",
+        "text": "Moindo",
+        "muted": "Gris"
+      },
+      "footer": "Nse ya lokasa",
+      "footerHelp": "Milɔngɔ moko na nse ya lokasa nyonso. Koma {{page}} mpe {{pages}} mpo na nimero ya lokasa.",
+      "left": "Na lobɔkɔ ya mwasi",
+      "center": "Na katikati",
+      "right": "Na lobɔkɔ ya mobali",
+      "footerLine": "Milɔngɔ na likolo",
+      "footerSize": "Monene",
+      "button": "Lokasa"
     }
   },
   "templatesPage": {

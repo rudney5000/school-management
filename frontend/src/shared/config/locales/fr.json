@@ -1825,11 +1825,38 @@
       "delete": "Supprimer cette image",
       "deleted": "Image supprimée",
       "wrongType": "Choisissez une image PNG, JPEG ou WebP.",
-      "tooLarge": "Cette image dépasse 4 Mo.",
+      "tooLarge": "Cette image dépasse 10 Mo.",
       "uploadFailed": "Envoi impossible",
       "deleteFailed": "Suppression impossible",
       "alt": "Image de l’école",
       "scanHint": "Le fond blanc d’un scan devient transparent."
+    },
+    "pageDecor": {
+      "title": "Fond, cadre et pied de page",
+      "help": "Ce qui habille la page elle-même, sur chaque page du PDF.",
+      "background": "Image de fond",
+      "backgroundHelp": "Une image qui couvre toute la page, derrière le texte : un diplôme, un papier à en-tête. Une image en hauteur au format de la page rend le mieux.",
+      "border": "Cadre autour de la page",
+      "borderColor": "Couleur",
+      "borderStyle": "Trait",
+      "borderWidth": "Épaisseur (mm)",
+      "borderInset": "Distance du bord (mm)",
+      "single": "Simple",
+      "double": "Double",
+      "colors": {
+        "primary": "Couleur principale",
+        "accent": "Couleur d’accent",
+        "text": "Noir",
+        "muted": "Gris"
+      },
+      "footer": "Pied de page",
+      "footerHelp": "Une ligne en bas de chaque page. Écrivez {{page}} et {{pages}} pour le numéro de page, ou une donnée : « Imprimé le {{document.issuedAt|date}} ».",
+      "left": "À gauche",
+      "center": "Au centre",
+      "right": "À droite",
+      "footerLine": "Trait au-dessus",
+      "footerSize": "Taille",
+      "button": "Page"
     }
   },
   "issuePage": {

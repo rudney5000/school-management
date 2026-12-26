@@ -122,6 +122,20 @@ describe('the images of a school for its documents', () => {
     expect(res.body.data.height).toBe(300);
   });
 
+  it('keeps a page background as a light JPEG, reduced to what a page prints', async () => {
+    const photo = await sharp({
+      create: { width: 3000, height: 4200, channels: 3, background: '#f4ecd8' },
+    })
+      .jpeg()
+      .toBuffer();
+    const res = await upload(director, 'background', photo, 'image/jpeg').expect(201);
+    expect(res.body.data).toMatchObject({ kind: 'background', width: 1714, height: 2400 });
+    const key = [...files.objects.keys()].find((k) => k.includes(res.body.data.id))!;
+    expect(key.endsWith('.jpg')).toBe(true);
+    const meta = await sharp(Buffer.from(files.objects.get(key)!)).metadata();
+    expect(meta.format).toBe('jpeg');
+  });
+
   it('refuses what is not a picture, an SVG, and a body that is not an image', async () => {
     await upload(director, 'stamp', Buffer.from('not an image'), 'image/png').expect(400);
     await upload(
@@ -210,6 +224,34 @@ describe('the images of a school for its documents', () => {
       const before = await imagesOf(director, template.id);
       const after = await imagesOf(director, template.id, withStamp(asset.id));
       expect(after).toBeGreaterThan(before);
+    });
+
+    it('prints a page background, and keeps it while a template uses it', async () => {
+      const template = await publishedStarter(director);
+      const photo = await sharp({
+        create: { width: 400, height: 560, channels: 3, background: '#fbf6e6' },
+      })
+        .jpeg()
+        .toBuffer();
+      const asset = (await upload(director, 'background', photo, 'image/jpeg').expect(201)).body
+        .data;
+      const layout = {
+        ...bulletinOfficielRdc.layout,
+        page: { ...bulletinOfficielRdc.layout.page, background: `asset:${asset.id}` },
+      };
+
+      const before = await imagesOf(director, template.id);
+      expect(await imagesOf(director, template.id, layout)).toBeGreaterThan(before);
+
+      await request(app)
+        .put(`/api/documents/templates/${template.id}/draft`)
+        .set('Authorization', director)
+        .send({ layout })
+        .expect(200);
+      await request(app)
+        .delete(`/api/documents/assets/${asset.id}`)
+        .set('Authorization', director)
+        .expect(409);
     });
 
     it('refuses a layout that uses the image of another school', async () => {

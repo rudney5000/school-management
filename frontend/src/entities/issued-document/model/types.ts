@@ -195,7 +195,7 @@ export interface DocumentTypeInfo {
 }
 
 /** What an image of the school is used for on a document. */
-export type DocumentAssetKind = 'logo' | 'stamp' | 'signature' | 'image';
+export type DocumentAssetKind = 'logo' | 'stamp' | 'signature' | 'image' | 'background';
 
 /** An image the school uploaded for its documents; the picture itself is fetched apart. */
 export interface DocumentAsset {
