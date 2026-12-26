@@ -2,7 +2,13 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { bearer } from '../setup/auth';
-import { createTenant, createUser, type Tenant } from '../setup/factories';
+import {
+  createClass,
+  createCourse,
+  createTenant,
+  createUser,
+  type Tenant,
+} from '../setup/factories';
 
 const app = createApp();
 
@@ -60,5 +66,53 @@ describe('who writes the subjects of a school', () => {
       .get(`/api/courses?subSchoolId=${tenant.subSchoolId}`)
       .set('Authorization', teacher);
     expect(read.status).toBe(200);
+  });
+
+  it('lets the secretary place a subject in a class, copy a class and take one out, not a teacher', async () => {
+    const [klass, other] = [
+      await createClass(tenant.subSchoolId),
+      await createClass(tenant.subSchoolId),
+    ];
+    const course = await createCourse(tenant.subSchoolId);
+    const query = `?subSchoolId=${tenant.subSchoolId}`;
+    const place = (token: string) =>
+      request(app)
+        .put(`/api/classes/${klass.id}/courses/${course.id}${query}`)
+        .set('Authorization', token)
+        .send({ coefficient: 3 });
+
+    for (const role of ['teacher', 'parent'] as const) {
+      expect((await place(await as(role))).status, role).toBe(403);
+    }
+    const secretary = await as('secretary');
+    expect((await place(secretary)).status).toBe(200);
+    const read = await request(app)
+      .get(`/api/classes/${klass.id}/courses${query}`)
+      .set('Authorization', secretary)
+      .expect(200);
+    expect(read.body.data.courses).toContainEqual(
+      expect.objectContaining({ courseId: course.id, linked: true, coefficient: 3 }),
+    );
+
+    await request(app)
+      .post(`/api/classes/${other.id}/courses/copy${query}`)
+      .set('Authorization', secretary)
+      .send({ fromClassId: klass.id })
+      .expect(200);
+    await request(app)
+      .delete(`/api/classes/${klass.id}/courses/${course.id}${query}`)
+      .set('Authorization', secretary)
+      .expect(204);
+
+    // The classes themselves stay with the direction.
+    await request(app)
+      .patch(`/api/classes/${klass.id}${query}`)
+      .set('Authorization', secretary)
+      .send({ name: 'Volée' })
+      .expect(403);
+    await request(app)
+      .delete(`/api/classes/${klass.id}${query}`)
+      .set('Authorization', secretary)
+      .expect(403);
   });
 });

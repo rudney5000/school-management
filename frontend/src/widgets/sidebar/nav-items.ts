@@ -543,6 +543,7 @@ export const secretaryNav: NavGroup[] = [
     groupKey: 'nav.group.main',
     items: [
       { labelKey: 'nav.dashboard', icon: LayoutDashboard, path: '/sub-schools/$subSchoolId' },
+      { labelKey: 'nav.classes', icon: DoorOpen, path: '/sub-schools/$subSchoolId/classes' },
       { labelKey: 'nav.schedule', icon: CalendarDays, path: '/sub-schools/$subSchoolId/schedules' },
       {
         requires: 'fees',

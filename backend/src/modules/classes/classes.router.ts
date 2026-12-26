@@ -46,21 +46,24 @@ router.get(
 router.post(
   '/:id/courses/copy',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  // The secretariat writes the subjects, so it also places them in a class.
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ params: classParamsSchema, body: copyClassCoursesSchema }),
   controller.courseCopy,
 );
 router.put(
   '/:id/courses/:courseId',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  // The secretariat writes the subjects, so it also places them in a class.
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ params: classCourseParamsSchema, body: setClassCourseSchema }),
   controller.courseSet,
 );
 router.delete(
   '/:id/courses/:courseId',
   authenticate,
-  authorize('admin', 'director', 'super_admin'),
+  // The secretariat writes the subjects, so it also places them in a class.
+  authorize('admin', 'director', 'super_admin', 'secretary'),
   validate({ params: classCourseParamsSchema }),
   controller.courseRemove,
 );
