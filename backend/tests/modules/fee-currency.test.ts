@@ -5,6 +5,7 @@ import { createApp } from '@/app';
 import { db } from '@/db';
 import { countries, currencies, payments } from '@/db/schema';
 import { bearer } from '../setup/auth';
+import { xlsxContent } from '../setup/xlsx';
 import {
   createClass,
   createEnrollment,
@@ -198,5 +199,20 @@ describe('fees in several currencies', () => {
       '$',
       'FC',
     ]);
+
+    // The spreadsheet keeps a row for each currency of the campus, and a total for each.
+    const sheet = await request(app)
+      .get('/api/group/overview/export')
+      .set('Authorization', admin)
+      .buffer(true)
+      .parse((response, done) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => done(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    const { texts, numbers } = xlsxContent(sheet.body as Buffer);
+    expect(texts).toEqual(expect.arrayContaining(['FC', '$']));
+    expect(numbers).toEqual(expect.arrayContaining([100000, 40000, 20]));
   });
 });

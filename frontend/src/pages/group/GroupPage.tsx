@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Network } from 'lucide-react';
+import { Download, Network } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from '@shared/lib';
 import {
+  Button,
   Select,
   SelectContent,
   SelectItem,
@@ -16,7 +18,12 @@ import {
   TableRow,
 } from '@/shared/ui';
 import { formatMoney } from '@entities/fee';
-import { useGroupOverview, type GroupCampus, type GroupFees } from '@entities/group';
+import {
+  useDownloadGroupSheet,
+  useGroupOverview,
+  type GroupCampus,
+  type GroupFees,
+} from '@entities/group';
 import { recentSchoolYears } from '@entities/statistics';
 
 const cell = 'text-right tabular-nums';
@@ -81,10 +88,13 @@ function CampusCard({ campus }: { campus: GroupCampus }) {
 
 /** The campuses of the group side by side, for the administrator of the group. */
 export default function GroupPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const years = useMemo(() => recentSchoolYears(new Date()), []);
   const [year, setYear] = useState(years[0]!);
   const { data, isLoading, isError } = useGroupOverview(year);
+  const download = useDownloadGroupSheet();
+  const exportSheet = () =>
+    download.mutate({ year, locale }, { onError: () => toast.error(t('group.exportFailed')) });
 
   return (
     <div className="min-h-screen bg-secondary/40">
@@ -92,6 +102,14 @@ export default function GroupPage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Network className="size-5 text-muted-foreground" aria-hidden />
           <h1 className="flex-1 text-lg font-bold tracking-tight sm:text-xl">{t('group.title')}</h1>
+          <Button
+            variant="outline"
+            onClick={exportSheet}
+            disabled={!data || data.campuses.length === 0 || download.isPending}
+          >
+            {download.isPending ? <Spinner /> : <Download className="size-4" aria-hidden />}
+            {t('group.export')}
+          </Button>
         </div>
       </header>
 

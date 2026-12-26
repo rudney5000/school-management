@@ -3317,6 +3317,8 @@
       "results": "Mbano ya katikati",
       "fees": "Mbongo ezwami / esengeli",
       "collection": "Pasenti ezwami"
-    }
+    },
+    "export": "Kobimisa na tableur",
+    "exportFailed": "Tokoki te kobimisa lisanga."
   }
 }
