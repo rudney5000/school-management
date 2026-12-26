@@ -93,6 +93,39 @@ const headerLine = z
   })
   .strict();
 
+const panelRow = z.discriminatedUnion('kind', [
+  /** A shaded label and its value: "Absences | 2 jours". */
+  z.object({ kind: z.literal('field'), label: z.string().min(1), value: z.string() }).strict(),
+  z
+    .object({
+      kind: z.literal('text'),
+      text: z.string(),
+      size: z.number().min(5).max(30).optional(),
+      bold: z.boolean().optional(),
+      align: align.optional(),
+    })
+    .strict(),
+  /** An empty square to tick by hand, and its text. */
+  z.object({ kind: z.literal('check'), text: z.string().min(1) }).strict(),
+  /** A word in an oval, such as the mention. */
+  z.object({ kind: z.literal('pill'), text: z.string().min(1) }).strict(),
+]);
+
+export type PanelRow = z.output<typeof panelRow>;
+
+const panelSchema = z
+  .object({
+    title: z.string().optional(),
+    /** `dark` is a strip in the colour of the school with white text, `light` a grey one. */
+    titleStyle: z.enum(['dark', 'light']).default('dark'),
+    logo: assetRef.optional(),
+    /** Share of the line this box takes, next to the others. */
+    width: z.number().min(1).max(10).default(1),
+    rounded: z.boolean().default(false),
+    rows: z.array(panelRow).max(20).default([]),
+  })
+  .strict();
+
 export const blockSchemas = {
   header: z
     .object({
@@ -114,6 +147,10 @@ export const blockSchemas = {
       size: z.number().min(8).max(40).default(16),
       color: color.default('primary'),
       align: align.default('center'),
+      /** `filled` is a box in the colour of the school with white text, `outlined` a ruled one. */
+      box: z.enum(['none', 'filled', 'outlined']).default('none'),
+      /** Text at the right of the box, on the same line as the title ("Année scolaire : 2026-2027"). */
+      aside: z.string().optional(),
     })
     .strict(),
   text: z
@@ -138,6 +175,8 @@ export const blockSchemas = {
       columns: z.number().int().min(1).max(4).default(2),
       /** Light grey background behind the grid. */
       band: z.boolean().default(false),
+      /** `table` rules every row and shades the label cells, as in an identity box. */
+      style: z.enum(['plain', 'table']).default('plain'),
       items: z
         .array(z.object({ label: z.string().min(1), value: z.string() }).strict())
         .min(1)
@@ -183,6 +222,10 @@ export const blockSchemas = {
       type: z.literal('signatures'),
       /** Line printed above the slots, e.g. "Fait à {{school.city}}, le {{document.issuedAt|date}}". */
       place: z.string().optional(),
+      /** Ruled boxes side by side instead of lines: the visa cells of a report card. */
+      boxed: z.boolean().default(false),
+      /** Height of a box, in millimetres, when `boxed`. */
+      height: mm(80).default(28),
       slots: z
         .array(
           z
@@ -191,11 +234,21 @@ export const blockSchemas = {
               name: z.string().optional(),
               signature: assetRef.optional(),
               stamp: assetRef.optional(),
+              /** The verification QR code of the document, in this box. */
+              qr: z.boolean().optional(),
             })
             .strict(),
         )
         .min(1)
         .max(3),
+    })
+    .strict(),
+  panels: z
+    .object({
+      type: z.literal('panels'),
+      /** Space between two boxes, in millimetres. */
+      gap: mm(20).default(3),
+      panels: z.array(panelSchema).min(1).max(3),
     })
     .strict(),
   qrVerify: z
@@ -228,6 +281,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   blockSchemas.spacer,
   blockSchemas.gradesTable,
   blockSchemas.signatures,
+  blockSchemas.panels,
   blockSchemas.qrVerify,
   blockSchemas.watermark,
 ]);
@@ -304,6 +358,7 @@ export function blockTexts(block: Block): Array<{ path: string; text: string }> 
       return [
         { path: 'text', text: block.text },
         ...(block.subtitle ? [{ path: 'subtitle', text: block.subtitle }] : []),
+        ...(block.aside ? [{ path: 'aside', text: block.aside }] : []),
       ];
     case 'text':
       return [{ path: 'text', text: block.text }];
@@ -320,6 +375,19 @@ export function blockTexts(block: Block): Array<{ path: string; text: string }> 
           ...(slot.name ? [{ path: `slots.${i}.name`, text: slot.name }] : []),
         ]),
       ];
+    case 'panels':
+      return block.panels.flatMap((panel, p) => [
+        ...(panel.title ? [{ path: `panels.${p}.title`, text: panel.title }] : []),
+        ...panel.rows.flatMap((row, r) => {
+          const at = `panels.${p}.rows.${r}`;
+          return row.kind === 'field'
+            ? [
+                { path: `${at}.label`, text: row.label },
+                { path: `${at}.value`, text: row.value },
+              ]
+            : [{ path: `${at}.text`, text: row.text }];
+        }),
+      ]);
     case 'qrVerify':
       return block.caption ? [{ path: 'caption', text: block.caption }] : [];
     case 'watermark':
@@ -374,6 +442,10 @@ export function blockAssets(block: Block): Array<{ path: string; ref: string }> 
         ...(slot.signature ? [{ path: `slots.${i}.signature`, ref: slot.signature }] : []),
         ...(slot.stamp ? [{ path: `slots.${i}.stamp`, ref: slot.stamp }] : []),
       ]);
+    case 'panels':
+      return block.panels.flatMap((panel, i) =>
+        panel.logo ? [{ path: `panels.${i}.logo`, ref: panel.logo }] : [],
+      );
     default:
       return [];
   }

@@ -79,6 +79,7 @@ export const payslip = defineDocumentType({
     'image',
     'spacer',
     'signatures',
+    'panels',
     'qrVerify',
     'watermark',
   ],

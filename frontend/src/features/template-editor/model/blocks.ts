@@ -5,6 +5,7 @@ export const INSERTABLE_BLOCKS = [
   'header',
   'title',
   'infoGrid',
+  'panels',
   'image',
   'gradesTable',
   'signatures',
@@ -148,6 +149,51 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
       };
     case 'qrVerify':
       return { type: 'qrVerify', position: 'bottom-left', size: 22 };
+    case 'panels':
+      return bulletin
+        ? {
+            type: 'panels',
+            gap: 3,
+            panels: [
+              {
+                title: 'DÉCISIONS DU CONSEIL DE CLASSE',
+                titleStyle: 'dark',
+                rounded: true,
+                rows: [
+                  { kind: 'field', label: 'Absences', value: '—' },
+                  { kind: 'field', label: 'Retards', value: '—' },
+                  { kind: 'field', label: 'Avertissements', value: '—' },
+                ],
+              },
+              {
+                title: 'MENTION',
+                titleStyle: 'dark',
+                rounded: true,
+                rows: [
+                  { kind: 'field', label: 'Rang', value: '{{rank.position}}/{{rank.of}}' },
+                  { kind: 'pill', text: '{{mention|default:—}}' },
+                ],
+              },
+            ],
+          }
+        : {
+            type: 'panels',
+            gap: 3,
+            panels: [
+              {
+                title: 'TITRE',
+                titleStyle: 'dark',
+                rounded: true,
+                rows: [{ kind: 'field', label: 'Libellé', value: '—' }],
+              },
+              {
+                title: 'TITRE',
+                titleStyle: 'light',
+                rounded: true,
+                rows: [{ kind: 'text', text: 'Texte' }],
+              },
+            ],
+          };
     // No picture yet: the settings open at once and the block is dropped if none is chosen.
     case 'image':
       return { type: 'image', width: 40, align: 'center' };

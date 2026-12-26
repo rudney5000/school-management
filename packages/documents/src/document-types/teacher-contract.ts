@@ -80,6 +80,7 @@ export const teacherContract = defineDocumentType({
     'image',
     'spacer',
     'signatures',
+    'panels',
     'qrVerify',
     'watermark',
   ],

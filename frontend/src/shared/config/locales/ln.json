@@ -2161,7 +2161,12 @@
         "help": "Bankombo mpe motuya na ba colonne : nkombo, kelasi, matricule…",
         "label": "Lokumu",
         "name": "Boyebi ya moyekoli",
-        "value": "Motuya"
+        "value": "Motuya",
+        "style": "Lolenge",
+        "styles": {
+          "plain": "Makomi",
+          "table": "Tableau (ba étiquette ya gris)"
+        }
       },
       "qrVerify": {
         "caption": "Ndimbola",
@@ -2188,7 +2193,10 @@
         "role": "Mosala",
         "slotName": "Nkombo",
         "signature": "Mojó",
-        "stamp": "Cachet"
+        "stamp": "Cachet",
+        "boxed": "Na ba case",
+        "height": "Bosanda ya case (mm)",
+        "qr": "Code QR ya vérification na case oyo"
       },
       "spacer": {
         "height": "Likolo (mm)",
@@ -2205,7 +2213,14 @@
         "help": "Lokumu monene na katikati, na lokumu moke.",
         "name": "Lokumu",
         "subtitle": "Lokumu moke",
-        "text": "Lokumu"
+        "text": "Lokumu",
+        "aside": "Makomi na ngambo ya mobali (milɔngɔ moko)",
+        "box": "Etambwisi",
+        "boxes": {
+          "none": "Ata moko te",
+          "filled": "Etondi (langi ya kelasi)",
+          "outlined": "Milɔngɔ ya libanda"
+        }
       },
       "watermark": {
         "help": "Liloba monene, ya polele, na nsima ya lokasa.",
@@ -2213,6 +2228,30 @@
         "onPage": "Filigrane « {{text}} » na nsima ya lokasa",
         "opacity": "Opacité (%)",
         "text": "Makomi"
+      },
+      "panels": {
+        "name": "Ba case na ngámbo na ngámbo",
+        "help": "Kino ba case 3 na milɔngɔ moko, na titre mpe ba ligne: ba décision ya conseil, mention, ba statistiques…",
+        "gap": "Ndambo kati ya ba case (mm)",
+        "panel": "Case {{number}}",
+        "add": "Bakisa case",
+        "title": "Titre",
+        "titleStyle": "Lolenge ya titre",
+        "styles": {
+          "dark": "Moindo (langi ya kelasi)",
+          "light": "Pembe"
+        },
+        "width": "Bonene",
+        "rounded": "Ba nsonge ya zingazinga",
+        "logo": "Logo na case",
+        "rows": "Ba ligne",
+        "addRow": "Bakisa ligne",
+        "kinds": {
+          "field": "Libellé mpe valeur",
+          "text": "Makomi",
+          "check": "Case ya kotia elembo",
+          "pill": "Liloba na ovale"
+        }
       }
     },
     "field": {

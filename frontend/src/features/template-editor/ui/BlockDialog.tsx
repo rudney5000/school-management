@@ -306,6 +306,22 @@ function TitleForm({ draft, set, variables }: FormProps) {
           onChange={(subtitle) => set({ subtitle: subtitle || undefined })}
         />
       </Row>
+      <Row label={t('templateEditor.blocks.title.aside')}>
+        <VariableInput
+          value={String(draft.aside ?? '')}
+          variables={variables}
+          onChange={(aside) => set({ aside: aside || undefined })}
+        />
+      </Row>
+      <Choice
+        label={t('templateEditor.blocks.title.box')}
+        value={(draft.box as 'none' | 'filled' | 'outlined') ?? 'none'}
+        options={(['none', 'filled', 'outlined'] as const).map((box) => ({
+          value: box,
+          label: t(`templateEditor.blocks.title.boxes.${box}`),
+        }))}
+        onChange={(box) => set({ box: box === 'none' ? undefined : box })}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberInput
           label={t('templateEditor.blockDialog.size')}
@@ -350,6 +366,15 @@ function InfoGridForm({ draft, set, variables }: FormProps) {
   const items = useList<{ label: string; value: string }>(draft, 'items', set);
   return (
     <div className="space-y-4">
+      <Choice
+        label={t('templateEditor.blocks.infoGrid.style')}
+        value={(draft.style as 'plain' | 'table') ?? 'plain'}
+        options={(['plain', 'table'] as const).map((style) => ({
+          value: style,
+          label: t(`templateEditor.blocks.infoGrid.styles.${style}`),
+        }))}
+        onChange={(style) => set({ style: style === 'plain' ? undefined : style })}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberInput
           label={t('templateEditor.blocks.infoGrid.columns')}
@@ -519,11 +544,13 @@ function GradesTableForm({ draft, set }: FormProps) {
 
 function SignaturesForm({ draft, set, variables }: FormProps) {
   const { t } = useTranslation();
-  const slots = useList<{ role: string; name?: string; signature?: string; stamp?: string }>(
-    draft,
-    'slots',
-    set,
-  );
+  const slots = useList<{
+    role: string;
+    name?: string;
+    signature?: string;
+    stamp?: string;
+    qr?: boolean;
+  }>(draft, 'slots', set);
   return (
     <div className="space-y-4">
       <Row label={t('templateEditor.blocks.signatures.place')}>
@@ -533,6 +560,22 @@ function SignaturesForm({ draft, set, variables }: FormProps) {
           onChange={(place) => set({ place: place || undefined })}
         />
       </Row>
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <Check
+          checked={draft.boxed === true}
+          onChange={(boxed) => set({ boxed: boxed || undefined })}
+          label={t('templateEditor.blocks.signatures.boxed')}
+        />
+        {draft.boxed === true && (
+          <NumberInput
+            label={t('templateEditor.blocks.signatures.height')}
+            value={(draft.height as number | undefined) ?? 28}
+            min={10}
+            max={80}
+            onChange={(height) => set({ height })}
+          />
+        )}
+      </div>
       <div className="space-y-3">
         <div className="grid grid-cols-[1fr_1fr_6.5rem] gap-2 text-xs font-medium text-muted-foreground">
           <span>{t('templateEditor.blocks.signatures.role')}</span>
@@ -558,6 +601,13 @@ function SignaturesForm({ draft, set, variables }: FormProps) {
                 onRemove={slots.remove}
               />
             </div>
+            {draft.boxed === true && (
+              <Check
+                checked={slot.qr === true}
+                onChange={(qr) => slots.change(i, { qr: qr || undefined })}
+                label={t('templateEditor.blocks.signatures.qr')}
+              />
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <AssetPicker
                 kind="signature"
@@ -619,6 +669,237 @@ function ImageForm({ draft, set }: FormProps) {
           onChange={(align) => set({ align })}
         />
       </div>
+    </div>
+  );
+}
+
+type PanelRowDraft = {
+  kind: 'field' | 'text' | 'check' | 'pill';
+  label?: string;
+  value?: string;
+  text?: string;
+  size?: number;
+  bold?: boolean;
+  align?: 'left' | 'center' | 'right';
+};
+
+type PanelDraft = {
+  title?: string;
+  titleStyle?: 'dark' | 'light';
+  logo?: string;
+  width?: number;
+  rounded?: boolean;
+  rows?: PanelRowDraft[];
+};
+
+const ROW_KINDS = ['field', 'text', 'check', 'pill'] as const;
+
+const newRow = (kind: PanelRowDraft['kind']): PanelRowDraft =>
+  kind === 'field' ? { kind, label: 'Libellé', value: '—' } : { kind, text: 'Texte' };
+
+function PanelRows({
+  rows,
+  onChange,
+  variables,
+}: {
+  rows: PanelRowDraft[];
+  onChange: (rows: PanelRowDraft[]) => void;
+  variables: VariableInfo[];
+}) {
+  const { t } = useTranslation();
+  const change = (index: number, patch: Partial<PanelRowDraft>) =>
+    onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  return (
+    <div className="space-y-2">
+      <Label>{t('templateEditor.blocks.panels.rows')}</Label>
+      {rows.map((row, i) => (
+        <div key={i} className="space-y-2 rounded-md bg-muted/40 p-2">
+          <div className="flex items-center gap-2">
+            <Select
+              value={row.kind}
+              onValueChange={(kind) => change(i, newRow(kind as PanelRowDraft['kind']))}
+            >
+              <SelectTrigger className="h-8 w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ROW_KINDS.map((kind) => (
+                  <SelectItem key={kind} value={kind}>
+                    {t(`templateEditor.blocks.panels.kinds.${kind}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div className="ml-auto">
+              <RowActions
+                index={i}
+                count={rows.length}
+                min={0}
+                onMove={(from, to) => onChange(moved(rows, from, to))}
+                onRemove={(index) => onChange(rows.filter((_, j) => j !== index))}
+              />
+            </div>
+          </div>
+          {row.kind === 'field' ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <VariableInput
+                value={row.label ?? ''}
+                variables={variables}
+                onChange={(label) => change(i, { label })}
+              />
+              <VariableInput
+                value={row.value ?? ''}
+                variables={variables}
+                onChange={(value) => change(i, { value })}
+              />
+            </div>
+          ) : (
+            <VariableInput
+              value={row.text ?? ''}
+              variables={variables}
+              onChange={(text) => change(i, { text })}
+            />
+          )}
+          {row.kind === 'text' && (
+            <div className="flex flex-wrap items-center gap-4">
+              <Check
+                checked={row.bold === true}
+                onChange={(bold) => change(i, { bold: bold || undefined })}
+                label={t('templateEditor.toolbar.bold')}
+              />
+              <Input
+                type="number"
+                min={5}
+                max={30}
+                step={0.5}
+                className="h-8 w-20"
+                title={t('templateEditor.blockDialog.size')}
+                value={row.size ?? ''}
+                placeholder="10"
+                onChange={(e) =>
+                  change(i, { size: e.target.value === '' ? undefined : Number(e.target.value) })
+                }
+              />
+              <Select
+                value={row.align ?? 'left'}
+                onValueChange={(align) =>
+                  change(i, { align: align === 'left' ? undefined : (align as 'center' | 'right') })
+                }
+              >
+                <SelectTrigger className="h-8 w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ALIGNS.map((a) => (
+                    <SelectItem key={a} value={a}>
+                      {t(`templateEditor.blockDialog.aligns.${a}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+      ))}
+      {rows.length < 20 && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => onChange([...rows, newRow('field')])}
+        >
+          <Plus className="mr-1 size-4" />
+          {t('templateEditor.blocks.panels.addRow')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function PanelsForm({ draft, set, variables }: FormProps) {
+  const { t } = useTranslation();
+  const panels = useList<PanelDraft>(draft, 'panels', set);
+  return (
+    <div className="space-y-4">
+      <NumberInput
+        label={t('templateEditor.blocks.panels.gap')}
+        value={(draft.gap as number | undefined) ?? 3}
+        min={0}
+        max={20}
+        onChange={(gap) => set({ gap })}
+      />
+      {panels.list.map((panel, i) => (
+        <div key={i} className="space-y-3 rounded-lg border p-3">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">
+              {t('templateEditor.blocks.panels.panel', { number: i + 1 })}
+            </p>
+            <RowActions
+              index={i}
+              count={panels.list.length}
+              onMove={panels.move}
+              onRemove={panels.remove}
+            />
+          </div>
+          <Row label={t('templateEditor.blocks.panels.title')}>
+            <VariableInput
+              value={panel.title ?? ''}
+              variables={variables}
+              onChange={(title) => panels.change(i, { title: title || undefined })}
+            />
+          </Row>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Choice
+              label={t('templateEditor.blocks.panels.titleStyle')}
+              value={panel.titleStyle ?? 'dark'}
+              options={(['dark', 'light'] as const).map((style) => ({
+                value: style,
+                label: t(`templateEditor.blocks.panels.styles.${style}`),
+              }))}
+              onChange={(titleStyle) => panels.change(i, { titleStyle })}
+            />
+            <NumberInput
+              label={t('templateEditor.blocks.panels.width')}
+              value={panel.width ?? 1}
+              min={1}
+              max={10}
+              step={0.5}
+              onChange={(width) => panels.change(i, { width })}
+            />
+            <div className="flex items-end pb-2">
+              <Check
+                checked={panel.rounded === true}
+                onChange={(rounded) => panels.change(i, { rounded: rounded || undefined })}
+                label={t('templateEditor.blocks.panels.rounded')}
+              />
+            </div>
+          </div>
+          <AssetPicker
+            kind="logo"
+            label={t('templateEditor.blocks.panels.logo')}
+            value={panel.logo}
+            onChange={(logo) => panels.change(i, { logo })}
+          />
+          <PanelRows
+            rows={panel.rows ?? []}
+            variables={variables}
+            onChange={(rows) => panels.change(i, { rows })}
+          />
+        </div>
+      ))}
+      {panels.list.length < 3 && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            panels.add({ title: 'TITRE', titleStyle: 'dark', rows: [newRow('field')] })
+          }
+        >
+          <Plus className="mr-1 size-4" />
+          {t('templateEditor.blocks.panels.add')}
+        </Button>
+      )}
     </div>
   );
 }
@@ -704,6 +985,7 @@ const FORMS: Record<string, (props: FormProps) => ReactNode> = {
   infoGrid: InfoGridForm,
   gradesTable: GradesTableForm,
   signatures: SignaturesForm,
+  panels: PanelsForm,
   image: ImageForm,
   qrVerify: QrForm,
   spacer: SpacerForm,
