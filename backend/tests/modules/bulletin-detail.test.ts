@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { classCourses, courses, grades, studentAttendances } from '@/db/schema';
+import { classCourses, courses, enrollments, grades, studentAttendances } from '@/db/schema';
 import { BulletinCollector } from '@/modules/documents/collectors/bulletin.collector';
 import {
   classResults,
@@ -167,6 +167,10 @@ describe('the bulletin read from the grades of a class', () => {
     expect(first.classStats).toEqual({ size: 3, average: 12, min: 8, max: 17 });
     expect(first.attendance).toEqual({ absences: 2, lates: 1 });
     expect(first.class.size).toBe(3);
+
+    // A class whose enrolments have ended still has a size to print: the students it graded.
+    await db.delete(enrollments).where(eq(enrollments.classId, klass.id));
+    expect((await collect(a.id)).class.size).toBe(3);
     expect(first.student).toMatchObject({
       lastName: a.lastName.toUpperCase(),
       firstName: a.firstName,

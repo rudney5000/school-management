@@ -107,7 +107,7 @@ function RuledGradesTable({ block, ctx }: { block: BlockOf<'gradesTable'>; ctx: 
   const light = block.headerStyle === 'light';
   const cell = (column: Column, i: number) => ({
     ...columnStyle(column),
-    paddingVertical: 3,
+    paddingVertical: 2,
     paddingHorizontal: 4,
     ...(i > 0 ? { borderLeft: rule } : {}),
   });

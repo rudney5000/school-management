@@ -1715,7 +1715,8 @@
           "text": "Text",
           "check": "Tick box",
           "pill": "Word in an oval"
-        }
+        },
+        "schoolLogo": "Logo of the school issuing the document"
       }
     },
     "variableGroups": {
@@ -1918,6 +1919,12 @@
       "footerLine": "Line above",
       "footerSize": "Size",
       "button": "Page"
+    },
+    "starters": {
+      "title": "Starting model",
+      "confirmTitle": "Replace the page?",
+      "confirmHelp": "The page will be replaced by \"{{name}}\". Nothing is saved until you click Save; to go back, leave without saving.",
+      "apply": "Replace the page"
     }
   },
   "issuePage": {

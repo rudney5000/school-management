@@ -28,6 +28,13 @@ export class DocumentTemplateApi extends ApiWrapper {
     return this.handleRequest<TemplateStarter[]>(this._baseApi.get('/documents/starters'));
   }
 
+  /** One starter with its layout, to apply to a template being edited. */
+  starter(key: string) {
+    return this.handleRequest<TemplateStarter & { layout: Record<string, unknown> }>(
+      this._baseApi.get(`/documents/starters/${encodeURIComponent(key)}`),
+    );
+  }
+
   /** `subSchoolId` names the group through one of its sub-schools. */
   list(subSchoolId: string) {
     return this.handleRequest<DocumentTemplate[]>(

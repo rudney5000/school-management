@@ -119,6 +119,8 @@ const panelSchema = z
     /** `dark` is a strip in the colour of the school with white text, `light` a grey one. */
     titleStyle: z.enum(['dark', 'light']).default('dark'),
     logo: assetRef.optional(),
+    /** The logo of the campus issuing the document, wherever it is printed. */
+    schoolLogo: z.boolean().optional(),
     /** Share of the line this box takes, next to the others. */
     width: z.number().min(1).max(10).default(1),
     rounded: z.boolean().default(false),
@@ -503,10 +505,15 @@ export function usesSchoolLogo(layout: unknown): boolean {
   const blocks = (layout as { blocks?: unknown })?.blocks;
   return (
     Array.isArray(blocks) &&
-    blocks.some(
-      (block) =>
-        (block as { type?: unknown })?.type === 'header' &&
-        (block as { schoolLogo?: unknown }).schoolLogo === true,
-    )
+    blocks.some((block) => {
+      const type = (block as { type?: unknown })?.type;
+      if (type === 'header') return (block as { schoolLogo?: unknown }).schoolLogo === true;
+      if (type !== 'panels') return false;
+      const panels = (block as { panels?: unknown }).panels;
+      return (
+        Array.isArray(panels) &&
+        panels.some((panel) => (panel as { schoolLogo?: unknown })?.schoolLogo === true)
+      );
+    })
   );
 }

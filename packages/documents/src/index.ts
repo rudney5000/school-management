@@ -39,7 +39,11 @@ export {
 export { renderDocument, type RenderInput, type PdfRenderer } from './engine/render';
 export type { AssetFile } from './blocks/context';
 export {
+  ALL_STARTERS,
+  OFFERED_STARTERS,
   STARTERS,
+  bulletinDetailleCd,
+  bulletinDetailleCg,
   bulletinOfficielRdc,
   enrollmentFiche,
   teacherContractStarter,

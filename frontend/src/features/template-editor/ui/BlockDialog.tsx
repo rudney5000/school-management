@@ -738,6 +738,7 @@ type PanelDraft = {
   title?: string;
   titleStyle?: 'dark' | 'light';
   logo?: string;
+  schoolLogo?: boolean;
   width?: number;
   rounded?: boolean;
   rows?: PanelRowDraft[];
@@ -925,6 +926,11 @@ function PanelsForm({ draft, set, variables }: FormProps) {
               />
             </div>
           </div>
+          <Check
+            checked={panel.schoolLogo === true}
+            onChange={(schoolLogo) => panels.change(i, { schoolLogo: schoolLogo || undefined })}
+            label={t('templateEditor.blocks.panels.schoolLogo')}
+          />
           <AssetPicker
             kind="logo"
             label={t('templateEditor.blocks.panels.logo')}

@@ -19,6 +19,7 @@ import {
   moveTemplateSchema,
   renameSchema,
   idParamsSchema,
+  starterParamsSchema,
   issueSchema,
   previewIssueSchema,
   listIssuedQuerySchema,
@@ -69,6 +70,12 @@ router.get('/mine', family, controller.listMine);
 router.get('/mine/:id/pdf', family, byId, controller.downloadMine);
 
 router.get('/starters', staff, controller.listStarters);
+router.get(
+  '/starters/:key',
+  staff,
+  validate({ params: starterParamsSchema }),
+  controller.getStarter,
+);
 // The school and the signer, shown while the document is being filled.
 router.get('/context', staffOrTreasurer, controller.context);
 // What the student record can fill in a document's fields.

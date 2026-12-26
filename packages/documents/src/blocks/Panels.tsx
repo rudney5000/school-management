@@ -17,14 +17,14 @@ function Row({ row, ctx, last }: { row: PanelRow; ctx: RenderContext; last: bool
               flex: 1,
               fontWeight: 'bold',
               backgroundColor: ctx.colors.rowAlt,
-              paddingVertical: 2.5,
+              paddingVertical: 1.5,
               paddingHorizontal: 5,
               borderRight: `0.5pt solid ${ctx.colors.border}`,
             }}
           >
             {ctx.t(row.label)}
           </Text>
-          <Text style={{ flex: 1, paddingVertical: 2.5, paddingHorizontal: 5 }}>
+          <Text style={{ flex: 1, paddingVertical: 1.5, paddingHorizontal: 5 }}>
             {ctx.t(row.value)}
           </Text>
         </View>
@@ -85,7 +85,7 @@ function Row({ row, ctx, last }: { row: PanelRow; ctx: RenderContext; last: bool
 }
 
 function PanelBox({ panel, ctx }: { panel: Panel; ctx: RenderContext }) {
-  const logo = panel.logo ? ctx.asset(panel.logo) : undefined;
+  const logo = panel.logo ? ctx.asset(panel.logo) : panel.schoolLogo ? ctx.schoolLogo() : undefined;
   const dark = panel.titleStyle === 'dark';
   return (
     <View
