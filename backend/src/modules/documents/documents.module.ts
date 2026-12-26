@@ -1,4 +1,9 @@
-import { createDocuments, type Documents, type DocumentsConfig } from '@school-hub/documents';
+import {
+  createDocuments,
+  type Documents,
+  type DocumentsConfig,
+  type FileStore,
+} from '@school-hub/documents';
 import { AppError } from '@/shared/errors/app-error';
 import { DrizzleAssetStore } from './adapters/drizzle-asset-store';
 import { DrizzleFolderStore } from './adapters/drizzle-folder-store';
@@ -63,6 +68,11 @@ export function getDocuments(): BackendDocuments {
     verifyBaseUrl,
   });
   return documents;
+}
+
+/** The store the documents engine reads its images from and writes its PDFs to. */
+export function documentFiles(): FileStore {
+  return overrides.files ?? new S3FileStore();
 }
 
 /** Tests replace S3 or the clock; the next getDocuments() call rebuilds with them. */

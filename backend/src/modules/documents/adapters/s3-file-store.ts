@@ -9,6 +9,10 @@ export class S3FileStore implements FileStore {
     return storage.put(key, bytes, mime);
   }
 
+  delete(key: string) {
+    return storage.delete(key);
+  }
+
   async get(key: string) {
     try {
       return await storage.get(key);

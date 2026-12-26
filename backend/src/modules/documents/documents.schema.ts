@@ -118,3 +118,13 @@ export const listOutboxQuerySchema = z.object({
   issuedDocumentId: z.string().uuid().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
+
+export const assetKindQuerySchema = z.object({
+  kind: z.enum(['logo', 'stamp', 'signature', 'image']).optional(),
+  subSchoolId: z.string().uuid().optional(),
+});
+
+export const uploadAssetQuerySchema = z.object({
+  kind: z.enum(['logo', 'stamp', 'signature', 'image']),
+  subSchoolId: z.string().uuid().optional(),
+});

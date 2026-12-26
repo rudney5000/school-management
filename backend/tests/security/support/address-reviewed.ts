@@ -117,6 +117,8 @@ export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
   ['PUT /api/sub-schools/:id/theme', 'elsewhere', 'foreign-addressed-ids-money.test.ts'],
   ['GET /api/sub-schools/', 'elsewhere', 'foreign-addressed-ids-money.test.ts'],
 
+  ['GET /api/documents/assets/:id/content', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
+  ['DELETE /api/documents/assets/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['DELETE /api/documents/folders/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['PATCH /api/documents/folders/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['POST /api/documents/folders/:id/move', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],

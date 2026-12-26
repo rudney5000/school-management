@@ -187,6 +187,8 @@ export interface IssuedDocumentStore<Tx extends IssuingTx = IssuingTx> {
 export interface FileStore {
   put(key: string, bytes: Uint8Array, mime: string): Promise<void>;
   get(key: string): Promise<Uint8Array>;
+  /** Removes a file nobody refers to any more (an image the school deleted). */
+  delete?(key: string): Promise<void>;
 }
 
 /** Images of a school (logo, stamp, signature, background), stored in template_assets. */

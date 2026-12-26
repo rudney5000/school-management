@@ -1557,7 +1557,8 @@
         "band": "Bandeau de couleur",
         "lines": "Lignes",
         "addLine": "Ajouter une ligne",
-        "schoolLogo": "Logo de l'école"
+        "schoolLogo": "Logo de l'école",
+        "logo": "Image du logo"
       },
       "title": {
         "name": "Titre",
@@ -1604,7 +1605,9 @@
         "place": "Lieu et date",
         "role": "Fonction",
         "add": "Ajouter une signature",
-        "slotName": "Nom"
+        "slotName": "Nom",
+        "signature": "Signature",
+        "stamp": "Tampon"
       },
       "qrVerify": {
         "name": "QR de vérification",
@@ -1637,7 +1640,8 @@
       },
       "image": {
         "name": "Image",
-        "help": "Une image envoyée par l’école."
+        "help": "Une image envoyée par l’école.",
+        "width": "Largeur (mm)"
       }
     },
     "variableGroups": {
@@ -1796,6 +1800,23 @@
       "current": "Couleur de l'école",
       "primary": "Couleur principale",
       "accent": "Couleur d'accent"
+    },
+    "assets": {
+      "choose": "Choisir une image",
+      "upload": "Téléverser",
+      "uploading": "Envoi…",
+      "clear": "Retirer",
+      "none": "Aucune image",
+      "library": "Images de l’école",
+      "empty": "Aucune image envoyée pour l’instant.",
+      "delete": "Supprimer cette image",
+      "deleted": "Image supprimée",
+      "wrongType": "Choisissez une image PNG, JPEG ou WebP.",
+      "tooLarge": "Cette image dépasse 4 Mo.",
+      "uploadFailed": "Envoi impossible",
+      "deleteFailed": "Suppression impossible",
+      "alt": "Image de l’école",
+      "scanHint": "Le fond blanc d’un scan devient transparent."
     }
   },
   "issuePage": {

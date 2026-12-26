@@ -20,6 +20,9 @@ export class MemoryFiles implements FileStore {
     if (!bytes) throw new Error(`No object ${key}`);
     return bytes;
   }
+  async delete(key: string) {
+    this.objects.delete(key);
+  }
 }
 
 export async function directorOf(tenant: Tenant) {

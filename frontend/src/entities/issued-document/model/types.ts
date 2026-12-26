@@ -193,3 +193,16 @@ export interface DocumentTypeInfo {
   /** Data the previews are drawn with. */
   sample: Record<string, unknown>;
 }
+
+/** What an image of the school is used for on a document. */
+export type DocumentAssetKind = 'logo' | 'stamp' | 'signature' | 'image';
+
+/** An image the school uploaded for its documents; the picture itself is fetched apart. */
+export interface DocumentAsset {
+  id: string;
+  kind: DocumentAssetKind;
+  width: number | null;
+  height: number | null;
+  sizeBytes: number;
+  createdAt: string;
+}

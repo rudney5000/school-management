@@ -1,13 +1,11 @@
 import type { LayoutBlock } from './layout';
 
-/**
- * Blocks the "Insert" menu offers, in menu order. Images need an uploaded
- * file, which the editor cannot pick yet, so they are left out.
- */
+/** Blocks the "Insert" menu offers, in menu order. */
 export const INSERTABLE_BLOCKS = [
   'header',
   'title',
   'infoGrid',
+  'image',
   'gradesTable',
   'signatures',
   'qrVerify',
@@ -150,6 +148,9 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
       };
     case 'qrVerify':
       return { type: 'qrVerify', position: 'bottom-left', size: 22 };
+    // No picture yet: the settings open at once and the block is dropped if none is chosen.
+    case 'image':
+      return { type: 'image', width: 40, align: 'center' };
     case 'spacer':
       return { type: 'spacer', height: 6 };
     case 'watermark':

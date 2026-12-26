@@ -4,3 +4,5 @@ export * from './lib/useDocumentVerification';
 export * from './lib/useIssuedDocuments';
 export * from './lib/useDocumentTemplates';
 export * from './model/types';
+export * from './api/document-asset.api';
+export * from './lib/useDocumentAssets';

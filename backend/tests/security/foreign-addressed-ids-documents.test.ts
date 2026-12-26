@@ -1,4 +1,5 @@
 import request from 'supertest';
+import sharp from 'sharp';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { configureDocuments } from '@/modules/documents/documents.module';
@@ -59,6 +60,16 @@ describe('the documents of another school, by their id', () => {
       .set('Authorization', owner)
       .send({ documentType: 'bulletin', steps: [] })
       .expect(201);
+    const stamp = await request(app)
+      .post('/api/documents/assets?kind=stamp')
+      .set('Authorization', owner)
+      .set('Content-Type', 'image/png')
+      .send(
+        await sharp({ create: { width: 40, height: 40, channels: 3, background: '#cc3333' } })
+          .png()
+          .toBuffer(),
+      )
+      .expect(201);
     const data = await classWithGrades(theirs);
     const issued = await request(app)
       .post('/api/documents/issued')
@@ -71,6 +82,7 @@ describe('the documents of another school, by their id', () => {
       folder: folder.body.data.id,
       policy: policy.body.data.id,
       issued: issued.body.data.id,
+      asset: stamp.body.data.id,
       student: data.students[0]!.id,
     };
   });
@@ -80,6 +92,7 @@ describe('the documents of another school, by their id', () => {
   const reads = [
     '/api/documents/templates/{template}',
     '/api/documents/templates/{template}/versions',
+    '/api/documents/assets/{asset}/content',
     '/api/documents/policies/{policy}',
     '/api/documents/policies/{policy}/versions',
     '/api/documents/issued/{issued}',
@@ -137,6 +150,7 @@ describe('the documents of another school, by their id', () => {
     ['patch', '/api/documents/folders/{folder}', { name: 'Volé' }],
     ['post', '/api/documents/folders/{folder}/move', { parentId: null, index: 0 }],
     ['delete', '/api/documents/folders/{folder}'],
+    ['delete', '/api/documents/assets/{asset}'],
     ['put', '/api/documents/policies/{policy}/draft', { steps: [] }],
     ['post', '/api/documents/policies/{policy}/publish', { note: 'x' }],
     ['post', '/api/documents/policies/{policy}/activate', { version: 1 }],
@@ -162,6 +176,8 @@ describe('the documents of another school, by their id', () => {
     expect(
       (await call('get', fill('/api/documents/issued/{issued}'), owner)).body.data.status,
     ).toBe('issued');
+    // The image is still there for its school.
+    await call('get', fill('/api/documents/assets/{asset}/content'), owner).expect(200);
   });
 
   it('keeps a teacher of the owning school out of the changes too', async () => {

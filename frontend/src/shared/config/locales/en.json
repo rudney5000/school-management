@@ -1563,7 +1563,8 @@
         "band": "Coloured band",
         "lines": "Lines",
         "addLine": "Add a line",
-        "schoolLogo": "School logo"
+        "schoolLogo": "School logo",
+        "logo": "Logo image"
       },
       "title": {
         "name": "Title",
@@ -1610,7 +1611,9 @@
         "place": "Place and date",
         "role": "Role",
         "add": "Add a signature",
-        "slotName": "Name"
+        "slotName": "Name",
+        "signature": "Signature",
+        "stamp": "Stamp"
       },
       "qrVerify": {
         "name": "Verification QR",
@@ -1643,7 +1646,8 @@
       },
       "image": {
         "name": "Image",
-        "help": "An image uploaded by the school."
+        "help": "An image uploaded by the school.",
+        "width": "Width (mm)"
       }
     },
     "variableGroups": {
@@ -1802,6 +1806,23 @@
       "current": "School colour",
       "primary": "Main colour",
       "accent": "Accent colour"
+    },
+    "assets": {
+      "choose": "Choose an image",
+      "upload": "Upload",
+      "uploading": "Sending…",
+      "clear": "Remove",
+      "none": "No image",
+      "library": "School images",
+      "empty": "No image uploaded yet.",
+      "delete": "Delete this image",
+      "deleted": "Image deleted",
+      "wrongType": "Choose a PNG, JPEG or WebP image.",
+      "tooLarge": "This image is over 4 MB.",
+      "uploadFailed": "Could not send the image",
+      "deleteFailed": "Could not delete the image",
+      "alt": "School image",
+      "scanHint": "The white background of a scan becomes transparent."
     }
   },
   "issuePage": {

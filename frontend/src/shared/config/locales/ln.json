@@ -2133,11 +2133,13 @@
         "help": "Nkombo ya eteyelo mpe makambo ya leta, na likolo ya lokasa.",
         "lines": "Ba molɔngɔ",
         "name": "En-tête",
-        "schoolLogo": "Logo ya eteyelo"
+        "schoolLogo": "Logo ya eteyelo",
+        "logo": "Elilingi ya logo"
       },
       "image": {
         "help": "Elilingi etindami na eteyelo.",
-        "name": "Elilingi"
+        "name": "Elilingi",
+        "width": "Monene (mm)"
       },
       "infoGrid": {
         "add": "Bakisa molɔngɔ",
@@ -2171,7 +2173,9 @@
         "name": "Bilembo",
         "place": "Esika mpe mokolo",
         "role": "Mosala",
-        "slotName": "Nkombo"
+        "slotName": "Nkombo",
+        "signature": "Mojó",
+        "stamp": "Cachet"
       },
       "spacer": {
         "height": "Likolo (mm)",
@@ -2360,6 +2364,23 @@
       "current": "Langi ya eteyelo",
       "primary": "Langi monene",
       "accent": "Langi ya kopesa nkona"
+    },
+    "assets": {
+      "choose": "Poná elilingi",
+      "upload": "Tinda",
+      "uploading": "Ezali kotinda…",
+      "clear": "Longola",
+      "none": "Elilingi moko te",
+      "library": "Bilili ya kelasi",
+      "empty": "Elilingi moko te etindami naino.",
+      "delete": "Longola elilingi oyo",
+      "deleted": "Elilingi elongolami",
+      "wrongType": "Poná elilingi ya PNG, JPEG to WebP.",
+      "tooLarge": "Elilingi oyo eleki 4 Mo.",
+      "uploadFailed": "Tindi ekokaki te",
+      "deleteFailed": "Kolongola ekokaki te",
+      "alt": "Elilingi ya kelasi",
+      "scanHint": "Mbɛlɛ ya scan ekobongwana polele."
     }
   },
   "templatesPage": {
