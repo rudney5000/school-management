@@ -30,8 +30,10 @@ export {
 } from './engine/variables';
 export { numberToWords, type WordsLocale } from './engine/number-words';
 export {
+  listsOf,
   validateLayout,
   variablesOf,
+  type ListInfo,
   type ValidateOptions,
   type ValidationResult,
   type VariableInfo,

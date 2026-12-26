@@ -185,9 +185,16 @@ export interface TemplateLibrary {
 }
 
 /** What a template of a type may contain (GET /documents/types/:type). */
+export interface DocumentList {
+  path: string;
+  fields: Array<{ path: string; kind: 'text' | 'number' | 'date'; nullable: boolean }>;
+}
+
 export interface DocumentTypeInfo {
   key: IssuedDocumentType;
   variables: Array<{ path: string; kind: 'text' | 'number' | 'date'; nullable: boolean }>;
+  /** The lists of the document a table can be built on, with the values of their rows. */
+  lists: DocumentList[];
   blocks: string[];
   requiredBlocks: string[];
   /** Data the previews are drawn with. */

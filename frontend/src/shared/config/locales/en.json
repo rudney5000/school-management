@@ -1717,6 +1717,28 @@
           "pill": "Word in an oval"
         },
         "schoolLogo": "Logo of the school issuing the document"
+      },
+      "table": {
+        "name": "Free table",
+        "help": "A table whose rows come from a list of the document: the grades of a report card, the classes of a summary…",
+        "source": "List shown",
+        "columns": "Columns",
+        "addColumn": "Add a column",
+        "format": "Formatting",
+        "formatHelp": "Formatting: number, money:FC, date, upper, or several separated by \"|\", for example number|default:—.",
+        "width": "Relative width",
+        "groups": "Headings covering several columns",
+        "groupsHelp": "A band above the headings, from left to right: each heading covers the number of columns given.",
+        "addGroup": "Add a heading",
+        "span": "Columns covered",
+        "total": "Total row (path of an object of the document)",
+        "emptyText": "Text if the list is empty",
+        "bordered": "Ruled cells",
+        "headerStyle": "Head",
+        "headerStyles": {
+          "light": "Light grey",
+          "primary": "School colour"
+        }
       }
     },
     "variableGroups": {

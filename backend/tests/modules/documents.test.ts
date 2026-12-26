@@ -171,6 +171,14 @@ describe('documents: templates and issuing', () => {
       kind: 'text',
       nullable: false,
     });
+    // The list of grades is what a table can be built on, with the values of its rows.
+    expect(type.body.data.lists).toContainEqual({
+      path: 'rows',
+      fields: expect.arrayContaining([
+        { path: 'course', kind: 'text', nullable: false },
+        { path: 'score', kind: 'number', nullable: true },
+      ]),
+    });
 
     const res = await request(app)
       .post(`/api/documents/templates/${template.id}/preview`)

@@ -5,6 +5,7 @@ import {
   DocumentError,
   getDocumentType,
   ALL_STARTERS,
+  listsOf,
   variablesOf,
   type Actor,
   type IssuedDocument,
@@ -205,6 +206,8 @@ export class DocumentsController {
     respond(res, {
       key: type.key,
       variables: variablesOf(type),
+      // The lists a table can be built on, with the values of their rows.
+      lists: listsOf(type),
       blocks: type.blocks,
       requiredBlocks: type.requiredBlocks,
       sample: type.sample,
