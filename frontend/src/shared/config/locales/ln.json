@@ -3127,7 +3127,19 @@
       "repeat": "Azongeli mobu",
       "excluded": "Abengani",
       "redirected": "Atindami na esika mosusu"
-    }
+    },
+    "distinction": "Lokumu ya trimestre",
+    "distinctions": {
+      "honour": "Tableau d’honneur",
+      "honourEncouragement": "Tableau d’honneur + Encouragements",
+      "honourCongratulations": "Tableau d’honneur + Félicitations"
+    },
+    "conduct": "Bizaleli ya trimestre",
+    "warnings": "Ba avertissement",
+    "reprimands": "Ba blâme ya bizaleli",
+    "exclusionDays": "Kobenga libanda (mikolo)",
+    "remarkNeedsDecision": "Remarque esengi décision.",
+    "conductOnly": "Bizaleli ekomami"
   },
   "photo": {
     "choose": "Bakisa foto",

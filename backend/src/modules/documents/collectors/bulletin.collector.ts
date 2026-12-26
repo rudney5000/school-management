@@ -206,8 +206,15 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         })),
       ),
       mention: mentionOf(percentOf(lines, scale.weighted), scale),
-      // What the class council decided for this term, if it did.
-      decision: council?.decision ?? null,
+      // What the class council decided for this term, if it did. A term where it only recorded
+      // conduct has no decision.
+      decision: council?.decision || null,
+      council: {
+        distinction: council?.distinction ?? null,
+        warnings: council?.warnings ?? 0,
+        reprimands: council?.reprimands ?? 0,
+        exclusionDays: council?.exclusionDays ?? 0,
+      },
       councilRemark: council?.remark ?? null,
     };
   }

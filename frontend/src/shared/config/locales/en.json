@@ -3117,7 +3117,19 @@
       "repeat": "Repeats the year",
       "excluded": "Excluded",
       "redirected": "Redirected"
-    }
+    },
+    "distinction": "Honour of the term",
+    "distinctions": {
+      "honour": "Honour roll",
+      "honourEncouragement": "Honour roll + Encouragement",
+      "honourCongratulations": "Honour roll + Congratulations"
+    },
+    "conduct": "Conduct of the term",
+    "warnings": "Warnings",
+    "reprimands": "Conduct reprimands",
+    "exclusionDays": "Exclusions (days)",
+    "remarkNeedsDecision": "A remark needs a decision.",
+    "conductOnly": "Conduct recorded"
   },
   "photo": {
     "choose": "Add a photo",

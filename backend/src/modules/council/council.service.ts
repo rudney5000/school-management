@@ -53,6 +53,10 @@ export class CouncilService {
         studentId: councilDecisions.studentId,
         decision: councilDecisions.decision,
         remark: councilDecisions.remark,
+        distinction: councilDecisions.distinction,
+        warnings: councilDecisions.warnings,
+        reprimands: councilDecisions.reprimands,
+        exclusionDays: councilDecisions.exclusionDays,
         decidedAt: councilDecisions.decidedAt,
       })
       .from(councilDecisions)
@@ -68,7 +72,7 @@ export class CouncilService {
       );
   }
 
-  /** Writes the decision of a student for a term, or takes it away when both fields are empty. */
+  /** Writes what the council recorded for a student and a term, or takes it away when all is empty. */
   async set(
     periodId: string,
     studentId: string,
@@ -89,7 +93,8 @@ export class CouncilService {
       );
     if (!student) throw notFound('Élève');
 
-    if (input.decision === '' && input.remark === '') {
+    const conduct = input.warnings + input.reprimands + input.exclusionDays;
+    if (input.decision === '' && input.remark === '' && input.distinction === '' && conduct === 0) {
       await db
         .delete(councilDecisions)
         .where(
@@ -100,13 +105,17 @@ export class CouncilService {
         );
       return null;
     }
-    if (input.decision === '') {
+    if (input.decision === '' && input.remark !== '') {
       throw new AppError('BAD_REQUEST', 'Une remarque sans décision n’a pas de sens', 400);
     }
 
     const values = {
       decision: input.decision,
       remark: input.remark === '' ? null : input.remark,
+      distinction: input.distinction === '' ? null : input.distinction,
+      warnings: input.warnings,
+      reprimands: input.reprimands,
+      exclusionDays: input.exclusionDays,
       decidedBy,
       decidedAt: new Date(),
     };
@@ -130,8 +139,11 @@ export class CouncilService {
     input: FillDecisionDto,
   ) {
     const year = await this.assertPeriodOf(periodId, subSchoolId);
+    // A student whose term only has the conduct recorded has no decision yet.
     const already = new Set(
-      (await this.ofClass(periodId, classId, subSchoolId)).map((d) => d.studentId),
+      (await this.ofClass(periodId, classId, subSchoolId))
+        .filter((d) => d.decision !== '')
+        .map((d) => d.studentId),
     );
     const enrolled = await db
       .select({ id: students.id })
@@ -159,14 +171,26 @@ export class CouncilService {
           decidedBy,
         })),
       )
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [councilDecisions.studentId, councilDecisions.academicPeriodId],
+        set: { decision: input.decision, decidedBy, decidedAt: new Date() },
+        // Only where the conduct was recorded alone: a decision already taken stays.
+        setWhere: eq(councilDecisions.decision, ''),
+      });
     return { filled: todo.length };
   }
 
   /** The decision of one student for a term, for the report card. */
   async forReportCard(studentId: string, periodId: string) {
     const [row] = await db
-      .select({ decision: councilDecisions.decision, remark: councilDecisions.remark })
+      .select({
+        decision: councilDecisions.decision,
+        remark: councilDecisions.remark,
+        distinction: councilDecisions.distinction,
+        warnings: councilDecisions.warnings,
+        reprimands: councilDecisions.reprimands,
+        exclusionDays: councilDecisions.exclusionDays,
+      })
       .from(councilDecisions)
       .where(
         and(

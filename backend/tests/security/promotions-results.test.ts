@@ -122,4 +122,40 @@ describe('year-end promotion: what the year gave each student', () => {
     expect(byId.get(student.id)).toBe('Redouble');
     expect(byId.get(data.students[0]!.id)).toBeNull();
   });
+
+  it('does not let a term where the council only recorded conduct replace a decision', async () => {
+    const [later] = await db
+      .insert(academicPeriods)
+      .values({
+        subSchoolId: tenant.subSchoolId,
+        name: '2ème Trimestre',
+        type: 'trimester',
+        startDate: new Date('2026-01-05'),
+        endDate: new Date('2026-03-27'),
+      })
+      .returning();
+    const student = data.students[1]!;
+    await db.insert(councilDecisions).values([
+      {
+        subSchoolId: tenant.subSchoolId,
+        studentId: student.id,
+        academicPeriodId: data.period.id,
+        decision: 'Admis',
+      },
+      {
+        subSchoolId: tenant.subSchoolId,
+        studentId: student.id,
+        academicPeriodId: later!.id,
+        decision: '',
+        warnings: 2,
+      },
+    ]);
+
+    const { body } = await roster().expect(200);
+
+    const own = body.data.students.find(
+      (s: { studentId: string }) => s.studentId === student.id,
+    ) as { councilDecision: string | null };
+    expect(own.councilDecision).toBe('Admis');
+  });
 });

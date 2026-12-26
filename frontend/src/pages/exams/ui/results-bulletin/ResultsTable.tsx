@@ -183,10 +183,13 @@ export function ResultsTable({
                             title={t('council.title')}
                           >
                             <Gavel className="size-3" aria-hidden />
-                            {decisions.get(result.studentId)?.decision ?? t('council.add')}
+                            {decisions.get(result.studentId)?.decision ||
+                              (decisions.has(result.studentId)
+                                ? t('council.conductOnly')
+                                : t('council.add'))}
                           </button>
                         ) : (
-                          decisions.has(result.studentId) && (
+                          !!decisions.get(result.studentId)?.decision && (
                             <span className="text-xs text-muted-foreground">
                               {t('council.label', {
                                 decision: decisions.get(result.studentId)!.decision,
