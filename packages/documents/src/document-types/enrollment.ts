@@ -76,6 +76,7 @@ export const enrollment = defineDocumentType({
     'image',
     'spacer',
     'signatures',
+    'panels',
     'qrVerify',
     'watermark',
   ],

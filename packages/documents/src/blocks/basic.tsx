@@ -80,23 +80,59 @@ export function Header({ block, ctx }: { block: BlockOf<'header'>; ctx: RenderCo
 }
 
 export function Title({ block, ctx }: { block: BlockOf<'title'>; ctx: RenderContext }) {
+  const boxed = block.box !== 'none';
+  const filled = block.box === 'filled';
+  const textOn = filled ? ctx.colors.onPrimary : textColor(ctx, block.color);
+  const subtitleOn = filled
+    ? contrastOf(ctx.colors.accent, ctx.colors.primary) >= 3
+      ? ctx.colors.accent
+      : ctx.colors.onPrimary
+    : ctx.colors.muted;
   return (
-    <View style={{ marginVertical: mm(3) }}>
-      <Text
-        style={{
-          fontSize: block.size,
-          fontWeight: 'bold',
-          color: textColor(ctx, block.color),
-          textAlign: block.align,
-        }}
-      >
-        {ctx.t(block.text)}
-      </Text>
-      {block.subtitle && (
+    <View
+      style={{
+        marginVertical: mm(3),
+        ...(boxed
+          ? {
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 5,
+              paddingVertical: mm(2.5),
+              paddingHorizontal: mm(4),
+              ...(filled
+                ? { backgroundColor: ctx.colors.primary }
+                : { border: `1pt solid ${ctx.colors.text}` }),
+            }
+          : {}),
+      }}
+    >
+      <View style={{ flex: 1 }}>
         <Text
-          style={{ fontSize: 9, color: ctx.colors.muted, textAlign: block.align, marginTop: 2 }}
+          style={{
+            fontSize: block.size,
+            fontWeight: 'bold',
+            color: textOn,
+            textAlign: block.align,
+          }}
         >
-          {ctx.t(block.subtitle)}
+          {ctx.t(block.text)}
+        </Text>
+        {block.subtitle && (
+          <Text style={{ fontSize: 9, color: subtitleOn, textAlign: block.align, marginTop: 2 }}>
+            {ctx.t(block.subtitle)}
+          </Text>
+        )}
+      </View>
+      {block.aside && (
+        <Text
+          style={{
+            fontSize: Math.max(block.size * 0.8, 9),
+            fontWeight: 'bold',
+            color: filled ? subtitleOn : textOn,
+            marginLeft: mm(4),
+          }}
+        >
+          {ctx.t(block.aside)}
         </Text>
       )}
     </View>
@@ -143,6 +179,57 @@ export function InfoGrid({ block, ctx }: { block: BlockOf<'infoGrid'>; ctx: Rend
   const rows: Array<typeof block.items> = [];
   for (let i = 0; i < block.items.length; i += block.columns) {
     rows.push(block.items.slice(i, i + block.columns));
+  }
+  if (block.style === 'table') {
+    return (
+      <View
+        style={{
+          marginBottom: mm(4),
+          border: `0.75pt solid ${ctx.colors.border}`,
+          borderRadius: 2,
+        }}
+      >
+        {rows.map((row, r) => (
+          <View
+            key={r}
+            style={{
+              flexDirection: 'row',
+              ...(r > 0 ? { borderTop: `0.5pt solid ${ctx.colors.border}` } : {}),
+            }}
+          >
+            {Array.from({ length: block.columns }, (_, c) => {
+              const item = row[c];
+              return (
+                <View
+                  key={c}
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    ...(c > 0 ? { borderLeft: `0.5pt solid ${ctx.colors.border}` } : {}),
+                  }}
+                >
+                  <Text
+                    style={{
+                      flex: 2,
+                      fontWeight: 'bold',
+                      color: ctx.colors.primaryText,
+                      backgroundColor: ctx.colors.rowAlt,
+                      paddingVertical: 3,
+                      paddingHorizontal: 6,
+                    }}
+                  >
+                    {item ? ctx.t(item.label) : ''}
+                  </Text>
+                  <Text style={{ flex: 3, paddingVertical: 3, paddingHorizontal: 6 }}>
+                    {item ? ctx.t(item.value) : ''}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    );
   }
   return (
     <View

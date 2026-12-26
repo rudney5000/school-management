@@ -48,6 +48,7 @@ export const freeDocument = defineDocumentType({
     'image',
     'spacer',
     'signatures',
+    'panels',
     'qrVerify',
     'watermark',
   ],

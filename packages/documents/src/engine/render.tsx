@@ -4,6 +4,7 @@ import { Header, ImageBlock, InfoGrid, Spacer, TextBlock, Title, Watermark } fro
 import { createContext, mm, type AssetFile, type RenderContext } from '../blocks/context';
 import { GradesTable } from '../blocks/GradesTable';
 import { PageBackdrop, PageFooter } from '../blocks/PageDecor';
+import { Panels } from '../blocks/Panels';
 import { QrVerify } from '../blocks/QrVerify';
 import { RichText } from '../blocks/RichText';
 import { Signatures } from '../blocks/Signatures';
@@ -48,6 +49,8 @@ function BlockView({ block, ctx }: { block: Block; ctx: RenderContext }) {
       return <GradesTable block={block} ctx={ctx} />;
     case 'signatures':
       return <Signatures block={block} ctx={ctx} />;
+    case 'panels':
+      return <Panels block={block} ctx={ctx} />;
     case 'qrVerify':
       return <QrVerify block={block} ctx={ctx} />;
     case 'watermark':
@@ -124,7 +127,11 @@ export const renderDocument: PdfRenderer = async (input) => {
     );
   }
 
-  const needsQr = layout.blocks.some((block) => block.type === 'qrVerify');
+  const needsQr = layout.blocks.some(
+    (block) =>
+      block.type === 'qrVerify' ||
+      (block.type === 'signatures' && block.slots.some((slot) => slot.qr)),
+  );
   const qrDataUrl = needsQr
     ? await QRCode.toDataURL(input.document.verifyUrl, {
         margin: 0,

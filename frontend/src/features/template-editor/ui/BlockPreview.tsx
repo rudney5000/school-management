@@ -209,6 +209,152 @@ function AssetImg({ asset, style }: { asset: unknown; style: CSSProperties }) {
 const DEFAULT_QR_CAPTION =
   'Document n° {{document.number}}\nScannez le code QR pour vérifier son authenticité.';
 
+type PreviewPanelRow = {
+  kind: 'field' | 'text' | 'check' | 'pill';
+  label?: string;
+  value?: string;
+  text?: string;
+  size?: number;
+  bold?: boolean;
+  align?: Align;
+};
+
+/** The boxes side by side, as the PDF engine draws them (packages/documents, blocks/Panels). */
+function PanelsView({
+  block,
+  p,
+  tx,
+}: {
+  block: LayoutBlock;
+  p: PreviewSettings;
+  tx: (text: unknown) => string;
+}) {
+  const panels =
+    (block.panels as
+      | Array<{
+          title?: string;
+          titleStyle?: 'dark' | 'light';
+          logo?: string;
+          width?: number;
+          rounded?: boolean;
+          rows?: PreviewPanelRow[];
+        }>
+      | undefined) ?? [];
+  const gap = (block.gap as number | undefined) ?? 3;
+  return (
+    <div style={{ display: 'flex', gap: `${gap}mm`, margin: '0 0 4mm' }}>
+      {panels.map((panel, i) => {
+        const dark = (panel.titleStyle ?? 'dark') === 'dark';
+        const rows = panel.rows ?? [];
+        return (
+          <div
+            key={i}
+            style={{
+              flex: panel.width ?? 1,
+              border: '0.75pt solid #1a1a1a',
+              borderRadius: panel.rounded ? '6pt' : 0,
+              overflow: 'hidden',
+            }}
+          >
+            {panel.title && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  fontWeight: 700,
+                  padding: '3pt 5pt',
+                  backgroundColor: dark ? p.primary : ROW_ALT,
+                  color: dark ? p.onPrimary : '#1a1a1a',
+                  borderBottom: `0.5pt solid ${BORDER}`,
+                }}
+              >
+                {tx(panel.title)}
+              </div>
+            )}
+            {panel.logo && (
+              <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '4pt' }}>
+                <AssetImg asset={panel.logo} style={{ height: '16mm' }} />
+              </div>
+            )}
+            <div style={{ padding: rows.some((r) => r.kind === 'field') ? 0 : '3pt 0' }}>
+              {rows.map((row, r) => {
+                const rule = r < rows.length - 1 ? `0.5pt solid ${BORDER}` : undefined;
+                if (row.kind === 'field') {
+                  return (
+                    <div key={r} style={{ display: 'flex', borderBottom: rule, lineHeight: 1.4 }}>
+                      <strong
+                        style={{
+                          flex: 1,
+                          backgroundColor: ROW_ALT,
+                          padding: '2.5pt 5pt',
+                          borderRight: `0.5pt solid ${BORDER}`,
+                        }}
+                      >
+                        {tx(row.label)}
+                      </strong>
+                      <span style={{ flex: 1, padding: '2.5pt 5pt' }}>{tx(row.value)}</span>
+                    </div>
+                  );
+                }
+                if (row.kind === 'check') {
+                  return (
+                    <div
+                      key={r}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '5pt',
+                        padding: '2pt 5pt',
+                      }}
+                    >
+                      <span
+                        style={{ width: '7pt', height: '7pt', border: '0.75pt solid #1a1a1a' }}
+                      />
+                      {tx(row.text)}
+                    </div>
+                  );
+                }
+                if (row.kind === 'pill') {
+                  return (
+                    <div
+                      key={r}
+                      style={{ display: 'flex', justifyContent: 'center', padding: '5pt 0' }}
+                    >
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          color: p.primaryText,
+                          border: `1.2pt solid ${p.primary}`,
+                          borderRadius: '12pt',
+                          padding: '3pt 16pt',
+                        }}
+                      >
+                        {tx(row.text)}
+                      </span>
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    key={r}
+                    style={{
+                      textAlign: row.align ?? 'left',
+                      fontSize: row.size ? `${row.size}pt` : undefined,
+                      fontWeight: row.bold ? 700 : 400,
+                      padding: '1.5pt 5pt',
+                    }}
+                  >
+                    {tx(row.text)}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** A non-text block of the layout drawn on screen, read only. */
 export function BlockPreview({ block }: { block: LayoutBlock }) {
   const p = useContext(PreviewContext);
@@ -280,21 +426,57 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
 
     case 'title': {
       const align = (block.align as Align | undefined) ?? 'center';
+      const box = (block.box as 'none' | 'filled' | 'outlined' | undefined) ?? 'none';
+      const filled = box === 'filled';
+      const textOn = filled ? p.onPrimary : colorOf(block.color ?? 'primary', p, p.primaryText);
+      const subtitleOn = filled
+        ? contrast(p.accent, p.primary) >= 3
+          ? p.accent
+          : p.onPrimary
+        : MUTED;
+      const size = (block.size as number | undefined) ?? 16;
       return (
-        <div style={{ margin: '3mm 0', textAlign: align }}>
-          <div
-            style={{
-              fontSize: `${(block.size as number | undefined) ?? 16}pt`,
-              fontWeight: 700,
-              lineHeight: 1.25,
-              color: colorOf(block.color ?? 'primary', p, p.primaryText),
-            }}
-          >
-            {tx(block.text)}
+        <div
+          style={{
+            margin: '3mm 0',
+            ...(box !== 'none'
+              ? {
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderRadius: '5pt',
+                  padding: '2.5mm 4mm',
+                  ...(filled ? { backgroundColor: p.primary } : { border: '1pt solid #1a1a1a' }),
+                }
+              : {}),
+          }}
+        >
+          <div style={{ flex: 1, textAlign: align }}>
+            <div
+              style={{
+                fontSize: `${size}pt`,
+                fontWeight: 700,
+                lineHeight: 1.25,
+                color: textOn,
+              }}
+            >
+              {tx(block.text)}
+            </div>
+            {typeof block.subtitle === 'string' && (
+              <div style={{ fontSize: '9pt', color: subtitleOn, marginTop: '2pt' }}>
+                {tx(block.subtitle)}
+              </div>
+            )}
           </div>
-          {typeof block.subtitle === 'string' && (
-            <div style={{ fontSize: '9pt', color: MUTED, marginTop: '2pt' }}>
-              {tx(block.subtitle)}
+          {typeof block.aside === 'string' && (
+            <div
+              style={{
+                fontSize: `${Math.max(size * 0.8, 9)}pt`,
+                fontWeight: 700,
+                color: filled ? subtitleOn : textOn,
+                marginLeft: '4mm',
+              }}
+            >
+              {tx(block.aside)}
             </div>
           )}
         </div>
@@ -327,6 +509,38 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
       const columns = (block.columns as number | undefined) ?? 2;
       const items = (block.items as Array<{ label: string; value: string }> | undefined) ?? [];
       const band = block.band === true;
+      if (block.style === 'table') {
+        return (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+              marginBottom: '4mm',
+              border: `0.75pt solid ${BORDER}`,
+              borderRadius: '2pt',
+            }}
+          >
+            {items.map((item, i) => (
+              <div
+                key={i}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '2fr 3fr',
+                  borderTop: i >= columns ? `0.5pt solid ${BORDER}` : undefined,
+                  borderLeft: i % columns > 0 ? `0.5pt solid ${BORDER}` : undefined,
+                }}
+              >
+                <strong
+                  style={{ backgroundColor: ROW_ALT, color: p.primaryText, padding: '3pt 6pt' }}
+                >
+                  {tx(item.label)}
+                </strong>
+                <span style={{ padding: '3pt 6pt' }}>{tx(item.value)}</span>
+              </div>
+            ))}
+          </div>
+        );
+      }
       return (
         <div
           style={{
@@ -348,6 +562,9 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
       );
     }
 
+    case 'panels':
+      return <PanelsView block={block} p={p} tx={tx} />;
+
     case 'gradesTable':
       return <GradesTableView block={block} p={p} />;
 
@@ -357,6 +574,87 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
           | Array<{ role: string; name?: string; signature?: string; stamp?: string }>
           | undefined) ?? [];
       const single = slots.length === 1;
+      if (block.boxed === true) {
+        const height = (block.height as number | undefined) ?? 28;
+        return (
+          <div
+            style={{
+              margin: '4mm 0',
+              border: '0.75pt solid #1a1a1a',
+              borderRadius: '5pt',
+              overflow: 'hidden',
+            }}
+          >
+            {typeof block.place === 'string' && (
+              <div
+                style={{
+                  textAlign: 'right',
+                  backgroundColor: ROW_ALT,
+                  padding: '3pt 8pt',
+                  borderBottom: '0.75pt solid #1a1a1a',
+                }}
+              >
+                {tx(block.place)}
+              </div>
+            )}
+            <div style={{ display: 'flex' }}>
+              {slots.map((slot, i) => (
+                <div
+                  key={i}
+                  style={{
+                    flex: 1,
+                    height: `${height}mm`,
+                    textAlign: 'center',
+                    paddingTop: '4pt',
+                    borderLeft: i > 0 ? `0.5pt solid ${BORDER}` : undefined,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                  }}
+                >
+                  <strong style={{ fontSize: '9pt' }}>{tx(slot.role)}</strong>
+                  <div
+                    style={{
+                      flex: 1,
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative',
+                    }}
+                  >
+                    {(slot as { qr?: boolean }).qr && (
+                      <QrCode
+                        style={{ height: `${Math.max(height - 10, 10)}mm` }}
+                        className="w-auto text-neutral-500"
+                      />
+                    )}
+                    {slot.signature && (
+                      <AssetImg
+                        asset={slot.signature}
+                        style={{ maxHeight: `${Math.max(height - 10, 10)}mm`, maxWidth: '80%' }}
+                      />
+                    )}
+                    {slot.stamp && (
+                      <AssetImg
+                        asset={slot.stamp}
+                        style={{
+                          position: 'absolute',
+                          right: '4pt',
+                          height: `${Math.max(height - 8, 10)}mm`,
+                          opacity: 0.85,
+                          objectFit: 'contain',
+                        }}
+                      />
+                    )}
+                  </div>
+                  {slot.name && <strong style={{ paddingBottom: '3pt' }}>{tx(slot.name)}</strong>}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
       return (
         <div style={{ margin: '4mm 0' }}>
           {typeof block.place === 'string' && (

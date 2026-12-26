@@ -1577,7 +1577,14 @@
         "name": "Titre",
         "help": "Un grand titre centré, avec un sous-titre.",
         "text": "Titre",
-        "subtitle": "Sous-titre"
+        "subtitle": "Sous-titre",
+        "aside": "Texte à droite (même ligne)",
+        "box": "Cadre",
+        "boxes": {
+          "none": "Aucun",
+          "filled": "Rempli (couleur de l’école)",
+          "outlined": "Contour"
+        }
       },
       "text": {
         "name": "Texte",
@@ -1592,7 +1599,12 @@
         "band": "Fond gris",
         "label": "Libellé",
         "value": "Valeur",
-        "add": "Ajouter une ligne"
+        "add": "Ajouter une ligne",
+        "style": "Présentation",
+        "styles": {
+          "plain": "Texte",
+          "table": "Tableau (libellés grisés)"
+        }
       },
       "gradesTable": {
         "name": "Tableau des notes",
@@ -1620,7 +1632,10 @@
         "add": "Ajouter une signature",
         "slotName": "Nom",
         "signature": "Signature",
-        "stamp": "Tampon"
+        "stamp": "Tampon",
+        "boxed": "En cases encadrées",
+        "height": "Hauteur d’une case (mm)",
+        "qr": "Le code QR de vérification dans cette case"
       },
       "qrVerify": {
         "name": "QR de vérification",
@@ -1655,6 +1670,30 @@
         "name": "Image",
         "help": "Une image envoyée par l’école.",
         "width": "Largeur (mm)"
+      },
+      "panels": {
+        "name": "Boîtes côte à côte",
+        "help": "Jusqu’à 3 boîtes encadrées sur une ligne, avec un titre et des lignes : décisions du conseil, mention, statistiques…",
+        "gap": "Espace entre les boîtes (mm)",
+        "panel": "Boîte {{number}}",
+        "add": "Ajouter une boîte",
+        "title": "Titre",
+        "titleStyle": "Style du titre",
+        "styles": {
+          "dark": "Foncé (couleur de l’école)",
+          "light": "Clair"
+        },
+        "width": "Largeur relative",
+        "rounded": "Coins arrondis",
+        "logo": "Logo dans la boîte",
+        "rows": "Lignes",
+        "addRow": "Ajouter une ligne",
+        "kinds": {
+          "field": "Libellé et valeur",
+          "text": "Texte",
+          "check": "Case à cocher",
+          "pill": "Mot dans un ovale"
+        }
       }
     },
     "variableGroups": {

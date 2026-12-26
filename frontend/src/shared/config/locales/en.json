@@ -1583,7 +1583,14 @@
         "name": "Title",
         "help": "A large centred title, with a subtitle.",
         "text": "Title",
-        "subtitle": "Subtitle"
+        "subtitle": "Subtitle",
+        "aside": "Text on the right (same line)",
+        "box": "Frame",
+        "boxes": {
+          "none": "None",
+          "filled": "Filled (school colour)",
+          "outlined": "Outline"
+        }
       },
       "text": {
         "name": "Text",
@@ -1598,7 +1605,12 @@
         "band": "Grey background",
         "label": "Label",
         "value": "Value",
-        "add": "Add a line"
+        "add": "Add a line",
+        "style": "Style",
+        "styles": {
+          "plain": "Text",
+          "table": "Table (shaded labels)"
+        }
       },
       "gradesTable": {
         "name": "Grades table",
@@ -1626,7 +1638,10 @@
         "add": "Add a signature",
         "slotName": "Name",
         "signature": "Signature",
-        "stamp": "Stamp"
+        "stamp": "Stamp",
+        "boxed": "In ruled boxes",
+        "height": "Height of a box (mm)",
+        "qr": "The verification QR code in this box"
       },
       "qrVerify": {
         "name": "Verification QR",
@@ -1661,6 +1676,30 @@
         "name": "Image",
         "help": "An image uploaded by the school.",
         "width": "Width (mm)"
+      },
+      "panels": {
+        "name": "Boxes side by side",
+        "help": "Up to 3 framed boxes on a line, each with a title and lines: council decisions, mention, statistics…",
+        "gap": "Space between boxes (mm)",
+        "panel": "Box {{number}}",
+        "add": "Add a box",
+        "title": "Title",
+        "titleStyle": "Title style",
+        "styles": {
+          "dark": "Dark (school colour)",
+          "light": "Light"
+        },
+        "width": "Relative width",
+        "rounded": "Rounded corners",
+        "logo": "Logo in the box",
+        "rows": "Lines",
+        "addRow": "Add a line",
+        "kinds": {
+          "field": "Label and value",
+          "text": "Text",
+          "check": "Tick box",
+          "pill": "Word in an oval"
+        }
       }
     },
     "variableGroups": {
