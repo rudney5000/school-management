@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui';
+import type { DocumentList } from '@entities/issued-document';
 import type { LayoutBlock } from '../model/layout';
 import type { VariableInfo } from '../model/variables';
 import {
@@ -955,6 +956,221 @@ function PanelsForm({ draft, set, variables }: FormProps) {
   );
 }
 
+type TableColumnDraft = {
+  header: string;
+  path: string;
+  format?: string;
+  align?: 'left' | 'center' | 'right';
+  width?: number;
+  bold?: boolean;
+};
+
+/** A table over a list of the document: the list, its columns, the headings above them. */
+function TableForm({ draft, set, variables, lists }: FormProps) {
+  const { t } = useTranslation();
+  const columns = useList<TableColumnDraft>(draft, 'columns', set);
+  const groups = useList<{ label: string; span: number }>(draft, 'groups', set);
+  const source = String(draft.source ?? '');
+  const list = lists.find((candidate) => candidate.path === source);
+  const fields = list?.fields ?? [];
+
+  const pickSource = (path: string) => {
+    const chosen = lists.find((candidate) => candidate.path === path);
+    set({
+      source: path,
+      columns: (chosen?.fields ?? []).slice(0, 3).map((field) => ({
+        header: field.path,
+        path: field.path,
+        align: field.kind === 'number' ? 'right' : 'left',
+      })),
+      groups: undefined,
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <Choice
+        label={t('templateEditor.blocks.table.source')}
+        value={source}
+        options={lists.map((candidate) => ({ value: candidate.path, label: candidate.path }))}
+        onChange={pickSource}
+      />
+
+      <div className="space-y-2">
+        <Label>{t('templateEditor.blocks.table.columns')}</Label>
+        {columns.list.map((column, i) => (
+          <div key={i} className="space-y-2 rounded-md bg-muted/40 p-2">
+            <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+              <VariableInput
+                value={column.header}
+                variables={variables}
+                onChange={(header) => columns.change(i, { header })}
+              />
+              <Select value={column.path} onValueChange={(path) => columns.change(i, { path })}>
+                <SelectTrigger className="h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {fields.map((field) => (
+                    <SelectItem key={field.path} value={field.path}>
+                      {field.path}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <RowActions
+                index={i}
+                count={columns.list.length}
+                onMove={columns.move}
+                onRemove={columns.remove}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                className="h-8 w-44"
+                value={column.format ?? ''}
+                placeholder="number|default:—"
+                title={t('templateEditor.blocks.table.format')}
+                onChange={(e) => columns.change(i, { format: e.target.value || undefined })}
+              />
+              <Select
+                value={column.align ?? 'left'}
+                onValueChange={(align) => columns.change(i, { align: align as 'left' })}
+              >
+                <SelectTrigger className="h-8 w-28">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ALIGNS.map((a) => (
+                    <SelectItem key={a} value={a}>
+                      {t(`templateEditor.blockDialog.aligns.${a}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                type="number"
+                min={0.3}
+                max={10}
+                step={0.1}
+                className="h-8 w-20"
+                title={t('templateEditor.blocks.table.width')}
+                value={column.width ?? 1}
+                onChange={(e) => columns.change(i, { width: Number(e.target.value) || 1 })}
+              />
+              <Check
+                checked={column.bold === true}
+                onChange={(bold) => columns.change(i, { bold: bold || undefined })}
+                label={t('templateEditor.toolbar.bold')}
+              />
+            </div>
+          </div>
+        ))}
+        {columns.list.length < 40 && fields.length > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => columns.add({ header: fields[0]!.path, path: fields[0]!.path })}
+          >
+            <Plus className="mr-1 size-4" />
+            {t('templateEditor.blocks.table.addColumn')}
+          </Button>
+        )}
+        <p className="text-xs text-muted-foreground">
+          {t('templateEditor.blocks.table.formatHelp')}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <Label>{t('templateEditor.blocks.table.groups')}</Label>
+        <p className="text-xs text-muted-foreground">
+          {t('templateEditor.blocks.table.groupsHelp')}
+        </p>
+        {groups.list.map((group, i) => (
+          <div key={i} className="grid grid-cols-[1fr_5rem_auto] items-center gap-2">
+            <VariableInput
+              value={group.label}
+              variables={variables}
+              onChange={(label) => groups.change(i, { label })}
+            />
+            <Input
+              type="number"
+              min={1}
+              max={40}
+              className="h-9"
+              title={t('templateEditor.blocks.table.span')}
+              value={group.span}
+              onChange={(e) => groups.change(i, { span: Math.max(1, Number(e.target.value) || 1) })}
+            />
+            <RowActions
+              index={i}
+              count={groups.list.length}
+              min={0}
+              onMove={groups.move}
+              onRemove={groups.remove}
+            />
+          </div>
+        ))}
+        {groups.list.length < 20 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => groups.add({ label: '', span: 1 })}
+          >
+            <Plus className="mr-1 size-4" />
+            {t('templateEditor.blocks.table.addGroup')}
+          </Button>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Row label={t('templateEditor.blocks.table.total')}>
+          <Input
+            value={String(draft.total ?? '')}
+            placeholder="totals"
+            onChange={(e) => set({ total: e.target.value.trim() || undefined })}
+          />
+        </Row>
+        <Row label={t('templateEditor.blocks.table.emptyText')}>
+          <Input
+            value={String(draft.emptyText ?? '')}
+            onChange={(e) => set({ emptyText: e.target.value || undefined })}
+          />
+        </Row>
+      </div>
+
+      <div className="grid items-end gap-4 sm:grid-cols-3">
+        <Check
+          checked={draft.bordered !== false}
+          onChange={(bordered) => set({ bordered: bordered ? undefined : false })}
+          label={t('templateEditor.blocks.table.bordered')}
+        />
+        <Choice
+          label={t('templateEditor.blocks.table.headerStyle')}
+          value={(draft.headerStyle as 'primary' | 'light') ?? 'light'}
+          options={(['light', 'primary'] as const).map((style) => ({
+            value: style,
+            label: t(`templateEditor.blocks.table.headerStyles.${style}`),
+          }))}
+          onChange={(headerStyle) =>
+            set({ headerStyle: headerStyle === 'light' ? undefined : headerStyle })
+          }
+        />
+        <NumberInput
+          label={t('templateEditor.blockDialog.size')}
+          value={(draft.size as number | undefined) ?? 9}
+          min={5}
+          max={14}
+          step={0.5}
+          onChange={(size) => set({ size })}
+        />
+      </div>
+    </div>
+  );
+}
+
 const QR_POSITIONS = ['bottom-left', 'bottom-right', 'inline'] as const;
 
 function QrForm({ draft, set, variables }: FormProps) {
@@ -1027,6 +1243,8 @@ interface FormProps {
   draft: Draft;
   set: Patch;
   variables: VariableInfo[];
+  /** The lists of the document a table can read its rows from. */
+  lists: DocumentList[];
 }
 
 const FORMS: Record<string, (props: FormProps) => ReactNode> = {
@@ -1037,6 +1255,7 @@ const FORMS: Record<string, (props: FormProps) => ReactNode> = {
   gradesTable: GradesTableForm,
   signatures: SignaturesForm,
   panels: PanelsForm,
+  table: TableForm,
   image: ImageForm,
   qrVerify: QrForm,
   spacer: SpacerForm,
@@ -1049,11 +1268,13 @@ export const hasSettings = (type: string) => type in FORMS;
 export function BlockDialog({
   block,
   variables,
+  lists = [],
   onClose,
   onSubmit,
 }: {
   block: LayoutBlock;
   variables: VariableInfo[];
+  lists?: DocumentList[];
   onClose: () => void;
   onSubmit: (block: LayoutBlock) => void;
 }) {
@@ -1081,7 +1302,7 @@ export function BlockDialog({
             <DialogTitle>{t(`templateEditor.blocks.${block.type}.name`)}</DialogTitle>
             <DialogDescription>{t(`templateEditor.blocks.${block.type}.help`)}</DialogDescription>
           </DialogHeader>
-          {Form && <Form draft={draft} set={set} variables={variables} />}
+          {Form && <Form draft={draft} set={set} variables={variables} lists={lists} />}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               {t('documentsPage.revokeDialog.cancel')}

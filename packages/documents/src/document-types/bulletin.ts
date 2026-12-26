@@ -207,6 +207,7 @@ export const bulletin = defineDocumentType({
     'gradesTable',
     'signatures',
     'panels',
+    'table',
     'qrVerify',
     'watermark',
   ],

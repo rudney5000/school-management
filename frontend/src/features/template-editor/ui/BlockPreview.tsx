@@ -489,6 +489,106 @@ function PanelsView({
   );
 }
 
+type PreviewTableColumn = {
+  header: string;
+  path: string;
+  format?: string;
+  align?: Align;
+  width?: number;
+  bold?: boolean;
+};
+
+/** The rows of the table read from the sample of the type, a few of them. */
+function TableView({
+  block,
+  p,
+  tx,
+}: {
+  block: LayoutBlock;
+  p: PreviewSettings;
+  tx: (text: unknown) => string;
+}) {
+  const columns = (block.columns as PreviewTableColumn[] | undefined) ?? [];
+  const groups = (block.groups as Array<{ label: string; span: number }> | undefined) ?? [];
+  const listed = String(block.source ?? '')
+    .split('.')
+    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], p.sample);
+  const rows = (Array.isArray(listed) ? listed : []).slice(0, PREVIEW_ROWS) as Array<
+    Record<string, unknown>
+  >;
+  const bordered = block.bordered !== false;
+  const light = block.headerStyle !== 'primary';
+  const rule = `0.5pt solid ${bordered ? '#1a1a1a' : BORDER}`;
+  const size = (block.size as number | undefined) ?? 9;
+  const cell = (column: PreviewTableColumn, i: number): CSSProperties => ({
+    flex: column.width ?? 1,
+    padding: '2.5pt 3pt',
+    textAlign: column.align ?? 'left',
+    ...(bordered && i > 0 ? { borderLeft: rule } : {}),
+  });
+  const text = (row: Record<string, unknown>, column: PreviewTableColumn) =>
+    interpolate(`{{${column.path}${column.format ? `|${column.format}` : ''}}}`, row).replace(
+      /^\{\{.*\}\}$/,
+      '',
+    );
+  const head: CSSProperties = {
+    display: 'flex',
+    backgroundColor: light ? BORDER : p.primary,
+    color: light ? '#1a1a1a' : p.onPrimary,
+    fontWeight: 700,
+  };
+  // The groups cover columns from the left; what they leave is an empty cell.
+  const bands: Array<{ label: string; flex: number }> = [];
+  let from = 0;
+  for (const group of groups) {
+    bands.push({
+      label: group.label,
+      flex: columns.slice(from, from + group.span).reduce((s, c) => s + (c.width ?? 1), 0),
+    });
+    from += group.span;
+  }
+  const rest = columns.slice(from).reduce((s, c) => s + (c.width ?? 1), 0);
+  if (bands.length > 0 && rest > 0) bands.push({ label: '', flex: rest });
+
+  return (
+    <div style={{ border: rule, marginBottom: '4mm', fontSize: `${size}pt` }}>
+      {bands.length > 0 && (
+        <div style={head}>
+          {bands.map((band, i) => (
+            <div
+              key={i}
+              style={{
+                flex: band.flex,
+                textAlign: 'center',
+                padding: '2.5pt 3pt',
+                ...(bordered && i > 0 ? { borderLeft: rule } : {}),
+              }}
+            >
+              {tx(band.label)}
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ ...head, ...(bands.length > 0 ? { borderTop: rule } : {}) }}>
+        {columns.map((column, i) => (
+          <div key={i} style={{ ...cell(column, i), textAlign: 'center' }}>
+            {tx(column.header)}
+          </div>
+        ))}
+      </div>
+      {rows.map((row, r) => (
+        <div key={r} style={{ display: 'flex', borderTop: rule }}>
+          {columns.map((column, i) => (
+            <div key={i} style={{ ...cell(column, i), fontWeight: column.bold ? 700 : 400 }}>
+              {text(row, column)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A non-text block of the layout drawn on screen, read only. */
 export function BlockPreview({ block }: { block: LayoutBlock }) {
   const p = useContext(PreviewContext);
@@ -698,6 +798,9 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
 
     case 'panels':
       return <PanelsView block={block} p={p} tx={tx} />;
+
+    case 'table':
+      return <TableView block={block} p={p} tx={tx} />;
 
     case 'gradesTable':
       return <GradesTableView block={block} p={p} />;

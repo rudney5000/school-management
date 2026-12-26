@@ -7,6 +7,7 @@ import { PageBackdrop, PageFooter } from '../blocks/PageDecor';
 import { Panels } from '../blocks/Panels';
 import { QrVerify } from '../blocks/QrVerify';
 import { RichText } from '../blocks/RichText';
+import { TableBlock } from '../blocks/Table';
 import { Signatures } from '../blocks/Signatures';
 import type { DocumentMeta, DocumentTypeDefinition } from '../document-types/define';
 import { DocumentError } from '../errors';
@@ -51,6 +52,8 @@ function BlockView({ block, ctx }: { block: Block; ctx: RenderContext }) {
       return <Signatures block={block} ctx={ctx} />;
     case 'panels':
       return <Panels block={block} ctx={ctx} />;
+    case 'table':
+      return <TableBlock block={block} ctx={ctx} />;
     case 'qrVerify':
       return <QrVerify block={block} ctx={ctx} />;
     case 'watermark':

@@ -6,6 +6,7 @@ export const INSERTABLE_BLOCKS = [
   'title',
   'infoGrid',
   'panels',
+  'table',
   'image',
   'gradesTable',
   'signatures',
@@ -149,6 +150,16 @@ export function newBlock(type: InsertableBlock, documentType: string): LayoutBlo
       };
     case 'qrVerify':
       return { type: 'qrVerify', position: 'bottom-left', size: 22 };
+    case 'table':
+      return {
+        type: 'table',
+        source: 'rows',
+        columns: [
+          { header: 'Cours', path: 'course', width: 3 },
+          { header: 'Note', path: 'score', format: 'number|default:—', align: 'right' },
+          { header: 'Maximum', path: 'max', align: 'right' },
+        ],
+      };
     case 'panels':
       return bulletin
         ? {

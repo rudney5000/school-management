@@ -37,14 +37,13 @@ function unwrap(schema: z.ZodTypeAny): z.ZodTypeAny {
 
 type PathCheck = { ok: true } | { ok: false; reason: string };
 
-/** A variable must point to a single value: not a list, not a whole object. */
-function checkPath(payload: z.ZodTypeAny, path: string): PathCheck {
-  const keys = path.split('.');
-  let node: z.ZodTypeAny = z.object({ document: documentMetaSchema, payload: unwrap(payload) });
-  // Payload fields live at the root of the variables, next to `document`.
-  const offset = keys[0] === 'document' ? 0 : 1;
-  if (offset) keys.unshift('payload');
-  const shown = (end: number) => keys.slice(offset, end).join('.');
+/** The node a path leads to inside a schema, or why it leads nowhere. */
+function nodeAt(
+  root: z.ZodTypeAny,
+  keys: string[],
+  shown: (end: number) => string,
+): { ok: true; node: z.ZodTypeAny } | { ok: false; reason: string } {
+  let node = root;
   for (let i = 0; i < keys.length; i++) {
     if (!(node instanceof z.ZodObject)) {
       return { ok: false, reason: `${shown(i)} has no field ${keys[i]}` };
@@ -53,12 +52,57 @@ function checkPath(payload: z.ZodTypeAny, path: string): PathCheck {
     if (!next) return { ok: false, reason: `no field ${shown(i + 1)}` };
     node = unwrap(next);
   }
+  return { ok: true, node };
+}
+
+/** A variable must point to a single value: not a list, not a whole object. */
+function checkPath(payload: z.ZodTypeAny, path: string): PathCheck {
+  const keys = path.split('.');
+  // Payload fields live at the root of the variables, next to `document`.
+  const offset = keys[0] === 'document' ? 0 : 1;
+  if (offset) keys.unshift('payload');
+  const found = nodeAt(
+    z.object({ document: documentMetaSchema, payload: unwrap(payload) }),
+    keys,
+    (end) => keys.slice(offset, end).join('.'),
+  );
+  if (!found.ok) return found;
+  const node = found.node;
   if (node instanceof z.ZodArray)
     return { ok: false, reason: `${path} is a list, use a dedicated block` };
   if (node instanceof z.ZodRecord)
     return { ok: false, reason: `${path} holds the typed values, insert a field instead` };
   if (node instanceof z.ZodObject)
     return { ok: false, reason: `${path} is an object, pick one of its fields` };
+  return { ok: true };
+}
+
+/** The schema of a row of a list of the payload (`rows`, `classes`), or why the path is not one. */
+function listElement(
+  payload: z.ZodTypeAny,
+  path: string,
+): { ok: true; row: z.ZodObject<z.ZodRawShape> } | { ok: false; reason: string } {
+  const keys = path.split('.');
+  const found = nodeAt(unwrap(payload), keys, (end) => keys.slice(0, end).join('.'));
+  if (!found.ok) return found;
+  if (!(found.node instanceof z.ZodArray)) {
+    return { ok: false, reason: `${path} is not a list of the document` };
+  }
+  const row = unwrap(found.node.element as z.ZodTypeAny);
+  if (!(row instanceof z.ZodObject)) {
+    return { ok: false, reason: `${path} is a list of plain values, not of rows` };
+  }
+  return { ok: true, row: row as z.ZodObject<z.ZodRawShape> };
+}
+
+/** A value of a row, by its path inside the row: a single value, never a list or an object. */
+function checkRowPath(row: z.ZodTypeAny, path: string, label: string): PathCheck {
+  const keys = path.split('.');
+  const found = nodeAt(row, keys, (end) => `${label}.${keys.slice(0, end).join('.')}`);
+  if (!found.ok) return found;
+  if (found.node instanceof z.ZodArray || found.node instanceof z.ZodObject) {
+    return { ok: false, reason: `${label}.${path} is not a single value` };
+  }
   return { ok: true };
 }
 
@@ -95,6 +139,57 @@ export function variablesOf(type: DocumentTypeDefinition): VariableInfo[] {
   walk(unwrap(type.payload), '', false);
   walk(documentMetaSchema, 'document', false);
   return result;
+}
+
+export interface ListInfo {
+  /** Where the list is in the document: `rows`, `classes`. */
+  path: string;
+  /** The values of a row, by path inside the row. */
+  fields: VariableInfo[];
+}
+
+/** The lists of a document a table can be built on, with the values of their rows. */
+export function listsOf(type: DocumentTypeDefinition): ListInfo[] {
+  const lists: ListInfo[] = [];
+  const fieldsOf = (
+    schema: z.ZodTypeAny,
+    prefix: string,
+    out: VariableInfo[],
+    nullable: boolean,
+  ) => {
+    const inner = unwrap(schema);
+    const isNullable = nullable || inner !== schema;
+    if (inner instanceof z.ZodObject) {
+      for (const [key, child] of Object.entries(inner.shape as Record<string, z.ZodTypeAny>)) {
+        fieldsOf(child, prefix ? `${prefix}.${key}` : key, out, false);
+      }
+      return;
+    }
+    if (inner instanceof z.ZodArray || inner instanceof z.ZodRecord) return;
+    const name = prefix.split('.').pop()!;
+    out.push({
+      path: prefix,
+      kind: inner instanceof z.ZodNumber ? 'number' : /date/i.test(name) ? 'date' : 'text',
+      nullable: isNullable,
+    });
+  };
+  const walk = (schema: z.ZodTypeAny, prefix: string) => {
+    const inner = unwrap(schema);
+    if (inner instanceof z.ZodObject) {
+      for (const [key, child] of Object.entries(inner.shape as Record<string, z.ZodTypeAny>)) {
+        walk(child, prefix ? `${prefix}.${key}` : key);
+      }
+    } else if (inner instanceof z.ZodArray) {
+      const row = unwrap(inner.element as z.ZodTypeAny);
+      if (row instanceof z.ZodObject) {
+        const fields: VariableInfo[] = [];
+        fieldsOf(row, '', fields, false);
+        lists.push({ path: prefix, fields });
+      }
+    }
+  };
+  walk(unwrap(type.payload), '');
+  return lists;
 }
 
 export interface ValidateOptions {
@@ -192,6 +287,64 @@ export function validateLayout(
             });
           }
         }
+      }
+    }
+    if (block.type === 'table') {
+      const list = listElement(type.payload, block.source);
+      if (!list.ok) {
+        issues.push({ code: 'UNKNOWN_VARIABLE', path: `${at}.source`, message: list.reason });
+      } else {
+        block.columns.forEach((column, c) => {
+          const check = checkRowPath(list.row, column.path, block.source);
+          if (!check.ok) {
+            issues.push({
+              code: 'UNKNOWN_VARIABLE',
+              path: `${at}.columns.${c}.path`,
+              message: check.reason,
+            });
+          }
+          for (const { name } of column.format
+            ? parseVariables(`{{x|${column.format}}}`)[0]!.formatters
+            : []) {
+            if (!FORMATTERS[name]) {
+              issues.push({
+                code: 'UNKNOWN_FORMATTER',
+                path: `${at}.columns.${c}.format`,
+                message: `unknown formatter |${name}`,
+              });
+            }
+          }
+        });
+        if (block.total) {
+          const keys = block.total.split('.');
+          const found = nodeAt(unwrap(type.payload), keys, (end) => keys.slice(0, end).join('.'));
+          if (!found.ok || !(found.node instanceof z.ZodObject)) {
+            issues.push({
+              code: 'UNKNOWN_VARIABLE',
+              path: `${at}.total`,
+              message: found.ok ? `${block.total} is not an object of the document` : found.reason,
+            });
+          } else {
+            block.columns.forEach((column, c) => {
+              const check = checkRowPath(found.node, column.path, block.total!);
+              if (!check.ok) {
+                issues.push({
+                  code: 'UNKNOWN_VARIABLE',
+                  path: `${at}.total`,
+                  message: `${check.reason} (column ${c + 1})`,
+                });
+              }
+            });
+          }
+        }
+      }
+      const covered = (block.groups ?? []).reduce((sum, group) => sum + group.span, 0);
+      if (covered > block.columns.length) {
+        issues.push({
+          code: 'INVALID_LAYOUT',
+          path: `${at}.groups`,
+          message: 'The groups cover more columns than the table has',
+        });
       }
     }
     for (const { path, key } of blockFieldRefs(block)) {

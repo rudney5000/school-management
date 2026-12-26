@@ -2268,6 +2268,28 @@
           "check": "Case ya kotia elembo",
           "pill": "Liloba na ovale"
         }
+      },
+      "table": {
+        "name": "Tableau ya bonsomi",
+        "help": "Tableau oyo ba ligne na yango euti na liste ya mokanda: ba note ya bulletin, ba classe ya état…",
+        "source": "Liste emonisami",
+        "columns": "Ba colonne",
+        "addColumn": "Bakisa colonne",
+        "format": "Lolenge",
+        "formatHelp": "Lolenge: number, money:FC, date, upper, to mingi na « | », ndakisa number|default:—.",
+        "width": "Bonene",
+        "groups": "Ba titre oyo ezipaka colonne mingi",
+        "groupsHelp": "Mokaba na likolo ya ba titre, uta na lobɔkɔ ya mwasi: titre moko moko ezipaka motango ya ba colonne.",
+        "addGroup": "Bakisa titre",
+        "span": "Ba colonne ezipami",
+        "total": "Ligne ya total (nzela ya objet ya mokanda)",
+        "emptyText": "Makomi soki liste ezali pamba",
+        "bordered": "Ba case na milɔngɔ",
+        "headerStyle": "Likolo ya tableau",
+        "headerStyles": {
+          "light": "Gris pembe",
+          "primary": "Langi ya kelasi"
+        }
       }
     },
     "field": {

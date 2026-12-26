@@ -1710,6 +1710,28 @@
           "check": "Case à cocher",
           "pill": "Mot dans un ovale"
         }
+      },
+      "table": {
+        "name": "Tableau libre",
+        "help": "Un tableau dont les lignes viennent d’une liste du document : les notes d’un bulletin, les classes d’un état…",
+        "source": "Liste affichée",
+        "columns": "Colonnes",
+        "addColumn": "Ajouter une colonne",
+        "format": "Mise en forme",
+        "formatHelp": "Mise en forme : number, money:FC, date, upper, ou plusieurs séparées par « | », par exemple number|default:—.",
+        "width": "Largeur relative",
+        "groups": "Titres qui couvrent plusieurs colonnes",
+        "groupsHelp": "Une bande au-dessus des titres, de gauche à droite : chaque titre couvre le nombre de colonnes indiqué.",
+        "addGroup": "Ajouter un titre",
+        "span": "Colonnes couvertes",
+        "total": "Ligne de total (chemin d’un objet du document)",
+        "emptyText": "Texte si la liste est vide",
+        "bordered": "Cellules encadrées",
+        "headerStyle": "En-tête",
+        "headerStyles": {
+          "light": "Gris clair",
+          "primary": "Couleur de l’école"
+        }
       }
     },
     "variableGroups": {

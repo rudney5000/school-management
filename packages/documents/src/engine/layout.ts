@@ -126,6 +126,29 @@ const panelSchema = z
   })
   .strict();
 
+const tableColumn = z
+  .object({
+    /** The heading of the column; it may use the variables of the document. */
+    header: z.string(),
+    /** A value of each row: `class`, or `enrolled.girls` for an object inside the row. */
+    path: z.string().regex(/^[a-zA-Z0-9][\w.]*$/, 'expected a path inside a row'),
+    /** Formatters after the value, as in a variable: `number`, `money:FC`, `number|default:—`. */
+    format: z.string().max(80).optional(),
+    align: align.default('left'),
+    /** Share of the line this column takes next to the others. */
+    width: z.number().min(0.3).max(10).default(1),
+    bold: z.boolean().optional(),
+  })
+  .strict();
+
+const tableGroup = z
+  .object({
+    label: z.string(),
+    /** How many columns it covers, from the left, one group after the other. */
+    span: z.number().int().min(1).max(40),
+  })
+  .strict();
+
 export const blockSchemas = {
   header: z
     .object({
@@ -277,6 +300,27 @@ export const blockSchemas = {
         .max(3),
     })
     .strict(),
+  /** A table whose rows come from a list of the document (the classes of a summary, the lines of a pay). */
+  table: z
+    .object({
+      type: z.literal('table'),
+      /** The list of the document the rows are read from, as the type of document names it. */
+      source: z.string().regex(/^[a-zA-Z][\w.]*$/, 'expected a path to a list'),
+      columns: z.array(tableColumn).min(1).max(40),
+      /** Headings that cover several columns, above the headings of the columns. */
+      groups: z.array(tableGroup).max(20).optional(),
+      /** An object of the document with the same fields as a row, printed as a last, bold row. */
+      total: z
+        .string()
+        .regex(/^[a-zA-Z][\w.]*$/, 'expected a path to an object')
+        .optional(),
+      /** What is printed when the list is empty. */
+      emptyText: z.string().optional(),
+      bordered: z.boolean().default(true),
+      headerStyle: z.enum(['primary', 'light']).default('light'),
+      size: z.number().min(5).max(14).optional(),
+    })
+    .strict(),
   panels: z
     .object({
       type: z.literal('panels'),
@@ -316,6 +360,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   blockSchemas.gradesTable,
   blockSchemas.signatures,
   blockSchemas.panels,
+  blockSchemas.table,
   blockSchemas.qrVerify,
   blockSchemas.watermark,
 ]);
@@ -408,6 +453,15 @@ export function blockTexts(block: Block): Array<{ path: string; text: string }> 
           { path: `slots.${i}.role`, text: slot.role },
           ...(slot.name ? [{ path: `slots.${i}.name`, text: slot.name }] : []),
         ]),
+      ];
+    case 'table':
+      return [
+        ...block.columns.map((column, i) => ({ path: `columns.${i}.header`, text: column.header })),
+        ...(block.groups ?? []).map((group, i) => ({
+          path: `groups.${i}.label`,
+          text: group.label,
+        })),
+        ...(block.emptyText ? [{ path: 'emptyText', text: block.emptyText }] : []),
       ];
     case 'panels':
       return block.panels.flatMap((panel, p) => [

@@ -666,7 +666,12 @@ export default function TemplateEditorPage() {
     }),
     [typeInfo, base, issueContext, colors, campus],
   );
-  const insertable = INSERTABLE_BLOCKS.filter((type) => typeInfo?.blocks.includes(type) ?? false);
+  const insertable = INSERTABLE_BLOCKS.filter(
+    (type) =>
+      (typeInfo?.blocks.includes(type) ?? false) &&
+      // A table needs a list of the document to read its rows from.
+      (type !== 'table' || (typeInfo?.lists ?? []).length > 0),
+  );
   const variables = typeInfo?.variables ?? [];
 
   useEffect(() => {
@@ -1190,6 +1195,7 @@ export default function TemplateEditorPage() {
             <BlockDialog
               block={blockDialog.block}
               variables={variables}
+              lists={typeInfo?.lists ?? []}
               onClose={closeBlockDialog}
               onSubmit={(block) => updateBlock(blockDialog.pos, block)}
             />

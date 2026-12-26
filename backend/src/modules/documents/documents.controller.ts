@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import {
   DocumentError,
   getDocumentType,
+  listsOf,
   STARTERS,
   variablesOf,
   type Actor,
@@ -197,6 +198,8 @@ export class DocumentsController {
     respond(res, {
       key: type.key,
       variables: variablesOf(type),
+      // The lists a table can be built on, with the values of their rows.
+      lists: listsOf(type),
       blocks: type.blocks,
       requiredBlocks: type.requiredBlocks,
       sample: type.sample,
