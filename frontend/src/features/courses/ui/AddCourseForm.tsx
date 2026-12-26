@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useParams } from '@tanstack/react-router';
@@ -38,6 +39,9 @@ import {
   createCourseSchema,
   useCreateCourse,
 } from '@entities/courses';
+import { classApi, useClasses } from '@entities/class';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
 import { cn } from '@/shared/lib';
@@ -88,13 +92,36 @@ export const AddCourseForm: React.FC<Props> = ({
     },
   });
 
+  const queryClient = useQueryClient();
+  const { data: classes = [] } = useClasses(subSchoolId);
+  // The coefficient belongs to a class, not to the subject: it is given when the subject is put in
+  // the classes ticked here, and changed later from each class.
+  const [classIds, setClassIds] = useState<string[]>([]);
+  const [coefficient, setCoefficient] = useState('');
+  const wanted = coefficient.trim() === '' ? null : Number(coefficient);
+  const coefficientValid =
+    wanted === null || (Number.isFinite(wanted) && wanted > 0 && wanted < 100);
+
   const { mutate: createCourse, isPending: isCreatingCourse } = useCreateCourse();
   const isDistanceCourse = form.watch('isDistanceCourse');
 
   function onSubmit(dto: CreateCourseDto) {
     createCourse(dto, {
-      onSuccess: () => {
+      onSuccess: async (response) => {
+        const made = response.IsSuccess ? (response.result as { id: string }) : null;
+        if (made && classIds.length > 0) {
+          const placed = await Promise.all(
+            classIds.map((classId) =>
+              classApi.setSubject(classId, made.id, wanted !== null ? { coefficient: wanted } : {}),
+            ),
+          );
+          const failed = placed.filter((result) => !result.IsSuccess).length;
+          if (failed > 0) toast.error(t('dashboard.courses.classes.partial', { count: failed }));
+          await queryClient.invalidateQueries({ queryKey: ['classes'] });
+        }
         form.reset();
+        setClassIds([]);
+        setCoefficient('');
         handleSuccess?.();
       },
     });
@@ -348,11 +375,66 @@ export const AddCourseForm: React.FC<Props> = ({
             )}
           </div>
 
+          <div className="rounded-lg border p-4 space-y-3">
+            <div>
+              <p className="text-sm font-medium">{t('dashboard.courses.classes.title')}</p>
+              <p className="text-xs text-muted-foreground">{t('dashboard.courses.classes.help')}</p>
+            </div>
+            {classes.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('dashboard.courses.classes.none')}</p>
+            ) : (
+              <div className="grid max-h-40 gap-2 overflow-y-auto sm:grid-cols-2">
+                {classes.map((classItem) => (
+                  <label key={classItem.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={classIds.includes(classItem.id)}
+                      onCheckedChange={(checked) =>
+                        setClassIds((ids) =>
+                          checked === true
+                            ? [...ids, classItem.id]
+                            : ids.filter((id) => id !== classItem.id),
+                        )
+                      }
+                    />
+                    {classItem.name}
+                  </label>
+                ))}
+              </div>
+            )}
+            <div className="space-y-1">
+              <label htmlFor="new-course-coefficient" className="text-sm font-medium">
+                {t('dashboard.courses.classes.coefficient')}
+              </label>
+              <Input
+                id="new-course-coefficient"
+                type="number"
+                min={0.01}
+                max={99.99}
+                step={0.01}
+                className="w-32"
+                value={coefficient}
+                disabled={classIds.length === 0}
+                onChange={(event) => setCoefficient(event.target.value)}
+              />
+              {classIds.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('dashboard.courses.classes.coefficientHint')}
+                </p>
+              ) : (
+                !coefficientValid && (
+                  <p className="text-xs text-destructive">
+                    {t('dashboard.courses.classes.invalid')}
+                  </p>
+                )
+              )}
+            </div>
+          </div>
+
           <div className="flex justify-end pt-4 gap-2">
             <Button type="button" variant="outline" onClick={handleOpen}>
               {t('dashboard.common.cancel')}
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || !coefficientValid}>
               {isPending
                 ? t('dashboard.common.loading')
                 : (submitButtonLabel ?? t('dashboard.common.confirm'))}

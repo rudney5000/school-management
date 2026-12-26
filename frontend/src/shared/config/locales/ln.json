@@ -588,6 +588,15 @@
       "view": {
         "grid": "Bamateya na ba carte",
         "list": "Bamateya na molongo"
+      },
+      "classes": {
+        "title": "Ba classe mpe coefficient",
+        "help": "Ya kopona. Pona ba classe oyo ezali na matiere oyo: ekobakisama kuna na coefficient oyo opesi. Coefficient ezali ya classe moko moko, okoki kobongola yango na sima na « Matières et coefficients ».",
+        "coefficient": "Coefficient na moyenne",
+        "coefficientHint": "Pona classe moko na moke mpo na kopesa yango.",
+        "invalid": "Coefficient esengeli kozala monene koleka 0 mpe moke koleka 100.",
+        "none": "Classe moko te naino.",
+        "partial": "Matiere esalemi, kasi classe {{count}} ekokaki te kozwa yango: fungola « Matières et coefficients » ya classe."
       }
     },
     "schedules": {

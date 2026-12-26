@@ -573,6 +573,15 @@
       "view": {
         "grid": "Affichage en cartes",
         "list": "Affichage en liste"
+      },
+      "classes": {
+        "title": "Classes et coefficient",
+        "help": "Facultatif. Cochez les classes qui ont cette matière : elle y est ajoutée avec le coefficient donné. Le coefficient est propre à chaque classe, on peut le changer ensuite dans « Matières et coefficients ».",
+        "coefficient": "Coefficient dans la moyenne",
+        "coefficientHint": "Cochez au moins une classe pour le donner.",
+        "invalid": "Le coefficient doit être positif et inférieur à 100.",
+        "none": "Aucune classe pour le moment.",
+        "partial": "Matière créée, mais {{count}} classe(s) n'ont pas pu la recevoir : ouvrez « Matières et coefficients » de la classe."
       }
     },
     "schedules": {
