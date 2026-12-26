@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import express, { Router, type RequestHandler } from 'express';
+import { AppError } from '@/shared/errors/app-error';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { cloudOnlyWrites } from '@/middleware/cloud-only';
@@ -6,6 +7,8 @@ import { validate } from '@/shared/utils/validate';
 import { DocumentsController } from './documents.controller';
 import {
   activateSchema,
+  assetKindQuerySchema,
+  uploadAssetQuerySchema,
   createFolderSchema,
   createPolicySchema,
   listOutboxQuerySchema,
@@ -27,6 +30,17 @@ import {
 } from './documents.schema';
 
 const router = Router();
+
+const readPicture = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '4mb' });
+/** The picture as the body, and one too big said in the API's own words. */
+const pictureBody: RequestHandler = (req, res, next) =>
+  readPicture(req, res, (error?: unknown) => {
+    if ((error as { type?: string } | undefined)?.type === 'entity.too.large') {
+      next(new AppError('BAD_REQUEST', "L'image ne doit pas dépasser 4 Mo", 413));
+      return;
+    }
+    next(error);
+  });
 const controller = new DocumentsController();
 
 /** Who designs templates and revokes documents. */
@@ -41,7 +55,7 @@ router.get('/verify/:id', byId, controller.verify);
 router.use(authenticate);
 
 // Designed in the cloud, received by the school (ADR-011): never changed here.
-router.use(['/folders', '/templates', '/policies'], cloudOnlyWrites);
+router.use(['/folders', '/templates', '/policies', '/assets'], cloudOnlyWrites);
 
 /** Students and parents only ever reach their own documents, through these two routes. */
 const family = authorize('student', 'parent');
@@ -55,6 +69,18 @@ router.get('/context', staff, controller.context);
 router.get('/prefill/:id', staff, byId, controller.prefill);
 router.get('/types/:type', staff, validate({ params: typeParamsSchema }), controller.describeType);
 router.post('/preview', staff, validate({ body: previewIssueSchema }), controller.previewIssue);
+
+// The school's images (stamp, signature, logo), used by the template editor.
+router.get('/assets', manage, validate({ query: assetKindQuerySchema }), controller.listAssets);
+router.post(
+  '/assets',
+  manage,
+  validate({ query: uploadAssetQuerySchema }),
+  pictureBody,
+  controller.uploadAsset,
+);
+router.get('/assets/:id/content', manage, byId, controller.assetContent);
+router.delete('/assets/:id', manage, byId, controller.removeAsset);
 
 router.get('/templates', staff, controller.listTemplates);
 // Before /templates/:id, so "library" is not read as an id.

@@ -519,7 +519,12 @@ export default function TemplateEditorPage() {
   const [savedJson, setSavedJson] = useState('');
   const [issues, setIssues] = useState<string[]>([]);
   const [fieldDialog, setFieldDialog] = useState<{ edit: TemplateField | null } | null>(null);
-  const [blockDialog, setBlockDialog] = useState<{ pos: number; block: LayoutBlock } | null>(null);
+  const [blockDialog, setBlockDialog] = useState<{
+    pos: number;
+    block: LayoutBlock;
+    /** Just inserted: a block that cannot stand without its settings is dropped if they are left. */
+    fresh?: boolean;
+  } | null>(null);
   const [menu, setMenu] = useState<MenuTarget>({ kind: 'text' });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -755,16 +760,37 @@ export default function TemplateEditorPage() {
   const insertBlock = (type: InsertableBlock) => {
     if (!editor || !template) return;
     const block = newBlock(type, template.documentType);
-    editor.chain().focus().insertContent({ type: LAYOUT_BLOCK, attrs: { block } }).run();
+    const content = { type: LAYOUT_BLOCK, attrs: { block } };
+    const { selection } = editor.state;
+    let pos: number | null;
+    if (selection instanceof NodeSelection) {
+      // A block is selected: the new one goes after it, it must not replace it.
+      pos = selection.to;
+      editor.chain().focus().insertContentAt(pos, content).run();
+    } else {
+      editor.chain().focus().insertContent(content).run();
+      pos = blockBefore(editor.state.selection.from + 1);
+    }
     // A block with settings opens them at once: its texts are only a starting point.
-    const pos = blockBefore(editor.state.selection.from + 1);
-    if (hasSettings(type) && pos !== null) setBlockDialog({ pos, block });
+    if (hasSettings(type) && pos !== null) setBlockDialog({ pos, block, fresh: true });
   };
 
   const selectNode = (pos: number) =>
     editor?.view.dispatch(
       editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)),
     );
+
+  /** Closes the settings; an image inserted and left without a picture is not kept. */
+  const closeBlockDialog = () => {
+    const dialog = blockDialog;
+    setBlockDialog(null);
+    if (!editor || !dialog?.fresh || dialog.block.type !== 'image') return;
+    const node = blockAt(dialog.pos);
+    const kept = node?.attrs.block as LayoutBlock | undefined;
+    if (node && kept?.type === 'image' && !kept.asset) {
+      editor.view.dispatch(editor.state.tr.delete(dialog.pos, dialog.pos + node.nodeSize));
+    }
+  };
 
   const updateBlock = (pos: number, block: LayoutBlock) => {
     if (!editor || !blockAt(pos)) return;
@@ -1125,7 +1151,7 @@ export default function TemplateEditorPage() {
             <BlockDialog
               block={blockDialog.block}
               variables={variables}
-              onClose={() => setBlockDialog(null)}
+              onClose={closeBlockDialog}
               onSubmit={(block) => updateBlock(blockDialog.pos, block)}
             />
           )}

@@ -20,6 +20,7 @@ import {
   resolveSchoolId,
 } from '@/shared/utils/resolvers/subSchoolId/subSchool.resolver';
 import { getDocuments } from './documents.module';
+import { AssetsService } from './assets.service';
 import { withAccounts } from './document-accounts';
 import { signerOf, signsByDelegation } from './document-signer';
 import { studentPrefill } from './student-prefill';
@@ -30,6 +31,8 @@ import { DocumentRequestsService } from '@/modules/document-requests/document-re
 import type { z } from 'zod';
 import type {
   activateSchema,
+  assetKindQuerySchema,
+  uploadAssetQuerySchema,
   createFolderSchema,
   createPolicySchema,
   listOutboxQuerySchema,
@@ -188,6 +191,34 @@ export class DocumentsController {
       requiredBlocks: type.requiredBlocks,
       sample: type.sample,
     });
+  });
+
+  private readonly assets = new AssetsService();
+
+  listAssets = asyncHandler(async (req, res) => {
+    const query = req.query as z.infer<typeof assetKindQuerySchema>;
+    respond(res, await this.assets.list(await schoolOf(req), query.kind));
+  });
+
+  /** The body is the picture itself, as PNG, JPEG or WebP. */
+  uploadAsset = asyncHandler(async (req, res) => {
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      throw new AppError('BAD_REQUEST', 'Envoyez une image PNG, JPEG ou WebP', 415);
+    }
+    const query = req.query as z.infer<typeof uploadAssetQuerySchema>;
+    const asset = await this.assets.upload(await schoolOf(req), req.user!.id, query.kind, req.body);
+    respond(res, asset, 201);
+  });
+
+  assetContent = asyncHandler(async (req, res) => {
+    const file = await this.assets.read(await schoolOf(req), req.params.id);
+    res.set({ 'Content-Type': file.mime, 'Cache-Control': 'private, max-age=300' });
+    res.send(Buffer.from(file.data));
+  });
+
+  removeAsset = asyncHandler(async (req, res) => {
+    await this.assets.remove(await schoolOf(req), req.params.id);
+    res.status(204).send();
   });
 
   listTemplates = asyncHandler(async (req, res) => {

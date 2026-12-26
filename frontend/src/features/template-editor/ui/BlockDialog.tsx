@@ -21,6 +21,7 @@ import {
 import type { LayoutBlock } from '../model/layout';
 import type { VariableInfo } from '../model/variables';
 import { defaultGradeLabel, GRADE_COLUMNS, type GradeColumn } from './BlockPreview';
+import { AssetPicker } from './AssetPicker';
 import { VariableInput } from './VariableMenu';
 
 type Draft = Record<string, unknown>;
@@ -226,6 +227,12 @@ function HeaderForm({ draft, set, variables }: FormProps) {
           />
         </div>
       </div>
+      <AssetPicker
+        kind="logo"
+        label={t('templateEditor.blocks.header.logo')}
+        value={typeof draft.logo === 'string' ? draft.logo : undefined}
+        onChange={(logo) => set({ logo })}
+      />
       <div className="space-y-2">
         <Label>{t('templateEditor.blocks.header.lines')}</Label>
         {lines.list.map((line, i) => (
@@ -512,7 +519,11 @@ function GradesTableForm({ draft, set }: FormProps) {
 
 function SignaturesForm({ draft, set, variables }: FormProps) {
   const { t } = useTranslation();
-  const slots = useList<{ role: string; name?: string }>(draft, 'slots', set);
+  const slots = useList<{ role: string; name?: string; signature?: string; stamp?: string }>(
+    draft,
+    'slots',
+    set,
+  );
   return (
     <div className="space-y-4">
       <Row label={t('templateEditor.blocks.signatures.place')}>
@@ -522,29 +533,45 @@ function SignaturesForm({ draft, set, variables }: FormProps) {
           onChange={(place) => set({ place: place || undefined })}
         />
       </Row>
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="grid grid-cols-[1fr_1fr_6.5rem] gap-2 text-xs font-medium text-muted-foreground">
           <span>{t('templateEditor.blocks.signatures.role')}</span>
           <span>{t('templateEditor.blocks.signatures.slotName')}</span>
         </div>
         {slots.list.map((slot, i) => (
-          <div key={i} className="grid grid-cols-[1fr_1fr_6.5rem] items-center gap-2">
-            <VariableInput
-              value={slot.role}
-              variables={variables}
-              onChange={(role) => slots.change(i, { role })}
-            />
-            <VariableInput
-              value={slot.name ?? ''}
-              variables={variables}
-              onChange={(name) => slots.change(i, { name: name || undefined })}
-            />
-            <RowActions
-              index={i}
-              count={slots.list.length}
-              onMove={slots.move}
-              onRemove={slots.remove}
-            />
+          <div key={i} className="space-y-3 rounded-lg border p-3">
+            <div className="grid grid-cols-[1fr_1fr_6.5rem] items-center gap-2">
+              <VariableInput
+                value={slot.role}
+                variables={variables}
+                onChange={(role) => slots.change(i, { role })}
+              />
+              <VariableInput
+                value={slot.name ?? ''}
+                variables={variables}
+                onChange={(name) => slots.change(i, { name: name || undefined })}
+              />
+              <RowActions
+                index={i}
+                count={slots.list.length}
+                onMove={slots.move}
+                onRemove={slots.remove}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AssetPicker
+                kind="signature"
+                label={t('templateEditor.blocks.signatures.signature')}
+                value={slot.signature}
+                onChange={(signature) => slots.change(i, { signature })}
+              />
+              <AssetPicker
+                kind="stamp"
+                label={t('templateEditor.blocks.signatures.stamp')}
+                value={slot.stamp}
+                onChange={(stamp) => slots.change(i, { stamp })}
+              />
+            </div>
           </div>
         ))}
         {slots.list.length < 3 && (
@@ -558,6 +585,39 @@ function SignaturesForm({ draft, set, variables }: FormProps) {
             {t('templateEditor.blocks.signatures.add')}
           </Button>
         )}
+        <p className="text-xs text-muted-foreground">{t('templateEditor.assets.scanHint')}</p>
+      </div>
+    </div>
+  );
+}
+
+function ImageForm({ draft, set }: FormProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4">
+      <AssetPicker
+        kind="image"
+        label={t('templateEditor.blocks.image.name')}
+        value={typeof draft.asset === 'string' ? draft.asset : undefined}
+        onChange={(asset) => set({ asset })}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <NumberInput
+          label={t('templateEditor.blocks.image.width')}
+          value={(draft.width as number | undefined) ?? 40}
+          min={5}
+          max={190}
+          onChange={(width) => set({ width })}
+        />
+        <Choice
+          label={t('templateEditor.blockDialog.align')}
+          value={(draft.align as (typeof ALIGNS)[number]) ?? 'center'}
+          options={ALIGNS.map((a) => ({
+            value: a,
+            label: t(`templateEditor.blockDialog.aligns.${a}`),
+          }))}
+          onChange={(align) => set({ align })}
+        />
       </div>
     </div>
   );
@@ -644,6 +704,7 @@ const FORMS: Record<string, (props: FormProps) => ReactNode> = {
   infoGrid: InfoGridForm,
   gradesTable: GradesTableForm,
   signatures: SignaturesForm,
+  image: ImageForm,
   qrVerify: QrForm,
   spacer: SpacerForm,
   watermark: WatermarkForm,
@@ -692,7 +753,9 @@ export function BlockDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t('documentsPage.revokeDialog.cancel')}
             </Button>
-            <Button type="submit">{t('templateEditor.blockDialog.apply')}</Button>
+            <Button type="submit" disabled={block.type === 'image' && !draft.asset}>
+              {t('templateEditor.blockDialog.apply')}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -5,6 +5,7 @@ import { contrast } from '@shared/lib/brand';
 import { pageColors } from '../model/colors';
 import { DEFAULT_MARGINS, DEFAULT_THEME, type LayoutBlock } from '../model/layout';
 import { formatNumber, interpolate } from '../model/variables';
+import { useDocumentAssetUrl } from '@entities/issued-document';
 
 /**
  * What the blocks on screen are drawn with: the type's sample data and the
@@ -199,6 +200,12 @@ function GradesTableView({ block, p }: { block: LayoutBlock; p: PreviewSettings 
   );
 }
 
+/** An image of the school on the page: what the PDF prints, as the editor's session can fetch it. */
+function AssetImg({ asset, style }: { asset: unknown; style: CSSProperties }) {
+  const url = useDocumentAssetUrl(asset);
+  return url ? <img src={url} alt="" style={style} /> : null;
+}
+
 const DEFAULT_QR_CAPTION =
   'Document n° {{document.number}}\nScannez le code QR pour vérifier son authenticité.';
 
@@ -235,9 +242,12 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
           {typeof block.logo === 'string' && (
             <div
               style={{ width: '20mm', height: '20mm', marginRight: '4mm' }}
-              className="flex items-center justify-center rounded bg-black/10"
+              className="flex items-center justify-center rounded"
             >
-              <ImageIcon className="size-6 opacity-60" />
+              <AssetImg
+                asset={block.logo}
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
             </div>
           )}
           <div style={{ flex: 1 }}>
@@ -342,7 +352,10 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
       return <GradesTableView block={block} p={p} />;
 
     case 'signatures': {
-      const slots = (block.slots as Array<{ role: string; name?: string }> | undefined) ?? [];
+      const slots =
+        (block.slots as
+          | Array<{ role: string; name?: string; signature?: string; stamp?: string }>
+          | undefined) ?? [];
       const single = slots.length === 1;
       return (
         <div style={{ margin: '4mm 0' }}>
@@ -358,7 +371,35 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
                 style={{ width: single ? '42%' : `${90 / slots.length}%`, textAlign: 'center' }}
               >
                 <div style={{ color: MUTED, fontSize: '9pt' }}>{tx(slot.role)}</div>
-                <div style={{ height: '20mm' }} />
+                <div
+                  style={{
+                    height: '20mm',
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {slot.signature && (
+                    <AssetImg
+                      asset={slot.signature}
+                      style={{ maxHeight: '18mm', maxWidth: '80%', objectFit: 'contain' }}
+                    />
+                  )}
+                  {slot.stamp && (
+                    <AssetImg
+                      asset={slot.stamp}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        height: '20mm',
+                        opacity: 0.85,
+                        objectFit: 'contain',
+                      }}
+                    />
+                  )}
+                </div>
                 <div style={{ borderTop: '0.75pt solid #1a1a1a', marginBottom: '3pt' }} />
                 {slot.name && <strong>{tx(slot.name)}</strong>}
               </div>
@@ -427,12 +468,19 @@ export function BlockPreview({ block }: { block: LayoutBlock }) {
       const align = (block.align as Align | undefined) ?? 'center';
       return (
         <div style={{ display: 'flex', justifyContent: FLEX[align], margin: '0 0 3mm' }}>
-          <div
-            style={{ width: `${(block.width as number | undefined) ?? 40}mm`, height: '20mm' }}
-            className="flex items-center justify-center rounded bg-neutral-100"
-          >
-            <ImageIcon className="size-6 text-neutral-400" />
-          </div>
+          {typeof block.asset === 'string' ? (
+            <AssetImg
+              asset={block.asset}
+              style={{ width: `${(block.width as number | undefined) ?? 40}mm` }}
+            />
+          ) : (
+            <div
+              style={{ width: `${(block.width as number | undefined) ?? 40}mm`, height: '20mm' }}
+              className="flex items-center justify-center rounded bg-neutral-100"
+            >
+              <ImageIcon className="size-6 text-neutral-400" />
+            </div>
+          )}
         </div>
       );
     }
