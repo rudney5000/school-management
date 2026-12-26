@@ -1623,12 +1623,28 @@
           "score": "Score",
           "max": "Maximum",
           "coefficient": "Coefficient",
-          "points": "Points (score × coef.)"
+          "points": "Points (score × coef.)",
+          "continuous": "Student’s class average (/20)",
+          "composition": "Exam (/20)",
+          "average": "Course average (/20)",
+          "classAverage": "Average of the whole class (/20)",
+          "weighted": "Total (average × coef.)",
+          "rank": "Rank in the course",
+          "appreciation": "Appreciation (mention of the scale)"
         },
         "heading": "Heading",
         "results": "Below the table",
         "showTotals": "Total and percentage",
-        "showRank": "Rank in the class"
+        "showRank": "Rank in the class",
+        "look": "Look",
+        "bordered": "Ruled cells",
+        "showTeacher": "Teacher’s name under the course",
+        "totalsRow": "Totals row (coefficients, points, average and rank)",
+        "headerStyle": "Head",
+        "headerStyles": {
+          "primary": "School colour",
+          "light": "Light grey"
+        }
       },
       "signatures": {
         "name": "Signatures",

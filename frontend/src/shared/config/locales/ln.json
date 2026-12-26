@@ -2130,7 +2130,14 @@
           "course": "Matéria",
           "max": "Maximum",
           "points": "Ba point (note × coef.)",
-          "score": "Note ezwami"
+          "score": "Note ezwami",
+          "continuous": "Moyenne ya mwana na kelasi (/20)",
+          "composition": "Composition (/20)",
+          "average": "Moyenne ya cours (/20)",
+          "classAverage": "Moyenne ya kelasi mobimba (/20)",
+          "weighted": "Total (moyenne × coef.)",
+          "rank": "Place na cours",
+          "appreciation": "Appréciation (mention ya barème)"
         },
         "heading": "Lokumu",
         "help": "Molɔngɔ moko mpo na matéria moko ya kelasi, na manote ya module ya Manote.",
@@ -2138,7 +2145,16 @@
         "name": "Tableau ya manote",
         "results": "Na nse ya tableau",
         "showRank": "Rang na kelasi",
-        "showTotals": "Total mpe pourcentage"
+        "showTotals": "Total mpe pourcentage",
+        "look": "Lolenge",
+        "bordered": "Ba case na milɔngɔ",
+        "showTeacher": "Nkombo ya molakisi na nse ya cours",
+        "totalsRow": "Ligne ya ba total (ba coefficient, ba points, moyenne mpe place)",
+        "headerStyle": "Likolo ya tableau",
+        "headerStyles": {
+          "primary": "Langi ya kelasi",
+          "light": "Gris pembe"
+        }
       },
       "header": {
         "addLine": "Bakisa molɔngɔ",

@@ -37,7 +37,7 @@ describe('validateLayout', () => {
       grades,
       {
         type: 'text',
-        text: '{{student.fullName}} {{student.lastName}} {{rows}} {{student}} {{document.number}} {{totals.percent|pct}}',
+        text: '{{student.fullName}} {{student.nickname}} {{rows}} {{student}} {{document.number}} {{totals.percent|pct}}',
       },
     ]);
     expect(codes(layout)).toEqual([
@@ -48,7 +48,7 @@ describe('validateLayout', () => {
     ]);
     const result = validateLayout(layout, bulletin);
     expect(result.ok ? [] : result.issues.map((i) => i.message)).toEqual([
-      '{{student.lastName}}: no field student.lastName',
+      '{{student.nickname}}: no field student.nickname',
       '{{rows}}: rows is a list, use a dedicated block',
       '{{student}}: student is an object, pick one of its fields',
       '{{totals.percent|pct}}: unknown formatter |pct',

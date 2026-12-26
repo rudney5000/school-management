@@ -94,9 +94,46 @@ const GRADE_LABELS = {
   total: 'Total',
   percent: 'Pourcentage',
   rank: 'Rang',
+  continuous: 'Moy. classe',
+  composition: 'Composition',
+  average: 'Moy.',
+  classAverage: 'Moy. de la classe',
+  weighted: 'Total',
+  appreciation: 'Appréciation',
+  totalsLabel: 'TOTAUX',
+  periodAverage: 'MOY. PÉRIODE',
 };
-export type GradeColumn = 'course' | 'score' | 'max' | 'coefficient' | 'points';
-export const GRADE_COLUMNS: GradeColumn[] = ['course', 'score', 'max', 'coefficient', 'points'];
+export type GradeColumn =
+  | 'course'
+  | 'score'
+  | 'max'
+  | 'coefficient'
+  | 'points'
+  | 'continuous'
+  | 'composition'
+  | 'average'
+  | 'classAverage'
+  | 'weighted'
+  | 'rank'
+  | 'appreciation';
+/** What a new table prints; the others are offered in its settings. */
+export const DEFAULT_GRADE_COLUMNS: GradeColumn[] = [
+  'course',
+  'score',
+  'max',
+  'coefficient',
+  'points',
+];
+export const GRADE_COLUMNS: GradeColumn[] = [
+  ...DEFAULT_GRADE_COLUMNS,
+  'continuous',
+  'composition',
+  'average',
+  'classAverage',
+  'weighted',
+  'rank',
+  'appreciation',
+];
 export const defaultGradeLabel = (key: keyof typeof GRADE_LABELS) => GRADE_LABELS[key];
 
 interface GradeRow {
@@ -104,7 +141,19 @@ interface GradeRow {
   score: number | null;
   max: number;
   coefficient: number;
+  teacher?: string | null;
+  continuous?: number | null;
+  composition?: number | null;
+  average?: number | null;
+  points?: number | null;
+  classAverage?: number | null;
+  rank?: { position: number; of: number } | null;
+  appreciation?: string | null;
 }
+
+const fixed = (n: number | null | undefined) =>
+  n === null || n === undefined ? '—' : n.toFixed(2).replace('.', ',');
+const ordinal = (n: number) => (n === 1 ? '1er' : `${n}e`);
 
 const CELL: Record<GradeColumn, (row: GradeRow) => string> = {
   course: (row) => row.course,
@@ -112,38 +161,82 @@ const CELL: Record<GradeColumn, (row: GradeRow) => string> = {
   max: (row) => formatNumber(row.max),
   coefficient: (row) => formatNumber(row.coefficient),
   points: (row) => (row.score === null ? '—' : formatNumber(row.score * row.coefficient)),
+  continuous: (row) => fixed(row.continuous),
+  composition: (row) => fixed(row.composition),
+  average: (row) => fixed(row.average),
+  classAverage: (row) => fixed(row.classAverage),
+  weighted: (row) => fixed(row.points),
+  rank: (row) => (row.rank ? `${ordinal(row.rank.position)}/${row.rank.of}` : '—'),
+  appreciation: (row) => row.appreciation ?? '—',
 };
+
+const LEFT_COLUMNS: GradeColumn[] = ['course', 'appreciation'];
+const CENTERED_COLUMNS: GradeColumn[] = [
+  'coefficient',
+  'continuous',
+  'composition',
+  'average',
+  'classAverage',
+  'weighted',
+  'rank',
+];
 
 /** The editor shows a few lines of the sample: the real table has every course of the class. */
 const PREVIEW_ROWS = 6;
 
 function GradesTableView({ block, p }: { block: LayoutBlock; p: PreviewSettings }) {
   const { t } = useTranslation();
-  const columns = (block.columns as GradeColumn[] | undefined) ?? GRADE_COLUMNS;
+  const columns = (block.columns as GradeColumn[] | undefined) ?? DEFAULT_GRADE_COLUMNS;
   const labels = { ...GRADE_LABELS, ...(block.labels as Partial<typeof GRADE_LABELS>) };
+  const ruled = block.bordered === true;
+  const light = block.headerStyle === 'light';
+  const showTeacher = block.showTeacher === true;
+  const totalsRow = block.totalsRow === true;
+  const summary = p.sample.summary as
+    | { points: number; coefficient: number; average: number | null }
+    | undefined;
+  const rule = '0.5pt solid #1a1a1a';
   const rows = ((p.sample.rows as GradeRow[] | undefined) ?? []).slice(0, PREVIEW_ROWS);
   const totals = p.sample.totals as { obtained: number; max: number; percent: number } | undefined;
   const rank = p.sample.rank as { position: number; of: number } | null | undefined;
   const showTotals = block.showTotals !== false;
   const showRank = block.showRank !== false;
-  const cellStyle = (column: GradeColumn): CSSProperties => ({
-    flex: column === 'course' ? 3 : 1,
-    textAlign: column === 'course' ? 'left' : column === 'coefficient' ? 'center' : 'right',
-    padding: '5pt 6pt',
+  const cellStyle = (column: GradeColumn, i = 0): CSSProperties => ({
+    flex: column === 'course' ? 3 : column === 'appreciation' ? 2.2 : 1,
+    textAlign: LEFT_COLUMNS.includes(column)
+      ? 'left'
+      : CENTERED_COLUMNS.includes(column)
+        ? 'center'
+        : 'right',
+    padding: ruled ? '3pt 4pt' : '5pt 6pt',
+    ...(ruled && i > 0 ? { borderLeft: rule } : {}),
   });
+  // The totals row: label, coefficient and points under their columns, the term in one cell.
+  const lastFigure = Math.max(columns.indexOf('coefficient'), columns.indexOf('weighted'));
+  const split = lastFigure >= 0 ? lastFigure + 1 : columns.length;
+  const restFlex = columns
+    .slice(split)
+    .reduce((total, c) => total + (c === 'course' ? 3 : c === 'appreciation' ? 2.2 : 1), 0);
   return (
     <div style={{ marginBottom: '4mm' }}>
-      <div style={{ border: `0.75pt solid ${BORDER}` }}>
+      <div style={{ border: ruled ? rule : `0.75pt solid ${BORDER}` }}>
         <div
           style={{
             display: 'flex',
-            backgroundColor: p.primary,
-            color: p.onPrimary,
+            backgroundColor: light ? BORDER : p.primary,
+            color: light ? '#1a1a1a' : p.onPrimary,
             fontWeight: 700,
+            ...(ruled ? { fontSize: '8.5pt' } : {}),
           }}
         >
-          {columns.map((column) => (
-            <div key={column} style={cellStyle(column)}>
+          {columns.map((column, i) => (
+            <div
+              key={column}
+              style={{
+                ...cellStyle(column, i),
+                ...(ruled && column !== 'course' ? { textAlign: 'center' } : {}),
+              }}
+            >
               {labels[column]}
             </div>
           ))}
@@ -153,13 +246,20 @@ function GradesTableView({ block, p }: { block: LayoutBlock; p: PreviewSettings 
             key={i}
             style={{
               display: 'flex',
-              backgroundColor: i % 2 === 1 ? ROW_ALT : '#fff',
-              borderTop: `0.5pt solid ${BORDER}`,
+              backgroundColor: ruled ? '#fff' : i % 2 === 1 ? ROW_ALT : '#fff',
+              borderTop: ruled ? rule : `0.5pt solid ${BORDER}`,
             }}
           >
-            {columns.map((column) => (
-              <div key={column} style={cellStyle(column)}>
-                {CELL[column](row)}
+            {columns.map((column, c) => (
+              <div key={column} style={cellStyle(column, c)}>
+                <div style={ruled && column === 'course' ? { fontWeight: 700 } : undefined}>
+                  {CELL[column](row)}
+                </div>
+                {column === 'course' && showTeacher && row.teacher && (
+                  <div style={{ fontSize: '7pt', color: MUTED, textAlign: 'right' }}>
+                    {row.teacher}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -175,6 +275,40 @@ function GradesTableView({ block, p }: { block: LayoutBlock; p: PreviewSettings 
         >
           {t('templateEditor.blocks.gradesTable.moreRows')}
         </div>
+        {totalsRow && summary && (
+          <div
+            style={{
+              display: 'flex',
+              borderTop: rule,
+              backgroundColor: ROW_ALT,
+              fontWeight: 700,
+            }}
+          >
+            {columns.slice(0, split).map((column, i) => (
+              <div key={column} style={cellStyle(column, i)}>
+                {column === 'course'
+                  ? labels.totalsLabel
+                  : column === 'coefficient'
+                    ? formatNumber(summary.coefficient)
+                    : column === 'weighted'
+                      ? fixed(summary.points)
+                      : ''}
+              </div>
+            ))}
+            {restFlex > 0 && (
+              <div style={{ flex: restFlex, padding: '3pt 4pt', borderLeft: rule }}>
+                <div>
+                  {labels.periodAverage} : {fixed(summary.average)}
+                </div>
+                {rank && (
+                  <div>
+                    {labels.rank.toUpperCase()} : {ordinal(rank.position)}/{rank.of}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {(showTotals || showRank) && totals && (
         <p style={{ marginTop: '3mm' }}>
