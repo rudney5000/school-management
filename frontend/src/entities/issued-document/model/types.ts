@@ -6,6 +6,7 @@ export type IssuedDocumentType =
   | 'enrollment'
   | 'teacher_contract'
   | 'payslip'
+  | 'results_summary'
   | 'reenrollment'
   | 'supplies'
   | 'free';
@@ -47,6 +48,8 @@ export interface IssuedDocument {
     class?: { name: string };
     period?: { name: string; schoolYear: string };
     totals?: { percent: number };
+    /** What a results summary covers: the names of its classes. */
+    scope?: { classes: string };
     /** The enrollment a fiche d'inscription was issued for. */
     enrollment?: { id: string; date: string; schoolYear: string };
     /** The teacher a contract was issued for, and the assignment it covers. */
@@ -110,6 +113,13 @@ export interface IssueEnrollmentDto {
 export interface IssueTeacherContractDto {
   subSchoolId: string;
   teacherId: string;
+}
+
+/** The results of a term for the classes of a campus: every class when none is named. */
+export interface IssueResultsSummaryDto {
+  subSchoolId: string;
+  academicPeriodId: string;
+  classIds?: string[];
 }
 
 /** The payslip of one line of the payroll, once it was paid. */

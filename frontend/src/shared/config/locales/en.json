@@ -1441,7 +1441,9 @@
       "teacherContractHelp": "Prints a teacher's contract: their identity, position, term, hours and pay.",
       "blankTeacherContract": "A simple page (header, teacher details, signatures)",
       "payslip": "Payslip",
-      "payslipHelp": "Prints the payslip of one person for a month that was paid: name, position, base, bonuses, deductions and net."
+      "payslipHelp": "Prints the payslip of one person for a month that was paid: name, position, base, bonuses, deductions and net.",
+      "resultsSummary": "Overall results",
+      "resultsSummaryHelp": "A statement of a term’s results: enrolled, present, absent, admitted and failed by band of average."
     },
     "library": {
       "issue": "Issue a document",
@@ -1553,7 +1555,8 @@
       "free": "Free document",
       "bulletin": "School report",
       "enrollment": "Enrollment form",
-      "teacher_contract": "Teacher contract"
+      "teacher_contract": "Teacher contract",
+      "results_summary": "Overall results statement"
     },
     "blockDialog": {
       "apply": "Apply",
@@ -3257,6 +3260,18 @@
       "unpaid": "Unpaid",
       "none": "No fees are set for the classes of {{year}}.",
       "loadFailed": "The school fees could not be loaded."
+    },
+    "resultsSummary": {
+      "title": "Overall results",
+      "subtitle": "The statement of a term’s results: enrolled, present, absent, admitted and failed by band of average, and those who can be passed on appeal. It is numbered and kept.",
+      "period": "Period",
+      "classes": "Classes",
+      "allClasses": "All classes",
+      "open": "not closed",
+      "generate": "Generate the statement (PDF)",
+      "needsClosed": "Close the period to issue the statement: its grades must no longer change.",
+      "download": "Download",
+      "failed": "The statement could not be generated."
     }
   },
   "promotions": {
