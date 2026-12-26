@@ -106,7 +106,8 @@ export function Title({ block, ctx }: { block: BlockOf<'title'>; ctx: RenderCont
           : {}),
       }}
     >
-      <View style={{ flex: 1 }}>
+      {/* `flex: 1` only beside an aside, in a row: in a column it would collapse the title to nothing. */}
+      <View style={boxed ? { flex: 1 } : undefined}>
         <Text
           style={{
             fontSize: block.size,
