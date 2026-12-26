@@ -540,7 +540,10 @@
       "add": "Kobakisa",
       "form": {
         "editTitle": "Kobongola mateya",
-        "editDescription": "Longola bisaleli ya mateya."
+        "editDescription": "Longola bisaleli ya mateya.",
+        "addTitle": "Matiere ya sika",
+        "addDescription": "Etondisa ba informations ya matiere.",
+        "namePlaceholder": "Ndakisa: Mathématiques"
       },
       "fields": {
         "name": "Nkombo",

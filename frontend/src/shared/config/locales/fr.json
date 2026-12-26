@@ -525,7 +525,10 @@
       "add": "Ajouter",
       "form": {
         "editTitle": "Modifier le cours",
-        "editDescription": "Mettez à jour les informations du cours."
+        "editDescription": "Mettez à jour les informations du cours.",
+        "addTitle": "Nouvelle matière",
+        "addDescription": "Remplissez les informations de la matière.",
+        "namePlaceholder": "Ex : Mathématiques"
       },
       "fields": {
         "name": "Nom",

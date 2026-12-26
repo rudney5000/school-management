@@ -530,7 +530,10 @@
       "search": "Search for a course...",
       "form": {
         "editTitle": "Edit course",
-        "editDescription": "Update course information."
+        "editDescription": "Update course information.",
+        "addTitle": "New subject",
+        "addDescription": "Fill in the subject information.",
+        "namePlaceholder": "E.g. Mathematics"
       },
       "fields": {
         "name": "Name",

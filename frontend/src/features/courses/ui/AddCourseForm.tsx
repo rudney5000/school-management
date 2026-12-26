@@ -133,8 +133,8 @@ export const AddCourseForm: React.FC<Props> = ({
     <CustomDrawer
       isOpen={isOpen}
       handleOpen={handleOpen}
-      drawerTitle={t('dashboard.classes.form.addTitle')}
-      drawerDescription={t('dashboard.classes.form.addDescription')}
+      drawerTitle={t('dashboard.courses.form.addTitle')}
+      drawerDescription={t('dashboard.courses.form.addDescription')}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -143,9 +143,9 @@ export const AddCourseForm: React.FC<Props> = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('dashboard.classes.fields.name')}</FormLabel>
+                <FormLabel>{t('dashboard.courses.fields.name')}</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="Ex: 6ème A" />
+                  <Input {...field} placeholder={t('dashboard.courses.form.namePlaceholder')} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
