@@ -9,6 +9,7 @@ export type DocumentTypeKey =
   | 'enrollment'
   | 'teacher_contract'
   | 'payslip'
+  | 'results_summary'
   | 'reenrollment'
   | 'supplies'
   | 'free';
