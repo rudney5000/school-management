@@ -33,16 +33,7 @@ router.get(
   controller.getConversations,
 );
 
-router.get(
-  '/:id',
-  authenticate,
-  authorize(...allRoles),
-  validate({
-    params: conversationParamsSchema,
-  }),
-  controller.getConversation,
-);
-
+// Before `/:id`, or "contactable-staff" is read as a conversation id and refused.
 router.get(
   '/contactable-staff',
   authenticate,
@@ -51,6 +42,16 @@ router.get(
     query: contactableStaffQuerySchema,
   }),
   controller.getContactableStaff,
+);
+
+router.get(
+  '/:id',
+  authenticate,
+  authorize(...allRoles),
+  validate({
+    params: conversationParamsSchema,
+  }),
+  controller.getConversation,
 );
 
 router.post(
