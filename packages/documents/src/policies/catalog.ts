@@ -25,6 +25,7 @@ export const USER_ROLES = [
   'parent',
   'student',
   'secretary',
+  'treasurer',
 ] as const;
 
 export const requireFeesPaid = definePolicyFunction({
