@@ -131,11 +131,13 @@ describe('the subjects of a class and their coefficients', () => {
       }
     });
 
-    it('is for the admin and the director, and read by the staff', async () => {
-      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+    it('is for the admin, the director and the secretary, and read by the staff', async () => {
+      for (const role of ['teacher', 'parent', 'student'] as const) {
         await put(maths.id, { coefficient: 2 }, await tokenFor(tenant, role)).expect(403);
       }
-      await put(maths.id, { coefficient: 2 }, await tokenFor(tenant, 'admin')).expect(200);
+      for (const role of ['admin', 'secretary'] as const) {
+        await put(maths.id, { coefficient: 2 }, await tokenFor(tenant, role)).expect(200);
+      }
       for (const role of ['secretary', 'teacher', 'admin'] as const) {
         await subjects(klass.id, await tokenFor(tenant, role));
       }
@@ -268,11 +270,12 @@ describe('the subjects of a class and their coefficients', () => {
       expect(await held(theirs.id)).toEqual(new Map());
     });
 
-    it('is for the admin and the director', async () => {
-      for (const role of ['secretary', 'teacher', 'parent', 'student'] as const) {
+    it('is for the admin, the director and the secretary', async () => {
+      for (const role of ['teacher', 'parent', 'student'] as const) {
         await copy(source.id, await tokenFor(tenant, role)).expect(403);
       }
       await copy(source.id, await tokenFor(tenant, 'admin')).expect(200);
+      await copy(source.id, await tokenFor(tenant, 'secretary')).expect(200);
     });
   });
 
