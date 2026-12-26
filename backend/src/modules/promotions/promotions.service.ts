@@ -134,7 +134,10 @@ export class PromotionsService {
       .orderBy(asc(academicPeriods.startDate));
     const latest = new Map<string, string>();
     for (const row of rows) {
-      if (schoolYearOf(row.startDate) === year) latest.set(row.studentId, row.decision);
+      // A term where the council only recorded conduct has no decision to carry.
+      if (row.decision !== '' && schoolYearOf(row.startDate) === year) {
+        latest.set(row.studentId, row.decision);
+      }
     }
     return latest;
   }

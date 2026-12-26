@@ -11,7 +11,13 @@ const decision = z
 export const classPeriodParamsSchema = z.object({ periodId: uuid, classId: uuid });
 export const studentPeriodParamsSchema = z.object({ periodId: uuid, studentId: uuid });
 
-/** Both empty takes the decision away. */
+const count = (max: number) => z.number().int().min(0).max(max).default(0);
+
+/**
+ * What the council recorded for a student and a term: its decision and remark, the honour of the
+ * term, and the conduct (warnings, reprimands, days of exclusion). Everything empty takes the
+ * record away.
+ */
 export const setDecisionSchema = z.object({
   decision: decision.default(''),
   remark: z
@@ -19,6 +25,10 @@ export const setDecisionSchema = z.object({
     .transform((text) => text.trim())
     .pipe(z.string().max(500))
     .default(''),
+  distinction: decision.default(''),
+  warnings: count(20),
+  reprimands: count(20),
+  exclusionDays: count(365),
 });
 
 export const fillDecisionSchema = z.object({

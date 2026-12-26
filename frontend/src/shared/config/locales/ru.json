@@ -3190,7 +3190,19 @@
       "repeat": "Остаётся на второй год",
       "excluded": "Отчислен",
       "redirected": "Направлен в другой класс"
-    }
+    },
+    "distinction": "Поощрение за четверть",
+    "distinctions": {
+      "honour": "Доска почёта",
+      "honourEncouragement": "Доска почёта + поощрение",
+      "honourCongratulations": "Доска почёта + поздравления"
+    },
+    "conduct": "Поведение за четверть",
+    "warnings": "Предупреждения",
+    "reprimands": "Выговоры за поведение",
+    "exclusionDays": "Отстранения (дни)",
+    "remarkNeedsDecision": "Для замечания нужно решение.",
+    "conductOnly": "Поведение отмечено"
   },
   "photo": {
     "choose": "Добавить фото",

@@ -512,6 +512,13 @@
       "when": 1798268923719,
       "tag": "0072_treasurer_role",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798282604536,
+      "tag": "0073_council_discipline",
+      "breakpoints": true
     }
   ]
 }

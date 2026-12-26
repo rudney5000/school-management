@@ -48,7 +48,15 @@ describe('the decisions of the class council', () => {
         .get(`/api/council/periods/${data.period.id}/classes/${data.klass.id}`)
         .set('Authorization', token)
         .expect(200)
-    ).body.data as Array<{ studentId: string; decision: string; remark: string | null }>;
+    ).body.data as Array<{
+      studentId: string;
+      decision: string;
+      remark: string | null;
+      distinction?: string | null;
+      warnings?: number;
+      reprimands?: number;
+      exclusionDays?: number;
+    }>;
 
   beforeEach(async () => {
     configureDocuments({ files: new MemoryFiles(), verifyBaseUrl: 'https://app.example.org' });
@@ -99,6 +107,35 @@ describe('the decisions of the class council', () => {
       expect(await ofClass()).toEqual([]);
     });
 
+    it('records the conduct and the honour of the term, with no decision about the year', async () => {
+      await decide(admin, first.id, {
+        distinction: 'Tableau d’honneur + Félicitations',
+        warnings: 1,
+        reprimands: 2,
+        exclusionDays: 3,
+      }).expect(200);
+
+      expect(await ofClass()).toEqual([
+        expect.objectContaining({
+          studentId: first.id,
+          decision: '',
+          distinction: 'Tableau d’honneur + Félicitations',
+          warnings: 1,
+          reprimands: 2,
+          exclusionDays: 3,
+        }),
+      ]);
+      // A remark still needs a decision to go with it.
+      await decide(admin, first.id, { remark: 'Seule', warnings: 1 }).expect(400);
+      // Counts are whole and bounded.
+      await decide(admin, first.id, { warnings: -1 }).expect(400);
+      await decide(admin, first.id, { exclusionDays: 400 }).expect(400);
+      await decide(admin, first.id, { reprimands: 1.5 }).expect(400);
+      // Everything back to nothing takes the record away.
+      await decide(admin, first.id, {}).expect(200);
+      expect(await ofClass()).toEqual([]);
+    });
+
     it('writes the decision on one line, trimmed, and refuses one that is too long', async () => {
       await decide(admin, first.id, { decision: '  Admise \n avec   distinction ' }).expect(200);
 
@@ -138,6 +175,16 @@ describe('the decisions of the class council', () => {
       expect((await fill(admin, { decision: 'Admise' }).expect(200)).body.data).toEqual({
         filled: 0,
       });
+    });
+
+    it('gives the decision to a student who only has conduct recorded, and keeps it', async () => {
+      await decide(admin, first.id, { warnings: 2 }).expect(200);
+
+      const res = await fill(admin, { decision: 'Admise' }).expect(200);
+
+      expect(res.body.data).toEqual({ filled: 3 });
+      const own = (await ofClass()).find((d) => d.studentId === first.id)!;
+      expect(own).toMatchObject({ decision: 'Admise', warnings: 2 });
     });
 
     it('skips a student who is gone or who left the class, and refuses an empty decision', async () => {
@@ -198,6 +245,26 @@ describe('the decisions of the class council', () => {
         councilRemark: 'Félicitations.',
       });
       expect(without.payload).toMatchObject({ decision: null, councilRemark: null });
+    });
+
+    it('prints the conduct of the term, zeros when there is none, and no decision for a conduct-only term', async () => {
+      await publishedStarter(director);
+      await decide(admin, first.id, {
+        distinction: 'Tableau d’honneur',
+        warnings: 1,
+        exclusionDays: 2,
+      }).expect(200);
+
+      const own = await issue(first);
+      const other = await issue(second);
+
+      expect(own.payload).toMatchObject({
+        decision: null,
+        council: { distinction: 'Tableau d’honneur', warnings: 1, reprimands: 0, exclusionDays: 2 },
+      });
+      expect(other.payload).toMatchObject({
+        council: { distinction: null, warnings: 0, reprimands: 0, exclusionDays: 0 },
+      });
     });
 
     it('does not change a report card that was issued: the new decision is for the next one', async () => {

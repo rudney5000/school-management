@@ -3111,7 +3111,19 @@
       "repeat": "Redouble",
       "excluded": "Exclu(e)",
       "redirected": "Réorienté(e)"
-    }
+    },
+    "distinction": "Distinction du trimestre",
+    "distinctions": {
+      "honour": "Tableau d’honneur",
+      "honourEncouragement": "Tableau d’honneur + Encouragements",
+      "honourCongratulations": "Tableau d’honneur + Félicitations"
+    },
+    "conduct": "Conduite du trimestre",
+    "warnings": "Avertissements",
+    "reprimands": "Blâmes de conduite",
+    "exclusionDays": "Exclusions (jours)",
+    "remarkNeedsDecision": "Une remarque a besoin d’une décision.",
+    "conductOnly": "Conduite notée"
   },
   "photo": {
     "choose": "Ajouter une photo",

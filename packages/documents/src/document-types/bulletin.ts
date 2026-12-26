@@ -120,6 +120,16 @@ export const bulletinPayload = z
       })
       .strict()
       .optional(),
+    /** The conduct and honour the class council recorded for the term. */
+    council: z
+      .object({
+        distinction: z.string().nullable(),
+        warnings: z.number().int().min(0),
+        reprimands: z.number().int().min(0),
+        exclusionDays: z.number().int().min(0),
+      })
+      .strict()
+      .optional(),
     mention: z.string().nullable(),
     decision: z.string().nullable(),
     /** What the class council wrote about the student, when it did. */
@@ -235,6 +245,7 @@ export const bulletin = defineDocumentType({
     summary: { points: 234.5, coefficient: 24, average: 14.9 },
     classStats: { size: 38, average: 11.2, min: 6.2, max: 16.2 },
     attendance: { absences: 2, lates: 1 },
+    council: { distinction: 'Tableau d’honneur', warnings: 0, reprimands: 0, exclusionDays: 0 },
     rank: { position: 4, of: 38 },
     mention: 'Distinction',
     decision: 'Admise',

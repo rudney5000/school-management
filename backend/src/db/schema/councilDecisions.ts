@@ -1,4 +1,13 @@
-import { index, pgTable, text, timestamp, unique, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { academicPeriods } from './academicPeriod';
 import { students } from './students';
 import { subSchools } from './subSchool';
@@ -21,9 +30,18 @@ export const councilDecisions = pgTable(
     academicPeriodId: uuid('academic_period_id')
       .notNull()
       .references(() => academicPeriods.id, { onDelete: 'cascade' }),
-    /** As the school writes it: it is printed as it stands. */
+    /**
+     * As the school writes it: it is printed as it stands. Empty when the council only recorded the
+     * conduct of the term below, which is not a decision about the year.
+     */
     decision: varchar('decision', { length: 100 }).notNull(),
     remark: text('remark'),
+    /** The honour of the term, as the school writes it ("Tableau d'honneur + Félicitations"). */
+    distinction: varchar('distinction', { length: 100 }),
+    /** The conduct of the term, as the council counted it. */
+    warnings: integer('warnings').notNull().default(0),
+    reprimands: integer('reprimands').notNull().default(0),
+    exclusionDays: integer('exclusion_days').notNull().default(0),
     decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
     decidedAt: timestamp('decided_at').notNull().defaultNow(),
   },
