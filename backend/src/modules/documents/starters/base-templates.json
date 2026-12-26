@@ -1540,6 +1540,189 @@
     }
   },
   {
+    "key": "diplome-honneur",
+    "name": "Diplôme d'honneur",
+    "folder": "Certificats et attestations",
+    "delegable": true,
+    "revision": 4,
+    "layout": {
+      "format": 1,
+      "page": {
+        "size": "A4",
+        "orientation": "landscape",
+        "margins": {
+          "top": 16,
+          "right": 20,
+          "bottom": 16,
+          "left": 20
+        },
+        "border": {
+          "color": "accent",
+          "width": 1.2,
+          "inset": 7,
+          "style": "double"
+        }
+      },
+      "theme": {
+        "primary": "#1e3a5f",
+        "accent": "#c9a227",
+        "schoolColor": true,
+        "font": "NotoSerif",
+        "fontSize": 13
+      },
+      "fields": [
+        {
+          "key": "studentName",
+          "label": "Nom complet de l'élève",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "period",
+          "label": "Période récompensée (ex. ce trimestre)",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        },
+        {
+          "key": "schoolYear",
+          "label": "Année scolaire",
+          "type": "text",
+          "required": true,
+          "source": "manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "header",
+          "schoolLogo": true,
+          "band": false,
+          "align": "center",
+          "lines": [
+            {
+              "text": "{{school.name|upper}}",
+              "size": 14,
+              "bold": true,
+              "color": "primary"
+            },
+            {
+              "text": "{{school.country|upper}}",
+              "size": 8,
+              "color": "muted"
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 3
+        },
+        {
+          "type": "title",
+          "text": "DIPLÔME D'HONNEUR",
+          "subtitle": "N° {{document.number}}",
+          "size": 34,
+          "color": "primary",
+          "align": "center"
+        },
+        {
+          "type": "spacer",
+          "height": 5
+        },
+        {
+          "type": "richText",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ce diplôme est remis à l'élève"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "studentName"
+                  },
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "pour les bons résultats obtenus au cours de "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "period"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " de l'année scolaire "
+                },
+                {
+                  "type": "field",
+                  "attrs": {
+                    "key": "schoolYear"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": 8
+        },
+        {
+          "type": "signatures",
+          "place": "Fait à {{school.city}}, le {{document.issuedAt|date}}",
+          "slots": [
+            {
+              "role": "Enseignant(e)"
+            },
+            {
+              "role": "{{document.signerTitle}}",
+              "name": "{{document.signerName}}"
+            }
+          ]
+        },
+        {
+          "type": "qrVerify",
+          "position": "bottom-left",
+          "size": 20
+        }
+      ]
+    }
+  },
+  {
     "key": "recu-paiement",
     "name": "Reçu de paiement",
     "folder": "Finances",
