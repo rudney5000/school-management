@@ -8,8 +8,9 @@ import type { Class } from '@entities/class';
 
 interface ClassColumnsOptions {
   t: TFunction;
-  onEdit: (classItem: Class) => void;
-  onDelete: (classItem: Class) => void;
+  /** Left out for those who do not write the classes: the actions are then not offered. */
+  onEdit?: (classItem: Class) => void;
+  onDelete?: (classItem: Class) => void;
   onSubjects: (classItem: Class) => void;
 }
 
@@ -151,8 +152,8 @@ export function getClassColumns({
       cell: ({ row }) => (
         <ActionsComponent<Class>
           row={row}
-          onEditAction={() => onEdit(row.original)}
-          onDeleteAction={() => onDelete(row.original)}
+          onEditAction={onEdit && (() => onEdit(row.original))}
+          onDeleteAction={onDelete && (() => onDelete(row.original))}
         >
           <DropdownMenuItem className="space-x-4" onClick={() => onSubjects(row.original)}>
             <Scale className="h-4 w-4" />

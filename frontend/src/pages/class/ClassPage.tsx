@@ -24,6 +24,9 @@ const ClassesPage = () => {
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [subjectsOf, setSubjectsOf] = useState<Class | null>(null);
   const role = useAppSelector(selectRole);
+  // The classes are written by the direction; the secretary only places the subjects in them.
+  const writesClasses = role === 'admin' || role === 'director' || role === 'super_admin';
+  const writesSubjects = writesClasses || role === 'secretary';
 
   const { t } = useTranslation();
   const { subSchoolId } = useParams({ strict: false });
@@ -66,17 +69,21 @@ const ClassesPage = () => {
     () =>
       getClassColumns({
         t,
-        onEdit: (classItem) => {
-          setSelectedClass(classItem);
-          setIsEditFormOpen(true);
-        },
-        onDelete: (classItem) => {
-          setSelectedClass(classItem);
-          setIsDeleteAlertOpen(true);
-        },
+        onEdit: writesClasses
+          ? (classItem) => {
+              setSelectedClass(classItem);
+              setIsEditFormOpen(true);
+            }
+          : undefined,
+        onDelete: writesClasses
+          ? (classItem) => {
+              setSelectedClass(classItem);
+              setIsDeleteAlertOpen(true);
+            }
+          : undefined,
         onSubjects: setSubjectsOf,
       }),
-    [t],
+    [t, writesClasses],
   );
 
   const handleRowSelect = (row: Class | null) => {
@@ -121,9 +128,11 @@ const ClassesPage = () => {
         }
         isLoading={isLoading}
       >
-        <Button className="h-10 rounded-xl gap-2 px-4" onClick={() => setIsAddFormOpen(true)}>
-          {t('dashboard.classes.add_class')}
-        </Button>
+        {writesClasses && (
+          <Button className="h-10 rounded-xl gap-2 px-4" onClick={() => setIsAddFormOpen(true)}>
+            {t('dashboard.classes.add_class')}
+          </Button>
+        )}
       </ClassesTable>
 
       <AddClassForm
@@ -144,7 +153,7 @@ const ClassesPage = () => {
       <ClassSubjectsDialog
         classItem={subjectsOf}
         classes={classes}
-        canEdit={role === 'admin' || role === 'director' || role === 'super_admin'}
+        canEdit={writesSubjects}
         onClose={() => setSubjectsOf(null)}
       />
 
