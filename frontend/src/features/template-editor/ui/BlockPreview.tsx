@@ -369,6 +369,7 @@ function PanelsView({
           title?: string;
           titleStyle?: 'dark' | 'light';
           logo?: string;
+          schoolLogo?: boolean;
           width?: number;
           rounded?: boolean;
           rows?: PreviewPanelRow[];
@@ -404,9 +405,17 @@ function PanelsView({
                 {tx(panel.title)}
               </div>
             )}
-            {panel.logo && (
+            {(panel.logo || (panel.schoolLogo && p.schoolLogoUrl)) && (
               <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '4pt' }}>
-                <AssetImg asset={panel.logo} style={{ height: '16mm' }} />
+                {panel.logo ? (
+                  <AssetImg asset={panel.logo} style={{ height: '16mm' }} />
+                ) : (
+                  <img
+                    src={p.schoolLogoUrl}
+                    alt=""
+                    style={{ height: '16mm', objectFit: 'contain' }}
+                  />
+                )}
               </div>
             )}
             <div style={{ padding: rows.some((r) => r.kind === 'field') ? 0 : '3pt 0' }}>

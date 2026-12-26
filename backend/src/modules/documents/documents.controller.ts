@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import {
   DocumentError,
   getDocumentType,
-  STARTERS,
+  ALL_STARTERS,
   variablesOf,
   type Actor,
   type IssuedDocument,
@@ -184,10 +184,18 @@ export class DocumentsController {
     respond(res, { fields: await studentPrefill(subSchool.id, req.params.id!) });
   });
 
+  /** One starter with its layout, for the editor to apply to the template being worked on. */
+  getStarter = asyncHandler(async (req, res) => {
+    const starter = ALL_STARTERS.find((s) => s.key === req.params.key);
+    if (!starter) throw new AppError('NOT_FOUND', 'Modèle de départ introuvable', 404);
+    const { key, name, documentType, layout } = starter;
+    respond(res, { key, name, documentType, layout });
+  });
+
   listStarters = asyncHandler(async (_req, res) => {
     respond(
       res,
-      STARTERS.map(({ key, name, documentType }) => ({ key, name, documentType })),
+      ALL_STARTERS.map(({ key, name, documentType }) => ({ key, name, documentType })),
     );
   });
 
@@ -245,7 +253,7 @@ export class DocumentsController {
         throw new AppError('FORBIDDEN', 'Accès refusé à cette sous-école', 403);
       }
     }
-    const starter = STARTERS.find((s) => s.key === body.starter);
+    const starter = ALL_STARTERS.find((s) => s.key === body.starter);
     if (starter && starter.documentType !== body.documentType) {
       throw new AppError('BAD_REQUEST', `${starter.key} is a ${starter.documentType} design`, 400);
     }

@@ -189,7 +189,8 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       class: {
         name: classRow.name,
         level: classRow.gradeLevel ?? classRow.name,
-        ...(detail.size > 0 ? { size: detail.size } : {}),
+        // The class as it stands, else the students it graded this term: a template prints it.
+        size: detail.size > 0 ? detail.size : Math.max(detail.classStats?.size ?? 1, 1),
       },
       period: { name: period.name, schoolYear: schoolYearOf(period.startDate) },
       rows: lines.map((line, i) => ({ ...line, ...detail.rows[i] })),

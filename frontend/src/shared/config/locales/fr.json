@@ -1709,7 +1709,8 @@
           "text": "Texte",
           "check": "Case à cocher",
           "pill": "Mot dans un ovale"
-        }
+        },
+        "schoolLogo": "Logo de l’école qui émet le document"
       }
     },
     "variableGroups": {
@@ -1912,6 +1913,12 @@
       "footerLine": "Trait au-dessus",
       "footerSize": "Taille",
       "button": "Page"
+    },
+    "starters": {
+      "title": "Modèle de départ",
+      "confirmTitle": "Remplacer la page ?",
+      "confirmHelp": "La page sera remplacée par « {{name}} ». Rien n’est enregistré tant que vous ne cliquez pas sur Enregistrer ; pour revenir en arrière, quittez sans enregistrer.",
+      "apply": "Remplacer la page"
     }
   },
   "issuePage": {

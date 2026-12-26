@@ -374,9 +374,210 @@ export const payslipStarter: Starter = {
   },
 };
 
+/**
+ * The report card of a Congolese school: two boxes for the school and the state, the term and the
+ * year in a ruled title, the identity of the student as a table, the grades with the class work, the
+ * exam, the average, the rank and the teacher of each course, then the conduct, the mention and the
+ * class figures side by side, and the visas in ruled boxes with the verification QR code.
+ */
+const detailedBulletin = (motto: string): Starter['layout'] => ({
+  format: 1,
+  page: {
+    size: 'A4',
+    orientation: 'portrait',
+    margins: { top: 8, right: 12, bottom: 12, left: 12 },
+  },
+  theme: {
+    primary: '#1e3a5f',
+    accent: '#c9a227',
+    schoolColor: true,
+    font: 'NotoSans',
+    fontSize: 9,
+  },
+  footer: {
+    left: 'Imprimé le {{document.issuedAt|date}}',
+    center: '{{school.name}}',
+    right: 'Page {{page}} / {{pages}}',
+    size: 7,
+    line: true,
+  },
+  blocks: [
+    {
+      type: 'panels',
+      gap: 4,
+      panels: [
+        {
+          width: 1,
+          rounded: true,
+          schoolLogo: true,
+          rows: [
+            { kind: 'text', text: '{{school.name|upper}}', bold: true, size: 11, align: 'center' },
+            { kind: 'text', text: 'Code : {{school.code}}', size: 7.5, align: 'center' },
+            { kind: 'text', text: '{{school.city}}', size: 8, align: 'center' },
+          ],
+        },
+        {
+          width: 1,
+          rounded: true,
+          rows: [
+            {
+              kind: 'text',
+              text: '{{school.country|upper}}',
+              bold: true,
+              size: 10,
+              align: 'center',
+            },
+            { kind: 'text', text: motto, size: 7, align: 'center' },
+            { kind: 'text', text: '{{school.ministry}}', size: 7, align: 'center' },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'title',
+      text: 'BULLETIN DE NOTES : {{period.name}}',
+      aside: 'Année scolaire : {{period.schoolYear}}',
+      box: 'outlined',
+      size: 12,
+      align: 'left',
+      color: 'text',
+    },
+    {
+      type: 'infoGrid',
+      style: 'table',
+      columns: 2,
+      items: [
+        { label: 'Matricule', value: '{{student.matricule|default:—}}' },
+        { label: 'Sexe', value: '{{student.gender|default:—}}' },
+        { label: 'Nom', value: '{{student.lastName}}' },
+        { label: 'Prénom', value: '{{student.firstName}}' },
+        { label: 'Né(e) le', value: '{{student.birthDate|date|default:—}}' },
+        { label: 'Lieu de naissance', value: '{{student.birthPlace|default:—}}' },
+        { label: 'Classe', value: '{{class.name}}' },
+        { label: 'Effectif', value: '{{class.size}}' },
+        { label: 'Adresse', value: '{{student.address|default:—}}' },
+        { label: 'N°', value: '{{document.number}}' },
+      ],
+    },
+    {
+      type: 'gradesTable',
+      columns: [
+        'course',
+        'continuous',
+        'composition',
+        'average',
+        'coefficient',
+        'weighted',
+        'rank',
+        'appreciation',
+      ],
+      labels: {
+        course: 'Matières',
+        continuous: 'Moy. de classe',
+        average: 'Moy. générale',
+        weighted: 'M×Coef.',
+        rank: 'Rang',
+      },
+      bordered: true,
+      showTeacher: true,
+      totalsRow: true,
+      headerStyle: 'light',
+      showTotals: false,
+      showRank: false,
+    },
+    {
+      type: 'panels',
+      gap: 3,
+      panels: [
+        {
+          width: 1.2,
+          title: 'DÉCISIONS DU CONSEIL DE CLASSE',
+          rounded: true,
+          rows: [
+            { kind: 'field', label: 'Absences', value: '{{attendance.absences}} jour(s)' },
+            { kind: 'field', label: 'Retards', value: '{{attendance.lates}} jour(s)' },
+            { kind: 'field', label: 'Avertissements', value: '{{council.warnings}}' },
+            { kind: 'field', label: 'Blâmes de conduite', value: '{{council.reprimands}}' },
+            { kind: 'field', label: 'Exclusions (en jours)', value: '{{council.exclusionDays}}' },
+            { kind: 'field', label: 'Distinction', value: '{{council.distinction|default:—}}' },
+          ],
+        },
+        {
+          width: 1,
+          title: 'MENTION',
+          rounded: true,
+          rows: [
+            {
+              kind: 'field',
+              label: 'Rang',
+              value: '{{rank.position|default:—}} / {{rank.of|default:—}}',
+            },
+            {
+              kind: 'field',
+              label: 'Moy. période',
+              value: '{{summary.average|number|default:—}} / 20',
+            },
+            {
+              kind: 'field',
+              label: 'Moy. classe',
+              value: '{{classStats.average|number|default:—}}',
+            },
+            {
+              kind: 'field',
+              label: 'Min / Max',
+              value: '{{classStats.min|number|default:—}} - {{classStats.max|number|default:—}}',
+            },
+            { kind: 'pill', text: '{{mention|default:—}}' },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'text',
+      text: '**Décision du conseil de classe :** {{decision|default:—}}   **Appréciation :** {{councilRemark|default:—}}',
+    },
+    {
+      type: 'signatures',
+      boxed: true,
+      height: 22,
+      place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
+      slots: [
+        { role: 'Vérification', qr: true },
+        { role: 'Visa des parents ou tuteurs' },
+        { role: "Visa du chef d'établissement", name: '{{document.signerName}}' },
+      ],
+    },
+  ],
+});
+
+export const bulletinDetailleCg: Starter = {
+  key: 'bulletin-detaille-cg',
+  name: 'Bulletin détaillé — Congo-Brazzaville',
+  documentType: 'bulletin',
+  delegable: true,
+  layout: detailedBulletin('Unité • Travail • Progrès'),
+};
+
+export const bulletinDetailleCd: Starter = {
+  key: 'bulletin-detaille-cd',
+  name: 'Bulletin détaillé — RDC',
+  documentType: 'bulletin',
+  delegable: true,
+  layout: detailedBulletin('Justice • Paix • Travail'),
+};
+
 export const STARTERS: readonly Starter[] = [
   bulletinOfficielRdc,
   enrollmentFiche,
   teacherContractStarter,
   payslipStarter,
 ];
+
+/**
+ * Starting points a school picks for itself, apart from the ones installed in every school:
+ * a report card is one per school, so these are applied to the one it has, not installed.
+ */
+export const OFFERED_STARTERS: readonly Starter[] = [bulletinDetailleCg, bulletinDetailleCd];
+
+/** Every starter the application can start a template from. */
+export const ALL_STARTERS: readonly Starter[] = [...STARTERS, ...OFFERED_STARTERS];
