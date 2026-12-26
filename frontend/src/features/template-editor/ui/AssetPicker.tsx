@@ -12,7 +12,7 @@ import {
 } from '@entities/issued-document';
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 
 /** A checkerboard behind the picture, so a transparent stamp can be told from a white one. */
 const CHECKERBOARD =

@@ -17,6 +17,40 @@ export type PageSize = 'A4' | 'A5';
 export type Orientation = 'portrait' | 'landscape';
 export type Font = 'NotoSans' | 'NotoSerif';
 
+export type BorderColor = 'text' | 'primary' | 'accent' | 'muted';
+
+/** A frame drawn on every page of the PDF, `inset` millimetres from the edge of the paper. */
+export interface PageBorder {
+  color: BorderColor;
+  width: number;
+  inset: number;
+  style: 'single' | 'double';
+}
+
+/** The line at the foot of every page; `{{page}}` and `{{pages}}` give the page numbers. */
+export interface PageFooter {
+  left?: string;
+  center?: string;
+  right?: string;
+  size: number;
+  line: boolean;
+}
+
+/** What dresses the page itself: an image behind it, a frame around it, a line at its foot. */
+export interface PageDecor {
+  background?: string;
+  border?: PageBorder;
+  footer?: PageFooter;
+}
+
+export const DEFAULT_BORDER: PageBorder = {
+  color: 'primary',
+  width: 0.8,
+  inset: 6,
+  style: 'single',
+};
+export const DEFAULT_FOOTER: PageFooter = { size: 7.5, line: true };
+
 export interface PageSettings {
   size?: PageSize;
   orientation?: Orientation;
@@ -37,6 +71,7 @@ export interface TemplateLayout {
     [key: string]: unknown;
   };
   fields?: TemplateField[];
+  footer?: PageFooter;
   blocks: LayoutBlock[];
 }
 
@@ -174,6 +209,7 @@ export function fromEditorDoc(
     size: PageSize;
     orientation: Orientation;
     colors: { primary: string; accent: string; schoolColor: boolean };
+    decor?: PageDecor;
   },
 ): TemplateLayout {
   const used = usedFieldKeys(doc);
@@ -185,6 +221,18 @@ export function fromEditorDoc(
     fields: kept,
     blocks: blocksOf(doc),
   };
+  if (settings.decor) {
+    const { background, border, footer } = settings.decor;
+    // Nothing chosen: the key is left out, so a plain template stays as it was.
+    const page: PageSettings = { ...layout.page };
+    delete page.background;
+    delete page.border;
+    if (background) page.background = background;
+    if (border) page.border = border;
+    layout.page = page;
+    delete layout.footer;
+    if (footer && (footer.left || footer.center || footer.right)) layout.footer = footer;
+  }
   // A bulletin has no typed fields: the key is left out rather than saved empty.
   if (!kept.length && !base.fields) delete layout.fields;
   return layout;
@@ -209,4 +257,14 @@ export function fieldKeyFor(label: string, taken: ReadonlySet<string>): string {
   let key = base;
   for (let n = 2; taken.has(key); n++) key = `${base}${n}`;
   return key;
+}
+
+/** What dresses the page, as the template stores it. */
+export function decorOf(layout: TemplateLayout): PageDecor {
+  const page = layout.page ?? {};
+  return {
+    background: typeof page.background === 'string' ? page.background : undefined,
+    border: page.border as PageBorder | undefined,
+    footer: layout.footer,
+  };
 }

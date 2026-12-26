@@ -38,6 +38,14 @@ export interface RenderContext {
 }
 
 export const MM = 72 / 25.4;
+
+/** Width and height of a page in points, as the PDF is drawn. */
+export function pageDimensions(page: { size: 'A4' | 'A5'; orientation: 'portrait' | 'landscape' }) {
+  const [short, long] = page.size === 'A5' ? [419.53, 595.28] : [595.28, 841.89];
+  return page.orientation === 'landscape'
+    ? { width: long, height: short }
+    : { width: short, height: long };
+}
 export const mm = (value: number) => value * MM;
 
 const FORMATS: Record<string, 'png' | 'jpg'> = {

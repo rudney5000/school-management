@@ -8,7 +8,10 @@ import {
   blockAssets,
   blockFieldRefs,
   blockTexts,
+  FOOTER_VARIABLES,
+  footerTexts,
   layoutSchema,
+  pageAssets,
   type Layout,
 } from './layout';
 
@@ -212,6 +215,41 @@ export function validateLayout(
       }
     }
   });
+
+  for (const { path, text } of footerTexts(layout)) {
+    for (const ref of parseVariables(text)) {
+      if (FOOTER_VARIABLES.includes(ref.path) && ref.formatters.length === 0) continue;
+      const check = checkPath(type.payload, ref.path);
+      if (!check.ok) {
+        issues.push({
+          code: 'UNKNOWN_VARIABLE',
+          path,
+          message: `${ref.raw}: ${check.reason}`,
+        });
+      }
+      for (const { name } of ref.formatters) {
+        if (!FORMATTERS[name]) {
+          issues.push({
+            code: 'UNKNOWN_FORMATTER',
+            path,
+            message: `${ref.raw}: unknown formatter |${name}`,
+          });
+        }
+      }
+    }
+  }
+
+  if (options.assetIds) {
+    for (const { path, ref } of pageAssets(layout)) {
+      if (!options.assetIds.has(assetIdOf(ref))) {
+        issues.push({
+          code: 'UNKNOWN_ASSET',
+          path,
+          message: `${ref} does not exist for this school`,
+        });
+      }
+    }
+  }
 
   for (const required of type.requiredBlocks) {
     if (!layout.blocks.some((block) => block.type === required)) {

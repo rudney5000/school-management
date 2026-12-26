@@ -243,6 +243,18 @@ export const layoutSchema = z
           .object({ top: mm(50), right: mm(50), bottom: mm(50), left: mm(50) })
           .strict()
           .default({ top: 12, right: 12, bottom: 14, left: 12 }),
+        /** An image covering the whole page, drawn behind everything (a diploma's ornaments). */
+        background: assetRef.optional(),
+        /** A frame drawn on every page, `inset` millimetres from the edge of the paper. */
+        border: z
+          .object({
+            color: color.default('primary'),
+            width: z.number().min(0.2).max(3).default(0.8),
+            inset: mm(40).default(6),
+            style: z.enum(['single', 'double']).default('single'),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
     theme: z
@@ -255,6 +267,21 @@ export const layoutSchema = z
         fontSize: z.number().min(6).max(16).default(10),
       })
       .strict(),
+    /**
+     * A line at the foot of every page. `{{page}}` and `{{pages}}` give the page number and the
+     * count of pages, next to any variable of the document ("Imprimé le {{document.issuedAt|date}}").
+     */
+    footer: z
+      .object({
+        left: z.string().max(200).optional(),
+        center: z.string().max(200).optional(),
+        right: z.string().max(200).optional(),
+        size: z.number().min(5).max(12).default(7.5),
+        /** A thin line above the texts. */
+        line: z.boolean().default(true),
+      })
+      .strict()
+      .optional(),
     /** The fields the rich text refers to, filled at issue time. */
     fields: z.array(fieldSchema).max(50).default([]),
     blocks: z.array(blockSchema).min(1).max(60),
@@ -313,6 +340,18 @@ export function blockTexts(block: Block): Array<{ path: string; text: string }> 
   }
 }
 
+/** The texts of the foot of the page, with their JSON path inside the layout. */
+export function footerTexts(layout: Layout): Array<{ path: string; text: string }> {
+  const footer = layout.footer;
+  if (!footer) return [];
+  return (['left', 'center', 'right'] as const).flatMap((side) =>
+    footer[side] ? [{ path: `footer.${side}`, text: footer[side]! }] : [],
+  );
+}
+
+/** The page-number variables a footer may use, next to the variables of the document. */
+export const FOOTER_VARIABLES: readonly string[] = ['page', 'pages'];
+
 /** Every field key a rich text block points to, with its JSON path inside the block. */
 export function blockFieldRefs(block: Block): Array<{ path: string; key: string }> {
   if (block.type !== 'richText') return [];
@@ -338,6 +377,14 @@ export function blockAssets(block: Block): Array<{ path: string; ref: string }> 
     default:
       return [];
   }
+}
+
+/** The images of the page itself (its background), with their JSON path inside the layout. */
+export function pageAssets(layout: {
+  page?: { background?: string };
+}): Array<{ path: string; ref: string }> {
+  const background = layout.page?.background;
+  return typeof background === 'string' ? [{ path: 'page.background', ref: background }] : [];
 }
 
 export const assetIdOf = (ref: string) => ref.slice('asset:'.length);

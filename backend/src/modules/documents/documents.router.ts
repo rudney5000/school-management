@@ -31,12 +31,12 @@ import {
 
 const router = Router();
 
-const readPicture = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '4mb' });
+const readPicture = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '10mb' });
 /** The picture as the body, and one too big said in the API's own words. */
 const pictureBody: RequestHandler = (req, res, next) =>
   readPicture(req, res, (error?: unknown) => {
     if ((error as { type?: string } | undefined)?.type === 'entity.too.large') {
-      next(new AppError('BAD_REQUEST', "L'image ne doit pas dépasser 4 Mo", 413));
+      next(new AppError('BAD_REQUEST', "L'image ne doit pas dépasser 10 Mo", 413));
       return;
     }
     next(error);

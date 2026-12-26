@@ -6,8 +6,8 @@ import { documentTemplates, documentTemplateVersions, templateAssets } from '@/d
 import { AppError } from '@/shared/errors/app-error';
 import { documentFiles } from './documents.module';
 
-/** What a school can put on its documents. A background is not a block of the editor yet. */
-export const ASSET_KINDS = ['logo', 'stamp', 'signature', 'image'] as const;
+/** What a school can put on its documents. A background covers a whole page. */
+export const ASSET_KINDS = ['logo', 'stamp', 'signature', 'image', 'background'] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
 /** Longest side, in pixels, kept for each kind: more than a printer shows at its printed size. */
@@ -16,10 +16,19 @@ const MAX_SIDE: Record<AssetKind, number> = {
   stamp: 600,
   signature: 600,
   image: 1400,
+  // A page at 200 dpi is about 1650 by 2340 pixels.
+  background: 2400,
+};
+/** A page background is bigger than a stamp; the others stay small. */
+const MAX_BYTES_OF: Record<AssetKind, number> = {
+  logo: 600 * 1024,
+  stamp: 600 * 1024,
+  signature: 600 * 1024,
+  image: 600 * 1024,
+  background: 3 * 1024 * 1024,
 };
 /** Photos of a phone are up to a dozen megapixels; much more is not a stamp. */
 const MAX_PIXELS = 40_000_000;
-const MAX_BYTES = 600 * 1024;
 const FORMATS = ['png', 'jpeg', 'webp'];
 /** A school keeps a handful of images; the limit keeps the library readable and the storage bounded. */
 const MAX_PER_SCHOOL = 60;
@@ -67,7 +76,7 @@ async function whiteToTransparent(png: Buffer): Promise<Buffer> {
 export async function toAsset(
   input: Buffer,
   kind: AssetKind,
-): Promise<{ data: Buffer; width: number; height: number }> {
+): Promise<{ data: Buffer; width: number; height: number; mime: 'image/png' | 'image/jpeg' }> {
   const image = sharp(input, { limitInputPixels: MAX_PIXELS, failOn: 'error' });
   let meta;
   try {
@@ -81,18 +90,36 @@ export async function toAsset(
 
   try {
     const side = MAX_SIDE[kind];
+    const limit = MAX_BYTES_OF[kind];
     const resized = image.rotate().resize(side, side, { fit: 'inside', withoutEnlargement: true });
     let png: Buffer = await resized.clone().png({ compressionLevel: 9 }).toBuffer();
     // Only a picture without transparency is a scan on paper; some tools save one with an
     // alpha channel that is opaque everywhere, which is the same.
-    if ((kind === 'stamp' || kind === 'signature') && (await sharp(png).stats()).isOpaque) {
+    const opaque = (await sharp(png).stats()).isOpaque;
+    if ((kind === 'stamp' || kind === 'signature') && opaque) {
       png = await whiteToTransparent(png);
     }
+
+    // A page background is a picture, often a photo or a painting: as a PNG it would be heavy,
+    // so an opaque one is kept as a JPEG.
+    if (kind === 'background' && opaque) {
+      const jpeg = await resized.clone().jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+      if (jpeg.length <= limit) {
+        const out = await sharp(jpeg).metadata();
+        return { data: jpeg, width: out.width ?? 0, height: out.height ?? 0, mime: 'image/jpeg' };
+      }
+      throw new AppError(
+        'BAD_REQUEST',
+        'Cette image est trop lourde : choisissez-en une plus légère',
+        400,
+      );
+    }
+
     // A noisy picture can stay heavy as a PNG: fewer colours keep it light.
-    if (png.length > MAX_BYTES) {
+    if (png.length > limit) {
       png = await sharp(png).png({ palette: true, quality: 70 }).toBuffer();
     }
-    if (png.length > MAX_BYTES) {
+    if (png.length > limit) {
       throw new AppError(
         'BAD_REQUEST',
         'Cette image est trop chargée : choisissez-en une plus simple',
@@ -100,7 +127,7 @@ export async function toAsset(
       );
     }
     const out = await sharp(png).metadata();
-    return { data: png, width: out.width ?? 0, height: out.height ?? 0 };
+    return { data: png, width: out.width ?? 0, height: out.height ?? 0, mime: 'image/png' };
   } catch (error) {
     if (error instanceof AppError) throw error;
     throw new AppError('BAD_REQUEST', "Ce fichier n'est pas une image lisible", 400);
@@ -141,8 +168,8 @@ export class AssetsService {
 
     const image = await toAsset(bytes, kind);
     const id = randomUUID();
-    const key = `template-assets/${schoolId}/${id}.png`;
-    await documentFiles().put(key, image.data, 'image/png');
+    const key = `template-assets/${schoolId}/${id}.${image.mime === 'image/jpeg' ? 'jpg' : 'png'}`;
+    await documentFiles().put(key, image.data, image.mime);
     const [row] = await db
       .insert(templateAssets)
       .values({
@@ -151,7 +178,7 @@ export class AssetsService {
         subSchoolId: null,
         kind,
         s3Key: key,
-        mime: 'image/png',
+        mime: image.mime,
         width: image.width,
         height: image.height,
         sizeBytes: image.data.length,
