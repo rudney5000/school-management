@@ -20,6 +20,7 @@ export function authorize(...roles: UserRole[]) {
           | 'student'
           | 'worker'
           | 'secretary'
+          | 'treasurer'
         >req.user.role,
       )
     ) {

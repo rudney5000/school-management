@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   director: 'Le Directeur',
   secretary: 'Pour le Directeur et par délégation, la Secrétaire',
   admin: 'Pour le Directeur et par délégation, l’Administrateur',
+  treasurer: 'Pour le Directeur et par délégation, le Trésorier',
 };
 
 export const signsByDelegation = (role: string): boolean => !HEADS.includes(role);

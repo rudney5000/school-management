@@ -31,6 +31,7 @@ export type UserRole =
   | 'parent'
   | 'student'
   | 'worker'
-  | 'secretary';
+  | 'secretary'
+  | 'treasurer';
 
 export {};

@@ -19,7 +19,16 @@ const controller = new ClassesController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'super_admin', 'student', 'parent', 'secretary'),
+  authorize(
+    'admin',
+    'director',
+    'teacher',
+    'super_admin',
+    'student',
+    'parent',
+    'secretary',
+    'treasurer',
+  ),
   validate({
     query: subSchoolQuerySchema,
   }),

@@ -1914,7 +1914,8 @@
       "admin": "Admin",
       "director": "Director",
       "secretary": "Sekretɛ",
-      "super_admin": "Super-admin"
+      "super_admin": "Super-admin",
+      "treasurer": "Trésorier"
     },
     "status": {
       "issued": "Ezali malamu",
@@ -2651,6 +2652,16 @@
           "i2": "Balandaka ba notes mpe présence na bango",
           "i3": "Bakitisaka ba documents na bango",
           "i4": "Batalaka calendrier ya ba évenement"
+        }
+      },
+      "treasurer": {
+        "title": "Trésorerie",
+        "subtitle": "Makambo nyonso ya mbongo ya kelasi",
+        "items": {
+          "i1": "Atiaka ba frais ya kelasi mpe azwaka mbongo",
+          "i2": "Abatelaka caisse, akomaka ba dépenses mpe alandaka journal",
+          "i3": "Abongisaka paie mpe apesaka ba fiche ya paie",
+          "i4": "Alandaka ba chiffres ya frais, mbongo na mbongo"
         }
       }
     },

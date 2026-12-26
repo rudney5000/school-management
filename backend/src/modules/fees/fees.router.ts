@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
 import { restrictToOwnStudent } from '@/middleware/restrict-to-own-student';
+import { FINANCE_COLLECTORS, FINANCE_MANAGERS } from '@/shared/utils/finance-roles';
 import { validate } from '@/shared/utils/validate';
 import { FeesController } from './fees.controller';
 import {
@@ -21,8 +22,8 @@ const router = Router();
 const controller = new FeesController();
 
 /** Who takes the money and follows the accounts, and who sets the fees. */
-const collectors = authorize('admin', 'director', 'secretary');
-const managers = authorize('admin', 'director');
+const collectors = authorize(...FINANCE_COLLECTORS);
+const managers = authorize(...FINANCE_MANAGERS);
 
 router.use(authenticate);
 
@@ -55,7 +56,7 @@ router.delete(
 // A parent sees the account of their children, a student their own; staff see any of the campus.
 router.get(
   '/students/:studentId',
-  authorize('admin', 'director', 'secretary', 'parent', 'student'),
+  authorize(...FINANCE_COLLECTORS, 'parent', 'student'),
   validate({ params: studentParamsSchema, query: accountQuerySchema }),
   restrictToOwnStudent('studentId'),
   controller.studentAccount,

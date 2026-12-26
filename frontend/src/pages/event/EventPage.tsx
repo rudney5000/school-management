@@ -53,7 +53,8 @@ export default function EventsPage() {
 
   const selectedSubSchoolId = useCurrentSubSchoolId();
   const role = useAppSelector((state) => state.auth.role);
-  const isParent = role === 'parent';
+  // A parent and the treasurer read the events; the others of the staff write them.
+  const readOnly = role === 'parent' || role === 'treasurer';
 
   const { data: events = [], isLoading: loading } = useEvents(selectedSubSchoolId || undefined);
   const createEventMutation = useCreateEvent();
@@ -183,7 +184,7 @@ export default function EventsPage() {
                   <SelectItem value="oldest">{t('dashboard.events.oldest')}</SelectItem>
                 </SelectContent>
               </Select>
-              {!isParent && (
+              {!readOnly && (
                 <Button
                   className="text-white gap-2"
                   style={{ background: 'oklch(0.50 0.22 275)' }}
@@ -371,7 +372,7 @@ export default function EventsPage() {
                           <Clock className="size-3" />
                           {format(new Date(ev.startDate), 'dd MMM', { locale: dateLocale })}
                         </div>
-                        {!isParent && (
+                        {!readOnly && (
                           <button
                             className="text-muted-foreground hover:text-destructive transition-colors"
                             onClick={() => handleDeleteClick(ev.id)}
@@ -450,7 +451,7 @@ export default function EventsPage() {
                     </p>
                     <div className="flex items-start justify-between gap-1">
                       <p className="font-semibold text-sm leading-tight line-clamp-1">{ev.title}</p>
-                      {!isParent && (
+                      {!readOnly && (
                         <button
                           className="text-muted-foreground hover:text-destructive transition-colors shrink-0 mt-0.5"
                           onClick={() => handleDeleteClick(ev.id)}
@@ -488,7 +489,7 @@ export default function EventsPage() {
             </div>
           )}
 
-          {!isParent && (
+          {!readOnly && (
             <Button
               className="text-white gap-2"
               style={{ background: 'oklch(0.50 0.22 275)' }}
@@ -501,7 +502,7 @@ export default function EventsPage() {
         </aside>
       </div>
 
-      {!isParent && (
+      {!readOnly && (
         <CustomDrawer
           isOpen={drawerOpen}
           handleOpen={(open) => setDrawerOpen(open)}
@@ -518,7 +519,7 @@ export default function EventsPage() {
         </CustomDrawer>
       )}
 
-      {!isParent && (
+      {!readOnly && (
         <CustomDrawer
           isOpen={editDrawerOpen}
           handleOpen={(open) => setEditDrawerOpen(open)}
@@ -541,7 +542,7 @@ export default function EventsPage() {
         </CustomDrawer>
       )}
 
-      {!isParent && (
+      {!readOnly && (
         <DeleteAlertEvent
           isOpen={deleteAlertOpen}
           onOpenChange={setDeleteAlertOpen}

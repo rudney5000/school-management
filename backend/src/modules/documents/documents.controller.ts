@@ -14,7 +14,7 @@ import { subSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
-import { isPrivateType, mayReadPrivate } from './private-documents';
+import { isFinanceOnly, isPrivateType, mayReadPrivate } from './private-documents';
 import {
   assertSubSchoolAllowed,
   resolveSchoolId,
@@ -119,6 +119,10 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
   if (isPrivateType(doc.documentType) && !mayReadPrivate(req.user!.role)) {
     throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
   }
+  // The treasurer works on the documents of the money only: the others are not there for them.
+  if (isFinanceOnly(req.user!.role) && !isPrivateType(doc.documentType)) {
+    throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
+  }
   return doc;
 }
 
@@ -127,7 +131,13 @@ function assertMayUseType(req: Request, type: string): void {
   if (isPrivateType(type) && !mayReadPrivate(req.user!.role)) {
     throw new AppError('FORBIDDEN', 'Ce document est réservé à la direction', 403);
   }
+  if (isFinanceOnly(req.user!.role) && !isPrivateType(type)) {
+    throw new AppError('FORBIDDEN', 'Ce profil ne traite que les documents financiers', 403);
+  }
 }
+
+/** The one document that carries a pay, and the only one the treasurer works on. */
+const PAYSLIP_TYPE = 'payslip' as const;
 
 const familyDocuments = new FamilyDocumentsService();
 const documentRequests = new DocumentRequestsService();
@@ -391,6 +401,10 @@ export class DocumentsController {
   listIssued = asyncHandler(async (req, res) => {
     const query = req.query as unknown as z.infer<typeof listIssuedQuerySchema>;
     if (query.documentType) assertMayUseType(req, query.documentType);
+    // Asked without a type, the treasurer is given the pay slips: asked for them, not filtered
+    // after a limit that bulletins would have used up.
+    const documentType =
+      query.documentType ?? (isFinanceOnly(req.user!.role) ? PAYSLIP_TYPE : undefined);
     const requested = query.subSchoolId ?? req.user!.subSchoolId;
     // A sub-school names its group: super_admin needs no ?schoolId= then.
     const subSchool = requested ? await subSchoolOf(req, requested) : null;
@@ -398,7 +412,7 @@ export class DocumentsController {
     const subSchoolId = subSchool?.id;
     const docs = await getDocuments().issuing.list(actorOf(req), schoolId, {
       subSchoolId,
-      documentType: query.documentType,
+      documentType,
       subjectId: query.subjectId,
       subjectIds: query.subjectIds,
       limit: query.limit,

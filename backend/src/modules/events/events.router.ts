@@ -11,13 +11,31 @@ const controller = new EventsController();
 router.get(
   '/',
   authenticate,
-  authorize('admin', 'director', 'student', 'parent', 'super_admin', 'teacher', 'secretary'),
+  authorize(
+    'admin',
+    'director',
+    'student',
+    'parent',
+    'super_admin',
+    'teacher',
+    'secretary',
+    'treasurer',
+  ),
   controller.getAll,
 );
 router.get(
   '/:id',
   authenticate,
-  authorize('admin', 'director', 'teacher', 'parent', 'student', 'super_admin', 'secretary'),
+  authorize(
+    'admin',
+    'director',
+    'teacher',
+    'parent',
+    'student',
+    'super_admin',
+    'secretary',
+    'treasurer',
+  ),
   validate({ params: eventParamsSchema }),
   controller.getById,
 );

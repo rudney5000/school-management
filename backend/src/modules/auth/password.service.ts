@@ -33,7 +33,7 @@ const hashOf = (userId: string, code: string): string =>
     .digest('hex');
 
 /** The roles a director may hand a code to: never one with as many rights as theirs, or more. */
-const RESETTABLE_ROLES = ['teacher', 'worker', 'secretary', 'parent', 'student'];
+const RESETTABLE_ROLES = ['teacher', 'worker', 'secretary', 'treasurer', 'parent', 'student'];
 
 const invalidCode = () =>
   new AppError('OTP_INVALID', 'Code invalide ou expiré : demandez-en un nouveau', 400);

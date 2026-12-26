@@ -175,6 +175,7 @@ Sign in with one of the demo accounts. They all use the password `password123`:
 | Admin     | `admin@saintjoseph.cd`                          |
 | Director  | `directeur@saintjoseph.cd`                      |
 | Secretary | `secretaire@saintjoseph.cd`                     |
+| Treasurer | `tresorier@saintjoseph.cd`                      |
 | Teacher   | `jean.muamba@saintjoseph.cd` or `+243812345678` |
 | Student   | `marie.kabila@saintjoseph.cd`                   |
 | Parent    | `sophie.kabila@saintjoseph.cd`                  |
