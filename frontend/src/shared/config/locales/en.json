@@ -578,6 +578,15 @@
       },
       "live": {
         "available": "Live available"
+      },
+      "classes": {
+        "title": "Classes and coefficient",
+        "help": "Optional. Tick the classes that have this subject: it is added to them with the coefficient given. The coefficient belongs to each class and can be changed later in \"Subjects and coefficients\".",
+        "coefficient": "Coefficient in the average",
+        "coefficientHint": "Tick at least one class to give it.",
+        "invalid": "The coefficient must be positive and below 100.",
+        "none": "No class yet.",
+        "partial": "Subject created, but {{count}} class(es) could not receive it: open \"Subjects and coefficients\" of the class."
       }
     },
     "schedules": {
