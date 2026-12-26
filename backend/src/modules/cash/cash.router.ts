@@ -11,13 +11,14 @@ import {
   journalQuerySchema,
   voidExpenseSchema,
 } from './cash.schema';
+import { FINANCE_COLLECTORS, FINANCE_MANAGERS } from '@/shared/utils/finance-roles';
 
 const router = Router();
 const controller = new CashController();
 
 /** Who follows the cash and writes down what is spent, and who may cancel a line. */
-const keepers = authorize('admin', 'director', 'secretary');
-const managers = authorize('admin', 'director');
+const keepers = authorize(...FINANCE_COLLECTORS);
+const managers = authorize(...FINANCE_MANAGERS);
 
 router.use(authenticate);
 

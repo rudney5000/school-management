@@ -1348,7 +1348,8 @@
       "super_admin": "Super admin",
       "admin": "Admin",
       "director": "Director",
-      "secretary": "Secretary"
+      "secretary": "Secretary",
+      "treasurer": "Treasurer"
     },
     "free": {
       "title": "New document",
@@ -2662,6 +2663,16 @@
           "i2": "Follow their grades and attendance",
           "i3": "Download their documents",
           "i4": "See the events calendar"
+        }
+      },
+      "treasurer": {
+        "title": "Treasury",
+        "subtitle": "All the finances of the school",
+        "items": {
+          "i1": "Sets the school fees and takes the payments",
+          "i2": "Keeps the cash, records expenses and follows the journal",
+          "i3": "Runs the payroll and hands out pay slips",
+          "i4": "Follows the fee figures, one currency at a time"
         }
       }
     },

@@ -47,6 +47,12 @@ const controller = new DocumentsController();
 const manage = authorize('super_admin', 'director', 'secretary');
 /** Who sees templates, issues and downloads documents. */
 const staff = authorize('super_admin', 'director', 'secretary', 'admin');
+/**
+ * Staff plus the treasurer, for the routes a pay slip goes through. The controller keeps the
+ * treasurer on the documents of the money: for any other type they answer "not found".
+ */
+const staffOrTreasurer = authorize('super_admin', 'director', 'secretary', 'admin', 'treasurer');
+const manageOrTreasurer = authorize('super_admin', 'director', 'secretary', 'treasurer');
 const byId = validate({ params: idParamsSchema });
 
 // Public: the QR code printed on every document opens this.
@@ -64,11 +70,16 @@ router.get('/mine/:id/pdf', family, byId, controller.downloadMine);
 
 router.get('/starters', staff, controller.listStarters);
 // The school and the signer, shown while the document is being filled.
-router.get('/context', staff, controller.context);
+router.get('/context', staffOrTreasurer, controller.context);
 // What the student record can fill in a document's fields.
 router.get('/prefill/:id', staff, byId, controller.prefill);
 router.get('/types/:type', staff, validate({ params: typeParamsSchema }), controller.describeType);
-router.post('/preview', staff, validate({ body: previewIssueSchema }), controller.previewIssue);
+router.post(
+  '/preview',
+  staffOrTreasurer,
+  validate({ body: previewIssueSchema }),
+  controller.previewIssue,
+);
 
 // The school's images (stamp, signature, logo), used by the template editor.
 router.get('/assets', manage, validate({ query: assetKindQuerySchema }), controller.listAssets);
@@ -171,13 +182,18 @@ router.post(
   controller.setDelegation,
 );
 
-router.post('/issued', staff, validate({ body: issueSchema }), controller.issue);
-router.get('/issued', staff, validate({ query: listIssuedQuerySchema }), controller.listIssued);
-router.get('/issued/:id', staff, byId, controller.getIssued);
-router.get('/issued/:id/pdf', staff, byId, controller.download);
+router.post('/issued', staffOrTreasurer, validate({ body: issueSchema }), controller.issue);
+router.get(
+  '/issued',
+  staffOrTreasurer,
+  validate({ query: listIssuedQuerySchema }),
+  controller.listIssued,
+);
+router.get('/issued/:id', staffOrTreasurer, byId, controller.getIssued);
+router.get('/issued/:id/pdf', staffOrTreasurer, byId, controller.download);
 router.post(
   '/issued/:id/revoke',
-  manage,
+  manageOrTreasurer,
   byId,
   validate({ body: revokeSchema }),
   controller.revoke,

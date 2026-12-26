@@ -17,8 +17,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui';
+import { useAppSelector } from '@shared/store/hooks';
+import { selectRole } from '@features/auth/model/selectors';
 import { AttendanceSection } from './ui/AttendanceSection';
 import { FeesSection } from './ui/FeesSection';
+import { FeesStatistics } from './ui/FeesStatistics';
 import { ResultsSection } from './ui/ResultsSection';
 import { TeachersSection } from './ui/TeachersSection';
 import {
@@ -40,7 +43,7 @@ function Counts({ row }: { row: GenderCount }) {
   );
 }
 
-export default function StatisticsPage() {
+function SchoolStatistics() {
   const { t, locale } = useTranslation();
   const years = useMemo(() => recentSchoolYears(new Date()), []);
   const [year, setYear] = useState(years[0]!);
@@ -171,4 +174,10 @@ export default function StatisticsPage() {
       </main>
     </div>
   );
+}
+
+/** The treasurer reads the figures of the fees; the rest of the statistics is the direction's. */
+export default function StatisticsPage() {
+  const role = useAppSelector(selectRole);
+  return role === 'treasurer' ? <FeesStatistics /> : <SchoolStatistics />;
 }

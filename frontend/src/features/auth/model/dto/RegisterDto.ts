@@ -5,6 +5,7 @@ export type UserRole =
   | 'teacher'
   | 'worker'
   | 'secretary'
+  | 'treasurer'
   | 'parent'
   | 'student';
 

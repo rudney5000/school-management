@@ -604,6 +604,41 @@ async function seed() {
     console.log('~ Secretary already exists');
   }
 
+  const [existingTreasurer] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'tresorier@saintjoseph.cd'));
+
+  if (!existingTreasurer) {
+    const [treasurerWorker] = await db
+      .insert(workers)
+      .values({
+        firstName: 'Patrick',
+        lastName: 'Kabongo',
+        email: 'tresorier@saintjoseph.cd',
+        jobTitle: 'Trésorier',
+        subSchoolId: subSchool.id,
+      })
+      .returning();
+
+    const [treasurerUser] = await db
+      .insert(users)
+      .values({
+        email: 'tresorier@saintjoseph.cd',
+        password: hashedPassword,
+        role: 'treasurer',
+        workerId: treasurerWorker.id,
+      })
+      .returning();
+
+    await db
+      .insert(userIdentifiers)
+      .values({ userId: treasurerUser.id, type: 'email', value: 'tresorier@saintjoseph.cd' });
+    console.log('✓ Treasurer user: tresorier@saintjoseph.cd');
+  } else {
+    console.log('~ Treasurer already exists');
+  }
+
   // Reused when they already exist: deleting them would break the messages,
   // grades and documents that reference them, and the seed must be re-runnable.
   const findOrCreateStudent = async (values: typeof students.$inferInsert & { email: string }) => {

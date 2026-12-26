@@ -1342,7 +1342,8 @@
       "super_admin": "Super-admin",
       "admin": "Admin",
       "director": "Directeur",
-      "secretary": "Secrétaire"
+      "secretary": "Secrétaire",
+      "treasurer": "Trésorier"
     },
     "free": {
       "title": "Nouveau document",
@@ -2656,6 +2657,16 @@
           "i2": "Suivent leurs notes et leurs présences",
           "i3": "Téléchargent leurs documents",
           "i4": "Consultent le calendrier des événements"
+        }
+      },
+      "treasurer": {
+        "title": "Trésorerie",
+        "subtitle": "Tout le côté finances de l’école",
+        "items": {
+          "i1": "Fixe les frais de scolarité et encaisse les paiements",
+          "i2": "Tient la caisse, note les dépenses et suit le journal",
+          "i3": "Prépare la paie et remet les fiches de paie",
+          "i4": "Suit les chiffres des frais, monnaie par monnaie"
         }
       }
     },

@@ -28,7 +28,7 @@ import {
 import { CurrencySwitch } from '@entities/currency';
 import { formatMoney } from '@entities/fee';
 
-const MANAGERS = ['admin', 'director'];
+const MANAGERS = ['admin', 'director', 'treasurer'];
 const METHODS: ReceiptMethod[] = ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'OTHER', 'UNSPECIFIED'];
 
 const today = () => new Date().toLocaleDateString('en-CA');

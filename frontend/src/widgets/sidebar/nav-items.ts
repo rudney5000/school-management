@@ -605,6 +605,46 @@ export const secretaryNav: NavGroup[] = [
   },
 ];
 
+/** The money of the school and nothing else: fees, cash, payroll and the figures of the fees. */
+export const treasurerNav: NavGroup[] = [
+  {
+    groupKey: 'nav.group.main',
+    items: [
+      { labelKey: 'nav.dashboard', icon: LayoutDashboard, path: '/sub-schools/$subSchoolId' },
+      {
+        requires: 'fees',
+        labelKey: 'nav.fees',
+        icon: Wallet,
+        path: '/sub-schools/$subSchoolId/fees',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.cash',
+        icon: Banknote,
+        path: '/sub-schools/$subSchoolId/cash',
+      },
+      {
+        requires: 'fees',
+        labelKey: 'nav.payroll',
+        icon: HandCoins,
+        path: '/sub-schools/$subSchoolId/payroll',
+      },
+      {
+        labelKey: 'nav.statistics',
+        icon: PieChart,
+        path: '/sub-schools/$subSchoolId/statistics',
+      },
+    ],
+  },
+  {
+    groupKey: 'nav.group.system',
+    items: [
+      { labelKey: 'nav.events', icon: CalendarCheck, path: '/sub-schools/$subSchoolId/events' },
+      { labelKey: 'nav.settings', icon: Settings, path: '/sub-schools/$subSchoolId/settings' },
+    ],
+  },
+];
+
 export const navByRole: Record<UserRole, NavGroup[]> = {
   admin: adminNav,
   // The platform account belongs to no group: it has no overview of one.
@@ -618,4 +658,5 @@ export const navByRole: Record<UserRole, NavGroup[]> = {
   parent: parentNav,
   worker: workerNav,
   secretary: secretaryNav,
+  treasurer: treasurerNav,
 } as const;

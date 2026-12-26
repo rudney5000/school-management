@@ -69,8 +69,12 @@ export class AuthService {
   }
 
   private async assertProfileInActorScope(input: RegisterDto, actor: Express.User): Promise<void> {
-    // A secretary never creates an account holding as many rights as hers, or more.
-    if (actor.role === 'secretary' && ['admin', 'director', 'secretary'].includes(input.role)) {
+    // A secretary never creates an account holding as many rights as hers, or more. The treasurer
+    // holds the money of the school: that account is handed out by the direction.
+    if (
+      actor.role === 'secretary' &&
+      ['admin', 'director', 'secretary', 'treasurer'].includes(input.role)
+    ) {
       throw new AppError('FORBIDDEN', 'Ce rôle doit être attribué par la direction', 403);
     }
 
@@ -229,7 +233,8 @@ export class AuthService {
       case 'admin':
       case 'director':
       case 'worker':
-      case 'secretary': {
+      case 'secretary':
+      case 'treasurer': {
         if (!user.workerId) return { schoolId: '' };
 
         const [worker] = await db

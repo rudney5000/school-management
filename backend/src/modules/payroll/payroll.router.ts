@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '@/middleware/authenticate';
 import { authorize } from '@/middleware/authorize';
+import { FINANCE_MANAGERS } from '@/shared/utils/finance-roles';
 import { validate } from '@/shared/utils/validate';
 import { PayrollController } from './payroll.controller';
 import {
@@ -15,8 +16,8 @@ import {
 const router = Router();
 const controller = new PayrollController();
 
-/** A salary is private: the direction alone opens a month, adjusts a line and pays it. */
-const managers = authorize('admin', 'director');
+/** A salary is private: the direction and the treasurer open a month, adjust a line and pay it. */
+const managers = authorize(...FINANCE_MANAGERS);
 
 router.use(authenticate, managers);
 

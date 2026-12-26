@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
-import { BookOpen, Check, ClipboardList, GraduationCap, ShieldCheck, Users } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ClipboardList,
+  GraduationCap,
+  HandCoins,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { useTranslation } from '@shared/lib';
 import { Card, PageHero, PublicPage, RegisterCta } from '@shared/ui';
 
@@ -11,6 +19,11 @@ const ROLES: Role[] = [
     id: 'secretary',
     icon: <ClipboardList className="h-5 w-5" />,
     tone: 'bg-violet-100 text-violet-600',
+  },
+  {
+    id: 'treasurer',
+    icon: <HandCoins className="h-5 w-5" />,
+    tone: 'bg-teal-100 text-teal-600',
   },
   { id: 'teacher', icon: <Users className="h-5 w-5" />, tone: 'bg-blue-100 text-blue-600' },
   { id: 'parent', icon: <BookOpen className="h-5 w-5" />, tone: 'bg-amber-100 text-amber-600' },

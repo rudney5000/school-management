@@ -38,8 +38,8 @@ import {
   type FeeStatus,
 } from '@entities/fee';
 
-const COLLECTORS = ['admin', 'director', 'secretary'];
-const MANAGERS = ['admin', 'director'];
+const COLLECTORS = ['admin', 'director', 'secretary', 'treasurer'];
+const MANAGERS = ['admin', 'director', 'treasurer'];
 const ALL = 'all';
 
 type Collecting = { studentId: string; months?: string[]; currencyId?: string };
