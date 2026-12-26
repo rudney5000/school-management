@@ -174,6 +174,11 @@ function NewTemplateDialog({
       title: t('templatesPage.newTemplate.payslip'),
       help: t('templatesPage.newTemplate.payslipHelp'),
     },
+    {
+      value: 'results_summary' as const,
+      title: t('templatesPage.newTemplate.resultsSummary'),
+      help: t('templatesPage.newTemplate.resultsSummaryHelp'),
+    },
   ];
 
   return (
@@ -215,9 +220,15 @@ function NewTemplateDialog({
                   aria-checked={documentType === kind.value}
                   onClick={() => {
                     setDocumentType(kind.value);
-                    // A payslip starts from the ready-made design: an empty page would lack the
-                    // signature a payslip cannot be published without.
-                    setStart(kind.value === 'payslip' ? 'payslip' : 'blank');
+                    // A payslip or a results summary starts from the ready-made design: an empty
+                    // page would lack the signature or the table they cannot be published without.
+                    setStart(
+                      kind.value === 'payslip'
+                        ? 'payslip'
+                        : kind.value === 'results_summary'
+                          ? 'results-summary'
+                          : 'blank',
+                    );
                   }}
                   className={cn(
                     'rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
@@ -255,7 +266,13 @@ function NewTemplateDialog({
                       label: t('templatesPage.newTemplate.fromStarter', { name: s.name }),
                     })),
                   ]
-                    .filter((option) => !(documentType === 'payslip' && option.value === 'blank'))
+                    .filter(
+                      (option) =>
+                        !(
+                          (documentType === 'payslip' || documentType === 'results_summary') &&
+                          option.value === 'blank'
+                        ),
+                    )
                     .map((option) => (
                       <label key={option.value} className="flex items-center gap-2 text-sm">
                         <input
@@ -444,6 +461,7 @@ export default function DocumentTemplatesPage() {
           enrollment: groupTemplateOf('enrollment'),
           teacher_contract: groupTemplateOf('teacher_contract'),
           payslip: groupTemplateOf('payslip'),
+          results_summary: groupTemplateOf('results_summary'),
         }}
         onClose={close}
         onSubmit={({ name, documentType, starter }) =>

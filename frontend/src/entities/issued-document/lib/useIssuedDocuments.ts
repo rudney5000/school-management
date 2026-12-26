@@ -7,6 +7,7 @@ import type {
   IssueBulletinDto,
   IssueEnrollmentDto,
   IssuePayslipDto,
+  IssueResultsSummaryDto,
   IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentFilters,
@@ -94,6 +95,18 @@ export const useIssuePayslip = () => {
   return useMutation<IssuedDocument, Error, IssuePayslipDto>({
     mutationFn: async (dto) => {
       const response = await issuedDocumentApi.issuePayslip(dto);
+      return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),
+  });
+};
+
+/** The results summary of a term: it takes a number and is stored. */
+export const useIssueResultsSummary = () => {
+  const queryClient = useQueryClient();
+  return useMutation<IssuedDocument, Error, IssueResultsSummaryDto>({
+    mutationFn: async (dto) => {
+      const response = await issuedDocumentApi.issueResultsSummary(dto);
       return response.IsSuccess ? (response.result as IssuedDocument) : fail(response.result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: issuedDocumentKeys.all }),

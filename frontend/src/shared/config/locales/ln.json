@@ -2372,7 +2372,8 @@
       "bulletin": "Bulletin",
       "enrollment": "Fiche ya koyingisa",
       "free": "Mokanda ya bonsomi",
-      "teacher_contract": "Contrat ya molakisi"
+      "teacher_contract": "Contrat ya molakisi",
+      "results_summary": "Mokanda ya ba résultat nyonso"
     },
     "variableGroups": {
       "class": "Kelasi",
@@ -2606,7 +2607,9 @@
       "teacherContract": "Contrat ya molakisi",
       "teacherContractHelp": "Ebimisi contrat ya molakisi : bomoto na ye, mosala na ye, ntango, ba ngonga mpe lifuta.",
       "payslip": "Mokanda ya mosolo",
-      "payslipHelp": "Etangi mokanda ya mosolo ya moto moko mpo na sanza efutami : nkombo, mosala, mosolo ya moboko, mbongo ya liboso, bokati mpe oyo efutami."
+      "payslipHelp": "Etangi mokanda ya mosolo ya moto moko mpo na sanza efutami : nkombo, mosala, mosolo ya moboko, mbongo ya liboso, bokati mpe oyo efutami.",
+      "resultsSummary": "Ba résultat nyonso",
+      "resultsSummaryHelp": "Mokanda ya ba résultat ya trimestre: baoyo ekomisami, bayei, bayei te, bakoki mpe bakoki te."
     },
     "noDraft": "Modèle oyo ezali na brouillon te.",
     "noVersions": "Version ebimisami naino te.",
@@ -3267,6 +3270,18 @@
       "unpaid": "Bafuti te",
       "none": "Mosolo moko te etyami mpo na bakalasi ya {{year}}.",
       "loadFailed": "Mosolo ya kelasi emonani te."
+    },
+    "resultsSummary": {
+      "title": "Ba résultat nyonso",
+      "subtitle": "Mokanda ya ba résultat ya trimestre: baoyo ekomisami, bayei, bayei te, baoyo bakoki mpe bakoki te na ndambo ya moyenne, mpe baoyo bakoki kozwa lisusu libaku. Ezali na nimero mpe ebombami.",
+      "period": "Ntango",
+      "classes": "Ba classe",
+      "allClasses": "Ba classe nyonso",
+      "open": "ekangami naino te",
+      "generate": "Bimisa mokanda (PDF)",
+      "needsClosed": "Kanga ntango mpo na kobimisa mokanda: ba note na yango esengeli kobongwana lisusu te.",
+      "download": "Zwa",
+      "failed": "Mokanda ebimisami te."
     }
   },
   "promotions": {

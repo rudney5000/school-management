@@ -683,7 +683,7 @@ export const resultsSummaryStarter: Starter = {
           { label: 'ÉCHOUÉS', span: FAILED_BANDS.length + 3 },
         ],
         columns: [
-          { header: 'Classes', path: 'class', width: 2.2, bold: true },
+          { header: 'Classes', path: 'class', width: 3.2, bold: true },
           figureColumn('T', 'enrolled.total'),
           figureColumn('DF', 'enrolled.girls'),
           figureColumn('T', 'present.total'),
@@ -716,7 +716,7 @@ export const resultsSummaryStarter: Starter = {
           { label: 'Peuvent être repêchés (moyenne d’au moins)', span: RETAKE_BANDS.length + 4 },
         ],
         columns: [
-          { header: 'Classes', path: 'class', width: 2.2, bold: true },
+          { header: 'Classes', path: 'class', width: 3.2, bold: true },
           ...RETAKE_BANDS.map(([path, header]) => countColumn(header, path)),
           figureColumn('T', 'total', true),
           figureColumn('DF', 'girls'),

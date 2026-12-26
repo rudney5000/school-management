@@ -27,6 +27,7 @@ export const SINGLE_TEMPLATE_TYPES = [
   'enrollment',
   'teacher_contract',
   'payslip',
+  'results_summary',
 ] as const;
 export type SingleTemplateType = (typeof SINGLE_TEMPLATE_TYPES)[number];
 export const isSingleTemplateType = (type: string): type is SingleTemplateType =>

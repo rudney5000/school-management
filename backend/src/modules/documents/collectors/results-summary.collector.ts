@@ -109,10 +109,9 @@ export function totalOf(rows: Row[]): Row {
       percent: percentOf(admitted, present),
     },
     failed: {
-      ...(Object.fromEntries(FAILED.map((band) => [`b${band}`, add((r) => r.failed[`b${band}`])])) as Record<
-        `b${(typeof FAILED)[number]}`,
-        number
-      >),
+      ...(Object.fromEntries(
+        FAILED.map((band) => [`b${band}`, add((r) => r.failed[`b${band}`])]),
+      ) as Record<`b${(typeof FAILED)[number]}`, number>),
       total: failed,
       girls: add((r) => r.failed.girls),
       percent: percentOf(failed, present),
@@ -132,7 +131,10 @@ export function retakeTotalOf(rows: RetakeRow[], present: number): RetakeRow {
     b900: add((r) => r.b900),
     total: add((r) => r.total),
     girls: add((r) => r.girls),
-    percent: percentOf(add((r) => r.total), present),
+    percent: percentOf(
+      add((r) => r.total),
+      present,
+    ),
   };
 }
 
@@ -141,9 +143,10 @@ export function retakeTotalOf(rows: RetakeRow[], present: number): RetakeRow {
  * is admitted (10 out of 20 or more) and by which band, who failed and who failed by a hair. Every id
  * is checked against the campus, so the id of another school reads as not found.
  */
-export class ResultsSummaryCollector
-  implements Collector<ResultsSummaryParams, ResultsSummaryPayload>
-{
+export class ResultsSummaryCollector implements Collector<
+  ResultsSummaryParams,
+  ResultsSummaryPayload
+> {
   async collect(
     params: ResultsSummaryParams,
     ctx: { subSchoolId: string; preview?: boolean },

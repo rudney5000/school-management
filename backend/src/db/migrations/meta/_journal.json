@@ -519,6 +519,13 @@
       "when": 1798282604536,
       "tag": "0073_council_discipline",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798287647330,
+      "tag": "0074_results_summary_document",
+      "breakpoints": true
     }
   ]
 }

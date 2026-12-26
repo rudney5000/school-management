@@ -7,6 +7,7 @@ import type {
   IssueBulletinDto,
   IssueEnrollmentDto,
   IssuePayslipDto,
+  IssueResultsSummaryDto,
   IssueTeacherContractDto,
   IssuedDocument,
   IssuedDocumentType,
@@ -77,6 +78,17 @@ export class IssuedDocumentApi extends ApiWrapper {
         type: 'payslip',
         subSchoolId,
         params: { payrollId },
+      }),
+    );
+  }
+
+  /** The results of a term for some classes, signed by whoever issues it. */
+  issueResultsSummary({ subSchoolId, academicPeriodId, classIds }: IssueResultsSummaryDto) {
+    return this.handleRequest<IssuedDocument>(
+      this._baseApi.post('/documents/issued', {
+        type: 'results_summary',
+        subSchoolId,
+        params: { academicPeriodId, ...(classIds ? { classIds } : {}) },
       }),
     );
   }

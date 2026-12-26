@@ -94,7 +94,7 @@ describe('installBaseTemplates', () => {
     expect(await templatesOf(tenant, actor.userId)).toHaveLength(EXPECTED);
   });
 
-  it('reserves the diploma and the teacher contract to the head of the school, and opens the report card', async () => {
+  it('reserves the diploma, the teacher contract and the results summary to the head of the school, and opens the report card', async () => {
     const { tenant, actor } = await schoolWithDirector();
     await installBaseTemplates();
 
@@ -106,6 +106,7 @@ describe('installBaseTemplates', () => {
     expect(reserved).toEqual([
       "Contrat d'enseignant (fiche de l'enseignant)",
       "Diplôme de fin d'études",
+      'Résultats globaux',
     ]);
   });
 
