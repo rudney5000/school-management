@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DOCUMENT_TYPES, STARTERS, type DocumentTypeKey } from '@school-hub/documents';
+import { ALL_STARTERS, DOCUMENT_TYPES, type DocumentTypeKey } from '@school-hub/documents';
 
 const documentType = z
   .string()
@@ -10,6 +10,7 @@ const documentType = z
 const layout = z.record(z.unknown());
 
 export const idParamsSchema = z.object({ id: z.string().uuid() });
+export const starterParamsSchema = z.object({ key: z.string().min(1).max(80) });
 
 export const createTemplateSchema = z
   .object({
@@ -23,7 +24,7 @@ export const createTemplateSchema = z
     /** Start from a ready-made design instead of a layout. */
     starter: z
       .string()
-      .refine((key) => STARTERS.some((s) => s.key === key), 'Unknown starter')
+      .refine((key) => ALL_STARTERS.some((s) => s.key === key), 'Unknown starter')
       .optional(),
   })
   .refine((body) => (body.layout === undefined) !== (body.starter === undefined), {

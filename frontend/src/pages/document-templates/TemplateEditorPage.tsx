@@ -47,6 +47,8 @@ import {
   ContextMenuTrigger,
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DropdownMenu,
@@ -74,6 +76,8 @@ import {
   useIssueContext,
   useDocumentTypeInfo,
   useTemplateAction,
+  useTemplateStarters,
+  type TemplateStarter,
 } from '@entities/issued-document';
 import {
   DEFAULT_MARGINS,
@@ -264,6 +268,8 @@ function Toolbar({
   onInsertVariable,
   onInsertField,
   onPageDecor,
+  starters,
+  onStarter,
 }: {
   editor: Editor;
   font: Font;
@@ -282,6 +288,9 @@ function Toolbar({
   /** Absent for the types filled from the modules (bulletin): they take no typed fields. */
   onInsertField?: () => void;
   onPageDecor: () => void;
+  /** Ready-made pages of this type the person may start from. */
+  starters: TemplateStarter[];
+  onStarter: (starter: TemplateStarter) => void;
 }) {
   const { t } = useTranslation();
   const state = useEditorState({
@@ -373,6 +382,26 @@ function Toolbar({
         <PanelTop className="size-4" />
         <span className="hidden sm:inline">{t('templateEditor.pageDecor.button')}</span>
       </Button>
+      {starters.length > 0 && (
+        <Select
+          value=""
+          onValueChange={(key) => {
+            const chosen = starters.find((starter) => starter.key === key);
+            if (chosen) onStarter(chosen);
+          }}
+        >
+          <SelectTrigger className="h-8 w-44" title={t('templateEditor.starters.title')}>
+            <SelectValue placeholder={t('templateEditor.starters.title')} />
+          </SelectTrigger>
+          <SelectContent>
+            {starters.map((starter) => (
+              <SelectItem key={starter.key} value={starter.key}>
+                {starter.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       <Divider />
       <ToolButton
         label={t('templateEditor.toolbar.bold')}
@@ -510,7 +539,20 @@ export default function TemplateEditorPage() {
 
   const { data: templates = [], isLoading } = useDocumentTemplates(subSchoolId);
   const template = templates.find((tpl) => tpl.id === templateId);
-  const base = template?.draftLayout as TemplateLayout | null | undefined;
+  // A starter applied in the editor stands in for the draft until it is saved.
+  const [appliedStarter, setAppliedStarter] = useState<{
+    layout: TemplateLayout;
+    n: number;
+  } | null>(null);
+  const [applyCount, setApplyCount] = useState(0);
+  const [starterChoice, setStarterChoice] = useState<TemplateStarter | null>(null);
+  const [applyingStarter, setApplyingStarter] = useState(false);
+  const base = (appliedStarter?.layout ?? template?.draftLayout) as
+    | TemplateLayout
+    | null
+    | undefined;
+  const { data: starters = [] } = useTemplateStarters();
+  const ownStarters = starters.filter((starter) => starter.documentType === template?.documentType);
   const { data: typeInfo } = useDocumentTypeInfo(template?.documentType);
   // Only free documents are typed by hand; a bulletin is filled from the modules.
   const takesFields = template?.documentType === 'free';
@@ -551,6 +593,8 @@ export default function TemplateEditorPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const loadedFor = useRef<string | null>(null);
+  /** The page was just replaced by a starter: it is a change to save, not the draft as it was. */
+  const starterApplied = useRef(false);
 
   const saveDraft = useTemplateAction(templateActions.saveDraft);
   const publish = useTemplateAction(templateActions.publish);
@@ -598,8 +642,9 @@ export default function TemplateEditorPage() {
 
   // Loads the draft once per template, then the editor owns the page.
   useEffect(() => {
-    if (!editor || !base || !template || loadedFor.current === template.id) return;
-    loadedFor.current = template.id;
+    const key = `${template?.id}:${applyCount}`;
+    if (!editor || !base || !template || loadedFor.current === key) return;
+    loadedFor.current = key;
     editor.commands.setContent(toEditorDoc(base), { emitUpdate: false });
     const loadedFields = (base.fields ?? []).map(normalizeField);
     const loaded = {
@@ -618,10 +663,12 @@ export default function TemplateEditorPage() {
     setColors(loaded.colors);
     setDecor(loaded.decor);
     setFormat(`${loaded.size}-${loaded.orientation}`);
-    // The draft as the editor writes it back, so opening a template is not a change.
-    setSavedJson(JSON.stringify(fromEditorDoc(base, editor.getJSON(), loadedFields, loaded)));
+    // The draft as the editor writes it back, so opening a template is not a change; a starter
+    // just applied is one.
+    if (starterApplied.current) starterApplied.current = false;
+    else setSavedJson(JSON.stringify(fromEditorDoc(base, editor.getJSON(), loadedFields, loaded)));
     setRevision((r) => r + 1);
-  }, [editor, base, template]);
+  }, [editor, base, template, applyCount]);
 
   useEffect(() => {
     editor?.setEditable(canManage);
@@ -700,6 +747,7 @@ export default function TemplateEditorPage() {
     try {
       await saveDraft.mutateAsync({ id: template.id, layout });
       setSavedJson(JSON.stringify(layout));
+      setAppliedStarter(null);
       setIssues([]);
       return true;
     } catch (error) {
@@ -784,6 +832,25 @@ export default function TemplateEditorPage() {
       if (node.type.name === LAYOUT_BLOCK && offset < pos) result = offset;
     });
     return result;
+  };
+
+  /** Replaces the page by a starter of the same type; nothing is saved until the person saves. */
+  const applyStarter = async () => {
+    if (!starterChoice) return;
+    setApplyingStarter(true);
+    try {
+      const response = await documentTemplateApi.starter(starterChoice.key);
+      if (!response.IsSuccess) throw new Error((response.result as { Message: string }).Message);
+      const starterLayout = (response.result as { layout: unknown }).layout as TemplateLayout;
+      starterApplied.current = true;
+      setAppliedStarter({ layout: starterLayout, n: applyCount + 1 });
+      setApplyCount((n) => n + 1);
+      setStarterChoice(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('templatesPage.errors.unknown'));
+    } finally {
+      setApplyingStarter(false);
+    }
   };
 
   const insertBlock = (type: InsertableBlock) => {
@@ -1035,6 +1102,8 @@ export default function TemplateEditorPage() {
                 onInsertVariable={insertVariable}
                 onInsertField={takesFields ? () => setFieldDialog({ edit: null }) : undefined}
                 onPageDecor={() => setDecorOpen(true)}
+                starters={ownStarters}
+                onStarter={setStarterChoice}
               />
             </PreviewContext.Provider>
           </div>
@@ -1181,6 +1250,26 @@ export default function TemplateEditorPage() {
             </ContextMenu>
           </FieldsContext.Provider>
 
+          {starterChoice && (
+            <Dialog open onOpenChange={(open) => !open && setStarterChoice(null)}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>{t('templateEditor.starters.confirmTitle')}</DialogTitle>
+                  <DialogDescription>
+                    {t('templateEditor.starters.confirmHelp', { name: starterChoice.name })}
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setStarterChoice(null)}>
+                    {t('documentsPage.revokeDialog.cancel')}
+                  </Button>
+                  <Button onClick={applyStarter} disabled={applyingStarter}>
+                    {t('templateEditor.starters.apply')}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
           {decorOpen && (
             <PageDecorDialog
               decor={decor}

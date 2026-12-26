@@ -2267,7 +2267,8 @@
           "text": "Makomi",
           "check": "Case ya kotia elembo",
           "pill": "Liloba na ovale"
-        }
+        },
+        "schoolLogo": "Logo ya kelasi oyo ebimisi mokanda"
       },
       "table": {
         "name": "Tableau ya bonsomi",
@@ -2498,6 +2499,12 @@
       "footerLine": "Milɔngɔ na likolo",
       "footerSize": "Monene",
       "button": "Lokasa"
+    },
+    "starters": {
+      "title": "Modèle ya ebandeli",
+      "confirmTitle": "Kobongola lokasa?",
+      "confirmHelp": "Lokasa ekobongwana na « {{name}} ». Eloko moko te ekobombama tii okotinda Bombela; mpo na kozonga sima, bima soki obombi te.",
+      "apply": "Bongola lokasa"
     }
   },
   "templatesPage": {

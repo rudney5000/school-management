@@ -109,6 +109,27 @@ describe('installBaseTemplates', () => {
     ]);
   });
 
+  it('offers a diploma of honour with a double frame, open to the secretary and the admin', async () => {
+    const diploma = baseTemplates.find((t) => t.key === 'diplome-honneur')!;
+    expect(diploma.layout.page).toMatchObject({
+      orientation: 'landscape',
+      border: { style: 'double' },
+    });
+    expect(diploma.layout.fields.map((f) => f.key)).toEqual([
+      'studentName',
+      'period',
+      'schoolYear',
+    ]);
+
+    const { tenant, actor } = await schoolWithDirector();
+    await installBaseTemplates();
+    const own = (await templatesOf(tenant, actor.userId)).find(
+      (t) => t.name === "Diplôme d'honneur",
+    );
+    expect(own).toMatchObject({ documentType: 'free', delegable: true });
+    expect(own!.activeVersion).toBe(1);
+  });
+
   it('names no country and no currency of its own: both come from the school', () => {
     const designs = JSON.stringify([baseTemplates, STARTERS]);
 

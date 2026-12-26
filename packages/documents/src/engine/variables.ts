@@ -92,6 +92,9 @@ export const FORMATTER_NAMES = Object.keys(FORMATTERS);
 export function lookup(payload: unknown, path: string): unknown {
   let node: unknown = payload;
   for (const key of path.split('.')) {
+    // Under a null (a card with no class statistics yet) there is no value, not a mistake: `|default`
+    // can fill it, where a missing path is a template that disagrees with the payload.
+    if (node === null && node !== payload) return null;
     if (node === null || typeof node !== 'object' || !(key in node)) return undefined;
     node = (node as Record<string, unknown>)[key];
   }

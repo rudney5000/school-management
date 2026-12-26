@@ -106,7 +106,8 @@ export function Title({ block, ctx }: { block: BlockOf<'title'>; ctx: RenderCont
           : {}),
       }}
     >
-      <View style={{ flex: 1 }}>
+      {/* `flex: 1` only beside an aside, in a row: in a column it would collapse the title to nothing. */}
+      <View style={boxed ? { flex: 1 } : undefined}>
         <Text
           style={{
             fontSize: block.size,
@@ -214,13 +215,13 @@ export function InfoGrid({ block, ctx }: { block: BlockOf<'infoGrid'>; ctx: Rend
                       fontWeight: 'bold',
                       color: ctx.colors.primaryText,
                       backgroundColor: ctx.colors.rowAlt,
-                      paddingVertical: 3,
+                      paddingVertical: 2,
                       paddingHorizontal: 6,
                     }}
                   >
                     {item ? ctx.t(item.label) : ''}
                   </Text>
-                  <Text style={{ flex: 3, paddingVertical: 3, paddingHorizontal: 6 }}>
+                  <Text style={{ flex: 3, paddingVertical: 2, paddingHorizontal: 6 }}>
                     {item ? ctx.t(item.value) : ''}
                   </Text>
                 </View>
