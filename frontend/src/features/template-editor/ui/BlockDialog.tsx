@@ -20,7 +20,12 @@ import {
 } from '@/shared/ui';
 import type { LayoutBlock } from '../model/layout';
 import type { VariableInfo } from '../model/variables';
-import { defaultGradeLabel, GRADE_COLUMNS, type GradeColumn } from './BlockPreview';
+import {
+  DEFAULT_GRADE_COLUMNS,
+  defaultGradeLabel,
+  GRADE_COLUMNS,
+  type GradeColumn,
+} from './BlockPreview';
 import { AssetPicker } from './AssetPicker';
 import { VariableInput } from './VariableMenu';
 
@@ -408,7 +413,7 @@ function InfoGridForm({ draft, set, variables }: FormProps) {
 
 function GradesTableForm({ draft, set }: FormProps) {
   const { t } = useTranslation();
-  const shown = (draft.columns as GradeColumn[] | undefined) ?? GRADE_COLUMNS;
+  const shown = (draft.columns as GradeColumn[] | undefined) ?? DEFAULT_GRADE_COLUMNS;
   // Shown columns first, in their order, then the hidden ones.
   const order = [...shown, ...GRADE_COLUMNS.filter((c) => !shown.includes(c))];
   const labels = (draft.labels as Record<string, string> | undefined) ?? {};
@@ -512,6 +517,52 @@ function GradesTableForm({ draft, set }: FormProps) {
             ))}
           </div>
         ))}
+      </div>
+
+      <div className="space-y-3">
+        <Label>{t('templateEditor.blocks.gradesTable.look')}</Label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Check
+            checked={draft.bordered === true}
+            onChange={(bordered) => set({ bordered: bordered || undefined })}
+            label={t('templateEditor.blocks.gradesTable.bordered')}
+          />
+          <Check
+            checked={draft.showTeacher === true}
+            onChange={(showTeacher) => set({ showTeacher: showTeacher || undefined })}
+            label={t('templateEditor.blocks.gradesTable.showTeacher')}
+          />
+          <Check
+            checked={draft.totalsRow === true}
+            onChange={(totalsRow) => set({ totalsRow: totalsRow || undefined })}
+            label={t('templateEditor.blocks.gradesTable.totalsRow')}
+          />
+        </div>
+        <Choice
+          label={t('templateEditor.blocks.gradesTable.headerStyle')}
+          value={(draft.headerStyle as 'primary' | 'light') ?? 'primary'}
+          options={(['primary', 'light'] as const).map((style) => ({
+            value: style,
+            label: t(`templateEditor.blocks.gradesTable.headerStyles.${style}`),
+          }))}
+          onChange={(headerStyle) =>
+            set({ headerStyle: headerStyle === 'primary' ? undefined : headerStyle })
+          }
+        />
+        {draft.totalsRow === true && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(['totalsLabel', 'periodAverage'] as const).map((key) => (
+              <Input
+                key={key}
+                className="h-8"
+                value={labels[key] ?? ''}
+                placeholder={defaultGradeLabel(key)}
+                onChange={(e) => setLabel(key, e.target.value)}
+                aria-label={t('templateEditor.blocks.gradesTable.heading')}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

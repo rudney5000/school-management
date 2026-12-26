@@ -1,7 +1,18 @@
-import { and, asc, eq, sql, sum } from 'drizzle-orm';
+import { and, asc, between, countDistinct, eq, inArray, sum } from 'drizzle-orm';
 import type { BulletinPayload, Collector } from '@school-hub/documents';
 import { db } from '@/db';
-import { academicPeriods, classCourses, classes, courses, grades, students } from '@/db/schema';
+import {
+  academicPeriods,
+  classCourses,
+  classes,
+  courses,
+  enrollments,
+  grades,
+  studentAttendances,
+  students,
+  teachers,
+} from '@/db/schema';
+import { isCurrentEnrollment } from '@/db/schema/enrollments';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { GradesService } from '@/modules/grades/grades.service';
@@ -9,6 +20,14 @@ import { mentionOf, percentOf, totalsOf } from '@/modules/grading/grading';
 import { classCourseOfGrade, subjectCoefficient } from '@/modules/grading/class-course-coefficient';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
 import { gradingScaleOf } from '@/modules/grading/grading.service';
+import {
+  classResults,
+  classStatsOf,
+  meanOfValues,
+  rankAmong,
+  termResult,
+  type StudentGrade,
+} from '@/modules/grading/report-card-stats';
 import { CouncilService } from '@/modules/council/council.service';
 import { schoolIdentity } from './school-identity';
 
@@ -17,6 +36,10 @@ interface BulletinParams {
   classId: string;
   academicPeriodId: string;
 }
+
+/** A date as `YYYY-MM-DD`, as the registers write it. */
+const toDay = (value: string | Date) =>
+  typeof value === 'string' ? value.slice(0, 10) : value.toISOString().slice(0, 10);
 
 const notFound = (what: string) => new AppError('NOT_FOUND', `${what} introuvable`, 404);
 
@@ -86,6 +109,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
     // Several grades of one course (tests, exams) add up to one line.
     const rows = await db
       .select({
+        courseId: courses.id,
         course: courses.name,
         score: sum(grades.score),
         max: sum(grades.maxScore),
@@ -108,6 +132,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
     const classRows = await db
       .select({
         studentId: grades.studentId,
+        courseId: grades.courseId,
         score: sum(grades.score),
         max: sum(grades.maxScore),
         coefficient: subjectCoefficient,
@@ -137,17 +162,40 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       classLines.set(row.studentId, own);
     }
 
+    const detail = await this.detail({
+      studentId,
+      classId,
+      academicPeriodId,
+      period,
+      courseIds: rows.map((row) => row.courseId),
+      coefficients: new Map(
+        classRows.map((row) => [row.courseId, Number(row.coefficient ?? 1)] as const),
+      ),
+      scale,
+    });
+
     return {
       school: { ...school, headName: null },
       student: {
         fullName: `${student.firstName} ${student.lastName}`,
+        lastName: student.lastName.toUpperCase(),
+        firstName: student.firstName,
         birthDate: student.dateOfBirth,
+        birthPlace: student.birthPlace,
+        address: student.address,
         gender: student.gender === 'female' ? 'F' : 'M',
         matricule: null,
       },
-      class: { name: classRow.name, level: classRow.gradeLevel ?? classRow.name },
+      class: {
+        name: classRow.name,
+        level: classRow.gradeLevel ?? classRow.name,
+        ...(detail.size > 0 ? { size: detail.size } : {}),
+      },
       period: { name: period.name, schoolYear: schoolYearOf(period.startDate) },
-      rows: lines,
+      rows: lines.map((line, i) => ({ ...line, ...detail.rows[i] })),
+      summary: detail.summary,
+      classStats: detail.classStats,
+      attendance: detail.attendance,
       totals: totalsOf(lines, scale),
       rank: rankOf(
         studentId,
@@ -161,6 +209,154 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
       // What the class council decided for this term, if it did.
       decision: council?.decision ?? null,
       councilRemark: council?.remark ?? null,
+    };
+  }
+
+  /**
+   * What a Congolese card adds to the sum of the grades, out of 20: per course the class work, the
+   * exam, their mean, the rank and the average of the class; the term; how the class did; and the
+   * days the student was away. The appreciation of a course is the mention of the school's own
+   * scale for its average, so the school sets the thresholds where it sets its mentions.
+   */
+  private async detail(input: {
+    studentId: string;
+    classId: string;
+    academicPeriodId: string;
+    period: { startDate: string | Date; endDate: string | Date };
+    courseIds: string[];
+    coefficients: Map<string, number>;
+    scale: Awaited<ReturnType<typeof gradingScaleOf>>;
+  }) {
+    const { studentId, classId, academicPeriodId, courseIds, coefficients, scale } = input;
+    const everyGrade: StudentGrade[] = (
+      await db
+        .select({
+          studentId: grades.studentId,
+          courseId: grades.courseId,
+          gradeType: grades.gradeType,
+          score: grades.score,
+          max: grades.maxScore,
+          weight: grades.coefficient,
+        })
+        .from(grades)
+        .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, academicPeriodId)))
+    ).map((grade) => ({
+      ...grade,
+      score: grade.score === null ? null : Number(grade.score),
+      max: Number(grade.max),
+      weight: Number(grade.weight),
+    }));
+    const results = classResults(everyGrade);
+    const own = results.get(studentId) ?? new Map();
+    const averagesOf = (courseId: string) =>
+      [...results.values()]
+        .map((perCourse) => perCourse.get(courseId)?.average)
+        .filter((value): value is number => value !== null && value !== undefined);
+
+    // The teacher a class named for a subject, else the one of the subject itself.
+    const teacherLinks = courseIds.length
+      ? await db
+          .select({
+            courseId: courses.id,
+            ofClass: classCourses.teacherId,
+            ofCourse: courses.teacherId,
+          })
+          .from(courses)
+          .leftJoin(
+            classCourses,
+            and(eq(classCourses.courseId, courses.id), eq(classCourses.classId, classId)),
+          )
+          .where(inArray(courses.id, courseIds))
+      : [];
+    const teacherIds = [
+      ...new Set(
+        teacherLinks.flatMap((link) => {
+          const id = link.ofClass ?? link.ofCourse;
+          return id ? [id] : [];
+        }),
+      ),
+    ];
+    const names = new Map(
+      (teacherIds.length
+        ? await db
+            .select({ id: teachers.id, firstName: teachers.firstName, lastName: teachers.lastName })
+            .from(teachers)
+            .where(inArray(teachers.id, teacherIds))
+        : []
+      ).map((teacher) => [teacher.id, `${teacher.lastName.toUpperCase()} ${teacher.firstName}`]),
+    );
+    const teacherOf = new Map(
+      teacherLinks.map((link) => {
+        const id = link.ofClass ?? link.ofCourse;
+        return [link.courseId, id ? (names.get(id) ?? null) : null] as const;
+      }),
+    );
+
+    const rows = courseIds.map((courseId) => {
+      const result = own.get(courseId);
+      const average = result?.average ?? null;
+      const everyone = averagesOf(courseId);
+      return {
+        teacher: teacherOf.get(courseId) ?? null,
+        continuous: result?.continuous ?? null,
+        composition: result?.composition ?? null,
+        average,
+        points:
+          average === null
+            ? null
+            : Math.round(average * (coefficients.get(courseId) ?? 1) * 100) / 100,
+        classAverage: meanOfValues(everyone),
+        rank: average === null ? null : rankAmong(average, everyone),
+        appreciation: average === null ? null : mentionOf((average / 20) * 100, scale),
+      };
+    });
+
+    const termOf = (perCourse: Map<string, { average: number | null }>) =>
+      termResult(
+        [...perCourse].map(([courseId, result]) => ({
+          average: result.average,
+          coefficient: coefficients.get(courseId) ?? 1,
+        })),
+      );
+    const summary = termOf(own);
+    const classStats = classStatsOf(
+      [...results.values()]
+        .map((perCourse) => termOf(perCourse).average)
+        .filter((value): value is number => value !== null),
+    );
+
+    const [{ size }] = await db
+      .select({ size: countDistinct(enrollments.studentId) })
+      .from(enrollments)
+      .where(and(eq(enrollments.classId, classId), isCurrentEnrollment()));
+
+    // Days, not lessons: a student absent from three lessons of one day was absent one day.
+    const registers = await db
+      .select({ date: studentAttendances.date, status: studentAttendances.status })
+      .from(studentAttendances)
+      .where(
+        and(
+          eq(studentAttendances.studentId, studentId),
+          between(
+            studentAttendances.date,
+            toDay(input.period.startDate),
+            toDay(input.period.endDate),
+          ),
+        ),
+      );
+    const daysOf = (statuses: string[]) =>
+      new Set(registers.filter((row) => statuses.includes(row.status)).map((row) => row.date)).size;
+
+    return {
+      rows,
+      summary: {
+        points: summary.points,
+        coefficient: summary.coefficient,
+        average: summary.average,
+      },
+      classStats,
+      size: Number(size),
+      attendance: { absences: daysOf(['ABSENT', 'EXCUSED']), lates: daysOf(['LATE']) },
     };
   }
 }

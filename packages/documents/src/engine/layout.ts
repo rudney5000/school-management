@@ -157,7 +157,23 @@ export const blockSchemas = {
     .object({
       type: z.literal('gradesTable'),
       columns: z
-        .array(z.enum(['course', 'score', 'max', 'coefficient', 'points']))
+        .array(
+          z.enum([
+            'course',
+            'score',
+            'max',
+            'coefficient',
+            'points',
+            // The detail of a Congolese card, out of 20 (see the bulletin payload).
+            'continuous',
+            'composition',
+            'average',
+            'classAverage',
+            'weighted',
+            'rank',
+            'appreciation',
+          ]),
+        )
         .min(1)
         .refine((cols) => new Set(cols).size === cols.length, 'duplicate column'),
       labels: z
@@ -170,12 +186,30 @@ export const blockSchemas = {
           total: z.string(),
           percent: z.string(),
           rank: z.string(),
+          continuous: z.string(),
+          composition: z.string(),
+          average: z.string(),
+          classAverage: z.string(),
+          weighted: z.string(),
+          appreciation: z.string(),
+          /** The first cell of the totals row. */
+          totalsLabel: z.string(),
+          /** "MOY. PÉRIODE", before the average of the term in the totals row. */
+          periodAverage: z.string(),
         })
         .partial()
         .strict()
         .optional(),
       showTotals: z.boolean().default(true),
       showRank: z.boolean().default(true),
+      /** The name of the teacher under each course, in small type. */
+      showTeacher: z.boolean().default(false),
+      /** Ruled cells, as on a printed card. */
+      bordered: z.boolean().default(false),
+      /** `light` is a grey head with dark text, `primary` the colour of the school. */
+      headerStyle: z.enum(['primary', 'light']).default('primary'),
+      /** A last row: the sum of the coefficients and of the points, the average and the rank of the term. */
+      totalsRow: z.boolean().default(false),
     })
     .strict(),
   signatures: z

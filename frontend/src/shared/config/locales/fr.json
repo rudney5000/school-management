@@ -1605,12 +1605,28 @@
           "score": "Note obtenue",
           "max": "Maximum",
           "coefficient": "Coefficient",
-          "points": "Points (note × coef.)"
+          "points": "Points (note × coef.)",
+          "continuous": "Moyenne de classe de l’élève (/20)",
+          "composition": "Composition (/20)",
+          "average": "Moyenne du cours (/20)",
+          "classAverage": "Moyenne de toute la classe (/20)",
+          "weighted": "Total (moyenne × coef.)",
+          "rank": "Rang dans le cours",
+          "appreciation": "Appréciation (mention du barème)"
         },
         "heading": "Intitulé",
         "results": "Sous le tableau",
         "showTotals": "Total et pourcentage",
-        "showRank": "Rang dans la classe"
+        "showRank": "Rang dans la classe",
+        "look": "Présentation",
+        "bordered": "Cellules encadrées",
+        "showTeacher": "Nom de l’enseignant sous le cours",
+        "totalsRow": "Ligne de totaux (coefficients, points, moyenne et rang)",
+        "headerStyle": "En-tête",
+        "headerStyles": {
+          "primary": "Couleur de l’école",
+          "light": "Gris clair"
+        }
       },
       "signatures": {
         "name": "Signatures",
