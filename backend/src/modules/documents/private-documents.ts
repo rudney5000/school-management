@@ -16,3 +16,14 @@ export const isFinanceOnly = (role: string): boolean => FINANCE_ONLY.includes(ro
 export const isPrivateType = (type: string): boolean => PRIVATE_TYPES.includes(type);
 
 export const mayReadPrivate = (role: string): boolean => MAY_READ_PRIVATE.includes(role);
+
+/**
+ * Statements built from the grades of whole classes. The direction reads the grades; the secretary,
+ * who has no access to them, does not read what sums them up.
+ */
+const ACADEMIC_TYPES: readonly string[] = ['results_summary'];
+const MAY_READ_ACADEMIC: readonly string[] = ['super_admin', 'director', 'admin'];
+
+export const isAcademicType = (type: string): boolean => ACADEMIC_TYPES.includes(type);
+
+export const mayReadAcademic = (role: string): boolean => MAY_READ_ACADEMIC.includes(role);

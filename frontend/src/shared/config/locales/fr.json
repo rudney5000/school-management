@@ -1435,7 +1435,9 @@
       "teacherContractHelp": "Imprime le contrat d'un enseignant : son identité, son poste, sa durée, ses horaires et sa rémunération.",
       "blankTeacherContract": "Une page simple (en-tête, informations de l'enseignant, signatures)",
       "payslip": "Fiche de paie",
-      "payslipHelp": "Imprime la fiche de paie d'une personne pour un mois payé : son nom, sa fonction, la base, les primes, les retenues et le net."
+      "payslipHelp": "Imprime la fiche de paie d'une personne pour un mois payé : son nom, sa fonction, la base, les primes, les retenues et le net.",
+      "resultsSummary": "Résultats globaux",
+      "resultsSummaryHelp": "Un état des résultats d’un trimestre : inscrits, présents, absents, admis et échoués par tranche de moyenne."
     },
     "library": {
       "issue": "Émettre un document",
@@ -1547,7 +1549,8 @@
       "free": "Document libre",
       "bulletin": "Bulletin",
       "enrollment": "Fiche d'inscription",
-      "teacher_contract": "Contrat d'enseignant"
+      "teacher_contract": "Contrat d'enseignant",
+      "results_summary": "État des résultats globaux"
     },
     "blockDialog": {
       "apply": "Appliquer",
@@ -3251,6 +3254,18 @@
       "unpaid": "Impayés",
       "none": "Aucun frais n'est défini pour les classes de {{year}}.",
       "loadFailed": "Impossible de charger les frais de scolarité."
+    },
+    "resultsSummary": {
+      "title": "Résultats globaux",
+      "subtitle": "L’état des résultats d’un trimestre : inscrits, présents, absents, admis et échoués par tranche de moyenne, et ceux qui peuvent être repêchés. Il est numéroté et conservé.",
+      "period": "Période",
+      "classes": "Classes",
+      "allClasses": "Toutes les classes",
+      "open": "non clôturée",
+      "generate": "Générer l’état (PDF)",
+      "needsClosed": "Clôturez la période pour émettre l’état : ses notes ne doivent plus changer.",
+      "download": "Télécharger",
+      "failed": "Impossible de générer l’état."
     }
   },
   "promotions": {

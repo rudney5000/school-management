@@ -23,6 +23,7 @@ import { AttendanceSection } from './ui/AttendanceSection';
 import { FeesSection } from './ui/FeesSection';
 import { FeesStatistics } from './ui/FeesStatistics';
 import { ResultsSection } from './ui/ResultsSection';
+import { ResultsSummaryCard } from './ui/ResultsSummaryCard';
 import { TeachersSection } from './ui/TeachersSection';
 import {
   recentSchoolYears,
@@ -165,6 +166,8 @@ function SchoolStatistics() {
         )}
 
         <ResultsSection year={year} />
+
+        <ResultsSummaryCard />
 
         <AttendanceSection year={year} />
 

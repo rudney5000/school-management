@@ -83,6 +83,8 @@ export const FORMATTERS: Record<string, Formatter> = {
     return numberToWords(requireNumber(value, 'words'), lang);
   },
   upper: (value) => (isEmpty(value) ? value : String(value).toUpperCase()),
+  /** `0` → nothing, for a table of counts where an empty cell reads better than a column of zeros. */
+  nozero: (value) => (value === 0 || value === '0' ? '' : value),
   default: (value, fallback) => (isEmpty(value) ? (fallback ?? '') : value),
 };
 

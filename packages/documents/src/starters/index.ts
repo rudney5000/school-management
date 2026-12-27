@@ -566,11 +566,179 @@ export const bulletinDetailleCd: Starter = {
   layout: detailedBulletin('Justice • Paix • Travail'),
 };
 
+/** Whole marks the admitted and failed columns start at, from the highest. */
+const ADMITTED_BANDS = [18, 17, 16, 15, 14, 13, 12, 11, 10] as const;
+const FAILED_BANDS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0] as const;
+const RETAKE_BANDS = [
+  ['b980', '9,80'],
+  ['b960', '9,60'],
+  ['b940', '9,40'],
+  ['b920', '9,20'],
+  ['b900', '9,00'],
+] as const;
+
+const countColumn = (header: string, path: string) => ({
+  header,
+  path,
+  format: 'nozero',
+  align: 'center' as const,
+  width: 0.8,
+});
+const figureColumn = (header: string, path: string, bold = false) => ({
+  header,
+  path,
+  format: 'number',
+  align: 'center' as const,
+  width: 1,
+  ...(bold ? { bold: true } : {}),
+});
+
+export const resultsSummaryStarter: Starter = {
+  key: 'results-summary',
+  name: 'Résultats globaux',
+  documentType: 'results_summary',
+  delegable: false,
+  layout: {
+    format: 1,
+    page: {
+      size: 'A4',
+      orientation: 'landscape',
+      margins: { top: 10, right: 10, bottom: 14, left: 10 },
+    },
+    theme: {
+      primary: '#1e3a5f',
+      accent: '#c9a227',
+      schoolColor: true,
+      font: 'NotoSans',
+      fontSize: 8,
+    },
+    footer: {
+      left: 'Imprimé le {{document.issuedAt|date}}',
+      center: '{{school.name}}',
+      right: 'Page {{page}} / {{pages}}',
+      size: 7,
+      line: true,
+    },
+    blocks: [
+      {
+        type: 'panels',
+        gap: 4,
+        panels: [
+          {
+            width: 1,
+            rounded: true,
+            schoolLogo: true,
+            rows: [
+              {
+                kind: 'text',
+                text: '{{school.name|upper}}',
+                bold: true,
+                size: 11,
+                align: 'center',
+              },
+              { kind: 'text', text: '{{school.city}}', size: 8, align: 'center' },
+            ],
+          },
+          {
+            width: 1,
+            rounded: true,
+            rows: [
+              {
+                kind: 'text',
+                text: '{{school.country|upper}}',
+                bold: true,
+                size: 10,
+                align: 'center',
+              },
+              { kind: 'text', text: '{{school.ministry}}', size: 7, align: 'center' },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'title',
+        text: 'RÉSULTATS GLOBAUX',
+        subtitle: '{{period.name|upper}} ({{period.schoolYear}})',
+        box: 'outlined',
+        size: 18,
+        align: 'center',
+        color: 'text',
+      },
+      {
+        type: 'text',
+        align: 'center',
+        text: '**Élèves des classes :** {{scope.classes}}\n\n**Sexes affichés :** {{scope.sexes}}   **{{scope.subjects}}**',
+      },
+      {
+        type: 'table',
+        source: 'rows',
+        total: 'totals',
+        size: 7,
+        groups: [
+          { label: '', span: 1 },
+          { label: 'Inscrits', span: 2 },
+          { label: 'Présents', span: 2 },
+          { label: 'Absents', span: 2 },
+          { label: 'ADMIS', span: ADMITTED_BANDS.length + 3 },
+          { label: 'ÉCHOUÉS', span: FAILED_BANDS.length + 3 },
+        ],
+        columns: [
+          { header: 'Classes', path: 'class', width: 3.2, bold: true },
+          figureColumn('T', 'enrolled.total'),
+          figureColumn('DF', 'enrolled.girls'),
+          figureColumn('T', 'present.total'),
+          figureColumn('DF', 'present.girls'),
+          figureColumn('T', 'absent.total'),
+          figureColumn('DF', 'absent.girls'),
+          ...ADMITTED_BANDS.map((band) =>
+            countColumn(band === 18 ? '18+' : `${band}`, `admitted.b${band}`),
+          ),
+          figureColumn('T', 'admitted.total', true),
+          figureColumn('DF', 'admitted.girls'),
+          { ...figureColumn('%', 'admitted.percent', true), width: 1.4 },
+          ...FAILED_BANDS.map((band) => countColumn(`${band}`, `failed.b${band}`)),
+          figureColumn('T', 'failed.total', true),
+          figureColumn('DF', 'failed.girls'),
+          { ...figureColumn('%', 'failed.percent', true), width: 1.4 },
+        ],
+      },
+      {
+        type: 'text',
+        size: 7,
+        text: 'Chaque colonne compte les élèves dont la moyenne est comprise entre le nombre indiqué et le suivant (18+ : 18 et plus). Admis : moyenne de 10 sur 20 ou plus.',
+      },
+      {
+        type: 'table',
+        source: 'retake.rows',
+        total: 'retake.totals',
+        size: 7,
+        groups: [
+          { label: 'Peuvent être repêchés (moyenne d’au moins)', span: RETAKE_BANDS.length + 4 },
+        ],
+        columns: [
+          { header: 'Classes', path: 'class', width: 3.2, bold: true },
+          ...RETAKE_BANDS.map(([path, header]) => countColumn(header, path)),
+          figureColumn('T', 'total', true),
+          figureColumn('DF', 'girls'),
+          { ...figureColumn('%', 'percent', true), width: 1.4 },
+        ],
+      },
+      {
+        type: 'signatures',
+        place: 'Fait à {{school.city}}, le {{document.issuedAt|date}}',
+        slots: [{ role: '{{document.signerTitle}}', name: '{{document.signerName}}' }],
+      },
+      { type: 'qrVerify', position: 'bottom-left', size: 18 },
+    ],
+  },
+};
+
 export const STARTERS: readonly Starter[] = [
   bulletinOfficielRdc,
   enrollmentFiche,
   teacherContractStarter,
   payslipStarter,
+  resultsSummaryStarter,
 ];
 
 /**

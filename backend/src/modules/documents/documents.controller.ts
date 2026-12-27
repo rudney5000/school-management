@@ -15,7 +15,13 @@ import { subSchools } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { asyncHandler } from '@/shared/utils/async-handler';
 import { respond } from '@/shared/utils/respond';
-import { isFinanceOnly, isPrivateType, mayReadPrivate } from './private-documents';
+import {
+  isAcademicType,
+  isFinanceOnly,
+  isPrivateType,
+  mayReadAcademic,
+  mayReadPrivate,
+} from './private-documents';
 import {
   assertSubSchoolAllowed,
   resolveSchoolId,
@@ -123,6 +129,10 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
   if (isPrivateType(doc.documentType) && !mayReadPrivate(req.user!.role)) {
     throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
   }
+  // A statement of the results of whole classes is the direction's: for the others it is not there.
+  if (isAcademicType(doc.documentType) && !mayReadAcademic(req.user!.role)) {
+    throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
+  }
   // The treasurer works on the documents of the money only: the others are not there for them.
   if (isFinanceOnly(req.user!.role) && !isPrivateType(doc.documentType)) {
     throw new DocumentError('NOT_FOUND', `Document ${id} not found`);
@@ -133,6 +143,9 @@ async function ownDocument(req: Request, id: string): Promise<IssuedDocument> {
 /** Refuses a type that carries a pay to those who do not run the payroll. */
 function assertMayUseType(req: Request, type: string): void {
   if (isPrivateType(type) && !mayReadPrivate(req.user!.role)) {
+    throw new AppError('FORBIDDEN', 'Ce document est réservé à la direction', 403);
+  }
+  if (isAcademicType(type) && !mayReadAcademic(req.user!.role)) {
     throw new AppError('FORBIDDEN', 'Ce document est réservé à la direction', 403);
   }
   if (isFinanceOnly(req.user!.role) && !isPrivateType(type)) {
@@ -459,9 +472,11 @@ export class DocumentsController {
       subjectIds: query.subjectIds,
       limit: query.limit,
     });
-    const readable = mayReadPrivate(req.user!.role)
-      ? docs
-      : docs.filter((doc) => !isPrivateType(doc.documentType));
+    const readable = docs.filter(
+      (doc) =>
+        (!isPrivateType(doc.documentType) || mayReadPrivate(req.user!.role)) &&
+        (!isAcademicType(doc.documentType) || mayReadAcademic(req.user!.role)),
+    );
     respond(res, await withAccounts(readable));
   });
 
