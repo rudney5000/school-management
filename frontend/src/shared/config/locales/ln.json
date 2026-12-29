@@ -332,7 +332,8 @@
         "day": "Externe",
         "boarding": "Interne",
         "half_boarding": "Demi-pensionnaire"
-      }
+      },
+      "matriculesButton": "Matricule"
     },
     "teachers": {
       "form": {
