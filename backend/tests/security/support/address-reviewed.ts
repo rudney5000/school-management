@@ -115,6 +115,10 @@ export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
 
   ['GET /api/documents/assets/:id/content', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['DELETE /api/documents/assets/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
+  ['PATCH /api/staff-accounts/:userId', 'elsewhere', 'staff-accounts.test.ts'],
+  ['POST /api/staff-accounts/:userId/activate', 'elsewhere', 'staff-accounts.test.ts'],
+  ['POST /api/staff-accounts/:userId/code', 'elsewhere', 'staff-accounts.test.ts'],
+  ['POST /api/staff-accounts/:userId/deactivate', 'elsewhere', 'staff-accounts.test.ts'],
   ['DELETE /api/documents/folders/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['PATCH /api/documents/folders/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['POST /api/documents/folders/:id/move', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],

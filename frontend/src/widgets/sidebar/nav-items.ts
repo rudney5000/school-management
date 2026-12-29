@@ -26,6 +26,7 @@ import {
   Contact,
   Megaphone,
   Network,
+  KeyRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@features/auth/model/dto/RegisterDto';
@@ -135,6 +136,11 @@ export const adminNav: NavGroup[] = [
         labelKey: 'nav.payroll',
         icon: HandCoins,
         path: '/sub-schools/$subSchoolId/payroll',
+      },
+      {
+        labelKey: 'nav.staffAccounts',
+        icon: KeyRound,
+        path: '/sub-schools/$subSchoolId/staff-accounts',
       },
       {
         requires: 'cards',
@@ -360,6 +366,11 @@ export const directorNav: NavGroup[] = [
         labelKey: 'nav.payroll',
         icon: HandCoins,
         path: '/sub-schools/$subSchoolId/payroll',
+      },
+      {
+        labelKey: 'nav.staffAccounts',
+        icon: KeyRound,
+        path: '/sub-schools/$subSchoolId/staff-accounts',
       },
       {
         requires: 'cards',

@@ -129,7 +129,8 @@
     "cash": "Caisse",
     "payroll": "Paie",
     "announcements": "Annonces",
-    "groupOverview": "Vue du groupe"
+    "groupOverview": "Vue du groupe",
+    "staffAccounts": "Comptes du personnel"
   },
   "header": {
     "search": "Rechercher...",
@@ -3486,5 +3487,62 @@
     },
     "export": "Exporter en tableur",
     "exportFailed": "Impossible d'exporter la vue du groupe."
+  },
+  "staffAccounts": {
+    "title": "Comptes du personnel",
+    "subtitle": "Qui a un compte, avec quel rôle. Un compte s’ouvre avec un code à usage unique que vous remettez en main propre : la personne choisit elle-même son mot de passe, vous ne le connaissez jamais.",
+    "loadFailed": "Impossible de charger le personnel.",
+    "empty": "Aucun membre du personnel enregistré sur ce campus.",
+    "noJobTitle": "Fonction non précisée",
+    "lastSignIn": "dernière connexion : {{date}}",
+    "neverSignedIn": "jamais",
+    "noAccount": "Pas de compte",
+    "open": "Ouvrir un compte",
+    "schoolOwn": "Compte de l’école, non modifiable ici",
+    "off": "Désactivé",
+    "newCode": "Nouveau code",
+    "turnOff": "Désactiver",
+    "turnOn": "Réactiver",
+    "turnOffTitle": "Désactiver le compte de {{name}} ?",
+    "turnOffHelp": "La personne ne peut plus se connecter ni renouveler sa session. Vous pourrez réactiver le compte à tout moment.",
+    "turnedOff": "Compte désactivé.",
+    "turnedOn": "Compte réactivé.",
+    "roleChanged": "Rôle modifié.",
+    "cancel": "Annuler",
+    "roles": {
+      "secretary": "Secrétaire",
+      "treasurer": "Trésorier",
+      "worker": "Personnel",
+      "director": "Directeur",
+      "admin": "Administrateur"
+    },
+    "roleHelp": {
+      "secretary": "Émet et signe les documents que la direction lui a délégués, gère enseignants, parents et événements, encaisse les paiements.",
+      "treasurer": "Gère toute la finance : frais, caisse, paie et fiches de paie. Ne voit pas les élèves ni les notes.",
+      "worker": "Compte de base du personnel : l’école et ses informations générales."
+    },
+    "create": {
+      "title": "Ouvrir un compte pour {{name}}",
+      "help": "Choisissez son rôle et ce avec quoi elle ou il se connectera. Un code à usage unique vous est donné ensuite.",
+      "role": "Rôle",
+      "signInWith": "Se connecte avec",
+      "submit": "Ouvrir le compte"
+    },
+    "identifiers": {
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "username": "Nom d’utilisateur"
+    },
+    "handover": {
+      "title": "Code pour {{name}}",
+      "help": "Remettez ce code en main propre. Avec lui, la personne choisit son mot de passe.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "once": "Le code ne sert qu’une fois.",
+      "until": "Il est valable jusqu’au {{date}}.",
+      "where": "La personne l’utilise sur la page de connexion, avec « Mot de passe oublié ».",
+      "notShownAgain": "Il ne sera plus affiché : s’il est perdu, demandez un nouveau code.",
+      "done": "J’ai remis le code"
+    }
   }
 }

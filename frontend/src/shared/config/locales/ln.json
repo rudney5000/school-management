@@ -62,7 +62,8 @@
     "cash": "Kaisi",
     "payroll": "Mosolo ya basali",
     "announcements": "Basango",
-    "groupOverview": "Bokono ya lisanga"
+    "groupOverview": "Bokono ya lisanga",
+    "staffAccounts": "Ba compte ya bakɔtɛli"
   },
   "home": {
     "hero_section": {
@@ -3502,5 +3503,62 @@
     },
     "export": "Kobimisa na tableur",
     "exportFailed": "Tokoki te kobimisa lisanga."
+  },
+  "staffAccounts": {
+    "title": "Ba compte ya bakɔtɛli",
+    "subtitle": "Nani azali na compte, na mosala nini. Compte ebandaka na code ya mbala moko oyo opesaka na lobɔkɔ: moto moko moko aponaka mot de passe na ye, yo oyebi yango soki moke te.",
+    "loadFailed": "Bakɔtɛli bamonisami te.",
+    "empty": "Mosali moko te ekomami na campus oyo.",
+    "noJobTitle": "Mosala elobami te",
+    "lastSignIn": "koyingela ya suka: {{date}}",
+    "neverSignedIn": "ata mbala moko te",
+    "noAccount": "Compte moko te",
+    "open": "Fungola compte",
+    "schoolOwn": "Compte ya kelasi, ebongwanaka awa te",
+    "off": "Ekangami",
+    "newCode": "Code ya sika",
+    "turnOff": "Kanga",
+    "turnOn": "Fungola lisusu",
+    "turnOffTitle": "Kanga compte ya {{name}}?",
+    "turnOffHelp": "Moto akoki lisusu koyingela to kobongisa session na ye te. Okoki kofungola compte lisusu ntango nyonso.",
+    "turnedOff": "Compte ekangami.",
+    "turnedOn": "Compte efungwami lisusu.",
+    "roleChanged": "Mosala ebongwani.",
+    "cancel": "Longola",
+    "roles": {
+      "secretary": "Sekretɛ",
+      "treasurer": "Trésorier",
+      "worker": "Mosali",
+      "director": "Director",
+      "admin": "Admin"
+    },
+    "roleHelp": {
+      "secretary": "Abimisaka mpe asainaka ba documents oyo bokambi epesi ye, akambaka balakisi, baboti mpe ba événement, azwaka mbongo.",
+      "treasurer": "Akambaka makambo nyonso ya mbongo: ba frais, caisse, paie mpe ba fiche ya paie. Amonaka bana mpe ba note te.",
+      "worker": "Compte ya mosali ya moke: kelasi mpe ba informations ya mobimba."
+    },
+    "create": {
+      "title": "Fungola compte mpo na {{name}}",
+      "help": "Pona mosala mpe oyo akoyingela na yango. Okopesama code ya mbala moko na sima.",
+      "role": "Mosala",
+      "signInWith": "Akoyingela na",
+      "submit": "Fungola compte"
+    },
+    "identifiers": {
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "username": "Nkombo ya mosaleli"
+    },
+    "handover": {
+      "title": "Code mpo na {{name}}",
+      "help": "Pesa code oyo na lobɔkɔ. Na yango, moto aponi mot de passe na ye.",
+      "copy": "Kopi",
+      "copied": "Ekopami",
+      "once": "Code esalelami mbala moko.",
+      "until": "Ezali na litomba tii {{date}}.",
+      "where": "Moto asalelaka yango na lokasa ya koyingela, na « Mot de passe oublié ».",
+      "notShownAgain": "Emonisami lisusu te: soki ebungi, senga code ya sika.",
+      "done": "Napesi code"
+    }
   }
 }

@@ -63,6 +63,7 @@ const REVIEWED: [route: string, fields: string[], check: Check][] = [
   ['POST /api/attendances/teachers/bulk', ['records[].teacherId'], 'campus'],
   ['POST /api/attendances/teachers/bulk', ['subSchoolId'], 'school'],
   ['POST /api/auth/register', ['parentId', 'studentId', 'teacherId', 'workerId'], 'campus'],
+  ['POST /api/staff-accounts/', ['workerId'], 'campus'],
   ['POST /api/cards/issue', ['studentIds[]'], 'campus'],
   ['POST /api/change-requests/', ['rowId'], 'campus'],
   ['POST /api/chats/', ['classId', 'courseId'], 'campus'],
