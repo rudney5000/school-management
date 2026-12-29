@@ -14,6 +14,7 @@ import {
 } from '@/shared/ui';
 import { useAcademicPeriods } from '@entities/academic-period';
 import { useClasses } from '@entities/class';
+import { useCourses } from '@entities/courses';
 import {
   downloadIssuedDocument,
   downloadIssuedSheet,
@@ -33,11 +34,14 @@ export function ResultsSummaryCard() {
   const { subSchoolId } = useParams({ strict: false }) as { subSchoolId?: string };
   const { data: periods = [] } = useAcademicPeriods({ subSchoolId: subSchoolId ?? '' });
   const { data: classes = [] } = useClasses(subSchoolId);
+  const { data: courses = [] } = useCourses(subSchoolId);
   const issued = useIssuedDocuments(subSchoolId, { documentType: 'results_summary' });
   const issue = useIssueResultsSummary();
 
   const [periodId, setPeriodId] = useState<string>();
   const [classId, setClassId] = useState(ALL);
+  const [sex, setSex] = useState(ALL);
+  const [courseId, setCourseId] = useState(ALL);
   const period = periods.find((p) => p.id === (periodId ?? periods[0]?.id));
   const closed = !!period?.closedAt;
 
@@ -48,6 +52,8 @@ export function ResultsSummaryCard() {
         subSchoolId,
         academicPeriodId: period.id,
         ...(classId === ALL ? {} : { classIds: [classId] }),
+        ...(sex === ALL ? {} : { sex: sex as 'F' | 'M' }),
+        ...(courseId === ALL ? {} : { courseId }),
       });
       await downloadIssuedDocument(doc);
     } catch (error) {
@@ -95,6 +101,37 @@ export function ResultsSummaryCard() {
           <SelectContent>
             <SelectItem value={ALL}>{t('statistics.resultsSummary.allClasses')}</SelectItem>
             {classes.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Select value={sex} onValueChange={setSex}>
+          <SelectTrigger
+            className="w-full bg-background sm:w-56"
+            aria-label={t('statistics.resultsSummary.sexes')}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t('statistics.resultsSummary.allSexes')}</SelectItem>
+            <SelectItem value="F">{t('statistics.resultsSummary.girls')}</SelectItem>
+            <SelectItem value="M">{t('statistics.resultsSummary.boys')}</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={courseId} onValueChange={setCourseId}>
+          <SelectTrigger
+            className="w-full bg-background sm:w-56"
+            aria-label={t('statistics.resultsSummary.subjects')}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t('statistics.resultsSummary.allSubjects')}</SelectItem>
+            {courses.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.name}
               </SelectItem>

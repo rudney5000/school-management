@@ -83,12 +83,23 @@ export class IssuedDocumentApi extends ApiWrapper {
   }
 
   /** The results of a term for some classes, signed by whoever issues it. */
-  issueResultsSummary({ subSchoolId, academicPeriodId, classIds }: IssueResultsSummaryDto) {
+  issueResultsSummary({
+    subSchoolId,
+    academicPeriodId,
+    classIds,
+    sex,
+    courseId,
+  }: IssueResultsSummaryDto) {
     return this.handleRequest<IssuedDocument>(
       this._baseApi.post('/documents/issued', {
         type: 'results_summary',
         subSchoolId,
-        params: { academicPeriodId, ...(classIds ? { classIds } : {}) },
+        params: {
+          academicPeriodId,
+          ...(classIds ? { classIds } : {}),
+          ...(sex ? { sex } : {}),
+          ...(courseId ? { courseId } : {}),
+        },
       }),
     );
   }

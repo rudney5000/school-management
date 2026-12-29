@@ -120,6 +120,10 @@ export interface IssueResultsSummaryDto {
   subSchoolId: string;
   academicPeriodId: string;
   classIds?: string[];
+  /** Only the girls or only the boys. */
+  sex?: 'F' | 'M';
+  /** The average of this course instead of the term's. */
+  courseId?: string;
 }
 
 /** The payslip of one line of the payroll, once it was paid. */
