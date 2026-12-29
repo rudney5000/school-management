@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { UserCheck, UserPlus, Users, UserX } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@shared/ui';
 import { type StatCardItem } from '@shared/ui/data-table';
-import { type Student, useStudentsList } from '@entities/student';
+import { type Student, useAssignMatricules, useStudentsList } from '@entities/student';
 import { AddStudentForm, StudentOverviewPanel } from '@features/student';
 import { ImportStudentsDialog } from '@features/student-import';
 import { useTranslation } from '@shared/lib';
@@ -23,6 +24,7 @@ const StudentsPage = () => {
   const [studentToUpdate, setStudentToUpdate] = React.useState<Student>();
   const [studentToDelete, setStudentToDelete] = React.useState<Student>();
   const navigate = useNavigate();
+  const assigning = useAssignMatricules();
 
   const role = useAppSelector((s) => s.auth.role);
   const canEdit = EDITOR_ROLES.includes(role ?? '');
@@ -148,6 +150,21 @@ const StudentsPage = () => {
               subSchoolId={subSchoolId}
               onClose={() => setIsImportOpen(false)}
             />
+          )}
+          {(data ?? []).some((student) => !student.matricule) && subSchoolId && (
+            <Button
+              variant="outline"
+              disabled={assigning.isPending}
+              onClick={() =>
+                assigning.mutate(subSchoolId, {
+                  onSuccess: ({ assigned }) =>
+                    toast.success(t('dashboard.students.matriculesAssigned', { count: assigned })),
+                })
+              }
+              className="h-10 rounded-2xl gap-2 px-5"
+            >
+              {t('dashboard.students.assignMatricules')}
+            </Button>
           )}
           <Button
             onClick={() => setIsCreateOpen(!isCreateOpen)}

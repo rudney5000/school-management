@@ -258,7 +258,10 @@
         "classPlaceholder": "Pona kelasi",
         "noClass": "Kelasi ezali te",
         "classHint": "Mwana-kelasi akokotisama na kelasi oyo mbala moko. Okoki mpe kosala yango na sima.",
-        "classHintEdit": "Soki obongoli kelasi, moyekoli akeyi na kelasi mosusu: mikanda na ye ya bokomisi etikali."
+        "classHintEdit": "Soki obongoli kelasi, moyekoli akeyi na kelasi mosusu: mikanda na ye ya bokomisi etikali.",
+        "matricule": "Matricule",
+        "matriculeHint": "Tika yango pamba : matricule epesami automatiquement (code ya campus, mobu, motuya).",
+        "matriculeHintEdit": "Matricule ezali moko kaka na campus."
       },
       "gender": {
         "male": "Mobali",
@@ -275,7 +278,8 @@
         "status": "Etat",
         "contact": "Kontak",
         "student": "Moyekoli",
-        "class": "Kelasi"
+        "class": "Kelasi",
+        "matricule": "Matricule"
       },
       "status": {
         "active": "Ya mosala",
@@ -314,7 +318,10 @@
         "attendance": "Bopesi ya bozali",
         "thisMonth": "Sanza oyo"
       },
-      "import": "Kokotisa"
+      "import": "Kokotisa",
+      "assignMatricules": "Pesa ba matricule oyo ezali te",
+      "matriculesAssigned": "Ba matricule {{count}} epesami.",
+      "matriculesNone": "Moyekoli nyonso azali na matricule."
     },
     "teachers": {
       "form": {
@@ -3048,7 +3055,8 @@
       "phone": "Téléphone",
       "address": "Adresse",
       "className": "Kelasi",
-      "enrollmentDate": "Mokolo ya bokomisi"
+      "enrollmentDate": "Mokolo ya bokomisi",
+      "matricule": "Matricule"
     },
     "problems": {
       "required": "{{field}} ezali te.",
@@ -3059,7 +3067,8 @@
       "invalidEmail": "Adresse e-mail ezali malamu te : « {{value}} ».",
       "emailTaken": "Adresse e-mail esili kosalelama : « {{value}} ».",
       "invalidPhone": "Nimero ya téléphone ezali malamu te : « {{value}} ».",
-      "unknownClass": "Kelasi eyebani te : « {{value}} » (sala yango liboso)."
+      "unknownClass": "Kelasi eyebani te : « {{value}} » (sala yango liboso).",
+      "matriculeTaken": "Matricule esalelami déjà : « {{value}} »."
     },
     "more": "Ba ligne mosusu emonisami te : {{count}}.",
     "cancel": "Tika",

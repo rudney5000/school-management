@@ -12,6 +12,8 @@ export type Student = {
   hasPhoto?: boolean;
   dateOfBirth: string;
   birthPlace?: string | null;
+  /** The school's registration number; null for a student who has none yet. */
+  matricule?: string | null;
   enrollmentDate: string;
   subSchoolId: string;
   parentId?: string;

@@ -33,6 +33,13 @@ export class StudentApi extends ApiWrapper {
     return this.handleRequest<ImportReport>(this._baseApi.post('/students/import', dto));
   }
 
+  /** Gives a matricule to the students of the campus that have none. */
+  assignMatricules(subSchoolId: string) {
+    return this.handleRequest<{ assigned: number }>(
+      this._baseApi.post('/students/matricules', { subSchoolId }),
+    );
+  }
+
   getUnassigned(subSchoolId: string) {
     return this.handleRequest<Student[]>(
       this._baseApi.get('/students/unassigned', { subSchoolId }),

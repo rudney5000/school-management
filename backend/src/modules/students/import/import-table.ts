@@ -11,6 +11,7 @@ export type Field =
   | 'gender'
   | 'dateOfBirth'
   | 'birthPlace'
+  | 'matricule'
   | 'email'
   | 'phone'
   | 'address'
@@ -56,6 +57,15 @@ const HEADER_WORDS: Record<Field, string[]> = {
     'place of birth',
     'birth place',
     'birthplace',
+  ],
+  matricule: [
+    'matricule',
+    'n matricule',
+    'no matricule',
+    'numero matricule',
+    'numero de matricule',
+    'student id',
+    'student number',
   ],
   email: ['email', 'e mail', 'mail', 'courriel', 'adresse email', 'adresse mail', 'adresse e mail'],
   phone: [

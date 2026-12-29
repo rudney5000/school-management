@@ -7,6 +7,7 @@ export type ImportField =
   | 'gender'
   | 'dateOfBirth'
   | 'birthPlace'
+  | 'matricule'
   | 'email'
   | 'phone'
   | 'address'
@@ -29,6 +30,7 @@ export type ImportProblem =
   | { code: 'implausibleDate'; value: string }
   | { code: 'invalidEmail'; value: string }
   | { code: 'emailTaken'; value: string }
+  | { code: 'matriculeTaken'; value: string }
   | { code: 'invalidPhone'; value: string }
   | { code: 'unknownClass'; value: string };
 

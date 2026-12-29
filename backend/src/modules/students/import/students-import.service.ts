@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
 import { classes, enrollments, students } from '@/db/schema';
+import { nextMatricules, yearOfDate } from '../matricule';
 import { AppError } from '@/shared/errors/app-error';
 import { isUniqueViolation } from '@/shared/utils/pg-errors';
 import {
@@ -38,6 +39,7 @@ export type RowProblem =
   | { code: 'implausibleDate'; value: string }
   | { code: 'invalidEmail'; value: string }
   | { code: 'emailTaken'; value: string }
+  | { code: 'matriculeTaken'; value: string }
   | { code: 'invalidPhone'; value: string }
   | { code: 'unknownClass'; value: string };
 
@@ -65,6 +67,8 @@ interface Prepared {
   gender: 'male' | 'female';
   dateOfBirth: string;
   birthPlace: string | null;
+  /** The one the file gives, else the next of the campus once the rows are written. */
+  matricule: string | null;
   email: string | null;
   phone: string | null;
   address: string | null;
@@ -77,6 +81,7 @@ const LIMITS: Partial<Record<Field, number>> = {
   lastName: 100,
   firstName: 100,
   birthPlace: 120,
+  matricule: 40,
   address: 300,
 };
 
@@ -112,6 +117,7 @@ export class StudentsImportService {
     }
     const known = await this.knownStudents(input.subSchoolId);
     const emails = await this.takenEmails(table.rows, columns);
+    const matricules = await this.takenMatricules(input.subSchoolId, table.rows, columns);
 
     const at = (row: Array<string | null>, field: Field): string | undefined => {
       const column = columns.find((c) => c.field === field);
@@ -122,6 +128,7 @@ export class StudentsImportService {
 
     const seen = new Set<string>();
     const seenEmails = new Set<string>();
+    const seenMatricules = new Set<string>();
     const reports: RowReport[] = [];
     const ready: Prepared[] = [];
 
@@ -171,6 +178,11 @@ export class StudentsImportService {
         problems.push({ code: 'invalidEmail', value: emailText });
       }
 
+      const matricule = at(row, 'matricule');
+      if (matricule && matricule.length > LIMITS.matricule!) {
+        problems.push({ code: 'tooLong', field: 'matricule' });
+      }
+
       const phoneText = at(row, 'phone');
       const phone = phoneText ? parsePhone(phoneText) : null;
       if (phoneText && !phone) problems.push({ code: 'invalidPhone', value: phoneText });
@@ -205,9 +217,16 @@ export class StudentsImportService {
         } else if (emailText && (emails.has(emailText) || seenEmails.has(emailText))) {
           report.status = 'error';
           problems.push({ code: 'emailTaken', value: emailText });
+        } else if (
+          matricule &&
+          (matricules.has(matricule.toLowerCase()) || seenMatricules.has(matricule.toLowerCase()))
+        ) {
+          report.status = 'error';
+          problems.push({ code: 'matriculeTaken', value: matricule });
         } else {
           seen.add(key);
           if (emailText) seenEmails.add(emailText);
+          if (matricule) seenMatricules.add(matricule.toLowerCase());
           ready.push({
             id: randomUUID(),
             firstName: firstName!,
@@ -215,6 +234,7 @@ export class StudentsImportService {
             gender: gender!,
             dateOfBirth: dateOfBirth!,
             birthPlace: birthPlace ?? null,
+            matricule: matricule ?? null,
             email: emailText ?? null,
             phone,
             address: address ?? null,
@@ -278,10 +298,51 @@ export class StudentsImportService {
     return new Set(found.map((row) => row.email!.toLowerCase()));
   }
 
+  /** The matricules of the file that a student of the campus already has. */
+  private async takenMatricules(
+    subSchoolId: string,
+    rows: Array<Array<string | null>>,
+    columns: ReturnType<typeof mapColumns>,
+  ): Promise<Set<string>> {
+    const column = columns.find((c) => c.field === 'matricule');
+    if (!column) return new Set();
+    const wanted = [
+      ...new Set(
+        rows
+          .map((row) => row[column.index]?.replace(/\s+/g, ' ').trim().toLowerCase())
+          .filter((value): value is string => !!value),
+      ),
+    ];
+    if (wanted.length === 0) return new Set();
+    const found = await db
+      .select({ matricule: students.matricule })
+      .from(students)
+      .where(
+        and(
+          eq(students.subSchoolId, subSchoolId),
+          sql`lower(${students.matricule}) in (${sql.join(
+            wanted.map((m) => sql`${m}`),
+            sql`, `,
+          )})`,
+        ),
+      );
+    return new Set(found.map((row) => row.matricule!.toLowerCase()));
+  }
+
   private async create(subSchoolId: string, ready: Prepared[]): Promise<number> {
     if (ready.length === 0) return 0;
     try {
       await db.transaction(async (tx) => {
+        // The rows the file gave no matricule to get the next ones of the campus, in file order.
+        const without = ready.filter((student) => !student.matricule);
+        const given = await nextMatricules(
+          tx,
+          subSchoolId,
+          without.map((student) => yearOfDate(student.enrollmentDate)),
+        );
+        without.forEach((student, i) => {
+          student.matricule = given[i];
+        });
         await tx.insert(students).values(
           ready.map(({ classId: _classId, ...student }) => ({
             ...student,
@@ -299,7 +360,11 @@ export class StudentsImportService {
     } catch (error) {
       // Someone took an address between the first look and the write: nothing was written.
       if (isUniqueViolation(error)) {
-        throw new AppError('CONFLICT', 'Une adresse e-mail du fichier est déjà utilisée', 409);
+        throw new AppError(
+          'CONFLICT',
+          'Une adresse e-mail ou un matricule du fichier est déjà utilisé',
+          409,
+        );
       }
       throw error;
     }

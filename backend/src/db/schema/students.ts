@@ -1,5 +1,15 @@
-import { pgTable, uuid, varchar, date, boolean, timestamp, index, text } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import {
+  pgTable,
+  uuid,
+  varchar,
+  date,
+  boolean,
+  timestamp,
+  index,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
 import { parents } from './parents';
 import { enrollments } from './enrollments';
 import { genderEnum } from './enums';
@@ -20,6 +30,8 @@ export const students = pgTable(
     image: text('image'),
     dateOfBirth: date('date_of_birth').notNull(),
     birthPlace: varchar('birth_place', { length: 120 }),
+    /** The school's registration number of the student; unique in a campus when given. */
+    matricule: varchar('matricule', { length: 40 }),
     enrollmentDate: date('enrollment_date').notNull(),
     subSchoolId: uuid('sub_school_id')
       .notNull()
@@ -34,6 +46,9 @@ export const students = pgTable(
     idx_students_subSchool: index('idx_students_sub-school').on(table.subSchoolId),
     idx_students_parent: index('idx_students_parent').on(table.parentId),
     idx_students_name: index('idx_students_email').on(table.email),
+    uq_students_matricule: uniqueIndex('uq_students_matricule')
+      .on(table.subSchoolId, table.matricule)
+      .where(sql`${table.matricule} is not null`),
   }),
 );
 

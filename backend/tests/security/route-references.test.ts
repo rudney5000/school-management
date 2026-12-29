@@ -129,6 +129,7 @@ const REVIEWED: [route: string, fields: string[], check: Check][] = [
   ['POST /api/students/', ['subSchoolId'], 'school'],
   ['POST /api/students/import', ['classId'], 'campus'],
   ['POST /api/students/import', ['subSchoolId'], 'school'],
+  ['POST /api/students/matricules', ['subSchoolId'], 'school'],
   ['POST /api/sub-schools/', ['schoolId'], 'school'],
   ['POST /api/teachers/', ['subSchoolId'], 'school'],
   ['POST /api/teachers/:id/assign', ['subSchoolId'], 'school'],

@@ -4,6 +4,7 @@ export * from './lib/useStudents';
 export * from './lib/useStudent';
 export * from './lib/useCreateStudent';
 export * from './lib/useImportStudents';
+export * from './lib/useAssignMatricules';
 export * from './lib/useUpdateStudent';
 export * from './lib/useDeleteStudent';
 export * from './lib/useClassmates';

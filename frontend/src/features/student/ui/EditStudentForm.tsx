@@ -5,6 +5,7 @@ import {
   Button,
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -53,6 +54,7 @@ export const EditStudentForm: React.FC<Props> = ({
       phone: student.phone ?? undefined,
       address: student.address ?? undefined,
       birthPlace: student.birthPlace ?? undefined,
+      matricule: student.matricule ?? undefined,
       parentId: student.parentId ?? undefined,
       classId: student.classId ?? '',
     },
@@ -66,7 +68,13 @@ export const EditStudentForm: React.FC<Props> = ({
   function onSubmit(dto: UpdateStudentFormValues) {
     // The form holds an empty string for "no class"; the API expects null.
     // An empty address takes the address away.
-    const payload = { ...dto, classId: dto.classId || null, email: dto.email || null };
+    const payload = {
+      ...dto,
+      classId: dto.classId || null,
+      email: dto.email || null,
+      // Emptied, the matricule goes away; the school can ask the list for a new one.
+      matricule: dto.matricule || null,
+    };
     mutate(
       { id: student.id, dto: payload, subSchoolId: subSchoolId! },
       {
@@ -190,6 +198,23 @@ export const EditStudentForm: React.FC<Props> = ({
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="matricule"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.students.fields.matricule')}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormDescription>
+                  {t('dashboard.students.fields.matriculeHintEdit')}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
