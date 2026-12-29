@@ -13,27 +13,7 @@ export async function termAveragesOfClass(
   classId: string,
   periodId: string,
 ): Promise<Map<string, number | null>> {
-  const rows = await db
-    .select({
-      studentId: grades.studentId,
-      courseId: grades.courseId,
-      gradeType: grades.gradeType,
-      score: grades.score,
-      max: grades.maxScore,
-      weight: grades.coefficient,
-    })
-    .from(grades)
-    .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, periodId)));
-  const results = classResults(
-    rows.map(
-      (row): StudentGrade => ({
-        ...row,
-        score: row.score === null ? null : Number(row.score),
-        max: Number(row.max),
-        weight: Number(row.weight),
-      }),
-    ),
-  );
+  const results = await courseResultsOfClass(classId, periodId);
 
   // What each course weighs in this class: the coefficient the class gave it, else the grades'.
   const coefficientRows = await db
@@ -56,5 +36,48 @@ export async function termAveragesOfClass(
         })),
       ).average,
     ]),
+  );
+}
+
+/**
+ * The average out of 20 of every student the class graded in one course of a term (class work and
+ * exam together). A student with no mark in the course has no entry.
+ */
+export async function courseAveragesOfClass(
+  classId: string,
+  periodId: string,
+  courseId: string,
+): Promise<Map<string, number | null>> {
+  const results = await courseResultsOfClass(classId, periodId);
+  return new Map(
+    [...results].flatMap(([studentId, perCourse]) => {
+      const result = perCourse.get(courseId);
+      return result ? [[studentId, result.average] as const] : [];
+    }),
+  );
+}
+
+/** The result of every course for every student of the class that has a grade in the term. */
+async function courseResultsOfClass(classId: string, periodId: string) {
+  const rows = await db
+    .select({
+      studentId: grades.studentId,
+      courseId: grades.courseId,
+      gradeType: grades.gradeType,
+      score: grades.score,
+      max: grades.maxScore,
+      weight: grades.coefficient,
+    })
+    .from(grades)
+    .where(and(eq(grades.classId, classId), eq(grades.academicPeriodId, periodId)));
+  return classResults(
+    rows.map(
+      (row): StudentGrade => ({
+        ...row,
+        score: row.score === null ? null : Number(row.score),
+        max: Number(row.max),
+        weight: Number(row.weight),
+      }),
+    ),
   );
 }

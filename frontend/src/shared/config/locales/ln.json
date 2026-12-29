@@ -3303,7 +3303,13 @@
       "needsClosed": "Kanga ntango mpo na kobimisa mokanda: ba note na yango esengeli kobongwana lisusu te.",
       "download": "Zwa",
       "failed": "Mokanda ebimisami te.",
-      "spreadsheet": "Tableur"
+      "spreadsheet": "Tableur",
+      "sexes": "Mobali to mwasi",
+      "allSexes": "Basi mpe mibali",
+      "girls": "Basi kaka",
+      "boys": "Mibali kaka",
+      "subjects": "Matiere",
+      "allSubjects": "Matiere nyonso"
     }
   },
   "promotions": {

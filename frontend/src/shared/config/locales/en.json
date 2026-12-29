@@ -3293,7 +3293,13 @@
       "needsClosed": "Close the period to issue the statement: its grades must no longer change.",
       "download": "Download",
       "failed": "The statement could not be generated.",
-      "spreadsheet": "Spreadsheet"
+      "spreadsheet": "Spreadsheet",
+      "sexes": "Sex",
+      "allSexes": "Girls and boys",
+      "girls": "Girls only",
+      "boys": "Boys only",
+      "subjects": "Subject",
+      "allSubjects": "All subjects"
     }
   },
   "promotions": {

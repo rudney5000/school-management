@@ -1,16 +1,27 @@
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Collector, ResultsSummaryPayload } from '@school-hub/documents';
 import { db } from '@/db';
-import { academicPeriods, classes, enrollments, isEnrollmentOfYear, students } from '@/db/schema';
+import {
+  academicPeriods,
+  classes,
+  courses,
+  enrollments,
+  isEnrollmentOfYear,
+  students,
+} from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { assertPeriodClosed } from '@/modules/academic-periods/period-state';
-import { termAveragesOfClass } from '@/modules/grading/term-averages';
+import { courseAveragesOfClass, termAveragesOfClass } from '@/modules/grading/term-averages';
 import { schoolIdentity } from './school-identity';
 
 interface ResultsSummaryParams {
   academicPeriodId: string;
   classIds?: string[];
+  /** Counts only the girls ('F') or only the boys ('M'). */
+  sex?: 'F' | 'M';
+  /** Judges the students on their average in this course instead of their average of the term. */
+  courseId?: string;
 }
 
 type Row = ResultsSummaryPayload['rows'][number];
@@ -169,6 +180,17 @@ export class ResultsSummaryCollector implements Collector<
     if (!ctx.preview) await assertPeriodClosed(period.id);
     const year = schoolYearOf(period.startDate);
 
+    const { sex, courseId } = params;
+    let subject: string | null = null;
+    if (courseId) {
+      const [course] = await db
+        .select({ name: courses.name })
+        .from(courses)
+        .where(and(eq(courses.id, courseId), eq(courses.subSchoolId, subSchoolId)));
+      if (!course) throw notFound('Matière');
+      subject = course.name;
+    }
+
     const wanted = params.classIds ? [...new Set(params.classIds)] : null;
     const classRows = await db
       .select({ id: classes.id, name: classes.name })
@@ -184,7 +206,7 @@ export class ResultsSummaryCollector implements Collector<
     const rows: Row[] = [];
     const retakeRows: RetakeRow[] = [];
     for (const klass of classRows) {
-      const enrolled = await db
+      const everyone = await db
         .select({ id: students.id, gender: students.gender })
         .from(enrollments)
         .innerJoin(students, eq(students.id, enrollments.studentId))
@@ -195,9 +217,14 @@ export class ResultsSummaryCollector implements Collector<
             isNull(students.deletedAt),
           ),
         );
+      const enrolled = sex
+        ? everyone.filter((student) => student.gender === (sex === 'F' ? 'female' : 'male'))
+        : everyone;
       // A campus lists every class: those with nobody in them are left out, unless named.
       if (enrolled.length === 0 && !wanted) continue;
-      const averages = await termAveragesOfClass(klass.id, period.id);
+      const averages = courseId
+        ? await courseAveragesOfClass(klass.id, period.id, courseId)
+        : await termAveragesOfClass(klass.id, period.id);
       const { row, retake } = summaryOf(
         klass.name,
         enrolled.map((student) => ({
@@ -218,8 +245,8 @@ export class ResultsSummaryCollector implements Collector<
       period: { name: period.name, schoolYear: year },
       scope: {
         classes: rows.map((row) => row.class).join(', '),
-        sexes: 'Masculin + Féminin',
-        subjects: 'Toutes les matières',
+        sexes: sex === 'F' ? 'Féminin' : sex === 'M' ? 'Masculin' : 'Masculin + Féminin',
+        subjects: subject ?? 'Toutes les matières',
       },
       rows,
       totals,

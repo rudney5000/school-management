@@ -1,4 +1,7 @@
 import request from 'supertest';
+import { and, eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { courses, students } from '@/db/schema';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '@/app';
 import { bearer } from '../setup/auth';
@@ -166,6 +169,46 @@ describe('the results summary of a term, issued', () => {
       .expect(200)
       .expect('Content-Type', 'application/pdf');
     expect(pdf.body.length).toBeGreaterThan(1000);
+  });
+
+  it('counts only the girls or only the boys when asked, and says so in its scope', async () => {
+    // The student at 10 out of 20 is a girl: the two others are boys.
+    await db
+      .update(students)
+      .set({ gender: 'female' })
+      .where(eq(students.id, data.students[1]!.id));
+
+    const girls = (await issue(director, { sex: 'F' }).expect(201)).body.data.payload;
+    expect(girls.scope.sexes).toBe('Féminin');
+    expect(girls.rows[0]).toMatchObject({ enrolled: { total: 1, girls: 1 }, admitted: { b10: 1 } });
+
+    const boys = (await issue(director, { sex: 'M' }).expect(201)).body.data.payload;
+    expect(boys.scope.sexes).toBe('Masculin');
+    expect(boys.rows[0]).toMatchObject({ enrolled: { total: 2, girls: 0 } });
+
+    await issue(director, { sex: 'X' }).expect(400);
+  });
+
+  it('judges the students on one subject instead of the term, and says which', async () => {
+    const [french] = await db
+      .select()
+      .from(courses)
+      .where(and(eq(courses.subSchoolId, tenant.subSchoolId), eq(courses.code, 'FR')));
+
+    const res = await issue(director, { courseId: french!.id }).expect(201);
+    // Out of 20 in French: 15, 10 and 13. The term average of the third would be 14.7.
+    expect(res.body.data.payload.scope.subjects).toBe('Français');
+    expect(res.body.data.payload.rows[0].admitted).toMatchObject({ b15: 1, b13: 1, b10: 1 });
+  });
+
+  it('refuses a subject that is not of the campus', async () => {
+    const other = await classWithGrades(await createTenant());
+    const [foreign] = await db
+      .select()
+      .from(courses)
+      .where(eq(courses.subSchoolId, other.klass.subSchoolId));
+    await issue(director, { courseId: foreign!.id }).expect(404);
+    await issue(director, { courseId: 'not-an-id' }).expect(400);
   });
 
   it('is also a spreadsheet: the same figures, in columns Excel opens as they are', async () => {

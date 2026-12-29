@@ -237,6 +237,10 @@ export const resultsSummary = defineDocumentType({
       academicPeriodId: z.string().uuid(),
       /** The classes to cover; every class of the campus with students when left out. */
       classIds: z.array(z.string().uuid()).min(1).max(60).optional(),
+      /** Counts only the girls ('F') or only the boys ('M'); both when left out. */
+      sex: z.enum(['F', 'M']).optional(),
+      /** Judges the students on their average in this course instead of the term's; all when left out. */
+      courseId: z.string().uuid().optional(),
     })
     .strict(),
   payload: resultsSummaryPayload,

@@ -3287,7 +3287,13 @@
       "needsClosed": "Clôturez la période pour émettre l’état : ses notes ne doivent plus changer.",
       "download": "Télécharger",
       "failed": "Impossible de générer l’état.",
-      "spreadsheet": "Tableur"
+      "spreadsheet": "Tableur",
+      "sexes": "Sexe",
+      "allSexes": "Filles et garçons",
+      "girls": "Filles seulement",
+      "boys": "Garçons seulement",
+      "subjects": "Matière",
+      "allSubjects": "Toutes les matières"
     }
   },
   "promotions": {
