@@ -261,7 +261,13 @@
         "classHintEdit": "Soki obongoli kelasi, moyekoli akeyi na kelasi mosusu: mikanda na ye ya bokomisi etikali.",
         "matricule": "Matricule",
         "matriculeHint": "Tika yango pamba : matricule epesami automatiquement (code ya campus, mobu, motuya).",
-        "matriculeHintEdit": "Matricule ezali moko kaka na campus."
+        "matriculeHintEdit": "Matricule ezali moko kaka na campus.",
+        "nationality": "Nationalité",
+        "regime": "Régime",
+        "stateAssigned": "Atiami na Leta",
+        "unknown": "Elobami te",
+        "yes": "Iyo",
+        "no": "Te"
       },
       "gender": {
         "male": "Mobali",
@@ -321,7 +327,12 @@
       "import": "Kokotisa",
       "assignMatricules": "Pesa ba matricule oyo ezali te",
       "matriculesAssigned": "Ba matricule {{count}} epesami.",
-      "matriculesNone": "Moyekoli nyonso azali na matricule."
+      "matriculesNone": "Moyekoli nyonso azali na matricule.",
+      "regime": {
+        "day": "Externe",
+        "boarding": "Interne",
+        "half_boarding": "Demi-pensionnaire"
+      }
     },
     "teachers": {
       "form": {

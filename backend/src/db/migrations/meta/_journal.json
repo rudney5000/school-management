@@ -533,6 +533,13 @@
       "when": 1798556068590,
       "tag": "0075_student_matricule",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798557377100,
+      "tag": "0076_student_civil_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -33,12 +33,21 @@ export const bulletinPayload = z
         address: z.string().nullable().optional(),
         gender: z.enum(['M', 'F']).nullable(),
         matricule: z.string().nullable(),
+        nationality: z.string().nullable().optional(),
+        /** "Externe", "Interne" or "Demi-pensionnaire". */
+        regime: z.string().nullable().optional(),
+        /** "Oui" or "Non": placed in the school by the State. */
+        assigned: z.string().nullable().optional(),
+        /** "Oui" when the student repeats the year they are in, else "Non". */
+        repeater: z.string().nullable().optional(),
       })
       .strict(),
     class: z
       .object({
         name: z.string().min(1),
         level: z.string().min(1),
+        /** The série or filière of the class, when it has one. */
+        series: z.string().nullable().optional(),
         /** Students of the class, the "effectif". */
         size: z.number().int().positive().optional(),
       })
@@ -238,8 +247,17 @@ export const bulletin = defineDocumentType({
       address: '12, avenue de la Libération, Gombe',
       gender: 'F',
       matricule: 'SJG-2019-0457',
+      nationality: 'Congolaise',
+      regime: 'Externe',
+      assigned: 'Non',
+      repeater: 'Non',
     },
-    class: { name: '1ère Année Secondaire A', level: 'Secondaire', size: 38 },
+    class: {
+      name: '1ère Année Secondaire A',
+      level: 'Secondaire',
+      series: 'Littéraire',
+      size: 38,
+    },
     period: { name: '1er Trimestre', schoolYear: '2025-2026' },
     rows: sampleRows,
     totals: { obtained: 216, max: 290, percent: 74.5 },

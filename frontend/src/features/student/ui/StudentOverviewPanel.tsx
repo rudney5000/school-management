@@ -85,6 +85,23 @@ export function StudentOverviewPanel({
                   value: student.matricule || '—',
                 },
                 {
+                  label: t('dashboard.students.fields.nationality'),
+                  value: student.nationality || '—',
+                },
+                {
+                  label: t('dashboard.students.fields.regime'),
+                  value: student.regime ? t(`dashboard.students.regime.${student.regime}`) : '—',
+                },
+                {
+                  label: t('dashboard.students.fields.stateAssigned'),
+                  value:
+                    student.stateAssigned == null
+                      ? '—'
+                      : student.stateAssigned
+                        ? t('dashboard.students.fields.yes')
+                        : t('dashboard.students.fields.no'),
+                },
+                {
                   label: t('dashboard.students.columns.enrollmentDate'),
                   value: new Date(student.enrollmentDate).toLocaleDateString('fr-FR'),
                 },

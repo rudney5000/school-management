@@ -261,7 +261,13 @@
         "classHintEdit": "Changing the class moves the student: their enrollment documents are kept.",
         "matricule": "Student ID",
         "matriculeHint": "Leave empty: the number is given automatically (campus code, year, count).",
-        "matriculeHintEdit": "The number is unique within the campus."
+        "matriculeHintEdit": "The number is unique within the campus.",
+        "nationality": "Nationality",
+        "regime": "Regime",
+        "stateAssigned": "Placed by the State",
+        "unknown": "Not given",
+        "yes": "Yes",
+        "no": "No"
       },
       "gender": {
         "male": "Male",
@@ -317,7 +323,12 @@
       "import": "Import",
       "assignMatricules": "Assign missing student IDs",
       "matriculesAssigned": "{{count}} student ID(s) assigned.",
-      "matriculesNone": "Every student already has an ID."
+      "matriculesNone": "Every student already has an ID.",
+      "regime": {
+        "day": "Day student",
+        "boarding": "Boarder",
+        "half_boarding": "Half-boarder"
+      }
     },
     "teachers": {
       "form": {

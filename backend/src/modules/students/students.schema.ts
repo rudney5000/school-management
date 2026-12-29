@@ -4,6 +4,8 @@ export const subSchoolQuerySchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
 });
 
+export const REGIMES = ['day', 'boarding', 'half_boarding'] as const;
+
 export const createStudentSchema = z.object({
   subSchoolId: z.string().uuid('Invalid sub-school ID'),
   parentId: z.string().uuid('Invalid parent ID').optional(),
@@ -19,6 +21,9 @@ export const createStudentSchema = z.object({
   image: z.string().optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   birthPlace: z.string().trim().max(120).optional(),
+  nationality: z.string().trim().min(1).max(60).optional(),
+  regime: z.enum(REGIMES).optional(),
+  stateAssigned: z.boolean().optional(),
   /** Left out, the server gives the next number of the campus. */
   matricule: z.string().trim().min(1).max(40).optional(),
   enrollmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
@@ -57,6 +62,9 @@ export const updateStudentSchema = createStudentSchema
     email: z.string().trim().email('Invalid email address').nullable().optional(),
     // null takes the number away; the school may give it again by hand or ask the server for one.
     matricule: z.string().trim().min(1).max(40).nullable().optional(),
+    nationality: z.string().trim().min(1).max(60).nullable().optional(),
+    regime: z.enum(REGIMES).nullable().optional(),
+    stateAssigned: z.boolean().nullable().optional(),
   });
 
 export const studentParamsSchema = z.object({

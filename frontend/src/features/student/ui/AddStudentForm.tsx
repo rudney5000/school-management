@@ -20,7 +20,13 @@ import {
   Switch,
 } from '@shared/ui';
 
-import { createStudentSchema, type CreateStudentDto, useCreateStudent } from '@entities/student';
+import {
+  civilFieldsOf,
+  createStudentSchema,
+  type CreateStudentFormValues,
+  useCreateStudent,
+} from '@entities/student';
+import { StudentCivilFields } from './StudentCivilFields';
 import { StudentClassSelect } from './StudentClassSelect';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
 import { useTranslation } from '@shared/lib';
@@ -41,7 +47,7 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
   const { t } = useTranslation();
   const { subSchoolId } = useParams({ strict: false });
 
-  const form = useForm<CreateStudentDto>({
+  const form = useForm<CreateStudentFormValues>({
     resolver: zodResolver(createStudentSchema),
     mode: 'onTouched',
     defaultValues: {
@@ -52,9 +58,10 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
 
   const { mutate, isPending } = useCreateStudent();
 
-  function onSubmit(dto: CreateStudentDto) {
+  function onSubmit(dto: CreateStudentFormValues) {
     // An empty class is not a UUID: leave it out so the student is created without one.
-    const { classId, email, matricule, ...rest } = dto;
+    const { classId, email, matricule, nationality, regime, stateAssigned, ...rest } = dto;
+    const civil = civilFieldsOf({ nationality, regime, stateAssigned });
     mutate(
       {
         ...rest,
@@ -62,6 +69,9 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
         ...(email ? { email } : {}),
         // Left out, the server gives the next number of the campus.
         ...(matricule ? { matricule } : {}),
+        ...(civil.nationality ? { nationality: civil.nationality } : {}),
+        ...(civil.regime ? { regime: civil.regime } : {}),
+        ...(civil.stateAssigned !== null ? { stateAssigned: civil.stateAssigned } : {}),
       },
       {
         onSuccess: () => {
@@ -201,6 +211,8 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
               </FormItem>
             )}
           />
+
+          <StudentCivilFields control={form.control} />
 
           <FormField
             control={form.control}
