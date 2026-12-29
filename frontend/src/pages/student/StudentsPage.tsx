@@ -155,6 +155,7 @@ const StudentsPage = () => {
             <Button
               variant="outline"
               disabled={assigning.isPending}
+              title={t('dashboard.students.assignMatricules')}
               onClick={() =>
                 assigning.mutate(subSchoolId, {
                   onSuccess: ({ assigned }) =>
@@ -163,7 +164,7 @@ const StudentsPage = () => {
               }
               className="h-10 rounded-2xl gap-2 px-5"
             >
-              {t('dashboard.students.assignMatricules')}
+              {t('dashboard.students.matriculesButton')}
             </Button>
           )}
           <Button

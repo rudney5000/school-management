@@ -328,7 +328,8 @@
         "day": "Day student",
         "boarding": "Boarder",
         "half_boarding": "Half-boarder"
-      }
+      },
+      "matriculesButton": "Student IDs"
     },
     "teachers": {
       "form": {

@@ -349,7 +349,8 @@
         "day": "Приходящий",
         "boarding": "Интернат",
         "half_boarding": "Полупансион"
-      }
+      },
+      "matriculesButton": "Номера"
     },
     "teachers": {
       "form": {
