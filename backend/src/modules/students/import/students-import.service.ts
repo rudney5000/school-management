@@ -14,6 +14,8 @@ import {
   parseCsv,
   parseDate,
   parseGender,
+  parseRegime,
+  parseYesNo,
   parsePhone,
   type Field,
 } from './import-table';
@@ -40,6 +42,8 @@ export type RowProblem =
   | { code: 'invalidEmail'; value: string }
   | { code: 'emailTaken'; value: string }
   | { code: 'matriculeTaken'; value: string }
+  | { code: 'invalidRegime'; value: string }
+  | { code: 'invalidYesNo'; value: string }
   | { code: 'invalidPhone'; value: string }
   | { code: 'unknownClass'; value: string };
 
@@ -69,6 +73,9 @@ interface Prepared {
   birthPlace: string | null;
   /** The one the file gives, else the next of the campus once the rows are written. */
   matricule: string | null;
+  nationality: string | null;
+  regime: 'day' | 'boarding' | 'half_boarding' | null;
+  stateAssigned: boolean | null;
   email: string | null;
   phone: string | null;
   address: string | null;
@@ -82,6 +89,7 @@ const LIMITS: Partial<Record<Field, number>> = {
   firstName: 100,
   birthPlace: 120,
   matricule: 40,
+  nationality: 60,
   address: 300,
 };
 
@@ -183,6 +191,19 @@ export class StudentsImportService {
         problems.push({ code: 'tooLong', field: 'matricule' });
       }
 
+      const nationality = at(row, 'nationality');
+      if (nationality && nationality.length > LIMITS.nationality!) {
+        problems.push({ code: 'tooLong', field: 'nationality' });
+      }
+      const regimeText = at(row, 'regime');
+      const regime = regimeText ? parseRegime(regimeText) : null;
+      if (regimeText && !regime) problems.push({ code: 'invalidRegime', value: regimeText });
+      const assignedText = at(row, 'stateAssigned');
+      const stateAssigned = assignedText ? parseYesNo(assignedText) : null;
+      if (assignedText && stateAssigned === null) {
+        problems.push({ code: 'invalidYesNo', value: assignedText });
+      }
+
       const phoneText = at(row, 'phone');
       const phone = phoneText ? parsePhone(phoneText) : null;
       if (phoneText && !phone) problems.push({ code: 'invalidPhone', value: phoneText });
@@ -235,6 +256,9 @@ export class StudentsImportService {
             dateOfBirth: dateOfBirth!,
             birthPlace: birthPlace ?? null,
             matricule: matricule ?? null,
+            nationality: nationality ?? null,
+            regime,
+            stateAssigned,
             email: emailText ?? null,
             phone,
             address: address ?? null,

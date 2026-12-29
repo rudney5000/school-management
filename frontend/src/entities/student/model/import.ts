@@ -8,6 +8,9 @@ export type ImportField =
   | 'dateOfBirth'
   | 'birthPlace'
   | 'matricule'
+  | 'nationality'
+  | 'regime'
+  | 'stateAssigned'
   | 'email'
   | 'phone'
   | 'address'
@@ -31,6 +34,8 @@ export type ImportProblem =
   | { code: 'invalidEmail'; value: string }
   | { code: 'emailTaken'; value: string }
   | { code: 'matriculeTaken'; value: string }
+  | { code: 'invalidRegime'; value: string }
+  | { code: 'invalidYesNo'; value: string }
   | { code: 'invalidPhone'; value: string }
   | { code: 'unknownClass'; value: string };
 
