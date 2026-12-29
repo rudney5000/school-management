@@ -199,12 +199,12 @@ export const useMyDocuments = (account: string | null) =>
     },
   });
 
-async function savePdf(fetchPdf: () => Promise<Blob>, number: string) {
+async function savePdf(fetchPdf: () => Promise<Blob>, number: string, extension = 'pdf') {
   try {
     const url = URL.createObjectURL(await fetchPdf());
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${number}.pdf`;
+    anchor.download = `${number}.${extension}`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
@@ -215,6 +215,10 @@ async function savePdf(fetchPdf: () => Promise<Blob>, number: string) {
 /** Saves the stored PDF under its number, e.g. GSJ-BUL-2025-2026-000001.pdf. */
 export const downloadIssuedDocument = (doc: Pick<IssuedDocument, 'id' | 'number'>) =>
   savePdf(() => issuedDocumentApi.downloadPdf(doc.id), doc.number);
+
+/** Saves the figures of a results summary as a spreadsheet under the number of the document. */
+export const downloadIssuedSheet = (doc: Pick<IssuedDocument, 'id' | 'number'>) =>
+  savePdf(() => issuedDocumentApi.downloadSheet(doc.id), doc.number, 'csv');
 
 /** Opens the stored PDF in a new tab. */
 export async function openIssuedDocument(doc: Pick<IssuedDocument, 'id'>) {

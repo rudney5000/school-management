@@ -3286,7 +3286,8 @@
       "generate": "Générer l’état (PDF)",
       "needsClosed": "Clôturez la période pour émettre l’état : ses notes ne doivent plus changer.",
       "download": "Télécharger",
-      "failed": "Impossible de générer l’état."
+      "failed": "Impossible de générer l’état.",
+      "spreadsheet": "Tableur"
     }
   },
   "promotions": {
