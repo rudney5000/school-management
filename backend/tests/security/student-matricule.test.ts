@@ -181,5 +181,44 @@ describe("a student's matricule", () => {
       );
       expect(problems).toEqual([['matriculeTaken'], ['matriculeTaken']]);
     });
+
+    it('reads the nationality, the regime and the State placement, and flags what it cannot read', async () => {
+      const civil = [
+        'Nom',
+        'Prénom',
+        'Sexe',
+        'Date de naissance',
+        'Nationalité',
+        'Régime',
+        'Affecté(e)',
+      ];
+      const rows = [
+        ['Mukendi', 'Grace', 'F', '12/03/2012', 'Congolaise', 'Demi-pensionnaire', 'Non'],
+        ['Kabila', 'Marie', 'F', '10/03/2012', 'Angolaise', 'Interne', 'Oui'],
+        ['Ilunga', 'Paul', 'M', '09/03/2012', '', 'Externe', ''],
+        ['Banza', 'Eve', 'F', '08/03/2012', '', 'Pensionnat', 'Peut-être'],
+      ];
+      const res = await request(app)
+        .post('/api/students/import')
+        .set('Authorization', secretary)
+        .send({ subSchoolId: tenant.subSchoolId, dryRun: false, table: { headers: civil, rows } });
+
+      expect(res.body.data.imported).toBe(3);
+      const problems = res.body.data.rows[3].problems.map((p: { code: string }) => p.code);
+      expect(problems).toEqual(['invalidRegime', 'invalidYesNo']);
+
+      const stored = await db
+        .select()
+        .from(students)
+        .where(eq(students.subSchoolId, tenant.subSchoolId));
+      const byName = Object.fromEntries(stored.map((r) => [r.firstName, r]));
+      expect(byName.Grace).toMatchObject({
+        nationality: 'Congolaise',
+        regime: 'half_boarding',
+        stateAssigned: false,
+      });
+      expect(byName.Marie).toMatchObject({ regime: 'boarding', stateAssigned: true });
+      expect(byName.Paul).toMatchObject({ nationality: null, regime: 'day', stateAssigned: null });
+    });
   });
 });

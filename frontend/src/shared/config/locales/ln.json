@@ -3067,7 +3067,10 @@
       "address": "Adresse",
       "className": "Kelasi",
       "enrollmentDate": "Mokolo ya bokomisi",
-      "matricule": "Matricule"
+      "matricule": "Matricule",
+      "nationality": "Nationalité",
+      "regime": "Régime",
+      "stateAssigned": "Atiami na Leta"
     },
     "problems": {
       "required": "{{field}} ezali te.",
@@ -3079,7 +3082,9 @@
       "emailTaken": "Adresse e-mail esili kosalelama : « {{value}} ».",
       "invalidPhone": "Nimero ya téléphone ezali malamu te : « {{value}} ».",
       "unknownClass": "Kelasi eyebani te : « {{value}} » (sala yango liboso).",
-      "matriculeTaken": "Matricule esalelami déjà : « {{value}} »."
+      "matriculeTaken": "Matricule esalelami déjà : « {{value}} ».",
+      "invalidRegime": "Régime eyebani te : « {{value}} » (koma Externe, Interne to Demi-pensionnaire).",
+      "invalidYesNo": "Eyano eyebani te : « {{value}} » (koma Iyo to Te)."
     },
     "more": "Ba ligne mosusu emonisami te : {{count}}.",
     "cancel": "Tika",

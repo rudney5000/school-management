@@ -12,6 +12,9 @@ export type Field =
   | 'dateOfBirth'
   | 'birthPlace'
   | 'matricule'
+  | 'nationality'
+  | 'regime'
+  | 'stateAssigned'
   | 'email'
   | 'phone'
   | 'address'
@@ -58,6 +61,9 @@ const HEADER_WORDS: Record<Field, string[]> = {
     'birth place',
     'birthplace',
   ],
+  nationality: ['nationalite', 'nationality', 'pays'],
+  regime: ['regime', 'internat', 'regime scolaire', 'boarding'],
+  stateAssigned: ['affecte', 'affecte e', 'affectation', 'affecte par l etat', 'state assigned'],
   matricule: [
     'matricule',
     'n matricule',
@@ -177,6 +183,43 @@ const GENDERS: Record<string, 'male' | 'female'> = {
 
 export const parseGender = (value: string): 'male' | 'female' | null =>
   GENDERS[fold(value)] ?? null;
+
+const REGIMES: Record<string, 'day' | 'boarding' | 'half_boarding'> = {
+  externe: 'day',
+  externes: 'day',
+  e: 'day',
+  day: 'day',
+  interne: 'boarding',
+  internes: 'boarding',
+  i: 'boarding',
+  boarding: 'boarding',
+  boarder: 'boarding',
+  'demi pensionnaire': 'half_boarding',
+  'demi pension': 'half_boarding',
+  dp: 'half_boarding',
+  'half boarding': 'half_boarding',
+};
+
+/** Externe, Interne or Demi-pensionnaire, as schools write them; null when it is none of them. */
+export const parseRegime = (value: string): 'day' | 'boarding' | 'half_boarding' | null =>
+  REGIMES[fold(value)] ?? null;
+
+const YES_NO: Record<string, boolean> = {
+  oui: true,
+  o: true,
+  yes: true,
+  y: true,
+  true: true,
+  '1': true,
+  non: false,
+  n: false,
+  no: false,
+  false: false,
+  '0': false,
+};
+
+/** Oui / Non, as schools write them; null when it is neither. */
+export const parseYesNo = (value: string): boolean | null => YES_NO[fold(value)] ?? null;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

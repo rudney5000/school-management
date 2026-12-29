@@ -3051,7 +3051,10 @@
       "address": "Adresse",
       "className": "Classe",
       "enrollmentDate": "Date d'inscription",
-      "matricule": "Matricule"
+      "matricule": "Matricule",
+      "nationality": "Nationalité",
+      "regime": "Régime",
+      "stateAssigned": "Affecté(e)"
     },
     "problems": {
       "required": "{{field}} manquant.",
@@ -3063,7 +3066,9 @@
       "emailTaken": "Adresse e-mail déjà utilisée : « {{value}} ».",
       "invalidPhone": "Numéro de téléphone invalide : « {{value}} ».",
       "unknownClass": "Classe inconnue : « {{value}} » (créez-la d'abord).",
-      "matriculeTaken": "Matricule déjà utilisé : « {{value}} »."
+      "matriculeTaken": "Matricule déjà utilisé : « {{value}} ».",
+      "invalidRegime": "Régime non reconnu : « {{value}} » (écrivez Externe, Interne ou Demi-pensionnaire).",
+      "invalidYesNo": "Réponse non reconnue : « {{value}} » (écrivez Oui ou Non)."
     },
     "more": "Autres lignes non affichées : {{count}}.",
     "cancel": "Annuler",

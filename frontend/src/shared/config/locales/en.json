@@ -3057,7 +3057,10 @@
       "address": "Address",
       "className": "Class",
       "enrollmentDate": "Enrolment date",
-      "matricule": "Student ID"
+      "matricule": "Student ID",
+      "nationality": "Nationality",
+      "regime": "Regime",
+      "stateAssigned": "Placed by the State"
     },
     "problems": {
       "required": "{{field}} missing.",
@@ -3069,7 +3072,9 @@
       "emailTaken": "Email address already used: \"{{value}}\".",
       "invalidPhone": "Invalid phone number: \"{{value}}\".",
       "unknownClass": "Unknown class: \"{{value}}\" (create it first).",
-      "matriculeTaken": "Student ID already in use: “{{value}}”."
+      "matriculeTaken": "Student ID already in use: “{{value}}”.",
+      "invalidRegime": "Regime not recognised: “{{value}}” (write Day, Boarding or Half-boarding).",
+      "invalidYesNo": "Answer not recognised: “{{value}}” (write Yes or No)."
     },
     "more": "Other rows not shown: {{count}}.",
     "cancel": "Cancel",

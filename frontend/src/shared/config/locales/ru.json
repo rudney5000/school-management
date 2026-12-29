@@ -3116,7 +3116,10 @@
       "address": "Адрес",
       "className": "Класс",
       "enrollmentDate": "Дата зачисления",
-      "matricule": "Номер ученика"
+      "matricule": "Номер ученика",
+      "nationality": "Гражданство",
+      "regime": "Режим",
+      "stateAssigned": "Направлен государством"
     },
     "problems": {
       "required": "{{field}}: не указано.",
@@ -3128,7 +3131,9 @@
       "emailTaken": "Адрес e-mail уже используется: «{{value}}».",
       "invalidPhone": "Неверный номер телефона: «{{value}}».",
       "unknownClass": "Неизвестный класс: «{{value}}» (сначала создайте его).",
-      "matriculeTaken": "Номер уже используется: «{{value}}»."
+      "matriculeTaken": "Номер уже используется: «{{value}}».",
+      "invalidRegime": "Режим не распознан: «{{value}}» (напишите Приходящий, Интернат или Полупансион).",
+      "invalidYesNo": "Ответ не распознан: «{{value}}» (напишите Да или Нет)."
     },
     "more": "Других строк не показано: {{count}}.",
     "cancel": "Отмена",
