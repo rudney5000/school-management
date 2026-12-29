@@ -106,6 +106,15 @@ router.post(
   controller.importList,
 );
 
+// Gives a matricule to the students of the campus that have none.
+router.post(
+  '/matricules',
+  authenticate,
+  authorize('admin', 'director', 'super_admin', 'secretary'),
+  validate({ body: subSchoolQuerySchema }),
+  controller.assignMatricules,
+);
+
 router.post(
   '/',
   authenticate,

@@ -36,6 +36,8 @@ export const studentBaseSchema = z.object({
 
   birthPlace: z.string().trim().max(120).optional().or(z.literal('')),
 
+  matricule: z.string().trim().max(40).optional().or(z.literal('')),
+
   enrollmentDate: z.string().min(1, getErrorMessage('validation.enrollmentDateRequired')),
 
   isActive: z.boolean().optional(),
@@ -57,8 +59,9 @@ export type CreateStudentDto = z.infer<typeof createStudentSchema>;
 /** What the edit form holds: an empty class id means no class. */
 export type UpdateStudentFormValues = z.infer<typeof updateStudentSchema>;
 // What the API takes: null takes the student out of their class, undefined leaves it as it is.
-export type UpdateStudentDto = Omit<UpdateStudentFormValues, 'classId' | 'email'> & {
+export type UpdateStudentDto = Omit<UpdateStudentFormValues, 'classId' | 'email' | 'matricule'> & {
   classId?: string | null;
   /** null takes the address away. */
   email?: string | null;
+  matricule?: string | null;
 };

@@ -95,6 +95,12 @@ export class StudentsController {
     respond(res, await this.importer.run(input));
   });
 
+  assignMatricules = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const { subSchoolId } = req.body as { subSchoolId: string };
+    await assertSubSchoolAllowed(req, subSchoolId);
+    respond(res, await this.service.assignMissingMatricules(subSchoolId));
+  });
+
   create = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const input = req.body as CreateStudentDto;
     await assertSubSchoolAllowed(req, input.subSchoolId);

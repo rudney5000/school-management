@@ -1,0 +1,2 @@
+ALTER TABLE "students" ADD COLUMN "matricule" varchar(40);--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_students_matricule" ON "students" USING btree ("sub_school_id","matricule") WHERE "students"."matricule" is not null;

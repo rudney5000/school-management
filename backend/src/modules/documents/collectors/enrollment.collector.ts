@@ -89,7 +89,7 @@ export class EnrollmentCollector implements Collector<EnrollmentParams, Enrollme
         birthPlace: student.birthPlace ?? null,
         gender: student.gender === 'female' ? 'F' : 'M',
         age: ageOf(student.dateOfBirth),
-        matricule: null,
+        matricule: student.matricule ?? null,
       },
       parent: {
         fullName: parent ? `${parent.firstName} ${parent.lastName}` : null,

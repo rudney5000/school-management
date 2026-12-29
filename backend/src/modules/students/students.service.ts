@@ -10,6 +10,8 @@ import {
 } from '@/db/schema';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
+import { isUniqueViolation } from '@/shared/utils/pg-errors';
+import { nextMatricules, yearOfDate } from './matricule';
 import { currentClassByStudent } from '@/modules/classes/class-links';
 import { StudentPhotoService } from '@/modules/students/photo/student-photo.service';
 import type { CreateStudentDto, UpdateStudentDto } from './students.schema';
@@ -22,6 +24,9 @@ export type StudentWithClass = StudentRecord & {
   className: string | null;
   hasPhoto: boolean;
 };
+
+const matriculeTaken = () =>
+  new AppError('CONFLICT', 'Ce matricule est déjà donné à un autre élève du campus', 409);
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -79,6 +84,15 @@ export class StudentsService {
   }
 
   async create(input: CreateStudentDto): Promise<StudentRecord> {
+    try {
+      return await this.createIn(input);
+    } catch (error) {
+      if (isUniqueViolation(error) && input.matricule) throw matriculeTaken();
+      throw error;
+    }
+  }
+
+  private createIn(input: CreateStudentDto): Promise<StudentRecord> {
     return db.transaction(async (tx) => {
       if (input.classId) {
         const [klass] = await tx
@@ -90,6 +104,10 @@ export class StudentsService {
           throw new AppError('NOT_FOUND', 'Classe introuvable', 404);
         }
       }
+
+      const matricule =
+        input.matricule ??
+        (await nextMatricules(tx, input.subSchoolId, [yearOfDate(input.enrollmentDate)]))[0];
 
       const [student] = await tx
         .insert(students)
@@ -104,6 +122,7 @@ export class StudentsService {
           gender: input.gender,
           dateOfBirth: input.dateOfBirth,
           birthPlace: input.birthPlace,
+          matricule,
           enrollmentDate: input.enrollmentDate,
           isActive: input.isActive,
         })
@@ -128,6 +147,20 @@ export class StudentsService {
     await this.findById(id, subSchoolId);
     const { classId, ...fields } = input;
 
+    try {
+      return await this.updateIn(id, subSchoolId, classId, fields);
+    } catch (error) {
+      if (isUniqueViolation(error) && fields.matricule) throw matriculeTaken();
+      throw error;
+    }
+  }
+
+  private updateIn(
+    id: string,
+    subSchoolId: string,
+    classId: string | null | undefined,
+    fields: Omit<UpdateStudentDto, 'classId'>,
+  ): Promise<StudentRecord> {
     return db.transaction(async (tx) => {
       const [student] = await tx
         .update(students)
@@ -205,6 +238,40 @@ export class StudentsService {
     }
   }
 
+  /**
+   * Gives a matricule to the students of the campus that have none, the oldest first, by the year
+   * they were enrolled in. Students who already have one are left as they are.
+   */
+  async assignMissingMatricules(subSchoolId: string): Promise<{ assigned: number }> {
+    return db.transaction(async (tx) => {
+      const missing = await tx
+        .select({ id: students.id, enrollmentDate: students.enrollmentDate })
+        .from(students)
+        .where(
+          and(
+            eq(students.subSchoolId, subSchoolId),
+            isNull(students.matricule),
+            isNull(students.deletedAt),
+          ),
+        )
+        .orderBy(students.enrollmentDate, students.createdAt, students.id);
+      if (missing.length === 0) return { assigned: 0 };
+
+      const numbers = await nextMatricules(
+        tx,
+        subSchoolId,
+        missing.map((row) => yearOfDate(row.enrollmentDate)),
+      );
+      for (const [i, row] of missing.entries()) {
+        await tx
+          .update(students)
+          .set({ matricule: numbers[i], updatedAt: new Date() })
+          .where(eq(students.id, row.id));
+      }
+      return { assigned: missing.length };
+    });
+  }
+
   async softDelete(id: string, subSchoolId: string): Promise<void> {
     await this.findById(id, subSchoolId);
 
@@ -237,6 +304,7 @@ export class StudentsService {
         image: students.image,
         dateOfBirth: students.dateOfBirth,
         birthPlace: students.birthPlace,
+        matricule: students.matricule,
         enrollmentDate: students.enrollmentDate,
         subSchoolId: students.subSchoolId,
         parentId: students.parentId,

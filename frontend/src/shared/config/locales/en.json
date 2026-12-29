@@ -258,7 +258,10 @@
         "classPlaceholder": "Choose a class",
         "noClass": "No class",
         "classHint": "The student is enrolled in this class right away. You can also do it later from their profile.",
-        "classHintEdit": "Changing the class moves the student: their enrollment documents are kept."
+        "classHintEdit": "Changing the class moves the student: their enrollment documents are kept.",
+        "matricule": "Student ID",
+        "matriculeHint": "Leave empty: the number is given automatically (campus code, year, count).",
+        "matriculeHintEdit": "The number is unique within the campus."
       },
       "gender": {
         "male": "Male",
@@ -275,7 +278,8 @@
         "enrollmentDate": "Enrollment",
         "status": "Status",
         "contact": "Contact",
-        "class": "Class"
+        "class": "Class",
+        "matricule": "Student ID"
       },
       "status": {
         "active": "Active",
@@ -310,7 +314,10 @@
         "attendance": "Attendance",
         "thisMonth": "This month"
       },
-      "import": "Import"
+      "import": "Import",
+      "assignMatricules": "Assign missing student IDs",
+      "matriculesAssigned": "{{count}} student ID(s) assigned.",
+      "matriculesNone": "Every student already has an ID."
     },
     "teachers": {
       "form": {
@@ -3038,7 +3045,8 @@
       "phone": "Phone",
       "address": "Address",
       "className": "Class",
-      "enrollmentDate": "Enrolment date"
+      "enrollmentDate": "Enrolment date",
+      "matricule": "Student ID"
     },
     "problems": {
       "required": "{{field}} missing.",
@@ -3049,7 +3057,8 @@
       "invalidEmail": "Invalid email address: \"{{value}}\".",
       "emailTaken": "Email address already used: \"{{value}}\".",
       "invalidPhone": "Invalid phone number: \"{{value}}\".",
-      "unknownClass": "Unknown class: \"{{value}}\" (create it first)."
+      "unknownClass": "Unknown class: \"{{value}}\" (create it first).",
+      "matriculeTaken": "Student ID already in use: “{{value}}”."
     },
     "more": "Other rows not shown: {{count}}.",
     "cancel": "Cancel",

@@ -19,6 +19,8 @@ export const createStudentSchema = z.object({
   image: z.string().optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   birthPlace: z.string().trim().max(120).optional(),
+  /** Left out, the server gives the next number of the campus. */
+  matricule: z.string().trim().min(1).max(40).optional(),
   enrollmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   isActive: z.boolean().optional().default(true),
 });
@@ -53,6 +55,8 @@ export const updateStudentSchema = createStudentSchema
     classId: z.string().uuid('Invalid class ID').nullable().optional(),
     // null takes the address away.
     email: z.string().trim().email('Invalid email address').nullable().optional(),
+    // null takes the number away; the school may give it again by hand or ask the server for one.
+    matricule: z.string().trim().min(1).max(40).nullable().optional(),
   });
 
 export const studentParamsSchema = z.object({

@@ -7,6 +7,7 @@ import {
   Input,
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -53,9 +54,15 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
 
   function onSubmit(dto: CreateStudentDto) {
     // An empty class is not a UUID: leave it out so the student is created without one.
-    const { classId, email, ...rest } = dto;
+    const { classId, email, matricule, ...rest } = dto;
     mutate(
-      { ...rest, ...(classId ? { classId } : {}), ...(email ? { email } : {}) },
+      {
+        ...rest,
+        ...(classId ? { classId } : {}),
+        ...(email ? { email } : {}),
+        // Left out, the server gives the next number of the campus.
+        ...(matricule ? { matricule } : {}),
+      },
       {
         onSuccess: () => {
           form.reset();
@@ -175,6 +182,21 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="matricule"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('dashboard.students.fields.matricule')}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormDescription>{t('dashboard.students.fields.matriculeHint')}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

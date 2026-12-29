@@ -184,7 +184,7 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         birthPlace: student.birthPlace,
         address: student.address,
         gender: student.gender === 'female' ? 'F' : 'M',
-        matricule: null,
+        matricule: student.matricule,
       },
       class: {
         name: classRow.name,

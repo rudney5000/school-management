@@ -87,13 +87,11 @@ export function getStudentColumns({
       },
     },
     {
-      accessorKey: 'id',
+      accessorKey: 'matricule',
       meta: { from: 'L' },
-      header: 'ID',
+      header: t('dashboard.students.columns.matricule'),
       cell: ({ row }) => (
-        <span className="text-xs font-mono text-zinc-400">
-          {String(row.getValue('id')).slice(0, 8)}…
-        </span>
+        <span className="text-xs font-mono text-zinc-500">{row.original.matricule ?? '—'}</span>
       ),
     },
     {

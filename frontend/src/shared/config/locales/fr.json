@@ -254,7 +254,10 @@
         "classPlaceholder": "Choisir une classe",
         "noClass": "Aucune classe",
         "classHint": "L'élève est inscrit dans cette classe dès la création. Vous pourrez aussi le faire plus tard depuis sa fiche.",
-        "classHintEdit": "Changer la classe déplace l'étudiant : ses pièces d'inscription sont conservées."
+        "classHintEdit": "Changer la classe déplace l'étudiant : ses pièces d'inscription sont conservées.",
+        "matricule": "Matricule",
+        "matriculeHint": "Laissez vide : le matricule est donné automatiquement (code du campus, année, numéro).",
+        "matriculeHintEdit": "Le matricule est unique dans le campus."
       },
       "gender": {
         "male": "Homme",
@@ -271,7 +274,8 @@
         "enrollmentDate": "Inscription",
         "status": "Statut",
         "contact": "Contact",
-        "class": "Classe"
+        "class": "Classe",
+        "matricule": "Matricule"
       },
       "status": {
         "active": "Actif",
@@ -306,7 +310,10 @@
         "attendance": "Assiduité",
         "thisMonth": "Ce mois-ci"
       },
-      "import": "Importer"
+      "import": "Importer",
+      "assignMatricules": "Attribuer les matricules manquants",
+      "matriculesAssigned": "{{count}} matricule(s) attribué(s).",
+      "matriculesNone": "Tous les élèves ont déjà un matricule."
     },
     "teachers": {
       "form": {
@@ -3032,7 +3039,8 @@
       "phone": "Téléphone",
       "address": "Adresse",
       "className": "Classe",
-      "enrollmentDate": "Date d'inscription"
+      "enrollmentDate": "Date d'inscription",
+      "matricule": "Matricule"
     },
     "problems": {
       "required": "{{field}} manquant.",
@@ -3043,7 +3051,8 @@
       "invalidEmail": "Adresse e-mail invalide : « {{value}} ».",
       "emailTaken": "Adresse e-mail déjà utilisée : « {{value}} ».",
       "invalidPhone": "Numéro de téléphone invalide : « {{value}} ».",
-      "unknownClass": "Classe inconnue : « {{value}} » (créez-la d'abord)."
+      "unknownClass": "Classe inconnue : « {{value}} » (créez-la d'abord).",
+      "matriculeTaken": "Matricule déjà utilisé : « {{value}} »."
     },
     "more": "Autres lignes non affichées : {{count}}.",
     "cancel": "Annuler",
