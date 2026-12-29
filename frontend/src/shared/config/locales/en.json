@@ -133,7 +133,8 @@
     "cash": "Cash",
     "payroll": "Payroll",
     "announcements": "Announcements",
-    "groupOverview": "Group overview"
+    "groupOverview": "Group overview",
+    "staffAccounts": "Staff accounts"
   },
   "header": {
     "search": "Search...",
@@ -3492,5 +3493,62 @@
     },
     "export": "Export to spreadsheet",
     "exportFailed": "Could not export the group overview."
+  },
+  "staffAccounts": {
+    "title": "Staff accounts",
+    "subtitle": "Who has an account, and with which role. An account is opened with a one-time code you hand over in person: the person chooses their own password and you never know it.",
+    "loadFailed": "The staff could not be loaded.",
+    "empty": "No staff member is recorded on this campus.",
+    "noJobTitle": "Job not given",
+    "lastSignIn": "last sign-in: {{date}}",
+    "neverSignedIn": "never",
+    "noAccount": "No account",
+    "open": "Open an account",
+    "schoolOwn": "The school’s own account, not changed here",
+    "off": "Turned off",
+    "newCode": "New code",
+    "turnOff": "Turn off",
+    "turnOn": "Turn back on",
+    "turnOffTitle": "Turn off the account of {{name}}?",
+    "turnOffHelp": "The person can no longer sign in or renew their session. You can turn the account back on at any time.",
+    "turnedOff": "Account turned off.",
+    "turnedOn": "Account turned back on.",
+    "roleChanged": "Role changed.",
+    "cancel": "Cancel",
+    "roles": {
+      "secretary": "Secretary",
+      "treasurer": "Treasurer",
+      "worker": "Staff",
+      "director": "Director",
+      "admin": "Administrator"
+    },
+    "roleHelp": {
+      "secretary": "Issues and signs the documents management delegated, manages teachers, parents and events, takes payments.",
+      "treasurer": "Manages all the finance: fees, cash, payroll and pay slips. Does not see students or grades.",
+      "worker": "Basic staff account: the school and its general information."
+    },
+    "create": {
+      "title": "Open an account for {{name}}",
+      "help": "Choose the role and what they will sign in with. A one-time code is given to you next.",
+      "role": "Role",
+      "signInWith": "Signs in with",
+      "submit": "Open the account"
+    },
+    "identifiers": {
+      "email": "Email",
+      "phone": "Phone",
+      "username": "Username"
+    },
+    "handover": {
+      "title": "Code for {{name}}",
+      "help": "Hand this code over in person. With it, the person chooses their password.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "once": "The code works once.",
+      "until": "It is valid until {{date}}.",
+      "where": "The person uses it on the sign-in page, with \"Forgot password\".",
+      "notShownAgain": "It will not be shown again: if it is lost, ask for a new code.",
+      "done": "I handed over the code"
+    }
   }
 }

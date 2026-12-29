@@ -18,6 +18,7 @@ import { coursesRouter } from '@/modules/courses/courses.router';
 import { classesRouter } from '@/modules/classes/classes.router';
 import { schedulesRouter } from '@/modules/schedules/schedules.router';
 import { workersRouter } from '@/modules/workers/workers.router';
+import { staffAccountsRouter } from '@/modules/staff-accounts/staff-accounts.router';
 import { schoolsRouter } from '@/modules/schools/schools.router';
 import { enrollmentsRouter } from '@/modules/enrollments/enrollments.router';
 import { parentsRouter } from '@/modules/parents/parents.router';
@@ -98,6 +99,7 @@ export function createApp(): express.Application {
   app.use('/api/classes', classesRouter);
   app.use('/api/schedules', schedulesRouter);
   app.use('/api/workers', workersRouter);
+  app.use('/api/staff-accounts', staffAccountsRouter);
   app.use('/api/enrollments', enrollmentsRouter);
   app.use('/api/parents', parentsRouter);
   app.use('/api/payments', paymentsRouter);
