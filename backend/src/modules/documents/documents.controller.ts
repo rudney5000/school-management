@@ -9,6 +9,7 @@ import {
   variablesOf,
   type Actor,
   type IssuedDocument,
+  type ResultsSummaryPayload,
 } from '@school-hub/documents';
 import { db } from '@/db';
 import { subSchools } from '@/db/schema';
@@ -31,6 +32,7 @@ import { AssetsService } from './assets.service';
 import { withAccounts } from './document-accounts';
 import { signerOf, signsByDelegation } from './document-signer';
 import { studentPrefill } from './student-prefill';
+import { resultsSummarySheet } from './results-summary-sheet';
 import { FreeDocumentCollector } from './collectors/free.collector';
 import { schoolIdentity } from './collectors/school-identity';
 import { FamilyDocumentsService } from './family-documents.service';
@@ -488,6 +490,20 @@ export class DocumentsController {
     const doc = await ownDocument(req, req.params.id!);
     const { pdf } = await getDocuments().issuing.download(actorOf(req), doc.id);
     sendPdf(res, pdf, `${doc.number}.pdf`);
+  });
+
+  /** The figures of a results summary as a spreadsheet, from what was issued. */
+  downloadSheet = asyncHandler(async (req, res) => {
+    const doc = await ownDocument(req, req.params.id!);
+    if (doc.documentType !== 'results_summary' || !doc.payload) {
+      throw new AppError('BAD_REQUEST', 'Ce document n’a pas de version tableur', 400);
+    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${doc.number.replace(/[^\w.-]/g, '_')}.csv"`,
+    );
+    res.send(resultsSummarySheet(doc.payload as ResultsSummaryPayload));
   });
 
   revoke = asyncHandler(async (req, res) => {

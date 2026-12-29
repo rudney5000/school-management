@@ -160,6 +160,15 @@ export class IssuedDocumentApi extends ApiWrapper {
     return response.data as Blob;
   }
 
+  /** The figures of a results summary as a spreadsheet (CSV). */
+  async downloadSheet(id: string): Promise<Blob> {
+    const response = await this._baseApi.axiosInstance.get(
+      `/documents/issued/${encodeURIComponent(id)}/csv`,
+      { responseType: 'blob' },
+    );
+    return response.data as Blob;
+  }
+
   revoke(id: string, reason: string) {
     return this.handleRequest<IssuedDocument>(
       this._baseApi.post(`/documents/issued/${encodeURIComponent(id)}/revoke`, { reason }),

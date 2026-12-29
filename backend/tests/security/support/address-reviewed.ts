@@ -194,6 +194,7 @@ export const REVIEWED: [route: string, why: Reviewed, note: string][] = [
   ['PUT /api/documents/policies/:id/draft', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['GET /api/documents/issued/:id', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['GET /api/documents/issued/:id/pdf', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
+  ['GET /api/documents/issued/:id/csv', 'elsewhere', 'results-summary.test.ts'],
   ['POST /api/documents/issued/:id/revoke', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['GET /api/documents/issued', 'elsewhere', 'foreign-addressed-ids-documents.test.ts'],
   ['POST /api/documents/outbox/:id/retry', 'elsewhere', 'foreign-addressed-ids-last.test.ts'],

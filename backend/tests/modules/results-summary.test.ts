@@ -8,6 +8,7 @@ import {
   summaryOf,
   totalOf,
 } from '@/modules/documents/collectors/results-summary.collector';
+import { resultsSummarySheet } from '@/modules/documents/results-summary-sheet';
 import { MemoryFiles, classWithGrades, directorOf } from '../setup/documents';
 import {
   createEnrollment,
@@ -167,6 +168,44 @@ describe('the results summary of a term, issued', () => {
     expect(pdf.body.length).toBeGreaterThan(1000);
   });
 
+  it('is also a spreadsheet: the same figures, in columns Excel opens as they are', async () => {
+    const res = await issue(director).expect(201);
+    const sheet = await request(app)
+      .get(`/api/documents/issued/${res.body.data.id}/csv`)
+      .set('Authorization', director)
+      .expect(200)
+      .expect('Content-Type', /text\/csv/);
+    const lines = sheet.text
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split('\r\n');
+    const header = lines.find((l) => l.startsWith('Classe;Inscrits'))!;
+    const own = lines.find((l) => l.startsWith(`${data.klass.name};`))!;
+    const cells = own.split(';');
+
+    expect(sheet.text.startsWith('\uFEFF')).toBe(true);
+    expect(cells).toHaveLength(header.split(';').length);
+    // Enrolled, then the girls among them; the percentage has a decimal comma if it has decimals.
+    expect(cells[1]).toBe(String(res.body.data.payload.rows[0].enrolled.total));
+    expect(lines.at(-1)!.startsWith('TOTAL;')).toBe(true);
+    expect(lines.some((l) => l.startsWith('Classe;dès 9,80'))).toBe(true);
+  });
+
+  it('keeps the spreadsheet to what the direction reads, and to its own campus', async () => {
+    const issued = (await issue(director).expect(201)).body.data;
+    for (const role of ['secretary', 'treasurer'] as const) {
+      await request(app)
+        .get(`/api/documents/issued/${issued.id}/csv`)
+        .set('Authorization', await as(role))
+        .expect(404);
+    }
+    const other = await createTenant();
+    await request(app)
+      .get(`/api/documents/issued/${issued.id}/csv`)
+      .set('Authorization', await directorOf(other))
+      .expect(404);
+  });
+
   it('is refused for a class that is not of the campus', async () => {
     const stranger = await classWithGrades(await createTenant());
     await issue(director, { classIds: [stranger.klass.id] }).expect(404);
@@ -206,5 +245,29 @@ describe('the results summary of a term, issued', () => {
       .get(`/api/documents/issued/${issued.id}`)
       .set('Authorization', await as('admin'))
       .expect(200);
+  });
+});
+
+describe('the spreadsheet of a results summary', () => {
+  it('quotes a name with a semicolon and keeps a formula from running', () => {
+    const { row, retake } = summaryOf('3ème; "A"', [{ girl: true, average: 12 }]);
+    const evil = summaryOf('=1+1', [{ girl: false, average: 8 }]);
+    const payload = {
+      school: { name: 'École', code: 'E', city: 'K', headName: null },
+      period: { name: 'T1', schoolYear: '2025-2026' },
+      scope: { classes: '', sexes: '', subjects: '' },
+      rows: [row, evil.row],
+      totals: totalOf([row, evil.row]),
+      retake: {
+        rows: [retake, evil.retake],
+        totals: retakeTotalOf([retake, evil.retake], 2),
+      },
+    } as unknown as Parameters<typeof resultsSummarySheet>[0];
+    const sheet = resultsSummarySheet(payload);
+
+    expect(sheet).toContain('"3ème; ""A""";');
+    expect(sheet).toContain("\r\n'=1+1;");
+    // 50 % of those present are admitted.
+    expect(sheet).toContain(';50;');
   });
 });

@@ -3291,7 +3291,8 @@
       "generate": "Bimisa mokanda (PDF)",
       "needsClosed": "Kanga ntango mpo na kobimisa mokanda: ba note na yango esengeli kobongwana lisusu te.",
       "download": "Zwa",
-      "failed": "Mokanda ebimisami te."
+      "failed": "Mokanda ebimisami te.",
+      "spreadsheet": "Tableur"
     }
   },
   "promotions": {

@@ -3281,7 +3281,8 @@
       "generate": "Generate the statement (PDF)",
       "needsClosed": "Close the period to issue the statement: its grades must no longer change.",
       "download": "Download",
-      "failed": "The statement could not be generated."
+      "failed": "The statement could not be generated.",
+      "spreadsheet": "Spreadsheet"
     }
   },
   "promotions": {

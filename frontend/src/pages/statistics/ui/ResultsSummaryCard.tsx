@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Sheet } from 'lucide-react';
 import { toast } from 'sonner';
 import { useParams } from '@tanstack/react-router';
 import { useTranslation } from '@shared/lib';
@@ -16,6 +16,7 @@ import { useAcademicPeriods } from '@entities/academic-period';
 import { useClasses } from '@entities/class';
 import {
   downloadIssuedDocument,
+  downloadIssuedSheet,
   useIssueResultsSummary,
   useIssuedDocuments,
 } from '@entities/issued-document';
@@ -121,18 +122,32 @@ export function ResultsSummaryCard() {
                   {doc.payload.period?.name} · {doc.payload.scope?.classes}
                 </span>
               </span>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  downloadIssuedDocument(doc).catch(() =>
-                    toast.error(t('statistics.resultsSummary.failed')),
-                  )
-                }
-              >
-                <Download className="size-4" aria-hidden />
-                {t('statistics.resultsSummary.download')}
-              </Button>
+              <span className="flex shrink-0 gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    downloadIssuedSheet(doc).catch(() =>
+                      toast.error(t('statistics.resultsSummary.failed')),
+                    )
+                  }
+                >
+                  <Sheet className="size-4" aria-hidden />
+                  {t('statistics.resultsSummary.spreadsheet')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    downloadIssuedDocument(doc).catch(() =>
+                      toast.error(t('statistics.resultsSummary.failed')),
+                    )
+                  }
+                >
+                  <Download className="size-4" aria-hidden />
+                  {t('statistics.resultsSummary.download')}
+                </Button>
+              </span>
             </li>
           ))}
         </ul>

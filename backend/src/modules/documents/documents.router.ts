@@ -198,6 +198,7 @@ router.get(
 );
 router.get('/issued/:id', staffOrTreasurer, byId, controller.getIssued);
 router.get('/issued/:id/pdf', staffOrTreasurer, byId, controller.download);
+router.get('/issued/:id/csv', staffOrTreasurer, byId, controller.downloadSheet);
 router.post(
   '/issued/:id/revoke',
   manageOrTreasurer,
