@@ -23,8 +23,10 @@ import {
   updateStudentSchema,
   type Student,
   useUpdateStudent,
+  civilFieldsOf,
 } from '@entities/student';
 import CustomDrawer from '@shared/ui/custom-drawer/custom-drawer';
+import { StudentCivilFields } from './StudentCivilFields';
 import { StudentClassSelect } from './StudentClassSelect';
 import { useTranslation } from '@shared/lib';
 import { useParams } from '@tanstack/react-router';
@@ -55,6 +57,9 @@ export const EditStudentForm: React.FC<Props> = ({
       address: student.address ?? undefined,
       birthPlace: student.birthPlace ?? undefined,
       matricule: student.matricule ?? undefined,
+      nationality: student.nationality ?? '',
+      regime: student.regime ?? '',
+      stateAssigned: student.stateAssigned == null ? '' : student.stateAssigned ? 'yes' : 'no',
       parentId: student.parentId ?? undefined,
       classId: student.classId ?? '',
     },
@@ -74,6 +79,7 @@ export const EditStudentForm: React.FC<Props> = ({
       email: dto.email || null,
       // Emptied, the matricule goes away; the school can ask the list for a new one.
       matricule: dto.matricule || null,
+      ...civilFieldsOf(dto),
     };
     mutate(
       { id: student.id, dto: payload, subSchoolId: subSchoolId! },
@@ -219,6 +225,8 @@ export const EditStudentForm: React.FC<Props> = ({
               </FormItem>
             )}
           />
+
+          <StudentCivilFields control={form.control} />
 
           <FormField
             control={form.control}

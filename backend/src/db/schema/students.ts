@@ -32,6 +32,11 @@ export const students = pgTable(
     birthPlace: varchar('birth_place', { length: 120 }),
     /** The school's registration number of the student; unique in a campus when given. */
     matricule: varchar('matricule', { length: 40 }),
+    nationality: varchar('nationality', { length: 60 }),
+    /** `day`, `boarding` or `half_boarding`: how the student attends, null while unknown. */
+    regime: varchar('regime', { length: 20 }),
+    /** Placed in the school by the State ("affecté"); null while unknown. */
+    stateAssigned: boolean('state_assigned'),
     enrollmentDate: date('enrollment_date').notNull(),
     subSchoolId: uuid('sub_school_id')
       .notNull()

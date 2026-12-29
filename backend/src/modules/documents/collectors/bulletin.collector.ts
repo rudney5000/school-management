@@ -12,7 +12,7 @@ import {
   students,
   teachers,
 } from '@/db/schema';
-import { isCurrentEnrollment } from '@/db/schema/enrollments';
+import { isActiveEnrollment, isCurrentEnrollment } from '@/db/schema/enrollments';
 import { AppError } from '@/shared/errors/app-error';
 import { schoolYearOf } from '@/shared/utils/school-year';
 import { GradesService } from '@/modules/grades/grades.service';
@@ -61,6 +61,18 @@ export function rankOf(
   return { position: ahead + 1, of: totals.length };
 }
 
+const REGIME_LABELS: Record<string, string> = {
+  day: 'Externe',
+  boarding: 'Interne',
+  half_boarding: 'Demi-pensionnaire',
+};
+
+/** The year before a school year `2025-2026`, as `2024-2025`. */
+const yearBefore = (schoolYear: string): string => {
+  const first = Number(schoolYear.slice(0, 4)) - 1;
+  return `${first}-${first + 1}`;
+};
+
 /**
  * Reads the bulletin of one student for one period. Every id is checked
  * against the sub-school the document is issued for: an id of another school
@@ -68,6 +80,23 @@ export function rankOf(
  */
 export class BulletinCollector implements Collector<BulletinParams, BulletinPayload> {
   private readonly grades = new GradesService();
+
+  /** A repeater: the year-end promotion decided they repeat the year before this one. */
+  private async repeatsTheYear(studentId: string, schoolYear: string): Promise<boolean> {
+    const [row] = await db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          eq(enrollments.schoolYear, yearBefore(schoolYear)),
+          eq(enrollments.outcome, 'repeated'),
+          isActiveEnrollment(),
+        ),
+      )
+      .limit(1);
+    return !!row;
+  }
 
   async collect(
     params: BulletinParams,
@@ -185,10 +214,17 @@ export class BulletinCollector implements Collector<BulletinParams, BulletinPayl
         address: student.address,
         gender: student.gender === 'female' ? 'F' : 'M',
         matricule: student.matricule,
+        nationality: student.nationality,
+        regime: student.regime ? (REGIME_LABELS[student.regime] ?? null) : null,
+        assigned: student.stateAssigned === null ? null : student.stateAssigned ? 'Oui' : 'Non',
+        repeater: (await this.repeatsTheYear(studentId, schoolYearOf(period.startDate)))
+          ? 'Oui'
+          : 'Non',
       },
       class: {
         name: classRow.name,
         level: classRow.gradeLevel ?? classRow.name,
+        series: classRow.series,
         // The class as it stands, else the students it graded this term: a template prints it.
         size: detail.size > 0 ? detail.size : Math.max(detail.classStats?.size ?? 1, 1),
       },

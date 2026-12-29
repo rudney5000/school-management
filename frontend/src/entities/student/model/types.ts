@@ -14,6 +14,11 @@ export type Student = {
   birthPlace?: string | null;
   /** The school's registration number; null for a student who has none yet. */
   matricule?: string | null;
+  nationality?: string | null;
+  /** `day`, `boarding` or `half_boarding`. */
+  regime?: 'day' | 'boarding' | 'half_boarding' | null;
+  /** Placed in the school by the State; null while unknown. */
+  stateAssigned?: boolean | null;
   enrollmentDate: string;
   subSchoolId: string;
   parentId?: string;

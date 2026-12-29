@@ -257,7 +257,13 @@
         "classHintEdit": "Changer la classe déplace l'étudiant : ses pièces d'inscription sont conservées.",
         "matricule": "Matricule",
         "matriculeHint": "Laissez vide : le matricule est donné automatiquement (code du campus, année, numéro).",
-        "matriculeHintEdit": "Le matricule est unique dans le campus."
+        "matriculeHintEdit": "Le matricule est unique dans le campus.",
+        "nationality": "Nationalité",
+        "regime": "Régime",
+        "stateAssigned": "Affecté(e) par l’État",
+        "unknown": "Non renseigné",
+        "yes": "Oui",
+        "no": "Non"
       },
       "gender": {
         "male": "Homme",
@@ -313,7 +319,12 @@
       "import": "Importer",
       "assignMatricules": "Attribuer les matricules manquants",
       "matriculesAssigned": "{{count}} matricule(s) attribué(s).",
-      "matriculesNone": "Tous les élèves ont déjà un matricule."
+      "matriculesNone": "Tous les élèves ont déjà un matricule.",
+      "regime": {
+        "day": "Externe",
+        "boarding": "Interne",
+        "half_boarding": "Demi-pensionnaire"
+      }
     },
     "teachers": {
       "form": {
