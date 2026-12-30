@@ -191,6 +191,16 @@ cd frontend
 pnpm tauri dev
 ```
 
+### Run the Android app
+
+Needs the [Tauri Android prerequisites](https://v2.tauri.app/start/prerequisites/#android) (Android Studio with the SDK and NDK, JDK 17, and the four Android Rust targets). The Android project is generated, not committed:
+
+```bash
+cd frontend
+pnpm tauri android init      # once
+pnpm tauri android dev       # emulator or a phone plugged in over USB
+```
+
 ### Tests and checks
 
 ```bash
@@ -209,11 +219,11 @@ The same checks run on every pull request.
 
 ## Deployment
 
-| What                   | Where           | How                                                                                                                                                                                                              |
-| ---------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **API**                | Render          | Deployed automatically once CI is green on `main`. Database migrations run on deploy.                                                                                                                            |
-| **Web app**            | Vercel          | Deployed from `main`.                                                                                                                                                                                            |
-| **Desktop installers** | GitHub Releases | Push a tag matching the version in `frontend/src-tauri/tauri.conf.json` (for example `v0.2.0`), or run the **Release desktop** workflow. The installers are attached to a draft release, published after review. |
+| What                   | Where           | How                                                                                                                                                                                                                                     |
+| ---------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **API**                | Render          | Deployed automatically once CI is green on `main`. Database migrations run on deploy.                                                                                                                                                   |
+| **Web app**            | Vercel          | Deployed from `main`.                                                                                                                                                                                                                   |
+| **Desktop installers** | GitHub Releases | Push a tag matching the version in `frontend/src-tauri/tauri.conf.json` (for example `v0.2.0`), or run the **Release desktop** workflow. The installers and the Android `.apk` are attached to a draft release, published after review. |
 
 ## Roadmap
 
