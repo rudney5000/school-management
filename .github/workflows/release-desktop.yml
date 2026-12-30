@@ -90,8 +90,8 @@ jobs:
 
   android:
     name: Build (android)
-    # The draft release is created by the desktop job; the APK is added to it.
-    needs: build
+    # Independent of the desktop builds: a slow or missing macOS runner must not
+    # hold the APK back. Whoever gets there first creates the draft release.
     runs-on: ubuntu-22.04
     env:
       NDK_VERSION: 27.2.12479018
@@ -171,4 +171,7 @@ jobs:
       - name: Attach the APK to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "v${{ steps.apk.outputs.version }}" EcoLinga_*.apk --clobber
+        run: |
+          TAG="v${{ steps.apk.outputs.version }}"
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --draft --title "EcoLinga $TAG" --notes ""
+          gh release upload "$TAG" EcoLinga_*.apk --clobber
